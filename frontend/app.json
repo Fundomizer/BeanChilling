@@ -1,4 +1,5 @@
 {
   "name": "frontend",
-  "displayName": "frontend"
+  "README": "If you're going to change 'name' make sure to change it in the registry or else you'll get a registry error!",
+  "displayName": "BeanChilling"
 }
