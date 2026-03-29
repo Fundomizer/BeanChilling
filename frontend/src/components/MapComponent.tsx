@@ -1,9 +1,17 @@
 import { Camera, MapView } from "@maplibre/maplibre-react-native";
-import { MAPTILER_VECTOR_MAP_KEY } from "../utils/LoadEnv";
+import { MapStyle } from "../types/GISTypes";
 
-export default function MapComponent() {
+type MapComponentProps = {
+    mapStyle: MapStyle
+}
 
-    console.log("Current key is: ", MAPTILER_VECTOR_MAP_KEY);
+export default function MapComponent({ mapStyle }: MapComponentProps) {
+
+
+    let xCoord = 120.599;
+    let yCoord = 16.402;
+    let zoomLvl = 17
+    const crrntMapStyle = mapStyle;
 
     return (
         <MapView
@@ -12,12 +20,12 @@ export default function MapComponent() {
             pitchEnabled={true}
             scrollEnabled={true}
             rotateEnabled={true}
-            mapStyle={`https://api.maptiler.com/maps/base-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`}
+            mapStyle={crrntMapStyle.URL}
         >
             <Camera
-                centerCoordinate={[120.599, 16.402]}
-                zoomLevel={13}
+                centerCoordinate={[xCoord, yCoord]}
+                zoomLevel={zoomLvl}
             ></Camera>
-        </MapView> // Need to fix this up later on
+        </MapView>
     )
 }

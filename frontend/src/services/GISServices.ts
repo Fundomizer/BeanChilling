@@ -1,0 +1,24 @@
+import { MapStyle } from "../types/GISTypes"
+import { MAPTILER_VECTOR_MAP_KEY } from "../utils/LoadEnv"
+
+export function getMapStyles(): MapStyle[] {
+    // TODO change this to the actual requesting/fetching of map styles from the server
+
+    // TODO the API key should be put in the server side
+    const base: MapStyle = {
+        name: "Base Map",
+        URL: `https://api.maptiler.com/maps/base-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`
+    }
+
+    const topo: MapStyle = {
+        name: "Topo Map",
+        URL: `https://api.maptiler.com/maps/topo-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`
+    }
+
+    const satellite: MapStyle = {
+        name: "Satellite Map",
+        URL: `https://api.maptiler.com/maps/hybrid-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`
+    }
+
+    return [base, topo, satellite]
+}
