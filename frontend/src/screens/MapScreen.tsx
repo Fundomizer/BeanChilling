@@ -18,18 +18,22 @@ export default function MapScreen() {
     }
 
     return (
-        <View style={flexPattern.flex1}>
+        <View style={container.parentView}>
             <MapComponent mapStyle={mapStyle!}></MapComponent>
-            <View>
+            <View style={container.switchStyleView}>
                 <Button title="Switch Style" onPress={changeStyle}></Button>
             </View>
         </View>
     )
 }
 
-const flexPattern = StyleSheet.create({
-    // Child patterns
-    flex1: {
-        flex: 1
+const container = StyleSheet.create({
+    parentView: {
+        flex: 1,
+    },
+    switchStyleView: {
+        position: "absolute",
+        top: 40,
+        right: 20,
     }
 })
