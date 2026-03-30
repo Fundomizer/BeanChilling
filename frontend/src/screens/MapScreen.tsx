@@ -7,24 +7,14 @@ import { MapStyle } from "../types/GISTypes";
 
 export default function MapScreen() {
 
-    const mapStyles = useRef<MapStyle[]>(getMapStyles())
-    const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles.current[0]);
+    const mapStyles = getMapStyles()
+    const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
+    const [mapStyleIndex, setMapStyleIndex] = useState(1)
 
     function changeStyle() {
-        const styles = mapStyles.current
-        if (styles.length === 0) {
-            // TODO add a proper warning here later on
-            console.log("No Map styles found");
-            return
-        };
-
-        const crntStyle = styles[0]
+        const crntStyle = mapStyles[mapStyleIndex]
         setMapStyle(crntStyle)
-        styles.push(styles.shift()!);
-
-        console.log("Current style: ", crntStyle);
-        console.log("Current queue: ", styles);
-
+        setMapStyleIndex((mapStyleIndex === mapStyles.length - 1) ? 0 : mapStyleIndex + 1)
     }
 
     return (
