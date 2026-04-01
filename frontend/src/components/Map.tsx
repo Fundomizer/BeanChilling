@@ -1,11 +1,13 @@
-import { Camera, MapView } from "@maplibre/maplibre-react-native";
+import { Camera, MapView, MarkerView } from "@maplibre/maplibre-react-native";
 import { MapStyle } from "../types/GISTypes";
+import { View, Text } from "react-native";
+import MapPlot from "./MapPlot";
 
 type MapComponentProps = {
-    mapStyle: MapStyle
+    mapStyle: MapStyle,
 }
 
-export default function MapComponent({ mapStyle }: MapComponentProps) {
+export default function Map({ mapStyle }: MapComponentProps) {
 
 
     let xCoord = 120.599;
@@ -21,11 +23,19 @@ export default function MapComponent({ mapStyle }: MapComponentProps) {
             scrollEnabled={true}
             rotateEnabled={true}
             mapStyle={crrntMapStyle.URL}
+            onPress={getCoords}
         >
             <Camera
                 centerCoordinate={[xCoord, yCoord]}
                 zoomLevel={zoomLvl}
             ></Camera>
+            <MapPlot coordinates={[xCoord, yCoord]} title="Sample Marker!!!!"></MapPlot>
         </MapView>
     )
+
+    function getCoords(event: any) {
+        console.log("Recieved event object: ", event);
+        const { geometry } = event;
+        const [longitude, latitude] = geometry.coordinates;
+    }
 }

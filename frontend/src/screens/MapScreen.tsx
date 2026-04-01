@@ -1,26 +1,39 @@
 import { Text, View, Button } from "react-native";
-import MapComponent from "../components/MapComponent";
+import Map from "../components/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
 import { getMapStyles } from "../services/GISServices";
 import { MapStyle } from "../types/GISTypes";
+import { SPACING } from "../styles/theme";
 
 export default function MapScreen() {
 
     const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [mapStyleIndex, setMapStyleIndex] = useState(1)
+    const [editMode, setEditMode] = useState(false)
 
+    /**
+     * Sequentially swaps between the styles. Will go from first to last and back to the first style.
+     */
     function changeStyle() {
         const crntStyle = mapStyles[mapStyleIndex]
         setMapStyle(crntStyle)
         setMapStyleIndex((mapStyleIndex === mapStyles.length - 1) ? 0 : mapStyleIndex + 1)
     }
 
+    function toggleEditMode() {
+        setEditMode(!editMode)
+    }
+
     return (
         <View style={container.parentView}>
-            <MapComponent mapStyle={mapStyle!}></MapComponent>
-            <View style={container.switchStyleView}>
+            <Map mapStyle={mapStyle!}></Map>
+
+            {/* Tool bar */}
+            <View style={container.menu}>
+                {editMode && <Button title="Tools"></Button>}
+                <Button title="Toggle edit mode" onPress={toggleEditMode}></Button>
                 <Button title="Switch Style" onPress={changeStyle}></Button>
             </View>
         </View>
@@ -31,7 +44,10 @@ const container = StyleSheet.create({
     parentView: {
         flex: 1,
     },
-    switchStyleView: {
+    menu: {
+        display: "flex",
+        flexDirection: "row",
+        gap: SPACING.container.elementSpacing,
         position: "absolute",
         top: 40,
         right: 20,
