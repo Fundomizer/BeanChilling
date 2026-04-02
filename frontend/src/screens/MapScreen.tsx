@@ -1,11 +1,11 @@
 import { Text, View, Button } from "react-native";
-import Map from "../components/Map";
+import Map from "../components/map/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
 import { getMapAnnotation, getMapStyles } from "../services/GISServices";
 import { MapStyle } from "../types/GISTypes";
 import { SPACING } from "../styles/theme";
-import MapEditBar from "../components/MapEditBar";
+import MapEditBar from "../components/map/MapEditBar";
 
 export default function MapScreen() {
 

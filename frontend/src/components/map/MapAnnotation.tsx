@@ -1,7 +1,7 @@
 import { MarkerView } from "@maplibre/maplibre-react-native"
 import { Image, View, Text } from "react-native"
-import { TYPOGRAPHY } from "../styles/theme"
-import { Annotation } from "../types/GISTypes"
+import { TYPOGRAPHY } from "../../styles/theme"
+import { Annotation } from "../../types/GISTypes"
 
 type MapPlotProps = {
     plot: Annotation

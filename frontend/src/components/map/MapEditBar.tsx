@@ -1,5 +1,5 @@
 import { Button, StyleSheet, View } from "react-native"
-import { SPACING } from "../styles/theme"
+import { SPACING } from "../../styles/theme"
 
 type MapEditBarProps = {
     /**

@@ -1,7 +1,7 @@
 import { Camera, MapView, MarkerView } from "@maplibre/maplibre-react-native";
-import { Annotation, MapStyle } from "../types/GISTypes";
+import { Annotation, MapStyle } from "../../types/GISTypes";
 import { View, Text } from "react-native";
-import MapAnnotation from "./MapAnnotation";
+import MapAnnotation from "../map/MapAnnotation";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
