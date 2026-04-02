@@ -3,9 +3,9 @@ import Map from "../components/map/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
 import { getMapAnnotation, getMapStyles } from "../services/GISServices";
-import { MapStyle } from "../types/GISTypes";
+import { Annotation, MapStyle } from "../types/GISTypes";
 import { SPACING } from "../styles/theme";
-import MapEditBar from "../components/map/MapEditBar";
+import EditBar from "../components/map/EditBar";
 
 export default function MapScreen() {
 
@@ -47,7 +47,7 @@ export default function MapScreen() {
                 <Button title="Switch Style" onPress={handleChangeStyle}></Button>
             </View>
             <View style={container.editbar}>
-                {editMode && <MapEditBar onToggleAnnotate={handleToggleAnnotate}></MapEditBar>}
+                {editMode && <EditBar onToggleAnnotate={handleToggleAnnotate}></EditBar>}
             </View>
         </View>
     )

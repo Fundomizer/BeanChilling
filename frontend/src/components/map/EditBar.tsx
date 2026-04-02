@@ -1,7 +1,7 @@
 import { Button, StyleSheet, View } from "react-native"
 import { SPACING } from "../../styles/theme"
 
-type MapEditBarProps = {
+type EditBarProps = {
     /**
      * Call back function fired when the "Annotate" button is pressed.
      * Use this to enable or disable "Annotate mode" in the map.
@@ -45,7 +45,7 @@ type MapEditBarProps = {
  * }
  * ```
  */
-export default function MapEditBar({ onToggleAnnotate }: MapEditBarProps) {
+export default function EditBar({ onToggleAnnotate }: EditBarProps) {
     return (
         <View style={container.parent}>
             <Button title="Annotate" onPress={onToggleAnnotate}></Button>

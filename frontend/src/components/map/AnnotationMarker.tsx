@@ -7,7 +7,7 @@ type MapPlotProps = {
     plot: Annotation
 }
 
-export default function MapAnnotation({ plot }: MapPlotProps) {
+export default function AnnotationMarker({ plot }: MapPlotProps) {
     return (
         <MarkerView coordinate={plot.coordinates}>
             <View>

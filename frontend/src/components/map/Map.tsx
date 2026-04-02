@@ -1,7 +1,7 @@
 import { Camera, MapView, MarkerView } from "@maplibre/maplibre-react-native";
 import { Annotation, MapStyle } from "../../types/GISTypes";
 import { View, Text } from "react-native";
-import MapAnnotation from "../map/MapAnnotation";
+import AnnotationMarker from "./AnnotationMarker";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
@@ -34,7 +34,7 @@ export default function Map({ mapStyle, annotations }: MapComponentProps) {
 
             {annotations && annotations.map((annot, index) => {
                 return (
-                    <MapAnnotation plot={annot} key={index}></MapAnnotation>
+                    <AnnotationMarker plot={annot} key={index}></AnnotationMarker>
                 )
             })}
 
