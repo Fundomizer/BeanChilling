@@ -32,10 +32,9 @@ export default function Map({ mapStyle, annotations }: MapComponentProps) {
                 zoomLevel={zoomLvl}
             ></Camera>
 
-            {annotations && annotations.map((marker, index) => {
-                console.log(`Marker ${index + 1}: , ${marker}`);
+            {annotations && annotations.map((annot, index) => {
                 return (
-                    <MapAnnotation plot={marker} key={index}></MapAnnotation>
+                    <MapAnnotation plot={annot} key={index}></MapAnnotation>
                 )
             })}
 
