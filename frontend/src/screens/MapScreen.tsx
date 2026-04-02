@@ -11,10 +11,13 @@ export default function MapScreen() {
 
     const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
-    const [mapStyleIndex, setMapStyleIndex] = useState(1)
-    const [editMode, setEditMode] = useState(false)
-    const [annotateMode, setAnnotateMode] = useState(false)
-    const [mapAnnotations, setMapAnnotations] = useState(getMapAnnotation())
+    const [mapStyleIndex, setMapStyleIndex] = useState<number>(1)
+    // Editing
+    const [editMode, setEditMode] = useState<boolean>(false)
+    const [annotateMode, setAnnotateMode] = useState<boolean>(false)
+    const [mapAnnotations, setMapAnnotations] = useState<Annotation[]>(getMapAnnotation())
+    const [annotModalVisible, setAnnotModalVisible] = useState(false)
+    const [pendingCoord, setPendingCoord] = useState(0)
 
     /**
      * Sequentially swaps between the styles. Will go from first to last and back to the first style.
@@ -33,13 +36,13 @@ export default function MapScreen() {
         setAnnotateMode(!annotateMode)
     }
 
-    function handleMapClick(event: any) {
-
-    }
-
     return (
         <View style={container.parentView}>
-            <Map mapStyle={mapStyle!} annotations={mapAnnotations}></Map>
+            <Map
+                mapStyle={mapStyle!}
+                annotations={mapAnnotations}
+            >
+            </Map>
 
             {/* Tool bar */}
             <View style={container.menu}>
