@@ -5,3 +5,10 @@ export type MapStyle = {
     URL: string,
     Icon?: Image
 }
+
+export type Annotation = {
+    coordinates: Array<number>,
+    thumbnail?: Image,
+    title: string,
+    description?: string
+}

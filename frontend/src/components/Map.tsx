@@ -1,13 +1,14 @@
 import { Camera, MapView, MarkerView } from "@maplibre/maplibre-react-native";
-import { MapStyle } from "../types/GISTypes";
+import { Annotation, MapStyle } from "../types/GISTypes";
 import { View, Text } from "react-native";
-import MapPlot from "./MapPlot";
+import MapAnnotation from "./MapAnnotation";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
+    annotations?: Annotation[]
 }
 
-export default function Map({ mapStyle }: MapComponentProps) {
+export default function Map({ mapStyle, annotations }: MapComponentProps) {
 
 
     let xCoord = 120.599;
@@ -30,7 +31,14 @@ export default function Map({ mapStyle }: MapComponentProps) {
                 centerCoordinate={[xCoord, yCoord]}
                 zoomLevel={zoomLvl}
             ></Camera>
-            <MapPlot coordinates={[xCoord, yCoord]} title="Sample Marker!!!!"></MapPlot>
+
+            {annotations && annotations.map((marker, index) => {
+                console.log(`Marker ${index + 1}: , ${marker}`);
+                return (
+                    <MapAnnotation plot={marker} key={index}></MapAnnotation>
+                )
+            })}
+
         </MapView>
     )
 

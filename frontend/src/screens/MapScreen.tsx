@@ -2,7 +2,7 @@ import { Text, View, Button } from "react-native";
 import Map from "../components/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
-import { getMapStyles } from "../services/GISServices";
+import { getMapAnnotation, getMapStyles } from "../services/GISServices";
 import { MapStyle } from "../types/GISTypes";
 import { SPACING } from "../styles/theme";
 
@@ -12,6 +12,8 @@ export default function MapScreen() {
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [mapStyleIndex, setMapStyleIndex] = useState(1)
     const [editMode, setEditMode] = useState(false)
+    const [annotateMode, setAnnotateMode] = useState(false)
+    const [mapAnnotations, setMapAnnotations] = useState(getMapAnnotation())
 
     /**
      * Sequentially swaps between the styles. Will go from first to last and back to the first style.
@@ -26,9 +28,17 @@ export default function MapScreen() {
         setEditMode(!editMode)
     }
 
+    function handleToggleAnnotate() {
+        setAnnotateMode(!annotateMode)
+    }
+
+    function handleMapClick(event: any) {
+
+    }
+
     return (
         <View style={container.parentView}>
-            <Map mapStyle={mapStyle!}></Map>
+            <Map mapStyle={mapStyle!} annotations={mapAnnotations}></Map>
 
             {/* Tool bar */}
             <View style={container.menu}>

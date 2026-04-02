@@ -1,4 +1,4 @@
-import { MapStyle } from "../types/GISTypes"
+import { Annotation, MapStyle } from "../types/GISTypes"
 import { MAPTILER_VECTOR_MAP_KEY } from "../utils/LoadEnv"
 
 export function getMapStyles(): MapStyle[] {
@@ -21,4 +21,18 @@ export function getMapStyles(): MapStyle[] {
     }
 
     return [base, topo, satellite]
+}
+
+export function getMapAnnotation(): Annotation[] {
+    const annotation1: Annotation = {
+        coordinates: [120.599, 16.402],
+        title: "Sample annotation 1"
+    }
+
+    const annotation2: Annotation = {
+        coordinates: [120.700, 16.402],
+        title: "Sample annotation 2"
+    }
+
+    return [annotation1, annotation2]
 }
