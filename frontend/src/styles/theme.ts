@@ -22,4 +22,7 @@ export const TYPOGRAPHY = {
 
 export const SPACING = {
     // TODO Add spacing here
+    container: {
+        elementSpacing: 10
+    }
 }

@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { getMapAnnotation, getMapStyles } from "../services/GISServices";
 import { MapStyle } from "../types/GISTypes";
 import { SPACING } from "../styles/theme";
+import MapEditBar from "../components/MapEditBar";
 
 export default function MapScreen() {
 
@@ -18,13 +19,13 @@ export default function MapScreen() {
     /**
      * Sequentially swaps between the styles. Will go from first to last and back to the first style.
      */
-    function changeStyle() {
+    function handleChangeStyle() {
         const crntStyle = mapStyles[mapStyleIndex]
         setMapStyle(crntStyle)
         setMapStyleIndex((mapStyleIndex === mapStyles.length - 1) ? 0 : mapStyleIndex + 1)
     }
 
-    function toggleEditMode() {
+    function handleToggleEdit() {
         setEditMode(!editMode)
     }
 
@@ -42,9 +43,11 @@ export default function MapScreen() {
 
             {/* Tool bar */}
             <View style={container.menu}>
-                {editMode && <Button title="Tools"></Button>}
-                <Button title="Toggle edit mode" onPress={toggleEditMode}></Button>
-                <Button title="Switch Style" onPress={changeStyle}></Button>
+                <Button title="Toggle edit mode" onPress={handleToggleEdit}></Button>
+                <Button title="Switch Style" onPress={handleChangeStyle}></Button>
+            </View>
+            <View style={container.editbar}>
+                {editMode && <MapEditBar onToggleAnnotate={handleToggleAnnotate}></MapEditBar>}
             </View>
         </View>
     )
@@ -61,5 +64,10 @@ const container = StyleSheet.create({
         position: "absolute",
         top: 40,
         right: 20,
+    },
+    editbar: {
+        position: "absolute",
+        bottom: 10,
+        height: 50
     }
 })
