@@ -24,6 +24,7 @@ export default function Map({ mapStyle }: MapComponentProps) {
             rotateEnabled={true}
             mapStyle={crrntMapStyle.URL}
             onPress={getCoords}
+            attributionEnabled={false}
         >
             <Camera
                 centerCoordinate={[xCoord, yCoord]}
