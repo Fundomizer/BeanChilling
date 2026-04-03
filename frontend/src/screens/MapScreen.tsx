@@ -2,8 +2,8 @@ import { Text, View, Button } from "react-native";
 import Map from "../components/map/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
-import { createMapAnnotation, getMapAnnotation, getMapStyles } from "../services/GISServices";
-import { Annotation, MapStyle } from "../types/GISTypes";
+import { createMapAnnotation, getMapAnnotation, getMapStyles } from "../services/gis";
+import { Annotation, MapStyle } from "../types/gisTypes";
 import { SPACING } from "../styles/theme";
 import EditBar from "../components/map/EditBar";
 import { AnnotationModal } from "../components/map/AnnotationModal";
@@ -12,21 +12,21 @@ export default function MapScreen() {
 
     const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
-    const [mapStyleIndex, setMapStyleIndex] = useState<number>(1)
+    const [styleIndex, setStyleIndex] = useState<number>(1)
     // Editing
     const [editMode, setEditMode] = useState<boolean>(false)
     const [annotateMode, setAnnotateMode] = useState<boolean>(false)
     const [mapAnnotations, setMapAnnotations] = useState<Annotation[]>(getMapAnnotation())
     const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
-    const [pendingCoord, setPendingCoord] = useState<[number, number] | undefined | null>()
+    const [selectedCoords, setSelectedCoords] = useState<[number, number] | undefined | null>()
 
     /**
      * Sequentially swaps between the styles. Will go from first to last and back to the first style.
      */
-    function handleChangeStyle() {
-        const crntStyle = mapStyles[mapStyleIndex]
+    function handleCycleStyle() {
+        const crntStyle = mapStyles[styleIndex]
         setMapStyle(crntStyle)
-        setMapStyleIndex((mapStyleIndex === mapStyles.length - 1) ? 0 : mapStyleIndex + 1)
+        setStyleIndex((styleIndex === mapStyles.length - 1) ? 0 : styleIndex + 1)
     }
 
     function handleToggleEdit() {
@@ -40,32 +40,32 @@ export default function MapScreen() {
         setAnnotateMode(!annotateMode)
     }
 
-    function handleSaveAnnotation(title: string, desc: string) {
-        if (!pendingCoord) return;
+    function onSaveAnnot(title: string, desc: string) {
+        if (!selectedCoords) return;
 
         const newAnnot: Annotation = {
-            coordinates: pendingCoord,
+            coordinates: selectedCoords,
             title: title,
             description: desc,
         }
 
         setMapAnnotations([...mapAnnotations, newAnnot])
         createMapAnnotation(newAnnot)
-        setPendingCoord(null)
+        setSelectedCoords(null)
         setAnnotModalVisible(false)
     }
 
-    function handleCancelAnnotation() {
+    function onCancelAnnot() {
         setAnnotModalVisible(false)
     }
 
-    function handleMapClick(event: any) {
+    function onMapClick(event: any) {
         if (!annotateMode || !editMode) return
 
         console.log("Recieved event object: ", event);
         const { geometry } = event;
         const [longitude, latitude] = geometry.coordinates;
-        setPendingCoord([longitude, latitude])
+        setSelectedCoords([longitude, latitude])
         setAnnotModalVisible(true)
     }
 
@@ -74,22 +74,22 @@ export default function MapScreen() {
             <Map
                 mapStyle={mapStyle!}
                 annotations={mapAnnotations}
-                onPress={handleMapClick}
+                onPress={onMapClick}
             >
             </Map>
 
             {/* Tool bar */}
             <View style={container.menu}>
                 <Button title="Toggle edit mode" onPress={handleToggleEdit}></Button>
-                <Button title="Switch Style" onPress={handleChangeStyle}></Button>
+                <Button title="Switch Style" onPress={handleCycleStyle}></Button>
             </View>
 
             {/* */}
             <AnnotationModal
                 show={annotModalVisible}
-                pendingCoord={pendingCoord}
-                onSave={handleSaveAnnotation}
-                onCancel={handleCancelAnnotation}
+                pendingCoord={selectedCoords}
+                onSave={onSaveAnnot}
+                onCancel={onCancelAnnot}
             ></AnnotationModal>
 
             {/* Edit bar */}

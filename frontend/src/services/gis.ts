@@ -1,4 +1,4 @@
-import { Annotation, MapStyle } from "../types/GISTypes"
+import { Annotation, MapStyle } from "../types/gisTypes"
 import { MAPTILER_VECTOR_MAP_KEY } from "../utils/LoadEnv"
 
 export function getMapStyles(): MapStyle[] {
