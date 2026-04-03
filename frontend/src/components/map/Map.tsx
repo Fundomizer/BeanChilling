@@ -1,15 +1,16 @@
 import { Camera, MapView, MarkerView } from "@maplibre/maplibre-react-native";
 import { Annotation, MapStyle } from "../../types/GISTypes";
-import { View, Text } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import AnnotationMarker from "./AnnotationMarker";
+import { Dispatch, SetStateAction } from "react";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
     annotations?: Annotation[]
+    onPress: (event: any) => void,
 }
 
-export default function Map({ mapStyle, annotations }: MapComponentProps) {
-
+export default function Map({ mapStyle, annotations, onPress }: MapComponentProps) {
 
     let xCoord = 120.599;
     let yCoord = 16.402;
@@ -18,13 +19,13 @@ export default function Map({ mapStyle, annotations }: MapComponentProps) {
 
     return (
         <MapView
-            style={{ flex: 1 }}
+            style={container.mapView}
             zoomEnabled={true}
             pitchEnabled={true}
             scrollEnabled={true}
             rotateEnabled={true}
             mapStyle={crrntMapStyle.URL}
-            onPress={getCoords}
+            onPress={onPress}
             attributionEnabled={false}
         >
             <Camera
@@ -40,10 +41,10 @@ export default function Map({ mapStyle, annotations }: MapComponentProps) {
 
         </MapView>
     )
-
-    function getCoords(event: any) {
-        console.log("Recieved event object: ", event);
-        const { geometry } = event;
-        const [longitude, latitude] = geometry.coordinates;
-    }
 }
+
+const container = StyleSheet.create({
+    mapView: {
+        flex: 1,
+    }
+})

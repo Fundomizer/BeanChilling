@@ -6,6 +6,7 @@ import { getMapAnnotation, getMapStyles } from "../services/GISServices";
 import { Annotation, MapStyle } from "../types/GISTypes";
 import { SPACING } from "../styles/theme";
 import EditBar from "../components/map/EditBar";
+import { AnnotationModal } from "../components/map/AnnotationModal";
 
 export default function MapScreen() {
 
@@ -16,8 +17,8 @@ export default function MapScreen() {
     const [editMode, setEditMode] = useState<boolean>(false)
     const [annotateMode, setAnnotateMode] = useState<boolean>(false)
     const [mapAnnotations, setMapAnnotations] = useState<Annotation[]>(getMapAnnotation())
-    const [annotModalVisible, setAnnotModalVisible] = useState(false)
-    const [pendingCoord, setPendingCoord] = useState(0)
+    const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
+    const [pendingCoord, setPendingCoord] = useState<[number, number] | undefined | null>()
 
     /**
      * Sequentially swaps between the styles. Will go from first to last and back to the first style.
@@ -30,10 +31,33 @@ export default function MapScreen() {
 
     function handleToggleEdit() {
         setEditMode(!editMode)
+
+        
+        // Turn off edit tools
+        setAnnotateMode(false)
     }
 
     function handleToggleAnnotate() {
         setAnnotateMode(!annotateMode)
+    }
+
+    function handleSaveAnnotation() {
+
+    }
+
+    function handleCancelAnnotation() {
+        setAnnotModalVisible(false)
+    }
+
+    function handleMapClick(event: any) {
+        if (!annotateMode || !editMode) return
+
+        console.log("Recieved event object: ", event);
+        const { geometry } = event;
+        const [longitude, latitude] = geometry.coordinates;
+        setPendingCoord([longitude, latitude])
+        setAnnotModalVisible(true)
+
     }
 
     return (
@@ -41,6 +65,7 @@ export default function MapScreen() {
             <Map
                 mapStyle={mapStyle!}
                 annotations={mapAnnotations}
+                onPress={handleMapClick}
             >
             </Map>
 
@@ -49,6 +74,16 @@ export default function MapScreen() {
                 <Button title="Toggle edit mode" onPress={handleToggleEdit}></Button>
                 <Button title="Switch Style" onPress={handleChangeStyle}></Button>
             </View>
+
+            {/* */}
+            <AnnotationModal
+                show={annotModalVisible}
+                pendingCoord={pendingCoord}
+                onSave={handleSaveAnnotation}
+                onCancel={handleCancelAnnotation}
+            ></AnnotationModal>
+
+            {/* Edit bar */}
             <View style={container.editbar}>
                 {editMode && <EditBar onToggleAnnotate={handleToggleAnnotate}></EditBar>}
             </View>
