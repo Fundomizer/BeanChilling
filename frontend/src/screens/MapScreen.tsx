@@ -2,26 +2,32 @@ import { Text, View, Button } from "react-native";
 import Map from "../components/map/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
-import { createMapAnnotation, getMapAnnotation, getMapStyles } from "../services/gis";
+import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../services/gis";
 import { Annotation, MapStyle } from "../types/gisTypes";
 import { SPACING } from "../styles/theme";
 import EditBar from "../components/map/EditBar";
 import { AnnotationModal } from "../components/map/AnnotationModal";
 
+
+/**
+ * MapScreen orchestrates the map view, edit tools, and annotation workflow.
+ * It manages state for map styles, edit/annotate modes, and annotation storage.
+ */
 export default function MapScreen() {
 
-    const mapStyles = getMapStyles()
+    const mapStyles = fetchMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
     // Editing
     const [editMode, setEditMode] = useState<boolean>(false)
     const [annotateMode, setAnnotateMode] = useState<boolean>(false)
-    const [mapAnnotations, setMapAnnotations] = useState<Annotation[]>(getMapAnnotation())
+    const [mapAnnotations, setMapAnnotations] = useState<Annotation[]>(fetchMapAnnotations())
     const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
     const [selectedCoords, setSelectedCoords] = useState<[number, number] | undefined | null>()
 
     /**
-     * Sequentially swaps between the styles. Will go from first to last and back to the first style.
+     * Cycle through available map styles sequentially.
+     * Updates both the current style and the index tracker.
      */
     function handleCycleStyle() {
         const crntStyle = mapStyles[styleIndex]
@@ -29,6 +35,10 @@ export default function MapScreen() {
         setStyleIndex((styleIndex === mapStyles.length - 1) ? 0 : styleIndex + 1)
     }
 
+    /**
+     * Toggles edit mode on/off.
+     * Resets annotate mode when edit mode is disabled.
+     */
     function handleToggleEdit() {
         setEditMode(!editMode)
 
@@ -36,10 +46,18 @@ export default function MapScreen() {
         setAnnotateMode(false)
     }
 
+    /**
+     * Toggles annotation mode on/off.
+     * Only active when edit mode is enabled.
+     */
     function handleToggleAnnotate() {
         setAnnotateMode(!annotateMode)
     }
 
+    /**
+     * Saves a new annotation with title and description.
+     * Adds it to local state and persists via GIS service.
+     */
     function onSaveAnnot(title: string, desc: string) {
         if (!selectedCoords) return;
 
@@ -55,10 +73,17 @@ export default function MapScreen() {
         setAnnotModalVisible(false)
     }
 
+    /**
+     * Cancels the annotation modal without saving.
+     */
     function onCancelAnnot() {
         setAnnotModalVisible(false)
     }
 
+    /**
+     * Handles map click events while in annotate mode.
+     * Captures coordinates and opens the annotation modal.
+     */
     function onMapClick(event: any) {
         if (!annotateMode || !editMode) return
 

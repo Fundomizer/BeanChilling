@@ -1,9 +1,12 @@
 import { Annotation, MapStyle } from "../types/gisTypes"
 import { MAPTILER_VECTOR_MAP_KEY } from "../utils/LoadEnv"
 
-export function getMapStyles(): MapStyle[] {
+/**
+ * Returns a list of available map styles.
+ */
+export function fetchMapStyles(): MapStyle[] {
     // TODO change this to the actual requesting/fetching of map styles from the server
-
+    // TODO this should call the API endpoint of the Flask server
     // TODO the API key should be put in the server side
     const base: MapStyle = {
         name: "Base Map",
@@ -23,7 +26,12 @@ export function getMapStyles(): MapStyle[] {
     return [base, topo, satellite]
 }
 
-export function getMapAnnotation(): Annotation[] {
+
+/**
+ * Returns a list of annotations.
+ */
+export function fetchMapAnnotations(): Annotation[] {
+    // TODO this should call the API endpoint of the Flask server
     const annotation1: Annotation = {
         coordinates: [120.599, 16.402],
         title: "Sample annotation 1"
@@ -37,6 +45,9 @@ export function getMapAnnotation(): Annotation[] {
     return [annotation1, annotation2]
 }
 
-export function createMapAnnotation(annotation : Annotation) {
+/**
+ * Adds or Persists a new annotation.
+ */
+export function createMapAnnotation(annotation: Annotation) {
     console.log("New annotation: ", annotation)
 }

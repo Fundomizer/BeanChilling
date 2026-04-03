@@ -10,6 +10,19 @@ type MapComponentProps = {
     onPress: (event: any) => void,
 }
 
+/**
+ * Map
+ * 
+ * Wraps the MapLibre MapView with camera controls and annotation rendering.
+ * Provides a reusable map component that accepts a style, annotations,
+ * and an onPress handler for user interactions.
+ * 
+ * Props:
+ * - mapStyle: MapStyle object containing the URL for the map tiles
+ * - annotations: optional array of Annotation objects to render as markers
+ * - onPress: callback fired when the user taps on the map
+ * 
+ */
 export default function Map({ mapStyle, annotations, onPress }: MapComponentProps) {
 
     let xCoord = 120.599;

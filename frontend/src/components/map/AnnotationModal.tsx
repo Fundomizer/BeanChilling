@@ -9,6 +9,19 @@ type AnnotationModalProps = {
     onCancel: () => void,
 }
 
+/**
+ * AnnotationModal
+ * 
+ * A modal dialog for creating a new map annotation.
+ * Displays the coordinates where the annotation will be placed,
+ * and provides input fields for title and optional description.
+ * 
+ * Props:
+ * - show: controls visibility of the modal
+ * - pendingCoord: coordinates where the annotation will be created
+ * - onSave: callback when user saves with title/description and other inputs
+ * - onCancel: callback when user cancels the modal
+ */
 export function AnnotationModal({ show, pendingCoord, onSave, onCancel }: AnnotationModalProps) {
 
     const [title, setTitle] = useState<string>('')
@@ -46,10 +59,10 @@ export function AnnotationModal({ show, pendingCoord, onSave, onCancel }: Annota
                     <TextInput placeholder="Description (optional)" value={desc} onChangeText={setDesc}></TextInput>
                     <View style={container.buttonContainer}>
                         <Button title="Save" onPress={handleSave}></Button>
-                    <Button title="Cancel" onPress={handelCancel}></Button>
+                        <Button title="Cancel" onPress={handelCancel}></Button>
+                    </View>
                 </View>
             </View>
-        </View>
         </Modal >
     )
 

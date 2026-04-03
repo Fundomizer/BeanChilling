@@ -7,6 +7,16 @@ type MapPlotProps = {
     plot: Annotation
 }
 
+/**
+ * AnnotationMarker
+ * 
+ * Renders a styled marker on the map at the given coordinates.
+ * Displays the annotation's title and optional description inside
+ * a bubble with a shadow, visually anchored to the map point.
+ * 
+ * Props:
+ * - plot: Annotation object containing coordinates, title, description, and other Annotation information
+ */
 export default function AnnotationMarker({ plot }: MapPlotProps) {
     return (
         <MarkerView coordinate={plot.coordinates}>
