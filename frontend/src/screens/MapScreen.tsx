@@ -2,7 +2,7 @@ import { Text, View, Button } from "react-native";
 import Map from "../components/map/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
-import { getMapAnnotation, getMapStyles } from "../services/GISServices";
+import { createMapAnnotation, getMapAnnotation, getMapStyles } from "../services/GISServices";
 import { Annotation, MapStyle } from "../types/GISTypes";
 import { SPACING } from "../styles/theme";
 import EditBar from "../components/map/EditBar";
@@ -32,7 +32,6 @@ export default function MapScreen() {
     function handleToggleEdit() {
         setEditMode(!editMode)
 
-        
         // Turn off edit tools
         setAnnotateMode(false)
     }
@@ -41,8 +40,19 @@ export default function MapScreen() {
         setAnnotateMode(!annotateMode)
     }
 
-    function handleSaveAnnotation() {
+    function handleSaveAnnotation(title: string, desc: string) {
+        if (!pendingCoord) return;
 
+        const newAnnot: Annotation = {
+            coordinates: pendingCoord,
+            title: title,
+            description: desc,
+        }
+
+        setMapAnnotations([...mapAnnotations, newAnnot])
+        createMapAnnotation(newAnnot)
+        setPendingCoord(null)
+        setAnnotModalVisible(false)
     }
 
     function handleCancelAnnotation() {
@@ -57,7 +67,6 @@ export default function MapScreen() {
         const [longitude, latitude] = geometry.coordinates;
         setPendingCoord([longitude, latitude])
         setAnnotModalVisible(true)
-
     }
 
     return (

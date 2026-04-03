@@ -36,3 +36,7 @@ export function getMapAnnotation(): Annotation[] {
 
     return [annotation1, annotation2]
 }
+
+export function createMapAnnotation(annotation : Annotation) {
+    console.log("New annotation: ", annotation)
+}
