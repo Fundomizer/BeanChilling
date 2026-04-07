@@ -1,5 +1,5 @@
 import { Annotation, MapStyle } from "../types/gisTypes"
-import { MAPTILER_VECTOR_MAP_KEY } from "../utils/LoadEnv"
+import { MAPTILER_VECTOR_MAP_KEY } from "../utils/loadEnv"
 
 /**
  * Returns a list of available map styles.
