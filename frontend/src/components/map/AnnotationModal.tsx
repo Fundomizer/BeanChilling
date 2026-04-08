@@ -1,11 +1,14 @@
 import { Button, Modal, StyleSheet, Text, TextInput, View } from "react-native";
 import { SPACING } from "../../styles/theme";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Annotation } from "../../types/gisTypes";
 
 type AnnotationModalProps = {
-    show: boolean,
+    visible: boolean,
     pendingCoord: [number, number] | undefined | null,
-    onSave: (title: string, desc: string) => void,
+    readOnly?: boolean,
+    annotation: Annotation | undefined,
+    onSave: (title: string, desc: string | undefined) => void,
     onCancel: () => void,
 }
 
@@ -17,18 +20,30 @@ type AnnotationModalProps = {
  * and provides input fields for title and optional description.
  * 
  * Props:
- * - show: controls visibility of the modal
+ * - visible: controls visibility of the modal
  * - pendingCoord: coordinates where the annotation will be created
  * - onSave: callback when user saves with title/description and other inputs
  * - onCancel: callback when user cancels the modal
+ * - readOnly: defines if the modal is 'read only'. Default value is false
  */
-export function AnnotationModal({ show, pendingCoord, onSave, onCancel }: AnnotationModalProps) {
+export function AnnotationModal({ visible, pendingCoord, readOnly = false, annotation, onSave, onCancel }: AnnotationModalProps) {
 
+    // TODO find a better way to track the state of these properties
+    // because for sure if we just use 'useState' there will be a lot of useState's
     const [title, setTitle] = useState<string>('')
     const [desc, setDesc] = useState<string>('')
 
+    useEffect(() => {
+        if (visible) {
+            setTitle(annotation?.title || '')
+            setDesc(annotation?.description || '')
+        } else {
+            clearInputs()
+        }
+    }, [annotation, visible])
+
     function handleSave() {
-        onSave(title, desc)
+        onSave(title!, desc)
         clearInputs()
     }
 
@@ -44,7 +59,7 @@ export function AnnotationModal({ show, pendingCoord, onSave, onCancel }: Annota
 
     return (
         <Modal
-            visible={show}
+            visible={visible}
             transparent={true}
         >
             <View style={container.centeredView}>
@@ -55,11 +70,22 @@ export function AnnotationModal({ show, pendingCoord, onSave, onCancel }: Annota
                             x: {pendingCoord[0]} {"\n"}
                             y: {pendingCoord[1]}
                         </Text>}
-                    <TextInput placeholder="Annotation name" value={title} onChangeText={setTitle}></TextInput>
-                    <TextInput placeholder="Description (optional)" value={desc} onChangeText={setDesc}></TextInput>
+                    <TextInput // TODO add a way to make this a required field so that it won't be empty
+                        placeholder="Annotation name"
+                        value={title}
+                        onChangeText={setTitle}
+                        readOnly={readOnly}
+                    ></TextInput>
+                    <TextInput
+                        placeholder="Description (optional)"
+                        value={desc}
+                        onChangeText={setDesc}
+                        readOnly={readOnly}
+                    ></TextInput>
                     <View style={container.buttonContainer}>
-                        <Button title="Save" onPress={handleSave}></Button>
-                        <Button title="Cancel" onPress={handelCancel}></Button>
+                        {/* TODO make it so that the buttons will be invisible if its read only, and have a different button if its readonly*/}
+                        <Button title="Save" onPress={handleSave} disabled={readOnly}></Button>
+                        <Button title={readOnly ? "Exit" : "Cancel"} onPress={handelCancel}></Button>
                     </View>
                 </View>
             </View>

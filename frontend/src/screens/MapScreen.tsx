@@ -23,6 +23,8 @@ export default function MapScreen() {
     const [annotateMode, setAnnotateMode] = useState<boolean>(false)
     const [mapAnnotations, setMapAnnotations] = useState<Annotation[]>(fetchMapAnnotations())
     const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
+    const [annotModalDetails, setAnnotModalDetails] = useState<Annotation | undefined>(undefined);
+    const [annotModalReadOnly, setAnnotModalReadOnly] = useState<boolean>(false)
     const [selectedCoords, setSelectedCoords] = useState<[number, number] | undefined | null>()
 
     /**
@@ -58,7 +60,7 @@ export default function MapScreen() {
      * Saves a new annotation with title and description.
      * Adds it to local state and persists via GIS service.
      */
-    function onSaveAnnot(title: string, desc: string) {
+    function onSaveAnnot(title: string, desc: string | undefined) {
         if (!selectedCoords) return;
 
         const newAnnot: Annotation = {
@@ -78,6 +80,7 @@ export default function MapScreen() {
      */
     function onCancelAnnot() {
         setAnnotModalVisible(false)
+        setAnnotModalReadOnly(false)
     }
 
     /**
@@ -94,12 +97,21 @@ export default function MapScreen() {
         setAnnotModalVisible(true)
     }
 
+    function onAnnotClick(annot: Annotation) {
+        console.log("Received Annotation object: ", annot);
+
+        setAnnotModalDetails(annot)
+        setAnnotModalReadOnly(true)
+        setAnnotModalVisible(true)
+    }
+
     return (
         <View style={container.parentView}>
             <Map
                 mapStyle={mapStyle!}
                 annotations={mapAnnotations}
-                onPress={onMapClick}
+                onMapPress={onMapClick}
+                onAnnotPress={onAnnotClick}
             >
             </Map>
 
@@ -111,10 +123,12 @@ export default function MapScreen() {
 
             {/* */}
             <AnnotationModal
-                show={annotModalVisible}
+                visible={annotModalVisible}
                 pendingCoord={selectedCoords}
                 onSave={onSaveAnnot}
                 onCancel={onCancelAnnot}
+                annotation={annotModalDetails}
+                readOnly={annotModalReadOnly}
             ></AnnotationModal>
 
             {/* Edit bar */}

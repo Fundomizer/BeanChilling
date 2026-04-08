@@ -1,10 +1,11 @@
 import { MarkerView } from "@maplibre/maplibre-react-native"
-import { Image, View, Text, StyleSheet } from "react-native"
+import { Image, View, Text, StyleSheet, Pressable } from "react-native"
 import { TYPOGRAPHY } from "../../styles/theme"
 import { Annotation } from "../../types/gisTypes"
 
-type MapPlotProps = {
-    plot: Annotation
+type MapAnnotProps = {
+    annot: Annotation
+    onPress: (annot: Annotation) => void;
 }
 
 /**
@@ -15,17 +16,29 @@ type MapPlotProps = {
  * a bubble with a shadow, visually anchored to the map point.
  * 
  * Props:
- * - plot: Annotation object containing coordinates, title, description, and other Annotation information
+ * - annot: Annotation object containing coordinates, title, description, and other Annotation information
  */
-export default function AnnotationMarker({ plot }: MapPlotProps) {
+export default function AnnotationMarker({ annot, onPress }: MapAnnotProps) {
+
+    function handleOnPress() {
+        console.log(`Annotation: ${annot.title} has been pressed`);
+        console.log("Current annotation object: ", annot);
+        onPress(annot)
+    }
+
     return (
-        <MarkerView coordinate={plot.coordinates}>
-            <View style={styles.markerContainer}>
+        <MarkerView
+            coordinate={annot.coordinates}
+        >
+            <Pressable
+                style={styles.markerContainer}
+                onPress={handleOnPress}
+            >
                 <View style={styles.bubble}>
-                    <Text style={styles.title}>{plot.title}</Text>
-                    {plot.description?.trim() && <Text style={styles.description}>{plot.description}</Text>}
+                    <Text style={styles.title}>{annot.title}</Text>
+                    {annot.description?.trim() && <Text style={styles.description}>{annot.description}</Text>}
                 </View>
-            </View>
+            </Pressable>
         </MarkerView>
     )
 }
