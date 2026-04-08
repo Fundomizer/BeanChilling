@@ -34,12 +34,12 @@ export function fetchMapAnnotations(): Annotation[] {
     // TODO this should call the API endpoint of the Flask server
     const annotation1: Annotation = {
         coordinates: [120.599, 16.402],
-        title: "Sample annotation 1"
+        title: "Coffee farm"
     }
 
     const annotation2: Annotation = {
-        coordinates: [120.700, 16.402],
-        title: "Sample annotation 2"
+        coordinates: [120.60096991856136, 16.399443335821246],
+        title: "Another farm"
     }
 
     return [annotation1, annotation2]

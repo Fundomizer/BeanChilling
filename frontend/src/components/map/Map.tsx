@@ -26,9 +26,14 @@ type MapComponentProps = {
  */
 export default function Map({ mapStyle, annotations, onMapPress, onAnnotPress }: MapComponentProps) {
 
+    // TODO Clean upt he coordinates here later on
+    // Variables and values here are currently magic numbers (no semantics)
     let xCoord = 120.599;
     let yCoord = 16.402;
-    let zoomLvl = 17
+    let minZoomLvl = 16
+    let maxZoomLevel = 24
+    let neBound = [120.59693696215652, 16.405750579469807]
+    let swBound = [120.60391647696633, 16.398108748899062]
     const crrntMapStyle = mapStyle;
 
     return (
@@ -43,8 +48,14 @@ export default function Map({ mapStyle, annotations, onMapPress, onAnnotPress }:
             attributionEnabled={false}
         >
             <Camera
-                centerCoordinate={[xCoord, yCoord]}
-                zoomLevel={zoomLvl}
+                // centerCoordinate={[xCoord, yCoord]}
+                zoomLevel={minZoomLvl}
+                minZoomLevel={minZoomLvl}
+                maxZoomLevel={maxZoomLevel}
+                maxBounds={{
+                    ne: neBound,
+                    sw: swBound,
+                }}
             ></Camera>
 
             {annotations && annotations.map((annot, index) => {
