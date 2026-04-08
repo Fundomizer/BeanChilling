@@ -38,6 +38,7 @@ export default function AnnotationMarker({ annot, onPress }: MapAnnotProps) {
                     <Text style={styles.title}>{annot.title}</Text>
                     {annot.description?.trim() && <Text style={styles.description}>{annot.description}</Text>}
                 </View>
+                <View style={styles.pointer}></View>
             </Pressable>
         </MarkerView>
     )
@@ -74,6 +75,7 @@ const styles = StyleSheet.create({
         borderLeftColor: "transparent",
         borderRightColor: "transparent",
         borderTopColor: "white",
+        marginTop: -1,
     },
     title: {
         fontSize: TYPOGRAPHY.sizes.h1,
