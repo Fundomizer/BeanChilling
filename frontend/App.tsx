@@ -1,33 +1,33 @@
 import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 import {
-    SafeAreaProvider,
-    useSafeAreaInsets,
+	SafeAreaProvider,
+	useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import BottomNavTabs from './src/navigation/BotomNavTabs';
+import BottomNavTabs from './src/navigation/BottomNavTabs';
 
 function App() {
-    const isDarkMode = useColorScheme() === 'dark';
+	const isDarkMode = useColorScheme() === 'dark';
 
-    return (
-        <SafeAreaProvider>
-            <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-            <AppContent />
-        </SafeAreaProvider>
-    );
+	return (
+		<SafeAreaProvider>
+			<StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+			<AppContent />
+		</SafeAreaProvider>
+	);
 }
 
 function AppContent() {
-    return (
-        <View style={styles.container}>
-            <BottomNavTabs></BottomNavTabs>
-        </View>
-    );
+	return (
+		<View style={styles.container}>
+			<BottomNavTabs></BottomNavTabs>
+		</View>
+	);
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
+	container: {
+		flex: 1,
+	},
 });
 
 export default App;

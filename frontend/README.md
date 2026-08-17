@@ -1,6 +1,10 @@
-# Running the application
+This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
-## Start Metro
+# Getting Started
+
+> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+
+## Step 1: Start Metro
 
 First, you will need to run **Metro**, the JavaScript build tool for React Native.
 
@@ -14,7 +18,7 @@ npm start
 yarn start
 ```
 
-## Build and run your app
+## Step 2: Build and run your app
 
 With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
 
@@ -58,18 +62,25 @@ If everything is set up correctly, you should see your new app running in the An
 
 This is one way to run your app — you can also build it directly from Android Studio or Xcode.
 
-## Running your application on an actual device
+## Step 3: Modify your app
 
-For *Android* enable developer settings in your device:
-- Go to settings -> About Phone -> Software information -> Tap `Build number` several times to enable dev mode.
-- Go back to settings -> Developer options -> Enable USB debugging
-- Then connect your phone to your PC and allow access. Confirm connection by typing `adb devices` in a CLI, make sure that the device you're seeing has "device" on its side.
+Now that you have successfully run the app, let's make changes!
 
-Afterwards, just run the application use `npm run android` make sure to run metro first with `npm start` and that **only one** android device is connected,
+Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
 
-For iOS refer to the documentation since the guy who wrote this does not own an iOS device.
+When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
 
-For more information and a detailed guide refer to the [documentation](https://reactnative.dev/docs/running-on-device)
+- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
+- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+
+## Congratulations! :tada:
+
+You've successfully run and modified your React Native App. :partying_face:
+
+### Now what?
+
+- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
+- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
 
 # Troubleshooting
 
@@ -84,3 +95,7 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+# List of NPM packages installed
+- maplibre - `npm install  @maplibre/maplibre-react-native`
+- 
