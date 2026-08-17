@@ -1,0 +1,3 @@
+Remove this file later
+This directory is for containing react pages e.g `login_page.tsx`
+React router will be used for navigating through pages
