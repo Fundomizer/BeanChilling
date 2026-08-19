@@ -1,12 +1,12 @@
 import { Text, View, Button } from "react-native";
-import Map from "../components/map/Map";
+import Map from "../../components/map/Map";
 import { StyleSheet } from "react-native";
 import { useRef, useState } from "react";
-import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../services/gis";
-import { Annotation, MapStyle } from "../types/gisTypes";
-import { SPACING } from "../styles/theme";
-import EditBar from "../components/map/EditBar";
-import { AnnotationModal } from "../components/map/AnnotationModal";
+import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
+import { Annotation, MapStyle } from "../../types/gisTypes";
+import { SPACING } from "../../styles/theme";
+import EditBar from "../../components/map/EditBar";
+import { AnnotationModal } from "../../components/map/AnnotationModal";
 
 
 /**

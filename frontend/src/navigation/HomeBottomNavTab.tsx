@@ -1,14 +1,14 @@
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NavigationContainer } from '@react-navigation/native'
-import DashboardScreen from '../screens/DashboardScreen'
-import ScanScreen from '../screens/ScanScreen'
-import SettingsScreen from '../screens/SettingsScreen'
-import MapScreen from '../screens/MapScreen'
+import DashboardScreen from '../screens/home/DashboardScreen'
+import ScanScreen from '../screens/home/ScanScreen'
+import SettingsScreen from '../screens/home/SettingsScreen'
+import MapScreen from '../screens/home/MapScreen'
 
 const Tab = createBottomTabNavigator()
 
-export default function BottomNavTabs() {
+export default function HomeBottomTabNav() {
     return (
         <NavigationContainer>
             <Tab.Navigator>
