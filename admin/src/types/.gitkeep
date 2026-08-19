@@ -1,0 +1,9 @@
+Remove this file later
+This directory is for containing TS types and interfaces e.g:
+
+```ts
+type Person {
+    name: String,
+    age: number
+}
+```
