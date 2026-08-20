@@ -1,9 +1,11 @@
 import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 import {
 	SafeAreaProvider,
-	useSafeAreaInsets,
+	SafeAreaView,
 } from 'react-native-safe-area-context';
 import BottomNavTabs from './src/navigation/HomeBottomNavTab';
+import { NavigationContainer } from '@react-navigation/native';
+import AuthStackNav from './src/navigation/AuthStackNav';
 
 function App() {
 	const isDarkMode = useColorScheme() === 'dark';
@@ -18,9 +20,11 @@ function App() {
 
 function AppContent() {
 	return (
-		<View style={styles.container}>
-			<BottomNavTabs></BottomNavTabs>
-		</View>
+		<SafeAreaView style={styles.container}>
+			<NavigationContainer>
+				<AuthStackNav></AuthStackNav>
+			</NavigationContainer>
+		</SafeAreaView>
 	);
 }
 
