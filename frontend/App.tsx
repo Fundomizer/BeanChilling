@@ -3,7 +3,7 @@ import {
 	SafeAreaProvider,
 	useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import BottomNavTabs from './src/navigation/BottomNavTabs';
+import BottomNavTabs from './src/navigation/HomeBottomNavTab';
 
 function App() {
 	const isDarkMode = useColorScheme() === 'dark';
