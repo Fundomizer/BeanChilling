@@ -2,22 +2,21 @@
 import { View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 
-const data = [
-    { label: 'Farmer', value: 'Farmer' },
-    { label: 'Roaster', value: 'Roaster' }
-]
+type RoleDropDownProps = {
+    roles: { label: string, value: string }[]
+}
 
-export default function RoleDropDown() {
+export default function RoleDropDown({ roles }: RoleDropDownProps) {
     return (
         <View>
             <Dropdown
                 // These first 4 fields are needed
                 labelField='label'
                 valueField='value'
-                data={data}
+                data={roles}
                 onChange={() => console.log('Role has been picked')}
                 placeholder='Who are you?'
-                style={{ height: 50 }}
+                style={{ height: 50 }} // TODO change this from inline style to external later on
             >
             </Dropdown>
         </View>

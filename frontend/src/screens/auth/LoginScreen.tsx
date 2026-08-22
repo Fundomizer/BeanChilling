@@ -1,21 +1,34 @@
 import { StackNavigationProp } from "@react-navigation/stack";
-import { Button, Text, TextInput, View } from "react-native";
+import { View } from "react-native";
 import { AuthStackParams } from "../../types/navigationTypes";
 import { useNavigation } from "@react-navigation/native";
+import { Checkbox, TextInput, Text, Button } from "react-native-paper";
+import { useState } from "react";
 
 type LoginNavProp = StackNavigationProp<AuthStackParams, 'Login'>;
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
+
+    const [rememberMe, setRememberMe] = useState(false)
     return (
         <View>
             <Text>Login</Text>
             <TextInput placeholder="Email"></TextInput>
             <TextInput placeholder="Password"></TextInput>
-            <Button title="Login"></Button>
-            <Text>Forgot Password?</Text>
+            <View>
+                <View>
+                    <Checkbox
+                        status={rememberMe ? 'checked' : 'unchecked'}
+                        onPress={() => { setRememberMe(!rememberMe) }}
+                    ></Checkbox>
+                    <Text>Remember me</Text>
+                </View>
+                <Text>Forgot Password?</Text>
+            </View>
+            <Button onPress={handleLoginPress}>Login</Button>
             <Text>Don't have an Account?
-                <Text 
+                <Text
                     onPress={() => handleGoToSingupPress(navigation)}
                     style={{ // TODO change this from inline style to external later on
                         textDecorationLine: 'underline'
@@ -26,7 +39,12 @@ export default function LoginScreen() {
     )
 }
 
-function handleGoToSingupPress(nav: any) {
+function handleGoToSingupPress(nav: LoginNavProp) {
     console.log("Going to sign up")
     nav.navigate("Signup")
+}
+
+function handleLoginPress() {
+    // TODO add business logic here later on
+    console.log("Logging in")
 }

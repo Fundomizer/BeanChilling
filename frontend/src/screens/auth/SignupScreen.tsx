@@ -1,14 +1,22 @@
-import { Button, Text, TextInput, View } from "react-native";
+import { View } from "react-native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { AuthStackParams } from "../../types/navigationTypes";
 import { useNavigation } from "@react-navigation/native";
 import RoleDropDown from "../../components/auth/RoleDropDown";
+import { useState } from "react";
+import { Checkbox, TextInput, Text, Button } from "react-native-paper";
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
 
 export default function SignupScreen() {
 
     const navigation = useNavigation<SignupNavProp>();
+    const [agreeTermsCons, setAgreeTermsCons] = useState(false)
+    const sampleRoles: { label: string, value: string }[] = [ // Might want to make this list controllable from the server
+        { label: 'Farmer', value: 'Farmer' },
+        { label: 'Roaster', value: 'Roaster' },
+        { label: 'Both', value: 'Both' }
+    ]
 
     return (
         <View>
@@ -16,7 +24,19 @@ export default function SignupScreen() {
             <TextInput placeholder="Email"></TextInput>
             <TextInput placeholder="Password"></TextInput>
             <TextInput placeholder="Confirm Password"></TextInput>
-            <RoleDropDown></RoleDropDown>
+
+            <View>
+                <RoleDropDown roles={sampleRoles} ></RoleDropDown>
+            </View>
+
+            <View>
+                <Checkbox
+                    status={agreeTermsCons ? 'checked' : 'unchecked'}
+                    onPress={() => { setAgreeTermsCons(!agreeTermsCons) }}
+                ></Checkbox>
+                <Text>I agree to all Terms and Policies</Text>
+            </View>
+
             <Text>Already have an account?
                 <Text
                     onPress={() => handleGoToLoginPress(navigation)}
@@ -25,12 +45,18 @@ export default function SignupScreen() {
                     }}
                 >Log In</Text>
             </Text>
-            <Button title="Sign up"></Button>
-        </View>
+
+            <Button onPress={handleSignup}>Sign up</Button>
+        </View >
     )
 }
 
-function handleGoToLoginPress(nav: any) {
+function handleGoToLoginPress(nav: SignupNavProp) {
     console.log("Going to login")
     nav.navigate("Login")
+}
+
+function handleSignup() {
+    // TODO add business logic here later on
+    console.log("Signup up")
 }
