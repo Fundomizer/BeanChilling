@@ -2,6 +2,7 @@ import { Button, Text, TextInput, View } from "react-native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { AuthStackParams } from "../../types/navigationTypes";
 import { useNavigation } from "@react-navigation/native";
+import RoleDropDown from "../../components/auth/RoleDropDown";
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
 
@@ -15,6 +16,7 @@ export default function SignupScreen() {
             <TextInput placeholder="Email"></TextInput>
             <TextInput placeholder="Password"></TextInput>
             <TextInput placeholder="Confirm Password"></TextInput>
+            <RoleDropDown></RoleDropDown>
             <Text>Already have an account?
                 <Text
                     onPress={() => handleGoToLoginPress(navigation)}
