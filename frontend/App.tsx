@@ -6,6 +6,7 @@ import {
 import BottomNavTabs from './src/navigation/HomeBottomNavTab';
 import { NavigationContainer } from '@react-navigation/native';
 import AuthStackNav from './src/navigation/AuthStackNav';
+import RootNav from './src/navigation/RootNav';
 
 function App() {
 	const isDarkMode = useColorScheme() === 'dark';
@@ -22,7 +23,7 @@ function AppContent() {
 	return (
 		<SafeAreaView style={styles.container}>
 			<NavigationContainer>
-				<AuthStackNav></AuthStackNav>
+				<RootNav></RootNav>
 			</NavigationContainer>
 		</SafeAreaView>
 	);

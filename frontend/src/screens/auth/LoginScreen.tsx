@@ -26,7 +26,7 @@ export default function LoginScreen() {
                 </View>
                 <Text>Forgot Password?</Text>
             </View>
-            <Button onPress={handleLoginPress}>Login</Button>
+            <Button onPress={() => { handleLoginPress(navigation) }}>Login</Button>
             <Text>Don't have an Account?
                 <Text
                     onPress={() => handleGoToSingupPress(navigation)}
@@ -44,7 +44,8 @@ function handleGoToSingupPress(nav: LoginNavProp) {
     nav.navigate("Signup")
 }
 
-function handleLoginPress() {
+function handleLoginPress(nav: LoginNavProp) {
     // TODO add business logic here later on
     console.log("Logging in")
+    nav.navigate('Home')
 }

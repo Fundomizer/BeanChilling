@@ -10,7 +10,7 @@ export default function AuthStackNav() {
     return (
         <Stack.Navigator 
         screenOptions={{
-            header: () => null
+            header: () => null // Removes the header
         }}>
             <Stack.Screen name="AuthLanding" component={AuthLandingScreen}></Stack.Screen>
             <Stack.Screen name="Login" component={LoginScreen}></Stack.Screen>

@@ -1,5 +1,6 @@
 export type AuthStackParams = {
     AuthLanding: undefined,
     Login: undefined,
-    Signup: undefined
+    Signup: undefined,
+    Home: undefined
 }
