@@ -70,7 +70,7 @@ export default function SignupScreen() {
                 <Button
                     style={signupscrnStyle.signupBut}
                     labelStyle={signupscrnStyle.signupButLbl}
-                    onPress={() => { handleSignup(navigation) }}>Sign up</Button>
+                    onPress={() => { handleSignup(navigation) }}> Sign up</Button>
             </ImageBackground>
         </View >
     )

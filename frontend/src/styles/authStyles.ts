@@ -120,3 +120,48 @@ export const signupscrnStyle = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.normal,
     },
 })
+
+export const loginscrnStyle = StyleSheet.create({
+    mainView: {
+        flex: 1,
+    },
+    background: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 10,
+    },
+    header: {
+        fontSize: TYPOGRAPHY.sizes.h1,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.accentColor,
+    },
+    formView: {
+        gap: SPACING.container.elementSpacing,
+        maxWidth: '80%',
+        minWidth: '75%',
+        width: '80%',
+        alignItems: 'center',
+    },
+    loginBut: {
+        outlineColor: COLORS.accentColor,
+        backgroundColor: COLORS.accentColor,
+        outlineWidth: 3,
+        width: 300,
+        borderRadius: COMPONENT_STYLES.buttonBorderRadius,
+    },
+    loginLbl: {
+        color: 'white',
+        fontSize: TYPOGRAPHY.sizes.normal,
+    },
+    nonFormText: {
+        fontSize: TYPOGRAPHY.sizes.normal,
+    },
+    loginText: {
+        textDecorationLine: 'underline',
+        fontWeight: TYPOGRAPHY.weights.bold,
+    },
+    s: {
+        display: 'flex'
+    }
+})
