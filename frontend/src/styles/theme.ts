@@ -1,7 +1,8 @@
 export const COLORS = {
     // TODO add color scheme here
     accentColor: '#553737',
-    mainTextColor: '#49291C'
+    mainTextColor: '#49291C',
+    textInputBorderColor: '#C5C1C1',
 } as const
 
 export const TYPOGRAPHY = {
@@ -38,5 +39,12 @@ export const SPACING = {
 
 export const COMPONENT_STYLES = {
     buttonBorderRadius: 5,
-    
+    textInputBorderRadius: 15,
+
+    textInputStyle: {
+
+    },
+    checkBoxStyle: {
+
+    },
 } as const

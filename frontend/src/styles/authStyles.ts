@@ -32,7 +32,7 @@ export const landingscrnStyles = StyleSheet.create({
         backgroundColor: COLORS.accentColor,
         outlineWidth: 3,
         width: 300,
-        borderRadius: COMPONENT_STYLES.buttonRadius,
+        borderRadius: COMPONENT_STYLES.buttonBorderRadius,
     },
     loginButLbl: {
         color: 'white',
@@ -42,7 +42,7 @@ export const landingscrnStyles = StyleSheet.create({
         outlineColor: COLORS.accentColor,
         outlineWidth: 3,
         width: 300,
-        borderRadius: COMPONENT_STYLES.buttonRadius,
+        borderRadius: COMPONENT_STYLES.buttonBorderRadius,
     },
     signupButLbl: {
         color: COLORS.accentColor,
@@ -63,5 +63,60 @@ export const landingscrnStyles = StyleSheet.create({
     },
     mainView: {
         flex: 1,
+    },
+})
+
+export const signupscrnStyle = StyleSheet.create({
+    background: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 10,
+    },
+    mainView: {
+        flex: 1,
+    },
+    header: {
+        fontSize: TYPOGRAPHY.sizes.h1,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.accentColor,
+    },
+    formView: {
+        gap: SPACING.container.elementSpacing,
+        maxWidth: '80%',
+        minWidth: '75%',
+        width: '80%',
+        alignItems: 'center',
+    },
+    roleDropDownStyle: {
+        minWidth: '100%',
+        minHeight: 50,
+        backgroundColor: 'white',
+        textAlignVertical: 'center',
+        alignContent: 'center',
+        justifyContent: 'center',
+        borderColor: COLORS.textInputBorderColor,
+        borderWidth: 1,
+        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
+        borderTopLeftRadius: COMPONENT_STYLES.textInputBorderRadius,
+        borderTopRightRadius: COMPONENT_STYLES.textInputBorderRadius,
+    },
+    nonFormText: {
+        fontSize: TYPOGRAPHY.sizes.normal,
+    },
+    loginText: {
+        textDecorationLine: 'underline',
+        fontWeight: TYPOGRAPHY.weights.bold,
+    },
+    signupBut: {
+        outlineColor: COLORS.accentColor,
+        backgroundColor: COLORS.accentColor,
+        outlineWidth: 3,
+        width: 300,
+        borderRadius: COMPONENT_STYLES.buttonBorderRadius,
+    },
+    signupButLbl: {
+        color: 'white',
+        fontSize: TYPOGRAPHY.sizes.normal,
     },
 })

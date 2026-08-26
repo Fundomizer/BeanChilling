@@ -12,9 +12,9 @@ export default function AuthStackNav() {
         screenOptions={{
             header: () => null // Removes the header
         }}>
+            <Stack.Screen name="Signup" component={SignupScreen}></Stack.Screen>
             <Stack.Screen name="AuthLanding" component={AuthLandingScreen}></Stack.Screen>
             <Stack.Screen name="Login" component={LoginScreen}></Stack.Screen>
-            <Stack.Screen name="Signup" component={SignupScreen}></Stack.Screen>
         </Stack.Navigator>
     )
 }
