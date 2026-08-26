@@ -1,7 +1,7 @@
 import { StyleSheet, TextStyle } from "react-native";
 import { COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from "./theme";
 
-export const landingpgStyles = StyleSheet.create({
+export const landingscrnStyles = StyleSheet.create({
     msgWrapper: {
         minWidth: '70%',
         maxWidth: '95%',

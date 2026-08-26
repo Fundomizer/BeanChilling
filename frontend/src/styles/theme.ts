@@ -37,5 +37,6 @@ export const SPACING = {
 } as const
 
 export const COMPONENT_STYLES = {
-    buttonRadius: 5,
+    buttonBorderRadius: 5,
+    
 } as const
