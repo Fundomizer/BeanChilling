@@ -1,4 +1,4 @@
-import { StyleSheet, TextStyle } from "react-native";
+import { Dimensions, StyleSheet, TextStyle } from "react-native";
 import { COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from "./theme";
 
 export const landingscrnStyles = StyleSheet.create({
@@ -90,6 +90,8 @@ export const signupscrnStyle = StyleSheet.create({
     },
     roleDropDownStyle: {
         minWidth: '100%',
+        paddingLeft: 16,
+        paddingRight: 16,
         minHeight: 50,
         backgroundColor: 'white',
         textAlignVertical: 'center',
