@@ -4,8 +4,10 @@ import { AuthStackParams } from "../../types/navigationTypes";
 import { useNavigation } from "@react-navigation/native";
 import { Checkbox, TextInput, Text, Button } from "react-native-paper";
 import { useState } from "react";
-import AppTextInput from "../../components/forms/AppTextInput";
-import { loginscrnStyle } from "../../styles/authStyles";
+import AppTextInput from "../../components/wrappers/AppTextInput";
+import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
+import { authSharedStyles } from "../../styles/auth/authSharedStyle";
+import AppCheckbox from "../../components/wrappers/AppCheckbox";
 
 type LoginNavProp = StackNavigationProp<AuthStackParams, 'Login'>;
 
@@ -15,44 +17,47 @@ export default function LoginScreen() {
     const [rememberMe, setRememberMe] = useState(false)
     return (
         <View
-            style={loginscrnStyle.mainView}
+            style={authSharedStyles.rootView}
         >
             <ImageBackground
                 source={require('../../assets/authAssets/Authbg.png')}
-                style={loginscrnStyle.background}
+                style={authSharedStyles.background}
             >
-                <View style={loginscrnStyle.formView}>
-                    <Text style={loginscrnStyle.header}
-                    >Login</Text>
-                    <AppTextInput placeholder="Email"></AppTextInput>
-                    <AppTextInput placeholder="Password"></AppTextInput>
-                </View>
-                <View
-                    style={loginscrnStyle.s}
-                >
-                    <View>
-                        <Checkbox.Item
-                            status={rememberMe ? 'checked' : 'unchecked'}
-                            onPress={() => { setRememberMe(!rememberMe) }}
-                            label="Remember me"
-                            position="leading"
-                        ></Checkbox.Item>
+                <View style={authSharedStyles.mainView}>
+                    <View style={authSharedStyles.formView}>
+                        <Text style={loginscrnStyle.header}
+                        >Login</Text>
+                        <AppTextInput placeholder="Email"></AppTextInput>
+                        <AppTextInput placeholder="Password" isSensitive={true}></AppTextInput>
+                        <View
+                            style={loginscrnStyle.formsFooter}
+                        >
+                            <View>
+                                <AppCheckbox
+                                    status={rememberMe ? 'checked' : 'unchecked'}
+                                    onPress={() => { setRememberMe(!rememberMe) }}
+                                    label="Remember me"
+                                    position="leading"
+                                ></AppCheckbox>
+                            </View>
+                            <Text>Forgot Password?</Text>
+                        </View>
                     </View>
-                    <Text>Forgot Password? <Text>Click here</Text></Text>
-                </View>
-                <Button
-                    onPress={() => { handleLoginPress(navigation) }}
-                    style={loginscrnStyle.loginBut}
-                    labelStyle={loginscrnStyle.loginLbl}
-                >Login</Button>
-                <Text
-                    style={loginscrnStyle.nonFormText}
-                >Don't have an Account?
+
+                    <Button
+                        onPress={() => { handleLoginPress(navigation) }}
+                        style={loginscrnStyle.loginButton}
+                        labelStyle={loginscrnStyle.loginButtonLabel}
+                    >Login</Button>
                     <Text
-                        onPress={() => handleGoToSingupPress(navigation)}
-                        style={loginscrnStyle.loginText}
-                    > Sign up</Text>
-                </Text>
+                        style={[authSharedStyles.nonFormText, authSharedStyles.footer]}
+                    >Don't have an Account?
+                        <Text
+                            onPress={() => handleGoToSingupPress(navigation)}
+                            style={authSharedStyles.goToOtherText}
+                        > Sign up</Text>
+                    </Text>
+                </View>
             </ImageBackground>
         </View>
     )

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, ImageSourcePropType } from 'react-native';
 import { TextInput, TextInputProps } from 'react-native-paper';
-import { AppTextInputStyle } from '../../styles/formStyles/AppTextInputStyle';
+import { AppTextInputStyle } from '../../styles/wrappers/appTextInputStyle';
 
 interface AppTextInputProps extends Omit<TextInputProps, 'left' | 'right' | 'secureTextEntry'> {
     leftIcon?: ImageSourcePropType;

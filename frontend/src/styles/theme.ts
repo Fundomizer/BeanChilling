@@ -1,12 +1,13 @@
 export const COLORS = {
     // TODO add color scheme here
     accentColor: '#553737',
-    mainTextColor: '#49291C',
+    headerTextColor: '#49291C',
     textInputBorderColor: '#C5C1C1',
+    placeholderText: '',
 } as const
 
 export const TYPOGRAPHY = {
-    fontStyle: 'Outfit',
+    fontFamily: 'Outfit',
     sizes: {
         xLarge: 32,
         large: 26,
@@ -40,11 +41,29 @@ export const SPACING = {
 export const COMPONENT_STYLES = {
     buttonBorderRadius: 5,
     textInputBorderRadius: 15,
-
-    textInputStyle: {
-
-    },
-    checkBoxStyle: {
-
-    },
 } as const
+
+export const BUTTON_STYLES = {
+    base: {
+        button: {
+            outlineColor: COLORS.accentColor,
+            backgroundColor: COLORS.accentColor,
+            borderRadius: COMPONENT_STYLES.buttonBorderRadius,
+        },
+        label: {
+            color: 'white',
+            fontSize: TYPOGRAPHY.sizes.normal,
+        }
+    },
+    outlinedOnly: {
+        button: {
+            outlineColor: COLORS.accentColor,
+            outlineWidth: 3,
+            borderRadius: COMPONENT_STYLES.buttonBorderRadius,
+        },
+        label: {
+            color: COLORS.accentColor,
+            fontSize: TYPOGRAPHY.sizes.normal,
+        }
+    }
+} as const 

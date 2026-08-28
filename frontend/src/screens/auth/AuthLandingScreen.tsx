@@ -3,37 +3,38 @@ import { Image, ImageBackground, View } from "react-native";
 import { AuthStackParams } from "../../types/navigationTypes";
 import { useNavigation } from "@react-navigation/native";
 import { Button, Text } from "react-native-paper";
-import { landingscrnStyles } from "../../styles/authStyles";
+import { landingscrnStyles } from "../../styles/auth/authLandingScreenStyle";
+import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 
 type AuthLandingNavProp = StackNavigationProp<AuthStackParams, 'AuthLanding'>;
 
 export default function AuthLandingScreen() {
     const navigation = useNavigation<AuthLandingNavProp>();
     return (
-        <View style={landingscrnStyles.mainView}>
+        <View style={authSharedStyles.rootView}>
             <ImageBackground
                 source={require('../../assets/authAssets/Landingbg.jpg')}
-                style={landingscrnStyles.background}
+                style={authSharedStyles.background}
             >
                 <Image
-                    style={landingscrnStyles.cffStyle}
+                    style={landingscrnStyles.coffeeWrapper}
                     source={require('../../assets/authAssets/Coffee Beans.png')}>
                 </Image>
-                <View style={landingscrnStyles.msgWrapper}>
-                    <Text style={landingscrnStyles.wlcmMsg}>Welcome to <Text style={landingscrnStyles.beanchilling}>BeanChilling</Text></Text>
+                <View style={landingscrnStyles.messageWrapper}>
+                    <Text style={landingscrnStyles.welcomeMsg}>Welcome to <Text style={landingscrnStyles.beanchilling}>BeanChilling</Text></Text>
                     <Text style={landingscrnStyles.description}>Manage and monitor your coffee farms with ease.</Text>
                 </View>
                 <View style={landingscrnStyles.butWrapper}>
                     <Button
-                        style={landingscrnStyles.loginBut}
-                        labelStyle={landingscrnStyles.loginButLbl}
+                        style={landingscrnStyles.loginButton}
+                        labelStyle={landingscrnStyles.loginButtonLabel}
                         onPress={() => {
                             handleGotoLoginPress(navigation)
                         }}
                     >Login</Button>
                     <Button
-                        style={landingscrnStyles.signupBut}
-                        labelStyle={landingscrnStyles.signupButLbl}
+                        style={landingscrnStyles.signupButton}
+                        labelStyle={landingscrnStyles.signupButtonLabel}
                         onPress={() => {
                             handleGotoSignupPress(navigation)
                         }}>Signup</Button>
