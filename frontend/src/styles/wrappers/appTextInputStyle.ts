@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 import { COLORS, COMPONENT_STYLES } from "../theme";
 
-export const AppTextInputStyle = StyleSheet.create({ // TODO put this into an external style sheet
+export const AppTextInputStyle = StyleSheet.create({
     leftIcon: {
         width: 20,
         height: 20,
@@ -9,7 +9,8 @@ export const AppTextInputStyle = StyleSheet.create({ // TODO put this into an ex
     input: {
         flex: 1,
         minWidth: '100%',
-        minHeight: 50,
+        height: 50,
+        minHeight: 40,
         backgroundColor: 'white',
         textAlignVertical: 'center',
         alignContent: 'center',
@@ -20,5 +21,13 @@ export const AppTextInputStyle = StyleSheet.create({ // TODO put this into an ex
         borderTopLeftRadius: COMPONENT_STYLES.textInputBorderRadius,
         borderTopRightRadius: COMPONENT_STYLES.textInputBorderRadius,
     },
-    
+    leftIconWrapper: {
+        width: 24,
+        height: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+        // Adjust these if icon is not aligned
+        marginTop: 0,
+        marginBottom: 12,
+    },
 });

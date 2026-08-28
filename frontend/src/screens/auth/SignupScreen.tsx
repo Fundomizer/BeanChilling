@@ -56,16 +56,19 @@ export default function SignupScreen() {
                         <AppTextInput
                             placeholder="Email"
                             onChangeText={setEmail}
+                            leftIcon={require('../../assets/icons/mailIcon.png')}
                         ></AppTextInput>
                         <AppTextInput
                             placeholder="Password"
                             isSensitive={true}
                             onChangeText={setPassword}
+                            leftIcon={require('../../assets/icons/lockIcon.png')}
                         ></AppTextInput>
                         <AppTextInput
                             placeholder="Confirm Password"
                             isSensitive={true}
                             onChangeText={setConfirmPassword}
+                            leftIcon={require('../../assets/icons/lockIcon.png')}
                         ></AppTextInput>
                         <AppDropdown
                             // These first 4 fields are needed
@@ -74,6 +77,7 @@ export default function SignupScreen() {
                             data={sampleRoles}
                             onChange={() => console.log('Role has been picked')}
                             placeholder='Choose Role'
+                            leftIcon={require('../../assets/icons/personCheckIcon.png')}
                         />
 
                         <View>
@@ -100,10 +104,10 @@ export default function SignupScreen() {
                         <Text
                             onPress={() => handleGoToLoginPress()}
                             style={authSharedStyles.goToOtherText}
-                        >Log In</Text>
+                        > Log In</Text>
                     </Text>
                 </View>
-            </ImageBackground>
+            </ImageBackground >
         </View >
     )
 }

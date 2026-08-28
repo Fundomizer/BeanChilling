@@ -1,6 +1,12 @@
 import { COLORS, COMPONENT_STYLES } from "../theme";
 
 export const DROPDOWN_STYLES = {
+    leftIcon: {
+        width: 16,
+        height: 16,
+        marginRight: 20,
+        marginLeft: 5,
+    },
     base: {
         minWidth: '100%',
         paddingLeft: 16,

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, ImageSourcePropType } from 'react-native';
+import { Image, ImageSourcePropType, View } from 'react-native';
 import { TextInput, TextInputProps } from 'react-native-paper';
 import { AppTextInputStyle } from '../../styles/wrappers/appTextInputStyle';
 
@@ -20,12 +20,16 @@ export default function AppTextInput({
             style={AppTextInputStyle.input}
             {...textInputProps}
             secureTextEntry={isSensitive && isHidden}
+            cursorColor='black'
             underlineColor='transparent'
+            activeUnderlineColor='transparent'
             left={
                 leftIcon ? (
                     <TextInput.Icon
                         icon={() => (
-                            <Image source={leftIcon} style={AppTextInputStyle.leftIcon} resizeMode="contain" />
+                            <View style={AppTextInputStyle.leftIconWrapper}>
+                                <Image source={leftIcon} style={AppTextInputStyle.leftIcon} resizeMode="contain" />
+                            </View>
                         )}
                     />
                 ) : undefined

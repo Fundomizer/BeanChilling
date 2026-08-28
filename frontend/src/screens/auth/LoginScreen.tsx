@@ -48,11 +48,13 @@ export default function LoginScreen() {
                             placeholder="Email"
                             onChangeText={setEmail}
                             keyboardType="email-address"
+                            leftIcon={require('../../assets/icons/mailIcon.png')}
                         ></AppTextInput>
                         <AppTextInput
                             placeholder="Password"
                             isSensitive={true}
                             onChangeText={setPassword}
+                            leftIcon={require('../../assets/icons/lockIcon.png')}
                         ></AppTextInput>
 
                         <View
