@@ -12,6 +12,7 @@ export const authSharedStyles = StyleSheet.create({
     },
     mainView: {
         justifyContent: 'center',
+        alignItems: 'center',
         gap: 20,
         marginBottom: '40%', // Push the form up a bit
     },
