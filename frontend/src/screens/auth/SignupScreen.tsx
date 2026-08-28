@@ -10,6 +10,7 @@ import AppDropdown from "../../components/wrappers/AppDropdown";
 import AppTextInput from "../../components/wrappers/AppTextInput";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
+import { signup } from "../../services/auth/signup";
 
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
@@ -17,6 +18,9 @@ type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
 export default function SignupScreen() {
 
     const navigation = useNavigation<SignupNavProp>();
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
     const [agreeTermsCons, setAgreeTermsCons] = useState(false)
     const sampleRoles: { label: string, value: string }[] = [
         // TODO Might want to make this list controllable from the server
@@ -24,6 +28,20 @@ export default function SignupScreen() {
         { label: 'Roaster', value: 'Roaster' },
         { label: 'Both', value: 'Both' }
     ]
+
+    function handleGoToLoginPress() {
+        console.log("Going to login")
+        navigation.navigate("Login")
+    }
+
+    function handleSignup() {
+        // TODO add business logic here later on
+        console.log("Signing up")
+
+        signup(email, password, confirmPassword)
+
+        navigation.navigate('Home')
+    }
 
     return (
         <View style={authSharedStyles.rootView}
@@ -37,14 +55,17 @@ export default function SignupScreen() {
                         <Text style={signupscrnStyle.header}>Create an Account</Text>
                         <AppTextInput
                             placeholder="Email"
+                            onChangeText={setEmail}
                         ></AppTextInput>
                         <AppTextInput
                             placeholder="Password"
                             isSensitive={true}
+                            onChangeText={setPassword}
                         ></AppTextInput>
                         <AppTextInput
                             placeholder="Confirm Password"
                             isSensitive={true}
+                            onChangeText={setConfirmPassword}
                         ></AppTextInput>
                         <AppDropdown
                             // These first 4 fields are needed
@@ -70,14 +91,14 @@ export default function SignupScreen() {
                     <Button
                         style={signupscrnStyle.signupButton}
                         labelStyle={signupscrnStyle.signupButtonLabel}
-                        onPress={() => { handleSignup(navigation) }}> Sign up
+                        onPress={() => { handleSignup() }}> Sign up
                     </Button>
 
                     <Text
                         style={[authSharedStyles.nonFormText, authSharedStyles.footer]}
                     >Already have an account?
                         <Text
-                            onPress={() => handleGoToLoginPress(navigation)}
+                            onPress={() => handleGoToLoginPress()}
                             style={authSharedStyles.goToOtherText}
                         >Log In</Text>
                     </Text>
@@ -87,13 +108,3 @@ export default function SignupScreen() {
     )
 }
 
-function handleGoToLoginPress(nav: SignupNavProp) {
-    console.log("Going to login")
-    nav.navigate("Login")
-}
-
-function handleSignup(nav: SignupNavProp) {
-    // TODO add business logic here later on
-    console.log("Signing up")
-    nav.navigate('Home')
-}

@@ -8,13 +8,30 @@ import AppTextInput from "../../components/wrappers/AppTextInput";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
 import { AuthStackParams } from "../../types/navigationTypes";
+import { login } from "../../services/auth/login";
 
 type LoginNavProp = StackNavigationProp<AuthStackParams, 'Login'>;
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
-
     const [rememberMe, setRememberMe] = useState(false)
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+
+    function handleGoToSingupPress() {
+        console.log("Going to sign up")
+        navigation.navigate("Signup")
+    }
+
+    function handleLoginPress() {
+        // TODO add business logic here later on
+        console.log("Logging in")
+
+        login(email, password)
+
+        navigation.navigate('Home')
+    }
+
     return (
         <View
             style={authSharedStyles.rootView}
@@ -27,8 +44,17 @@ export default function LoginScreen() {
                     <View style={authSharedStyles.formView}>
                         <Text style={loginscrnStyle.header}
                         >Login</Text>
-                        <AppTextInput placeholder="Email"></AppTextInput>
-                        <AppTextInput placeholder="Password" isSensitive={true}></AppTextInput>
+                        <AppTextInput
+                            placeholder="Email"
+                            onChangeText={setEmail}
+                            keyboardType="email-address"
+                        ></AppTextInput>
+                        <AppTextInput
+                            placeholder="Password"
+                            isSensitive={true}
+                            onChangeText={setPassword}
+                        ></AppTextInput>
+
                         <View
                             style={loginscrnStyle.formsFooter}
                         >
@@ -45,7 +71,7 @@ export default function LoginScreen() {
                     </View>
 
                     <Button
-                        onPress={() => { handleLoginPress(navigation) }}
+                        onPress={() => { handleLoginPress() }}
                         style={loginscrnStyle.loginButton}
                         labelStyle={loginscrnStyle.loginButtonLabel}
                     >Login</Button>
@@ -53,7 +79,7 @@ export default function LoginScreen() {
                         style={[authSharedStyles.nonFormText, authSharedStyles.footer]}
                     >Don't have an Account?
                         <Text
-                            onPress={() => handleGoToSingupPress(navigation)}
+                            onPress={() => handleGoToSingupPress()}
                             style={authSharedStyles.goToOtherText}
                         > Sign up</Text>
                     </Text>
@@ -61,15 +87,4 @@ export default function LoginScreen() {
             </ImageBackground>
         </View>
     )
-}
-
-function handleGoToSingupPress(nav: LoginNavProp) {
-    console.log("Going to sign up")
-    nav.navigate("Signup")
-}
-
-function handleLoginPress(nav: LoginNavProp) {
-    // TODO add business logic here later on
-    console.log("Logging in")
-    nav.navigate('Home')
 }
