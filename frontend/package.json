@@ -19,6 +19,7 @@
     "@react-navigation/stack": "^7.10.22",
     "react": "19.2.3",
     "react-native": "^0.87.0",
+    "react-native-edge-to-edge": "^1.8.1",
     "react-native-element-dropdown": "^2.12.4",
     "react-native-gesture-handler": "^3.2.1",
     "react-native-paper": "^5.15.3",

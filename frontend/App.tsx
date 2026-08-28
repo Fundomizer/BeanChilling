@@ -1,11 +1,10 @@
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { SystemBars } from 'react-native-edge-to-edge';
 import {
 	SafeAreaProvider,
 	SafeAreaView,
 } from 'react-native-safe-area-context';
-import BottomNavTabs from './src/navigation/HomeBottomNavTab';
-import { NavigationContainer } from '@react-navigation/native';
-import AuthStackNav from './src/navigation/AuthStackNav';
 import RootNav from './src/navigation/RootNav';
 
 function App() {
@@ -13,7 +12,8 @@ function App() {
 
 	return (
 		<SafeAreaProvider>
-			<StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+			{/* <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} /> */}
+			<SystemBars style='auto'></SystemBars>
 			<AppContent />
 		</SafeAreaProvider>
 	);
