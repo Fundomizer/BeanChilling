@@ -20,5 +20,8 @@ export const loginscrnStyle = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
     },
+    forgotPassword: {
+        textDecorationColor: 'underline',
+    }
 
 })

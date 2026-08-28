@@ -68,7 +68,7 @@ export default function LoginScreen() {
                                     position="leading"
                                 ></AppCheckbox>
                             </View>
-                            <Text>Forgot Password?</Text>
+                            <Text style={loginscrnStyle.forgotPassword}>Forgot Password?</Text>
                         </View>
                     </View>
 
