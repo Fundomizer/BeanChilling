@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { BUTTON_STYLES, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from "../theme";
+import { BUTTON_STYLES, COLORS, TYPOGRAPHY } from "../theme";
 
 export const signupscrnStyle = StyleSheet.create({
     header: {

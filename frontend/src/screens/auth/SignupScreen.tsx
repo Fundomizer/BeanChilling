@@ -1,15 +1,15 @@
-import { ImageBackground, View } from "react-native";
-import { StackNavigationProp } from "@react-navigation/stack";
-import { AuthStackParams } from "../../types/navigationTypes";
 import { useNavigation } from "@react-navigation/native";
+import { StackNavigationProp } from "@react-navigation/stack";
+import { ImageBackground, View } from "react-native";
+import { AuthStackParams } from "../../types/navigationTypes";
 
 import { useState } from "react";
-import { Checkbox, Text, Button } from "react-native-paper";
-import AppTextInput from "../../components/wrappers/AppTextInput";
-import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
-import { authSharedStyles } from "../../styles/auth/authSharedStyle";
+import { Button, Text } from "react-native-paper";
 import AppCheckbox from "../../components/wrappers/AppCheckbox";
 import AppDropdown from "../../components/wrappers/AppDropdown";
+import AppTextInput from "../../components/wrappers/AppTextInput";
+import { authSharedStyles } from "../../styles/auth/authSharedStyle";
+import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
 
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>

@@ -1,10 +1,10 @@
+import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { Image, ImageBackground, View } from "react-native";
-import { AuthStackParams } from "../../types/navigationTypes";
-import { useNavigation } from "@react-navigation/native";
 import { Button, Text } from "react-native-paper";
 import { landingscrnStyles } from "../../styles/auth/authLandingScreenStyle";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
+import { AuthStackParams } from "../../types/navigationTypes";
 
 type AuthLandingNavProp = StackNavigationProp<AuthStackParams, 'AuthLanding'>;
 

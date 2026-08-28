@@ -1,9 +1,9 @@
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import DashboardScreen from '../screens/home/DashboardScreen'
+import MapScreen from '../screens/home/MapScreen'
 import ScanScreen from '../screens/home/ScanScreen'
 import SettingsScreen from '../screens/home/SettingsScreen'
-import MapScreen from '../screens/home/MapScreen'
 
 const Tab = createBottomTabNavigator()
 
