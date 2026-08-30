@@ -69,17 +69,18 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                         accessibilityState={isFocused ? { selected: true } : {}}
                         accessibilityLabel={options.tabBarAccessibilityLabel ?? String(label)}
                     >
+                        {/* The pill wraps icon and label together, as in the designs */}
                         <View style={[appTabBarStyles.pill, isFocused && appTabBarStyles.pillActive]}>
                             <MaterialDesignIcons
                                 name={(ROUTE_ICONS[route.name] ?? FALLBACK_ICON) as never}
-                                size={26}
+                                size={24}
                                 color={COLORS.onTabBar}
                                 style={isFocused ? undefined : appTabBarStyles.iconInactive}
                             />
+                            <Text style={[appTabBarStyles.label, !isFocused && appTabBarStyles.labelInactive]}>
+                                {String(label)}
+                            </Text>
                         </View>
-                        <Text style={[appTabBarStyles.label, !isFocused && appTabBarStyles.labelInactive]}>
-                            {String(label)}
-                        </Text>
                     </Pressable>
                 )
             })}
