@@ -1,1 +1,35 @@
-.vscode
+# Repository-wide ignores.
+# Each subproject (frontend/, admin/, backend/) keeps its own .gitignore for
+# tool-specific artefacts; this file covers what applies everywhere.
+
+# Secrets
+# Matches a file or a directory of this name at any depth, so it also covers
+# backend virtual environments created as `python -m venv .env`.
+.env
+.env.*
+!.env.example
+.venv
+venv/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editors
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
