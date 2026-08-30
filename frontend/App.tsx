@@ -20,8 +20,10 @@ function App() {
 }
 
 function AppContent() {
+	// Only the top edge is inset here: the bottom tab bar pads itself so its
+	// background runs to the bottom of the screen, as the designs show.
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
 			<NavigationContainer>
 				<RootNav></RootNav>
 			</NavigationContainer>

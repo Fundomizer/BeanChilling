@@ -1,0 +1,39 @@
+{
+  "role": "farm_owner",
+  "stats": [
+    {
+      "id": "total-yield",
+      "label": "Total Yield",
+      "icon_key": "totalYield",
+      "body": {
+        "kind": "measure",
+        "value": "1,250 kg",
+        "trend": { "value": "+12%", "direction": "up", "caption": "from last harvest" }
+      }
+    },
+    {
+      "id": "active-farms",
+      "label": "Active Farms",
+      "icon_key": "activeFarms",
+      "body": { "kind": "metric", "value": "3" }
+    },
+    {
+      "id": "days-till-harvest",
+      "label": "Days till Harvest",
+      "icon_key": "daysTillHarvest",
+      "body": { "kind": "metric", "value": "20" }
+    },
+    {
+      "id": "coffee-trees-count",
+      "label": "Coffee Trees Count",
+      "icon_key": "coffeeTrees",
+      "body": {
+        "kind": "breakdown",
+        "rows": [
+          { "label": "Arabica", "value": "250" },
+          { "label": "Robusta", "value": "80" }
+        ]
+      }
+    }
+  ]
+}

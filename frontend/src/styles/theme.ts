@@ -4,17 +4,46 @@ export const COLORS = {
     headerTextColor: '#49291C',
     textInputBorderColor: '#C5C1C1',
     placeholderText: '',
+
+    // Screen chrome
+    background: '#F3E8D5',      // App canvas
+    surface: '#F8F7F7',         // Cards and raised surfaces
+    brandText: '#5A2610',       // Titles, headings, card text
+    divider: '#DCCDB4',         // Hairline under the header
+
+    // Bottom navigation
+    tabBarBackground: '#553737',
+    tabBarActivePill: '#715555',
+    onTabBar: '#FFFFFF',
+
+    // Weather panel
+    weatherPanel: 'rgba(27, 54, 123, 0.9)',
+    onWeatherPanel: '#FFFFFF',
+    onWeatherPanelMuted: 'rgba(255, 255, 255, 0.65)',
+    weatherSeries: '#F2E4B8',   // Chart stroke and fill
+
+    // Icons drawn from the Material Design Icons font
+    icon: '#020202',           // Figma renders header icons near-black at 80%
+
+    // Semantic
+    positive: '#11C00B',
+    negative: '#C0140B',
+    neutral: '#5A2610',
 } as const
 
 export const TYPOGRAPHY = {
     fontFamily: 'Outfit',
     sizes: {
         xLarge: 32,
+        display: 28,    // Dashboard stat values
         large: 26,
+        title: 24,      // App title in the screen header
         big: 22,
         medium: 18,
         normal: 14,
+        xSmall: 12,     // Captions, breakdown rows
         small: 10,
+        xxSmall: 9,     // Bottom tab labels
         h1: 26,
         h2: 22,
         h3: 20,
@@ -35,12 +64,38 @@ export const SPACING = {
     // TODO Add spacing here
     container: {
         elementSpacing: 10
-    }
+    },
+    screen: {
+        horizontal: 20,     // Left/right gutter
+        sectionGap: 24,     // Between major sections
+    },
+    grid: {
+        gutter: 16,         // Between grid cells
+        rowGap: 20,
+    },
+    card: {
+        padding: 16,
+    },
 } as const
 
 export const COMPONENT_STYLES = {
     buttonBorderRadius: 5,
     textInputBorderRadius: 15,
+    cardBorderRadius: 20,
+    panelBorderRadius: 24,
+    pillBorderRadius: 15,
+} as const
+
+/**
+ * Drop shadow shared by every raised card. Kept here so iOS and Android stay
+ * in step: RN needs `elevation` for Android and the shadow* props for iOS.
+ */
+export const CARD_SHADOW = {
+    shadowColor: '#000000',
+    shadowOffset: { width: 1, height: 5 },
+    shadowOpacity: 0.25,
+    shadowRadius: 9,
+    elevation: 4,
 } as const
 
 export const BUTTON_STYLES = {
