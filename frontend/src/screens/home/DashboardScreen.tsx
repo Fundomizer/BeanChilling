@@ -5,11 +5,13 @@ import SectionHeading from '../../components/common/SectionHeading'
 import StatGrid from '../../components/dashboard/StatGrid'
 import WeatherCard from '../../components/dashboard/weather/WeatherCard'
 import { useDashboard } from '../../hooks/useDashboard'
+import { useDrawer } from '../../components/navigation/DrawerProvider'
 import { COLORS } from '../../styles/theme'
 import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle'
 
 export default function DashboardScreen() {
     const { dashboard, weather, reloadDashboard, reloadWeather } = useDashboard()
+    const drawer = useDrawer()
 
     function reloadAll() {
         reloadDashboard()
@@ -22,9 +24,7 @@ export default function DashboardScreen() {
             <ScreenHeader
                 title="BeanChilling"
                 left="menu"
-                onLeftPress={() => {
-                    // TODO open the navigation drawer once NavDrawer lands
-                }}
+                onLeftPress={drawer.open}
                 right={
                     <Pressable
                         hitSlop={12}

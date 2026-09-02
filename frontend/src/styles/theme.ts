@@ -25,6 +25,13 @@ export const COLORS = {
     // Icons drawn from the Material Design Icons font
     icon: '#020202',           // Figma renders header icons near-black at 80%
 
+    // Navigation drawer (Figma frame 512:179)
+    drawerBackground: '#ECD4AA',
+    drawerDivider: '#836666',
+    drawerClose: '#87492E',
+    drawerItem: '#514540',
+    drawerLogout: '#534C4E',
+
     // Semantic
     positive: '#11C00B',
     negative: '#C0140B',
