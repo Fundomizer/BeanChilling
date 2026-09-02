@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { Checkbox } from "react-native-paper";
-import { CHECKBOX_STYLES } from "../../styles/wrappers/appDropdownStyle";
+import { CHECKBOX_STYLES } from "../../styles/wrappers/appCheckboxStyle";
 
 type CheckboxItemProps = React.ComponentProps<typeof Checkbox.Item>
 interface AppCheckboxProps extends CheckboxItemProps { }

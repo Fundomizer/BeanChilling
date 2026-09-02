@@ -1,7 +1,7 @@
 import React from "react";
 import { Image, ImageSourcePropType } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
-import { DROPDOWN_STYLES } from "../../styles/wrappers/appCheckboxStyle";
+import { DROPDOWN_STYLES } from "../../styles/wrappers/appDropdownStyle";
 
 interface AppDropdownProps extends Omit<React.ComponentProps<typeof Dropdown>, 'renderLeftIcon'> {
     leftIcon?: ImageSourcePropType;
