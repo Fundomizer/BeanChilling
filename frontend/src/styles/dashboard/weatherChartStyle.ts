@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { COLORS, TYPOGRAPHY } from '../theme'
+import { StyleSheet } from 'react-native';
+import { COLORS, TYPOGRAPHY } from '../theme';
 
 export const weatherChartStyles = StyleSheet.create({
     row: {

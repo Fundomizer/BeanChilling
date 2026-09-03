@@ -1,9 +1,9 @@
-import { Pressable, Text, View } from 'react-native'
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { COLORS } from '../../styles/theme'
-import { appTabBarStyles } from '../../styles/navigation/appTabBarStyle'
+import { Pressable, Text, View } from 'react-native';
+import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { COLORS } from '../../styles/theme';
+import { appTabBarStyles } from '../../styles/navigation/appTabBarStyle';
 
 /**
  * Glyph for each route, keyed by the name given to Tab.Screen.

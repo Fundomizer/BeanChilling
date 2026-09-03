@@ -1,15 +1,15 @@
-import { Pressable, Text, View } from 'react-native'
-import { sectionHeadingStyles } from '../../styles/common/sectionHeadingStyle'
+import { Pressable, Text, View } from 'react-native';
+import { sectionHeadingStyles } from '../../styles/common/sectionHeadingStyle';
 
 type SectionHeadingAction = {
     label: string
     onPress: () => void
 }
 
-type SectionHeadingProps = {
-    title: string
+interface SectionHeadingProps {
+    title: string;
     /** Optional trailing link, e.g. "Nearby Farms >" on Farm Overview. */
-    action?: SectionHeadingAction
+    action?: SectionHeadingAction;
 }
 
 /** Section label above a block of content. */

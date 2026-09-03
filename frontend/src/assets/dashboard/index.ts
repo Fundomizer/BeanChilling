@@ -1,4 +1,4 @@
-import { ImageSourcePropType } from 'react-native'
+import { ImageSourcePropType } from 'react-native';
 
 /**
  * Illustration registry for dashboard stat tiles.

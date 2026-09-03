@@ -1,14 +1,14 @@
-import { ScrollView, Text, View } from 'react-native'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { ForecastDay } from '../../../types/WeatherTypes'
-import { resolveWeatherIcon } from '../../../assets/weatherIcons'
-import { COLORS } from '../../../styles/theme'
-import { weatherForecastStyles } from '../../../styles/dashboard/weatherForecastStyle'
+import { ScrollView, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { ForecastDay } from '../../../types/WeatherTypes';
+import { resolveWeatherIcon } from '../../../assets/weatherIcons';
+import { COLORS } from '../../../styles/theme';
+import { weatherForecastStyles } from '../../../styles/dashboard/weatherForecastStyle';
 
-type WeatherForecastProps = {
-    days: ForecastDay[]
+interface WeatherForecastProps {
+    days: ForecastDay[];
     /** Index of the highlighted day. Defaults to the first entry. */
-    activeIndex?: number
+    activeIndex?: number;
 }
 
 /** Horizontal strip of upcoming days. Scrolls when more days than fit arrive. */

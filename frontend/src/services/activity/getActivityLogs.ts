@@ -1,7 +1,7 @@
-import { getJson } from '../apiClient'
-import { USE_MOCK_DATA } from '../../utils/loadEnv'
-import { ActivityLog, ActivityLogDto } from '../../types/ActivityLogTypes'
-import activityFixture from './__fixtures__/activityLogs.json'
+import { getJson } from '../apiClient';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
+import { ActivityLog, ActivityLogDto } from '../../types/ActivityLogTypes';
+import activityFixture from './__fixtures__/activityLogs.json';
 
 /**
  * Fetches the signed-in user's activity log, newest first.

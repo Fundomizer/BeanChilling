@@ -1,7 +1,7 @@
-import { getJson } from '../apiClient'
-import { USE_MOCK_DATA } from '../../utils/loadEnv'
-import { AppNotification, AppNotificationDto } from '../../types/NotificationTypes'
-import notificationsFixture from './__fixtures__/notifications.json'
+import { getJson } from '../apiClient';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
+import { AppNotification, AppNotificationDto } from '../../types/NotificationTypes';
+import notificationsFixture from './__fixtures__/notifications.json';
 
 /**
  * Fetches the signed-in user's notifications, newest first.

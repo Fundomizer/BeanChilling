@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import { AppNotification } from '../types/NotificationTypes'
-import { getNotifications } from '../services/notifications/getNotifications'
+import { useCallback, useEffect, useState } from 'react';
+import { AppNotification } from '../types/NotificationTypes';
+import { getNotifications } from '../services/notifications/getNotifications';
 
 export function useNotifications() {
     const [data, setData] = useState<AppNotification[] | null>(null)

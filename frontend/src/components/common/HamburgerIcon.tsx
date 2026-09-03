@@ -1,9 +1,9 @@
-import { View } from 'react-native'
-import { hamburgerIconStyles } from '../../styles/common/hamburgerIconStyle'
+import { View } from 'react-native';
+import { hamburgerIconStyles } from '../../styles/common/hamburgerIconStyle';
 
-type HamburgerIconProps = {
+interface HamburgerIconProps {
     /** Bar colour. Defaults to the theme's tab bar brown. */
-    color?: string
+    color?: string;
 }
 
 /**

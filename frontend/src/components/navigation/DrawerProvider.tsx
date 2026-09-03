@@ -1,11 +1,11 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { useNavigation } from '@react-navigation/native'
-import { StackNavigationProp } from '@react-navigation/stack'
-import { RootStackParams } from '../../types/navigationTypes'
-import { UserType } from '../../types/DashboardTypes'
-import { DrawerItem, DrawerUser } from '../../types/DrawerTypes'
-import { getCurrentUser } from '../../services/user/getCurrentUser'
-import AppDrawer from './AppDrawer'
+import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParams } from '../../types/navigationTypes';
+import { UserType } from '../../types/DashboardTypes';
+import { DrawerItem } from '../../types/DrawerTypes';
+import { useCurrentUser } from '../../hooks/useCurrentUser';
+import AppDrawer from './AppDrawer';
 
 /**
  * Menu items per role.
@@ -65,15 +65,7 @@ const ROUTE_BY_ITEM: Partial<Record<string, keyof RootStackParams>> = {
 export default function DrawerProvider({ children }: { children: ReactNode }) {
     const navigation = useNavigation<StackNavigationProp<RootStackParams>>()
     const [isOpen, setIsOpen] = useState(false)
-    const [user, setUser] = useState<DrawerUser | null>(null)
-
-    useEffect(() => {
-        const controller = new AbortController()
-        getCurrentUser(controller.signal)
-            .then(setUser)
-            .catch(() => setUser(null))
-        return () => controller.abort()
-    }, [])
+    const { data: user } = useCurrentUser()
 
     const open = useCallback(() => setIsOpen(true), [])
     const close = useCallback(() => setIsOpen(false), [])

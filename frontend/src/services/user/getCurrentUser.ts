@@ -1,8 +1,8 @@
-import { getJson } from '../apiClient'
-import { UserType } from '../../types/DashboardTypes'
-import { CurrentUserDto, DrawerUser } from '../../types/DrawerTypes'
-import { USE_MOCK_DATA } from '../../utils/loadEnv'
-import currentUserFixture from './__fixtures__/currentUser.json'
+import { getJson } from '../apiClient';
+import { UserType } from '../../types/DashboardTypes';
+import { CurrentUserDto, DrawerUser } from '../../types/DrawerTypes';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
+import currentUserFixture from './__fixtures__/currentUser.json';
 
 /** Display labels for the roles defined by the backend. */
 const ROLE_LABELS: Record<UserType, string> = {

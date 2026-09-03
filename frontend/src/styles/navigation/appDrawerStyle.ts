@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { COLORS, TYPOGRAPHY } from '../theme'
+import { StyleSheet } from 'react-native';
+import { COLORS, TYPOGRAPHY } from '../theme';
 
 /**
  * Figma frame 512:179 draws the panel 257dp wide in a 428dp frame, so the panel

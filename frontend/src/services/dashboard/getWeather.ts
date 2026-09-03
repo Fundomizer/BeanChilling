@@ -1,12 +1,11 @@
-import { getJson } from '../apiClient'
-import { USE_MOCK_DATA } from '../../utils/loadEnv'
-import weatherFixture from './__fixtures__/weather.json'
+import { getJson } from '../apiClient';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
+import weatherFixture from './__fixtures__/weather.json';
 import {
     ForecastDayDto,
     WeatherSnapshot,
     WeatherSnapshotDto,
-} from '../../types/WeatherTypes'
-
+} from '../../types/WeatherTypes';
 /**
  * Fetches the weather snapshot shown on the dashboard.
  *

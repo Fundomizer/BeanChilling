@@ -1,4 +1,4 @@
-import { API_BASE } from '../utils/loadEnv'
+import { API_BASE } from '../utils/loadEnv';
 
 export class ApiError extends Error {
     readonly status: number

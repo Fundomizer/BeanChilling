@@ -3,6 +3,8 @@ import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
 import NotificationScreen from "../screens/home/NotificationScreen";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
+import SettingsScreen from "../screens/home/SettingsScreen";
+import EditInformationScreen from "../screens/home/EditInformationScreen";
 import { RootStackParams } from "../types/navigationTypes";
 
 const Stack = createStackNavigator<RootStackParams>();
@@ -18,6 +20,8 @@ export default function RootNav() {
                 covering the tab bar, with a back chevron rather than tabs. */}
             <Stack.Screen name="Notifications" component={NotificationScreen}></Stack.Screen>
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
+            <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
+            <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
         </Stack.Navigator>
     )
 }

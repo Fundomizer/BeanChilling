@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { COLORS, TYPOGRAPHY } from '../theme'
+import { StyleSheet } from 'react-native';
+import { COLORS, TYPOGRAPHY } from '../theme';
 
 /**
  * Figma frame 511:64 draws rows full-bleed at ~98dp tall, with a 65dp circular
@@ -17,12 +17,26 @@ export const listRowStyles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: COLORS.listSeparator,
     },
+    // Profile menu rows: white card, lighter rule, tighter height
+    rowPlain: {
+        minHeight: 58,
+        paddingVertical: 4,
+        backgroundColor: COLORS.menuCard,
+        borderBottomColor: COLORS.menuSeparator,
+        gap: 20,
+    },
     leading: {
         width: 65,
         height: 65,
         borderRadius: 33,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    // Menu rows use a bare icon, not a badge, so the box is much smaller
+    leadingPlain: {
+        width: 32,
+        height: 32,
+        borderRadius: 0,
     },
     image: {
         width: 40,

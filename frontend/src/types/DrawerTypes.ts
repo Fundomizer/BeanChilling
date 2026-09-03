@@ -1,4 +1,4 @@
-import { UserType } from './DashboardTypes'
+import { UserType } from './DashboardTypes';
 
 /**
  * Navigation drawer contracts.
@@ -28,8 +28,13 @@ export type DrawerItem = {
 // --- Wire format -----------------------------------------------------------
 
 export type CurrentUserDto = {
-    first_name: string
-    last_name: string
-    type: UserType
-    avatar_url?: string
+    first_name: string;
+    last_name: string;
+    type: UserType;
+    avatar_url?: string;
+    /** Present on /api/users/me; only the edit screen consumes these. */
+    email?: string;
+    phone_number?: string;
+    address?: string;
+    city_province?: string;
 }

@@ -1,14 +1,14 @@
-import { Pressable, Text, View } from 'react-native'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { TemperatureUnit, WeatherCurrent } from '../../../types/WeatherTypes'
-import { resolveWeatherIcon } from '../../../assets/weatherIcons'
-import { COLORS } from '../../../styles/theme'
-import { weatherSummaryStyles } from '../../../styles/dashboard/weatherSummaryStyle'
+import { Pressable, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { TemperatureUnit, WeatherCurrent } from '../../../types/WeatherTypes';
+import { resolveWeatherIcon } from '../../../assets/weatherIcons';
+import { COLORS } from '../../../styles/theme';
+import { weatherSummaryStyles } from '../../../styles/dashboard/weatherSummaryStyle';
 
-type WeatherSummaryProps = {
-    current: WeatherCurrent
-    unit: TemperatureUnit
-    onChangeUnit: (unit: TemperatureUnit) => void
+interface WeatherSummaryProps {
+    current: WeatherCurrent;
+    unit: TemperatureUnit;
+    onChangeUnit: (unit: TemperatureUnit) => void;
 }
 
 /** Converts from whatever unit the API reported into the one on screen. */

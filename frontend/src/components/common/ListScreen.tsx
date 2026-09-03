@@ -1,8 +1,8 @@
-import { ReactElement } from 'react'
-import { FlatList, Text, View } from 'react-native'
-import ScreenHeader from './ScreenHeader'
-import AsyncState from './AsyncState'
-import { listScreenStyles } from '../../styles/common/listScreenStyle'
+import { ReactElement } from 'react';
+import { FlatList, Text, View } from 'react-native';
+import ScreenHeader from './ScreenHeader';
+import AsyncState from './AsyncState';
+import { listScreenStyles } from '../../styles/common/listScreenStyle';
 
 type ListScreenProps<T> = {
     title: string

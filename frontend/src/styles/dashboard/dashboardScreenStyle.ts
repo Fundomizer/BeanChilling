@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { COLORS, SPACING, TYPOGRAPHY } from '../theme'
+import { StyleSheet } from 'react-native';
+import { COLORS, SPACING, TYPOGRAPHY } from '../theme';
 
 export const dashboardScreenStyles = StyleSheet.create({
     root: {

@@ -1,13 +1,12 @@
-import { getJson } from '../apiClient'
-import { USE_MOCK_DATA } from '../../utils/loadEnv'
-import dashboardFixture from './__fixtures__/dashboard.json'
+import { getJson } from '../apiClient';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
+import dashboardFixture from './__fixtures__/dashboard.json';
 import {
     Dashboard,
     DashboardDto,
     DashboardStat,
     DashboardStatDto,
-} from '../../types/DashboardTypes'
-
+} from '../../types/DashboardTypes';
 /**
  * Fetches the signed-in user's dashboard.
  *

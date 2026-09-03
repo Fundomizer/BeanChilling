@@ -1,23 +1,30 @@
-import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { COLORS } from '../../styles/theme'
-import { listRowStyles } from '../../styles/common/listRowStyle'
+import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { COLORS } from '../../styles/theme';
+import { listRowStyles } from '../../styles/common/listRowStyle';
 
-type ListRowProps = {
-    title: string
+interface ListRowProps {
+    title: string;
     /** Supporting copy under the title. Wraps to two lines. */
-    body?: string
+    body?: string;
     /** Trailing detail such as a timestamp. */
-    meta?: string
+    meta?: string;
     /** Material Design Icons glyph name. */
-    icon?: string
+    icon?: string;
     /** Bundled image, used when a glyph will not do. Takes precedence over icon. */
-    image?: ImageSourcePropType
+    image?: ImageSourcePropType;
     /** When set, the icon sits inside a filled circle of this colour. */
-    badgeColor?: string
+    badgeColor?: string;
     /** Shows the unread marker on the right. */
-    unread?: boolean
-    onPress?: () => void
+    unread?: boolean;
+    /** Trailing affordance. The profile menu uses a chevron. */
+    trailing?: 'chevron' | 'none';
+    /**
+     * banded sits on the tinted list background used by notifications and
+     * activity logs; plain sits on a white card, as the profile menu does.
+     */
+    variant?: 'banded' | 'plain';
+    onPress?: () => void;
 }
 
 /**
@@ -35,6 +42,8 @@ export default function ListRow({
     image,
     badgeColor,
     unread = false,
+    trailing = 'none',
+    variant = 'banded',
     onPress,
 }: ListRowProps) {
     const hasLeading = Boolean(image || icon)
@@ -43,17 +52,23 @@ export default function ListRow({
         <Pressable
             onPress={onPress}
             disabled={!onPress}
-            style={listRowStyles.row}
+            style={[listRowStyles.row, variant === 'plain' && listRowStyles.rowPlain]}
             accessibilityRole={onPress ? 'button' : undefined}
         >
             {hasLeading && (
-                <View style={[listRowStyles.leading, badgeColor ? { backgroundColor: badgeColor } : null]}>
+                <View
+                    style={[
+                        listRowStyles.leading,
+                        variant === 'plain' && listRowStyles.leadingPlain,
+                        badgeColor ? { backgroundColor: badgeColor } : null,
+                    ]}
+                >
                     {image ? (
                         <Image source={image} style={listRowStyles.image} resizeMode="contain" />
                     ) : (
                         <MaterialDesignIcons
                             name={icon as never}
-                            size={30}
+                            size={variant === 'plain' ? 24 : 30}
                             color={badgeColor ? COLORS.brandText : COLORS.drawerItem}
                         />
                     )}
@@ -71,6 +86,10 @@ export default function ListRow({
             </View>
 
             {unread && <View style={listRowStyles.unreadDot} />}
+
+            {trailing === 'chevron' && (
+                <MaterialDesignIcons name={'chevron-right' as never} size={22} color={COLORS.chevron} />
+            )}
         </Pressable>
     )
 }

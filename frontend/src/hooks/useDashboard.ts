@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Dashboard } from '../types/DashboardTypes'
-import { WeatherSnapshot } from '../types/WeatherTypes'
-import { getDashboard } from '../services/dashboard/getDashboard'
-import { getWeather } from '../services/dashboard/getWeather'
+import { useCallback, useEffect, useState } from 'react';
+import { Dashboard } from '../types/DashboardTypes';
+import { WeatherSnapshot } from '../types/WeatherTypes';
+import { getDashboard } from '../services/dashboard/getDashboard';
+import { getWeather } from '../services/dashboard/getWeather';
 
 type AsyncState<T> = {
     data: T | null

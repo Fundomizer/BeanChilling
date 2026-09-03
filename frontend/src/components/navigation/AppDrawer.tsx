@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react';
 import {
     Animated,
     Image,
@@ -8,21 +8,21 @@ import {
     Text,
     useWindowDimensions,
     View,
-} from 'react-native'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { DrawerItem, DrawerUser } from '../../types/DrawerTypes'
-import { COLORS } from '../../styles/theme'
-import { appDrawerStyles, DRAWER_WIDTH_RATIO } from '../../styles/navigation/appDrawerStyle'
+} from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DrawerItem, DrawerUser } from '../../types/DrawerTypes';
+import { COLORS } from '../../styles/theme';
+import { appDrawerStyles, DRAWER_WIDTH_RATIO } from '../../styles/navigation/appDrawerStyle';
 
-type AppDrawerProps = {
-    visible: boolean
-    onClose: () => void
+interface AppDrawerProps {
+    visible: boolean;
+    onClose: () => void;
     /** Null while loading, or if the request failed. */
-    user: DrawerUser | null
-    items: DrawerItem[]
-    onSelect: (item: DrawerItem) => void
-    onLogout: () => void
+    user: DrawerUser | null;
+    items: DrawerItem[];
+    onSelect: (item: DrawerItem) => void;
+    onLogout: () => void;
 }
 
 /**

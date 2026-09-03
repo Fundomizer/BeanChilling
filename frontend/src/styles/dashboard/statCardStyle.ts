@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { CARD_SHADOW, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme'
+import { StyleSheet } from 'react-native';
+import { CARD_SHADOW, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
 
 export const statCardStyles = StyleSheet.create({
     card: {

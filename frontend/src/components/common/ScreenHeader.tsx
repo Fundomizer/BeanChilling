@@ -1,22 +1,22 @@
-import { ReactNode } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import HamburgerIcon from './HamburgerIcon'
-import { COLORS } from '../../styles/theme'
-import { screenHeaderStyles } from '../../styles/common/screenHeaderStyle'
+import { ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import HamburgerIcon from './HamburgerIcon';
+import { COLORS } from '../../styles/theme';
+import { screenHeaderStyles } from '../../styles/common/screenHeaderStyle';
 
 type ScreenHeaderLeft = 'menu' | 'back' | 'none'
 
-type ScreenHeaderProps = {
-    title: string
+interface ScreenHeaderProps {
+    title: string;
     /** Menu opens the drawer, back pops the stack, none leaves the slot empty. */
-    left?: ScreenHeaderLeft
-    onLeftPress?: () => void
+    left?: ScreenHeaderLeft;
+    onLeftPress?: () => void;
     /**
      * Free slot for the trailing control. Different screens put different
      * things here: a notification bell, an Export button, a settings cog.
      */
-    right?: ReactNode
+    right?: ReactNode;
 }
 
 /**

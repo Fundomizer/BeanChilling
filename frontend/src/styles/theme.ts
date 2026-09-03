@@ -30,6 +30,20 @@ export const COLORS = {
     endOfList: '#706A67',       // "You are all updated!"
     unreadDot: '#423838',
 
+    // Settings (Figma frames 505:455 / 644:5768)
+    settingsTopic: '#97745F',
+    settingsBullet: '#784643',
+    switchTrackOn: '#000000',
+    switchTrackOff: '#C5C1C1',
+
+    // Profile (Figma frame 504:381)
+    menuCard: '#FFFFFF',
+    menuSeparator: '#F3F2F2',
+    menuLabel: '#534C4E',
+    chevron: '#716665',
+    roleText: '#6D3E29',
+    logoutSurface: '#FBF5F5',
+
     // Navigation drawer (Figma frame 512:179)
     drawerBackground: '#ECD4AA',
     drawerDivider: '#836666',

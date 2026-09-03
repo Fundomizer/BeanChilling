@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { LayoutChangeEvent, Text, View } from 'react-native'
-import Svg, { Path } from 'react-native-svg'
-import { WeatherPoint } from '../../../types/WeatherTypes'
-import { COLORS } from '../../../styles/theme'
-import { weatherChartStyles } from '../../../styles/dashboard/weatherChartStyle'
+import { useState } from 'react';
+import { LayoutChangeEvent, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { WeatherPoint } from '../../../types/WeatherTypes';
+import { COLORS } from '../../../styles/theme';
+import { weatherChartStyles } from '../../../styles/dashboard/weatherChartStyle';
 
-type WeatherChartProps = {
-    points: WeatherPoint[]
+interface WeatherChartProps {
+    points: WeatherPoint[];
 }
 
 const CHART_HEIGHT = 46

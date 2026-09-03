@@ -1,10 +1,10 @@
-import { Image, Text, View } from 'react-native'
-import { DashboardStat, StatBody, TrendDirection } from '../../types/DashboardTypes'
-import { resolveDashboardIcon } from '../../assets/dashboard'
-import { statCardStyles } from '../../styles/dashboard/statCardStyle'
+import { Image, Text, View } from 'react-native';
+import { DashboardStat, StatBody, TrendDirection } from '../../types/DashboardTypes';
+import { resolveDashboardIcon } from '../../assets/dashboard';
+import { statCardStyles } from '../../styles/dashboard/statCardStyle';
 
-type StatCardProps = {
-    stat: DashboardStat
+interface StatCardProps {
+    stat: DashboardStat;
 }
 
 /**

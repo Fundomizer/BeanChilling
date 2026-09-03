@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ActivityLog } from '../types/ActivityLogTypes'
-import { getActivityLogs } from '../services/activity/getActivityLogs'
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityLog } from '../types/ActivityLogTypes';
+import { getActivityLogs } from '../services/activity/getActivityLogs';
 
 export function useActivityLogs() {
     const [data, setData] = useState<ActivityLog[] | null>(null)

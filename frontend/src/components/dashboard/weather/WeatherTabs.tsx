@@ -1,12 +1,12 @@
-import { Pressable, Text, View } from 'react-native'
-import { WeatherMetric } from '../../../types/WeatherTypes'
-import { weatherTabsStyles } from '../../../styles/dashboard/weatherTabsStyle'
+import { Pressable, Text, View } from 'react-native';
+import { WeatherMetric } from '../../../types/WeatherTypes';
+import { weatherTabsStyles } from '../../../styles/dashboard/weatherTabsStyle';
 
-type WeatherTabsProps = {
+interface WeatherTabsProps {
     /** Only the metrics the API actually returned a series for. */
-    metrics: WeatherMetric[]
-    active: WeatherMetric
-    onChange: (metric: WeatherMetric) => void
+    metrics: WeatherMetric[];
+    active: WeatherMetric;
+    onChange: (metric: WeatherMetric) => void;
 }
 
 const METRIC_LABELS: Record<WeatherMetric, string> = {

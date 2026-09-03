@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme'
+import { StyleSheet } from 'react-native';
+import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
 
 /**
  * Figma frame 501:37 puts the bar at y843 in a 926dp frame, so the whole

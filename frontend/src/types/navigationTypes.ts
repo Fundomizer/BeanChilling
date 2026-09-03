@@ -9,5 +9,7 @@ export type RootStackParams = {
     Auth: undefined,
     Home: undefined,
     Notifications: undefined,
-    ActivityLogs: undefined
+    ActivityLogs: undefined,
+    Settings: undefined,
+    EditInformation: undefined
 }

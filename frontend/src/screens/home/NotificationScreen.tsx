@@ -1,10 +1,10 @@
-import { useNavigation } from '@react-navigation/native'
-import ListScreen from '../../components/common/ListScreen'
-import ListRow from '../../components/common/ListRow'
-import { useNotifications } from '../../hooks/useNotifications'
-import { AppNotification } from '../../types/NotificationTypes'
-import { resolveNotificationStyle } from '../../assets/notificationCategories'
-import { formatRelativeTime } from '../../utils/formatRelativeTime'
+import { useNavigation } from '@react-navigation/native';
+import ListScreen from '../../components/common/ListScreen';
+import ListRow from '../../components/common/ListRow';
+import { useNotifications } from '../../hooks/useNotifications';
+import { AppNotification } from '../../types/NotificationTypes';
+import { resolveNotificationStyle } from '../../assets/notificationCategories';
+import { formatRelativeTime } from '../../utils/formatRelativeTime';
 
 export default function NotificationScreen() {
     const navigation = useNavigation()

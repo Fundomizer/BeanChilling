@@ -1,17 +1,17 @@
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { useNavigation } from '@react-navigation/native'
-import { StackNavigationProp } from '@react-navigation/stack'
-import { RootStackParams } from '../../types/navigationTypes'
-import ScreenHeader from '../../components/common/ScreenHeader'
-import SectionHeading from '../../components/common/SectionHeading'
-import StatGrid from '../../components/dashboard/StatGrid'
-import AsyncState from '../../components/common/AsyncState'
-import WeatherCard from '../../components/dashboard/weather/WeatherCard'
-import { useDashboard } from '../../hooks/useDashboard'
-import { useDrawer } from '../../components/navigation/DrawerProvider'
-import { COLORS } from '../../styles/theme'
-import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle'
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParams } from '../../types/navigationTypes';
+import ScreenHeader from '../../components/common/ScreenHeader';
+import SectionHeading from '../../components/common/SectionHeading';
+import StatGrid from '../../components/dashboard/StatGrid';
+import AsyncState from '../../components/common/AsyncState';
+import WeatherCard from '../../components/dashboard/weather/WeatherCard';
+import { useDashboard } from '../../hooks/useDashboard';
+import { useDrawer } from '../../components/navigation/DrawerProvider';
+import { COLORS } from '../../styles/theme';
+import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle';
 
 type DashboardNavProp = StackNavigationProp<RootStackParams, 'Home'>
 

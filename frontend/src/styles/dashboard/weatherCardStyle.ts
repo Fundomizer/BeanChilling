@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { COLORS, COMPONENT_STYLES } from '../theme'
+import { StyleSheet } from 'react-native';
+import { COLORS, COMPONENT_STYLES } from '../theme';
 
 export const weatherCardStyles = StyleSheet.create({
     panel: {

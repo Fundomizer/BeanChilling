@@ -1,5 +1,5 @@
-import { StyleSheet } from 'react-native'
-import { SPACING } from '../theme'
+import { StyleSheet } from 'react-native';
+import { SPACING } from '../theme';
 
 export const statGridStyles = StyleSheet.create({
     grid: {

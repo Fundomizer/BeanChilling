@@ -1,22 +1,22 @@
-import { ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native'
-import { COLORS } from '../../styles/theme'
-import { asyncStateStyles } from '../../styles/common/asyncStateStyle'
+import { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { COLORS } from '../../styles/theme';
+import { asyncStateStyles } from '../../styles/common/asyncStateStyle';
 
-type AsyncStateProps = {
-    loading: boolean
-    error?: string | null
-    onRetry?: () => void
+interface AsyncStateProps {
+    loading: boolean;
+    error?: string | null;
+    onRetry?: () => void;
     /**
      * True when content is already on screen. Suppresses the spinner during a
      * refresh so the view does not blank out under the user.
      */
-    hasData?: boolean
+    hasData?: boolean;
     /** Cream surfaces use dark text, the navy weather panel uses light. */
-    tone?: 'onLight' | 'onDark'
+    tone?: 'onLight' | 'onDark';
     /** Lets a caller reserve space so the layout does not jump. */
-    style?: StyleProp<ViewStyle>
-    children: ReactNode
+    style?: StyleProp<ViewStyle>;
+    children: ReactNode;
 }
 
 /**

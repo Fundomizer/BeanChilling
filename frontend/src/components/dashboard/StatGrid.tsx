@@ -1,10 +1,10 @@
-import { View } from 'react-native'
-import { DashboardStat } from '../../types/DashboardTypes'
-import StatCard from './StatCard'
-import { statGridStyles } from '../../styles/dashboard/statGridStyle'
+import { View } from 'react-native';
+import { DashboardStat } from '../../types/DashboardTypes';
+import StatCard from './StatCard';
+import { statGridStyles } from '../../styles/dashboard/statGridStyle';
 
-type StatGridProps = {
-    stats: DashboardStat[]
+interface StatGridProps {
+    stats: DashboardStat[];
 }
 
 /**

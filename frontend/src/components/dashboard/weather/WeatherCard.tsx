@@ -1,18 +1,18 @@
-import { useMemo, useState } from 'react'
-import { View } from 'react-native'
-import { TemperatureUnit, WeatherMetric, WeatherSnapshot } from '../../../types/WeatherTypes'
-import WeatherSummary from './WeatherSummary'
-import WeatherTabs from './WeatherTabs'
-import WeatherChart from './WeatherChart'
-import WeatherForecast from './WeatherForecast'
-import AsyncState from '../../common/AsyncState'
-import { weatherCardStyles } from '../../../styles/dashboard/weatherCardStyle'
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { TemperatureUnit, WeatherMetric, WeatherSnapshot } from '../../../types/WeatherTypes';
+import WeatherSummary from './WeatherSummary';
+import WeatherTabs from './WeatherTabs';
+import WeatherChart from './WeatherChart';
+import WeatherForecast from './WeatherForecast';
+import AsyncState from '../../common/AsyncState';
+import { weatherCardStyles } from '../../../styles/dashboard/weatherCardStyle';
 
-type WeatherCardProps = {
-    data: WeatherSnapshot | null
-    loading?: boolean
-    error?: string | null
-    onRetry?: () => void
+interface WeatherCardProps {
+    data: WeatherSnapshot | null;
+    loading?: boolean;
+    error?: string | null;
+    onRetry?: () => void;
 }
 
 const METRIC_ORDER: WeatherMetric[] = ['temperature', 'precipitation', 'wind']
