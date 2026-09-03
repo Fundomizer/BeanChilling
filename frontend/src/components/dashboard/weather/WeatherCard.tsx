@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { View } from 'react-native'
 import { TemperatureUnit, WeatherMetric, WeatherSnapshot } from '../../../types/WeatherTypes'
 import WeatherSummary from './WeatherSummary'
 import WeatherTabs from './WeatherTabs'
 import WeatherChart from './WeatherChart'
 import WeatherForecast from './WeatherForecast'
-import { COLORS } from '../../../styles/theme'
+import AsyncState from '../../common/AsyncState'
 import { weatherCardStyles } from '../../../styles/dashboard/weatherCardStyle'
 
 type WeatherCardProps = {
@@ -38,23 +38,19 @@ export default function WeatherCard({ data, loading = false, error = null, onRet
     const activeMetric = metric && availableMetrics.includes(metric) ? metric : availableMetrics[0]
     const points = activeMetric ? data?.series?.[activeMetric] ?? [] : []
 
-    if (loading) {
+    // Loading and the unavailable state share the panel's footprint so the
+    // surrounding layout does not jump.
+    if (loading || error || !data) {
         return (
             <View style={[weatherCardStyles.panel, weatherCardStyles.statePanel]}>
-                <ActivityIndicator color={COLORS.onWeatherPanel} />
-            </View>
-        )
-    }
-
-    if (error || !data) {
-        return (
-            <View style={[weatherCardStyles.panel, weatherCardStyles.statePanel]}>
-                <Text style={weatherCardStyles.stateText}>{error ?? 'Weather unavailable'}</Text>
-                {onRetry && (
-                    <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button">
-                        <Text style={weatherCardStyles.retry}>Try again</Text>
-                    </Pressable>
-                )}
+                <AsyncState
+                    loading={loading}
+                    error={loading ? null : (error ?? 'Weather unavailable')}
+                    onRetry={onRetry}
+                    tone="onDark"
+                >
+                    {null}
+                </AsyncState>
             </View>
         )
     }

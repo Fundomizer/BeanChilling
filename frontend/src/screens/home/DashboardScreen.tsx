@@ -1,15 +1,22 @@
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
+import { useNavigation } from '@react-navigation/native'
+import { StackNavigationProp } from '@react-navigation/stack'
+import { RootStackParams } from '../../types/navigationTypes'
 import ScreenHeader from '../../components/common/ScreenHeader'
 import SectionHeading from '../../components/common/SectionHeading'
 import StatGrid from '../../components/dashboard/StatGrid'
+import AsyncState from '../../components/common/AsyncState'
 import WeatherCard from '../../components/dashboard/weather/WeatherCard'
 import { useDashboard } from '../../hooks/useDashboard'
 import { useDrawer } from '../../components/navigation/DrawerProvider'
 import { COLORS } from '../../styles/theme'
 import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle'
 
+type DashboardNavProp = StackNavigationProp<RootStackParams, 'Home'>
+
 export default function DashboardScreen() {
+    const navigation = useNavigation<DashboardNavProp>()
     const { dashboard, weather, reloadDashboard, reloadWeather } = useDashboard()
     const drawer = useDrawer()
 
@@ -27,6 +34,7 @@ export default function DashboardScreen() {
                 onLeftPress={drawer.open}
                 right={
                     <Pressable
+                        onPress={() => navigation.navigate('Notifications')}
                         hitSlop={12}
                         accessibilityRole="button"
                         accessibilityLabel="Notifications"
@@ -61,26 +69,18 @@ export default function DashboardScreen() {
                 <View style={dashboardScreenStyles.section}>
                     <SectionHeading title="Your Dashboard" />
 
-                    {dashboard.loading && !dashboard.data && (
-                        <ActivityIndicator color={COLORS.brandText} style={dashboardScreenStyles.loader} />
-                    )}
-
-                    {!dashboard.loading && dashboard.error && (
-                        <View style={dashboardScreenStyles.stateBlock}>
-                            <Text style={dashboardScreenStyles.stateText}>{dashboard.error}</Text>
-                            <Pressable onPress={reloadDashboard} hitSlop={8} accessibilityRole="button">
-                                <Text style={dashboardScreenStyles.retry}>Try again</Text>
-                            </Pressable>
-                        </View>
-                    )}
-
-                    {dashboard.data && dashboard.data.stats.length === 0 && (
-                        <Text style={dashboardScreenStyles.stateText}>Nothing to show yet</Text>
-                    )}
-
-                    {dashboard.data && dashboard.data.stats.length > 0 && (
-                        <StatGrid stats={dashboard.data.stats} />
-                    )}
+                    <AsyncState
+                        loading={dashboard.loading}
+                        error={dashboard.error}
+                        onRetry={reloadDashboard}
+                        hasData={Boolean(dashboard.data)}
+                    >
+                        {dashboard.data && dashboard.data.stats.length > 0 ? (
+                            <StatGrid stats={dashboard.data.stats} />
+                        ) : (
+                            <Text style={dashboardScreenStyles.emptyText}>Nothing to show yet</Text>
+                        )}
+                    </AsyncState>
                 </View>
             </ScrollView>
         </View>

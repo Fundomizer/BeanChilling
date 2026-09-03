@@ -18,25 +18,10 @@ export const dashboardScreenStyles = StyleSheet.create({
     headerIcon: {
         opacity: 0.8,
     },
-    loader: {
-        paddingVertical: 32,
-    },
-    stateBlock: {
-        alignItems: 'center',
-        gap: 6,
-        paddingVertical: 24,
-    },
-    stateText: {
+    emptyText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         color: COLORS.brandText,
         textAlign: 'center',
-    },
-    retry: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.brandText,
-        textDecorationLine: 'underline',
     },
 })

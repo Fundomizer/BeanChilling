@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme'
+import { COLORS, COMPONENT_STYLES } from '../theme'
 
 export const weatherCardStyles = StyleSheet.create({
     panel: {
@@ -18,18 +18,5 @@ export const weatherCardStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-    },
-    stateText: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.onWeatherPanel,
-        textAlign: 'center',
-    },
-    retry: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.weatherSeries,
-        textDecorationLine: 'underline',
     },
 })
