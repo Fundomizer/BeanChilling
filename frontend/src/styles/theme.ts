@@ -4,6 +4,7 @@ export const COLORS = {
     headerTextColor: '#49291C',
     textInputBorderColor: '#C5C1C1',
     placeholderText: '',
+    mainTextColor: '#000',
 } as const
 
 export const TYPOGRAPHY = {
