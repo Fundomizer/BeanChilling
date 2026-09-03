@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS, COMPONENT_STYLES } from "../theme";
+import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from "../theme";
 
 export const AppTextInputStyle = StyleSheet.create({
     leftIcon: {
@@ -7,6 +7,7 @@ export const AppTextInputStyle = StyleSheet.create({
         height: 20,
     },
     input: {
+        fontSize: TYPOGRAPHY.sizes.normal,
         flex: 1,
         minWidth: '100%',
         height: 50,
