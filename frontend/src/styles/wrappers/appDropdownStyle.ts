@@ -1,6 +1,7 @@
 import { StyleSheet } from "react-native";
 import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from "../theme";
 
+// Create more styles here then reference it in the export
 const BASE_STYLE = StyleSheet.create({
     dropdownContainer: {
         minWidth: '100%',

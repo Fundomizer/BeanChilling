@@ -1,7 +1,8 @@
 import { StyleSheet } from "react-native";
 import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from "../theme";
 
-export const AppTextInputStyle = StyleSheet.create({
+// Create more styles here then reference it in the export
+const BASE_STYLE = StyleSheet.create({
     leftIcon: {
         width: 20,
         height: 20,
@@ -40,4 +41,8 @@ export const AppTextInputStyle = StyleSheet.create({
         marginTop: 0,
         marginBottom: 12,
     }
-});
+})
+
+export const TEXT_INPUT_STYLE = {
+    base: BASE_STYLE,
+};
