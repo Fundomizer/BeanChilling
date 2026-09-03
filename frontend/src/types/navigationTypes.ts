@@ -8,5 +8,6 @@ export type AuthStackParams = {
 export type RootStackParams = {
     Auth: undefined,
     Home: undefined,
-    Notifications: undefined
+    Notifications: undefined,
+    ActivityLogs: undefined
 }

@@ -1,4 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useNavigation } from '@react-navigation/native'
+import { StackNavigationProp } from '@react-navigation/stack'
+import { RootStackParams } from '../../types/navigationTypes'
 import { UserType } from '../../types/DashboardTypes'
 import { DrawerItem, DrawerUser } from '../../types/DrawerTypes'
 import { getCurrentUser } from '../../services/user/getCurrentUser'
@@ -51,7 +54,16 @@ export function useDrawer(): DrawerContextValue {
  * The designs show the drawer over Home, Server SysAd and others, so it belongs
  * here rather than inside a single screen.
  */
+/**
+ * Maps a drawer item to a route. Items without an entry here just close the
+ * drawer, so a destination can be listed before its screen exists.
+ */
+const ROUTE_BY_ITEM: Partial<Record<string, keyof RootStackParams>> = {
+    'activity-logs': 'ActivityLogs',
+}
+
 export default function DrawerProvider({ children }: { children: ReactNode }) {
+    const navigation = useNavigation<StackNavigationProp<RootStackParams>>()
     const [isOpen, setIsOpen] = useState(false)
     const [user, setUser] = useState<DrawerUser | null>(null)
 
@@ -69,9 +81,10 @@ export default function DrawerProvider({ children }: { children: ReactNode }) {
 
     const items = user ? ITEMS_BY_ROLE[user.role] ?? [] : []
 
-    function handleSelect() {
-        // TODO route to the selected destination once those screens exist
+    function handleSelect(item: DrawerItem) {
         close()
+        const route = ROUTE_BY_ITEM[item.id]
+        if (route) navigation.navigate(route)
     }
 
     function handleLogout() {
