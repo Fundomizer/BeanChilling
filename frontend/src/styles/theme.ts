@@ -4,6 +4,7 @@ export const COLORS = {
     headerTextColor: '#49291C',
     textInputBorderColor: '#C5C1C1',
     placeholderText: '',
+    mainTextColor: '#000',      // Body text and header icons
 
     // Screen chrome
     background: '#F3E8D5',      // App canvas
@@ -21,9 +22,6 @@ export const COLORS = {
     onWeatherPanel: '#FFFFFF',
     onWeatherPanelMuted: 'rgba(255, 255, 255, 0.65)',
     weatherSeries: '#F2E4B8',   // Chart stroke and fill
-
-    // Icons drawn from the Material Design Icons font
-    icon: '#020202',           // Figma renders header icons near-black at 80%
 
     // Navigation drawer (Figma frame 512:179)
     drawerBackground: '#ECD4AA',

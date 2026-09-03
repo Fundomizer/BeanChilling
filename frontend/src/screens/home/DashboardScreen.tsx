@@ -35,7 +35,7 @@ export default function DashboardScreen() {
                         {/* Solid bell to match the design. The unread dot is
                             intentionally omitted until notification state
                             exists on the backend. */}
-                        <MaterialDesignIcons name="bell" size={26} color={COLORS.icon} />
+                        <MaterialDesignIcons name="bell" size={26} color={COLORS.mainTextColor} />
                     </Pressable>
                 }
             />

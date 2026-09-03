@@ -1,25 +1,22 @@
-import { COLORS, COMPONENT_STYLES } from "../theme";
+import { StyleSheet } from "react-native";
+import { COLORS, TYPOGRAPHY } from "../theme";
 
-export const DROPDOWN_STYLES = {
-    leftIcon: {
-        width: 16,
-        height: 16,
-        marginRight: 20,
-        marginLeft: 5,
+// Create more styles here then reference it in the export
+const BASE_STYLE = StyleSheet.create({
+    container: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
-    base: {
-        minWidth: '100%',
-        paddingLeft: 16,
-        paddingRight: 16,
-        minHeight: 50,
+    box: {
         backgroundColor: 'white',
-        textAlignVertical: 'center',
-        alignContent: 'center',
-        justifyContent: 'center',
-        borderColor: COLORS.textInputBorderColor,
-        borderWidth: 1,
-        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
-        borderTopLeftRadius: COMPONENT_STYLES.textInputBorderRadius,
-        borderTopRightRadius: COMPONENT_STYLES.textInputBorderRadius,
+        color: COLORS.accentColor
     },
-} as const
+    label: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+    },
+},)
+
+export const CHECKBOX_STYLES = {
+    base: BASE_STYLE,
+}
