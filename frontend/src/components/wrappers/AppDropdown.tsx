@@ -1,15 +1,17 @@
 import React from "react";
-import { Image, ImageSourcePropType } from "react-native";
+import { Image, ImageSourcePropType, ImageStyle, StyleProp } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
 import { DROPDOWN_STYLES } from "../../styles/wrappers/appDropdownStyle";
 
 interface AppDropdownProps extends Omit<React.ComponentProps<typeof Dropdown>, 'renderLeftIcon'> {
     leftIcon?: ImageSourcePropType;
+    leftIconImageStyle?: StyleProp<ImageStyle>;
 }
 
-export default function AppDropdown({ style, leftIcon, ...props }: AppDropdownProps) {
+export default function AppDropdown({ style, leftIcon, leftIconImageStyle, ...props }: AppDropdownProps) {
     return (
         <Dropdown
+            {...props}
             containerStyle={DROPDOWN_STYLES.base.optionsContainer}
             itemContainerStyle={DROPDOWN_STYLES.base.itemContainer}
             itemTextStyle={DROPDOWN_STYLES.base.itemText}
@@ -18,13 +20,12 @@ export default function AppDropdown({ style, leftIcon, ...props }: AppDropdownPr
             mode="auto"
             dropdownPosition="bottom"
 
-            style={style ? style : DROPDOWN_STYLES.base.dropdownContainer}
+            style={[DROPDOWN_STYLES.base.dropdownContainer, style]}
             renderLeftIcon={
                 leftIcon
-                    ? () => <Image source={leftIcon} style={DROPDOWN_STYLES.base.leftIcon} resizeMode="contain" />
+                    ? () => <Image source={leftIcon} style={[DROPDOWN_STYLES.base.leftIcon, leftIconImageStyle]} resizeMode="contain" />
                     : undefined
             }
-            {...props}
         ></Dropdown>
     )
 }
