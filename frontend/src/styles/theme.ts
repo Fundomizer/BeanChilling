@@ -23,6 +23,13 @@ export const COLORS = {
     onWeatherPanelMuted: 'rgba(255, 255, 255, 0.65)',
     weatherSeries: '#F2E4B8',   // Chart stroke and fill
 
+    // Notification list (Figma frame 511:64)
+    listRow: '#EADBC1',         // Banded row background
+    listSeparator: '#DCCDB4',
+    mutedText: '#B2947B',       // Timestamps
+    endOfList: '#706A67',       // "You are all updated!"
+    unreadDot: '#423838',
+
     // Navigation drawer (Figma frame 512:179)
     drawerBackground: '#ECD4AA',
     drawerDivider: '#836666',

@@ -4,3 +4,9 @@ export type AuthStackParams = {
     Signup: undefined,
     Home: undefined
 }
+
+export type RootStackParams = {
+    Auth: undefined,
+    Home: undefined,
+    Notifications: undefined
+}
