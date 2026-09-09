@@ -1,0 +1,16 @@
+import { StyleSheet } from 'react-native';
+import { COLORS, TYPOGRAPHY } from '../theme';
+
+export const formFieldStyles = StyleSheet.create({
+    // Figma spaces label and input 26dp apart, fields 80dp on centre
+    field: {
+        gap: 6,
+        marginBottom: 18,
+    },
+    label: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.medium,
+        fontSize: TYPOGRAPHY.sizes.h5,
+        color: COLORS.brandText,
+    },
+});

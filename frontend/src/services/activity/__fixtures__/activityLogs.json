@@ -1,0 +1,42 @@
+[
+  {
+    "log_id": 1,
+    "user_id": 1,
+    "farm_id": 1,
+    "category": "farm",
+    "title": "Farm Information Updated",
+    "description": "Farm details and records were modified.",
+    "date": "2026-09-02",
+    "time": "09:30"
+  },
+  {
+    "log_id": 2,
+    "user_id": 1,
+    "farm_id": null,
+    "category": "profile",
+    "title": "Profile Updated",
+    "description": "Personal account information was updated.",
+    "date": "2026-09-01",
+    "time": "14:22"
+  },
+  {
+    "log_id": 3,
+    "user_id": 1,
+    "farm_id": null,
+    "category": "password",
+    "title": "Password Changed",
+    "description": "User updated their account password.",
+    "date": "2026-08-29",
+    "time": "08:55"
+  },
+  {
+    "log_id": 4,
+    "user_id": 1,
+    "farm_id": null,
+    "category": "signup",
+    "title": "Farmer Signup Successful",
+    "description": "Your account was created successfully.",
+    "date": "2026-08-12",
+    "time": "09:00"
+  }
+]

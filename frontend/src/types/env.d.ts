@@ -1,2 +1,6 @@
 // NOTE: Make sure to add a declare statement for each environment variable
-declare module '@env' { export const MAPTILER_KEY: string; }
+declare module '@env' {
+    export const MAPTILER_KEY: string;
+    export const API_BASE_URL: string;
+    export const USE_MOCK_API: string;
+}
