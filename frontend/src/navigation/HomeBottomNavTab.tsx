@@ -3,8 +3,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppTabBar from '../components/navigation/AppTabBar';
 import DrawerProvider from '../components/navigation/DrawerProvider';
 import DashboardScreen from '../screens/home/DashboardScreen';
-import MapScreen from '../screens/home/MapScreen';
-import FarmScreen from '../screens/home/FarmScreen';
+import MapScreen from '../screens/farm/MapScreen';
+import FarmScreen from '../screens/farm/FarmScreen';
 import ProfileScreen from '../screens/home/ProfileScreen';
 
 const Tab = createBottomTabNavigator()
