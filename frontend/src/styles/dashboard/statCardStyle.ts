@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { CARD_SHADOW, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
+import { CARD_SHADOW, CARD_SHADOW_SOFT, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
 
 export const statCardStyles = StyleSheet.create({
     card: {
@@ -12,6 +12,42 @@ export const statCardStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         ...CARD_SHADOW,
+    },
+    // Compact tile: about half the illustrated height, left-aligned
+    cardCompact: {
+        minHeight: 96,
+        alignItems: 'stretch',
+        justifyContent: 'flex-start',
+        paddingHorizontal: 14,
+        gap: 10,
+        ...CARD_SHADOW_SOFT,
+    },
+    compactTop: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 6,
+    },
+    compactLabel: {
+        flex: 1,
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.medium,
+        fontSize: TYPOGRAPHY.sizes.xxSmall,
+        letterSpacing: TYPOGRAPHY.tracking.wide,
+        textTransform: 'uppercase',
+        color: COLORS.sectionLabel,
+    },
+    compactGlyph: {
+        color: COLORS.accentGreen,
+    },
+    compactBody: {
+        gap: 2,
+    },
+    compactValue: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        fontSize: TYPOGRAPHY.sizes.large,
+        color: COLORS.brandText,
     },
     illustration: {
         width: 92,

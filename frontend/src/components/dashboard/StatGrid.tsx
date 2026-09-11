@@ -5,6 +5,8 @@ import { statGridStyles } from '../../styles/dashboard/statGridStyle';
 
 interface StatGridProps {
     stats: DashboardStat[];
+    /** Passed straight to each tile; see StatCard. */
+    variant?: 'illustrated' | 'compact';
 }
 
 /**
@@ -14,7 +16,7 @@ interface StatGridProps {
  * an odd number of tiles leaves the last cell empty instead of stretching.
  * Widths are proportional, so this holds up on both 390pt and 428pt screens.
  */
-export default function StatGrid({ stats }: StatGridProps) {
+export default function StatGrid({ stats, variant = 'illustrated' }: StatGridProps) {
     const rows: DashboardStat[][] = []
     for (let i = 0; i < stats.length; i += 2) {
         rows.push(stats.slice(i, i + 2))
@@ -25,7 +27,7 @@ export default function StatGrid({ stats }: StatGridProps) {
             {rows.map((row, rowIndex) => (
                 <View key={row[0]?.id ?? rowIndex} style={statGridStyles.row}>
                     {row.map((stat) => (
-                        <StatCard key={stat.id} stat={stat} />
+                        <StatCard key={stat.id} stat={stat} variant={variant} />
                     ))}
                     {row.length === 1 && <View style={statGridStyles.filler} />}
                 </View>

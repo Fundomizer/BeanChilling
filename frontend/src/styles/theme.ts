@@ -62,6 +62,13 @@ export const COLORS = {
     chipSurface: '#CFE0C3',     // Permission chips
     chipText: '#2F4A24',
 
+    // Dashboard hero block (Figma Make redesign v13)
+    headerSurface: '#3B2418',       // Dark brown block behind the greeting
+    onHeaderSurface: '#FBF6EC',
+    onHeaderSurfaceMuted: 'rgba(251, 246, 236, 0.62)',
+    accentGreen: '#4E7A3A',         // Quick-action glyphs, positive accents
+    sectionLabel: '#9A7E68',        // Small-caps labels above each block
+
     // Semantic
     positive: '#11C00B',
     negative: '#C0140B',
@@ -86,6 +93,11 @@ export const TYPOGRAPHY = {
         h3: 20,
         h4: 18,
         h5: 16,
+    },
+    /** Letter spacing for the small-caps section labels. */
+    tracking: {
+        wide: 0.8,
+        wider: 1.2,
     },
     weights: {
         thin: '100',
@@ -133,6 +145,18 @@ export const CARD_SHADOW = {
     shadowOpacity: 0.25,
     shadowRadius: 9,
     elevation: 4,
+} as const
+
+/**
+ * A lighter shadow than CARD_SHADOW, for the many small cards the redesigned
+ * dashboard puts on one screen - the heavy one stacks up and muddies them.
+ */
+export const CARD_SHADOW_SOFT = {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
 } as const
 
 export const BUTTON_STYLES = {

@@ -6,6 +6,8 @@ import {
     DashboardDto,
     DashboardStat,
     DashboardStatDto,
+    QuickAction,
+    QuickActionDto,
 } from '../../types/DashboardTypes';
 /**
  * Fetches the signed-in user's dashboard.
@@ -23,7 +25,18 @@ export async function getDashboard(signal?: AbortSignal): Promise<Dashboard> {
 
     return {
         role: dto.role,
+        userName: dto.user_name ?? '',
+        contextLine: dto.context_line ?? '',
         stats: (dto.stats ?? []).map(toDashboardStat),
+        quickActions: (dto.quick_actions ?? []).map(toQuickAction),
+    }
+}
+
+function toQuickAction(dto: QuickActionDto): QuickAction {
+    return {
+        id: dto.id,
+        label: dto.label,
+        iconKey: dto.icon_key,
     }
 }
 

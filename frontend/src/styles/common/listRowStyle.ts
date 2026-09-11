@@ -34,6 +34,15 @@ export const listRowStyles = StyleSheet.create({
         borderBottomWidth: 0,
         gap: 12,
     },
+    // Dashboard activity rows: short, no band, stacked inside one card
+    rowCompact: {
+        minHeight: 46,
+        paddingVertical: 10,
+        paddingHorizontal: 14,
+        gap: 10,
+        backgroundColor: 'transparent',
+        borderBottomColor: COLORS.menuSeparator,
+    },
     leading: {
         width: 65,
         height: 65,
@@ -53,6 +62,12 @@ export const listRowStyles = StyleSheet.create({
         height: 32,
         borderRadius: 0,
     },
+    // A small filled status marker; badgeColor supplies the fill
+    leadingDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+    },
     image: {
         width: 40,
         height: 40,
@@ -71,6 +86,10 @@ export const listRowStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.brandText,
+    },
+    titleCompact: {
+        fontWeight: TYPOGRAPHY.weights.regular,
+        fontSize: TYPOGRAPHY.sizes.normal,
     },
     body: {
         fontFamily: TYPOGRAPHY.fontFamily,

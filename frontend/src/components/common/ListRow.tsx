@@ -17,10 +17,10 @@ interface ListRowProps {
     /** When set, the icon sits inside a filled circle of this colour. */
     badgeColor?: string;
     /**
-     * Circle suits a glyph badge; square suits a photo thumbnail, as the farm
-     * list uses.
+     * Circle suits a glyph badge, square a photo thumbnail as the farm list
+     * uses, and dot the small status marker on the dashboard's activity rows.
      */
-    leadingShape?: 'circle' | 'square';
+    leadingShape?: 'circle' | 'square' | 'dot';
     /** Shows the unread marker on the right. */
     unread?: boolean;
     /**
@@ -31,9 +31,10 @@ interface ListRowProps {
     /**
      * banded sits on the tinted list background used by notifications and
      * activity logs; plain sits on a white card, as the profile menu does; card
-     * is the inset rounded row the farm list uses.
+     * is the inset rounded row the farm list uses; compact is the short,
+     * borderless row the dashboard stacks inside one card.
      */
-    variant?: 'banded' | 'plain' | 'card';
+    variant?: 'banded' | 'plain' | 'card' | 'compact';
     onPress?: () => void;
 }
 
@@ -58,7 +59,8 @@ export default function ListRow({
     variant = 'banded',
     onPress,
 }: ListRowProps) {
-    const hasLeading = Boolean(image || icon)
+    // A dot carries no glyph or image, so it needs its own reason to render
+    const hasLeading = Boolean(image || icon || leadingShape === 'dot')
 
     return (
         <Pressable
@@ -68,6 +70,7 @@ export default function ListRow({
                 listRowStyles.row,
                 variant === 'plain' && listRowStyles.rowPlain,
                 variant === 'card' && listRowStyles.rowCard,
+                variant === 'compact' && listRowStyles.rowCompact,
             ]}
             accessibilityRole={onPress ? 'button' : undefined}
         >
@@ -76,11 +79,12 @@ export default function ListRow({
                     style={[
                         listRowStyles.leading,
                         leadingShape === 'square' && listRowStyles.leadingSquare,
+                        leadingShape === 'dot' && listRowStyles.leadingDot,
                         variant === 'plain' && listRowStyles.leadingPlain,
                         badgeColor ? { backgroundColor: badgeColor } : null,
                     ]}
                 >
-                    {image ? (
+                    {leadingShape === 'dot' ? null : image ? (
                         <Image
                             source={image}
                             style={
@@ -99,7 +103,9 @@ export default function ListRow({
             )}
 
             <View style={listRowStyles.content}>
-                <Text style={listRowStyles.title}>{title}</Text>
+                <Text style={[listRowStyles.title, variant === 'compact' && listRowStyles.titleCompact]}>
+                    {title}
+                </Text>
                 {body ? (
                     <Text style={listRowStyles.body} numberOfLines={2}>
                         {body}

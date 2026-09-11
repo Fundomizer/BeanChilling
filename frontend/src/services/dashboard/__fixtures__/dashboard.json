@@ -1,39 +1,51 @@
 {
   "role": "farm_owner",
+  "user_name": "Juan Cruz",
+  "context_line": "Juan's Farm to Cup - 3 farms active",
   "stats": [
     {
-      "id": "total-yield",
-      "label": "Total Yield",
-      "icon_key": "totalYield",
+      "id": "total-plants",
+      "label": "Total Plants",
+      "icon_key": "totalPlants",
       "body": {
         "kind": "measure",
-        "value": "1,250 kg",
-        "trend": { "value": "+12%", "direction": "up", "caption": "from last harvest" }
+        "value": "970",
+        "trend": { "value": "+12", "direction": "up", "caption": "this month" }
       }
     },
     {
-      "id": "active-farms",
-      "label": "Active Farms",
-      "icon_key": "activeFarms",
-      "body": { "kind": "metric", "value": "3" }
-    },
-    {
-      "id": "days-till-harvest",
-      "label": "Days till Harvest",
-      "icon_key": "daysTillHarvest",
-      "body": { "kind": "metric", "value": "20" }
-    },
-    {
-      "id": "coffee-trees-count",
-      "label": "Coffee Trees Count",
-      "icon_key": "coffeeTrees",
+      "id": "farms",
+      "label": "Farms",
+      "icon_key": "farms",
       "body": {
-        "kind": "breakdown",
-        "rows": [
-          { "label": "Arabica", "value": "250" },
-          { "label": "Robusta", "value": "80" }
-        ]
+        "kind": "measure",
+        "value": "3",
+        "trend": { "value": "Active", "direction": "neutral" }
+      }
+    },
+    {
+      "id": "arabica",
+      "label": "Arabica",
+      "icon_key": "arabica",
+      "body": {
+        "kind": "measure",
+        "value": "620",
+        "trend": { "value": "64%", "direction": "neutral" }
+      }
+    },
+    {
+      "id": "robusta",
+      "label": "Robusta",
+      "icon_key": "robusta",
+      "body": {
+        "kind": "measure",
+        "value": "350",
+        "trend": { "value": "36%", "direction": "neutral" }
       }
     }
+  ],
+  "quick_actions": [
+    { "id": "log-harvest", "label": "Log Harvest", "icon_key": "logHarvest" },
+    { "id": "scan-leaf", "label": "Scan Leaf", "icon_key": "scanLeaf" }
   ]
 }

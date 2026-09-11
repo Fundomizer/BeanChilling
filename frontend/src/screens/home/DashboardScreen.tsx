@@ -1,53 +1,50 @@
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParams } from '../../types/navigationTypes';
-import ScreenHeader from '../../components/common/ScreenHeader';
+import DashboardHeader from '../../components/dashboard/DashboardHeader';
 import SectionHeading from '../../components/common/SectionHeading';
 import StatGrid from '../../components/dashboard/StatGrid';
+import ActionButton from '../../components/common/ActionButton';
+import ListRow from '../../components/common/ListRow';
+import IconButton from '../../components/common/IconButton';
 import AsyncState from '../../components/common/AsyncState';
-import WeatherCard from '../../components/dashboard/weather/WeatherCard';
 import { useDashboard } from '../../hooks/useDashboard';
-import { useDrawer } from '../../components/navigation/DrawerProvider';
+import { useActivityLogs } from '../../hooks/useActivityLogs';
+import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
+import { greetingForTime } from '../../utils/greetingForTime';
+import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { COLORS } from '../../styles/theme';
 import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle';
 
 type DashboardNavProp = StackNavigationProp<RootStackParams, 'Home'>
 
+/** How many activity rows fit under the dashboard before it needs scrolling. */
+const ACTIVITY_PREVIEW_COUNT = 3
+
 export default function DashboardScreen() {
     const navigation = useNavigation<DashboardNavProp>()
-    const { dashboard, weather, reloadDashboard, reloadWeather } = useDashboard()
-    const drawer = useDrawer()
+    const { dashboard, reloadDashboard } = useDashboard()
+    const activity = useActivityLogs()
+
+    /**
+     * Where each quick action goes. Ids come from the backend, routes are the
+     * app's business - the same split the drawer uses for its menu items.
+     */
+    const ACTION_HANDLERS: Partial<Record<string, () => void>> = {
+        'log-harvest': () => navigation.navigate('HarvestForm', { harvestId: '' }),
+        // TODO point at the scanner once that screen exists
+        'scan-leaf': () => {},
+    }
 
     function reloadAll() {
         reloadDashboard()
-        reloadWeather()
+        activity.reload()
     }
 
     return (
         // App.tsx already wraps the tree in SafeAreaView, so no inset here
         <View style={dashboardScreenStyles.root}>
-            <ScreenHeader
-                title="BeanChilling"
-                left="menu"
-                onLeftPress={drawer.open}
-                right={
-                    <Pressable
-                        onPress={() => navigation.navigate('Notifications')}
-                        hitSlop={12}
-                        accessibilityRole="button"
-                        accessibilityLabel="Notifications"
-                        style={dashboardScreenStyles.headerIcon}
-                    >
-                        {/* Solid bell to match the design. The unread dot is
-                            intentionally omitted until notification state
-                            exists on the backend. */}
-                        <MaterialDesignIcons name="bell" size={26} color={COLORS.mainTextColor} />
-                    </Pressable>
-                }
-            />
-
             <ScrollView
                 contentContainerStyle={dashboardScreenStyles.content}
                 showsVerticalScrollIndicator={false}
@@ -59,28 +56,95 @@ export default function DashboardScreen() {
                     />
                 }
             >
-                <WeatherCard
-                    data={weather.data}
-                    loading={weather.loading}
-                    error={weather.error}
-                    onRetry={reloadWeather}
+                <DashboardHeader
+                    wordmark="BeanChilling"
+                    greeting={greetingForTime()}
+                    userName={dashboard.data?.userName ?? ''}
+                    contextLine={dashboard.data?.contextLine ?? ''}
+                    right={
+                        <IconButton
+                            name="bell"
+                            label="Notifications"
+                            color={COLORS.onHeaderSurface}
+                            onPress={() => navigation.navigate('Notifications')}
+                        />
+                    }
                 />
 
-                <View style={dashboardScreenStyles.section}>
-                    <SectionHeading title="Your Dashboard" />
+                <View style={dashboardScreenStyles.gutter}>
+                    <View style={dashboardScreenStyles.section}>
+                        <SectionHeading title="Farm Summary" variant="label" />
 
-                    <AsyncState
-                        loading={dashboard.loading}
-                        error={dashboard.error}
-                        onRetry={reloadDashboard}
-                        hasData={Boolean(dashboard.data)}
-                    >
-                        {dashboard.data && dashboard.data.stats.length > 0 ? (
-                            <StatGrid stats={dashboard.data.stats} />
-                        ) : (
-                            <Text style={dashboardScreenStyles.emptyText}>Nothing to show yet</Text>
-                        )}
-                    </AsyncState>
+                        <AsyncState
+                            loading={dashboard.loading}
+                            error={dashboard.error}
+                            onRetry={reloadDashboard}
+                            hasData={Boolean(dashboard.data)}
+                        >
+                            {dashboard.data && dashboard.data.stats.length > 0 ? (
+                                <StatGrid stats={dashboard.data.stats} variant="compact" />
+                            ) : (
+                                <Text style={dashboardScreenStyles.emptyText}>
+                                    Nothing to show yet
+                                </Text>
+                            )}
+                        </AsyncState>
+                    </View>
+
+                    {dashboard.data && dashboard.data.quickActions.length > 0 && (
+                        <View style={dashboardScreenStyles.section}>
+                            <SectionHeading title="Quick Actions" variant="label" />
+
+                            <View style={dashboardScreenStyles.quickActionRow}>
+                                {dashboard.data.quickActions.map((action) => (
+                                    <ActionButton
+                                        key={action.id}
+                                        layout="tile"
+                                        label={action.label}
+                                        icon={resolveStatGlyph(action.iconKey)}
+                                        onPress={ACTION_HANDLERS[action.id] ?? (() => {})}
+                                    />
+                                ))}
+                            </View>
+                        </View>
+                    )}
+
+                    <View style={dashboardScreenStyles.section}>
+                        <SectionHeading
+                            title="Recent Activity"
+                            variant="label"
+                            action={{
+                                label: 'See all',
+                                onPress: () => navigation.navigate('ActivityLogs'),
+                            }}
+                        />
+
+                        <AsyncState
+                            loading={activity.loading}
+                            error={activity.error}
+                            onRetry={activity.reload}
+                            hasData={Boolean(activity.data)}
+                        >
+                            <View style={dashboardScreenStyles.activityCard}>
+                                {(activity.data ?? [])
+                                    .slice(0, ACTIVITY_PREVIEW_COUNT)
+                                    .map((log) => (
+                                        <ListRow
+                                            key={log.id}
+                                            variant="compact"
+                                            leadingShape="dot"
+                                            badgeColor={COLORS.accentGreen}
+                                            title={log.title}
+                                            trailing={
+                                                <Text style={dashboardScreenStyles.activityTime}>
+                                                    {formatRelativeTime(log.createdAt)}
+                                                </Text>
+                                            }
+                                        />
+                                    ))}
+                            </View>
+                        </AsyncState>
+                    </View>
                 </View>
             </ScrollView>
         </View>

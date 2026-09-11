@@ -1,10 +1,18 @@
 import { Image, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { DashboardStat, StatBody, TrendDirection } from '../../types/DashboardTypes';
 import { resolveDashboardIcon } from '../../assets/dashboard';
+import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
 import { statCardStyles } from '../../styles/dashboard/statCardStyle';
 
 interface StatCardProps {
     stat: DashboardStat;
+    /**
+     * illustrated is the tall tile with a PNG, still used by the roaster
+     * dashboard; compact is the short tile the redesigned farmer dashboard
+     * shows four of, with a small glyph in the corner.
+     */
+    variant?: 'illustrated' | 'compact';
 }
 
 /**
@@ -18,7 +26,9 @@ interface StatCardProps {
  * - measure   a figure with an optional trend ("1,250 kg", "+12% from last harvest")
  * - breakdown labelled rows                   ("Arabica: 250")
  */
-export default function StatCard({ stat }: StatCardProps) {
+export default function StatCard({ stat, variant = 'illustrated' }: StatCardProps) {
+    if (variant === 'compact') return <CompactStatCard stat={stat} />
+
     const icon = resolveDashboardIcon(stat.iconKey)
 
     return (
@@ -36,7 +46,34 @@ export default function StatCard({ stat }: StatCardProps) {
     )
 }
 
-function StatCardBody({ body }: { body: StatBody }) {
+/**
+ * The short tile: label and glyph on one line, then the figure and its trend.
+ *
+ * Reads the same DashboardStat as the illustrated tile, so the backend sends
+ * one shape and each dashboard picks how to draw it.
+ */
+function CompactStatCard({ stat }: StatCardProps) {
+    return (
+        <View style={[statCardStyles.card, statCardStyles.cardCompact]}>
+            <View style={statCardStyles.compactTop}>
+                <Text style={statCardStyles.compactLabel} numberOfLines={1}>
+                    {stat.label}
+                </Text>
+                <MaterialDesignIcons
+                    name={resolveStatGlyph(stat.iconKey) as never}
+                    size={16}
+                    color={statCardStyles.compactGlyph.color}
+                />
+            </View>
+
+            <View style={statCardStyles.compactBody}>
+                <StatCardBody body={stat.body} compact />
+            </View>
+        </View>
+    )
+}
+
+function StatCardBody({ body, compact = false }: { body: StatBody; compact?: boolean }) {
     switch (body.kind) {
         case 'metric':
             return <Text style={statCardStyles.metricValue}>{body.value}</Text>
@@ -44,7 +81,13 @@ function StatCardBody({ body }: { body: StatBody }) {
         case 'measure':
             return (
                 <View>
-                    <Text style={statCardStyles.measureValue}>{body.value}</Text>
+                    <Text
+                        style={
+                            compact ? statCardStyles.compactValue : statCardStyles.measureValue
+                        }
+                    >
+                        {body.value}
+                    </Text>
                     {body.trend && (
                         <Text style={statCardStyles.trendLine}>
                             <Text style={[statCardStyles.trendValue, trendColour(body.trend.direction)]}>
