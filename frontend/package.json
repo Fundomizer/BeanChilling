@@ -18,6 +18,7 @@
     "@react-navigation/bottom-tabs": "^7.18.16",
     "@react-navigation/native": "^7.3.16",
     "@react-navigation/stack": "^7.10.22",
+    "lucide-react-native": "^1.43.0",
     "react": "19.2.3",
     "react-native": "^0.87.0",
     "react-native-edge-to-edge": "^1.8.1",
