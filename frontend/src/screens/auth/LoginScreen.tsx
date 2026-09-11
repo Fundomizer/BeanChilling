@@ -18,12 +18,12 @@ export default function LoginScreen() {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
 
-    function handleGoToSingupPress() {
+    function onGoToSingupPress() {
         console.log("Going to sign up")
         navigation.navigate("Signup")
     }
 
-    function handleLoginPress() {
+    function onLoginPress() {
         // TODO add business logic here later on
         console.log("Logging in")
 
@@ -73,7 +73,7 @@ export default function LoginScreen() {
                     </View>
 
                     <Button
-                        onPress={() => { handleLoginPress() }}
+                        onPress={() => { onLoginPress() }}
                         style={loginscrnStyle.loginButton}
                         labelStyle={loginscrnStyle.loginButtonLabel}
                     >Login</Button>
@@ -81,7 +81,7 @@ export default function LoginScreen() {
                         style={[authSharedStyles.nonFormText, authSharedStyles.footer]}
                     >Don't have an Account?
                         <Text
-                            onPress={() => handleGoToSingupPress()}
+                            onPress={() => onGoToSingupPress()}
                             style={authSharedStyles.goToOtherText}
                         > Sign up</Text>
                     </Text>
