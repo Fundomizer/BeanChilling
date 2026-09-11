@@ -11,12 +11,12 @@ type AuthLandingNavProp = StackNavigationProp<AuthStackParams, 'AuthLanding'>;
 export default function AuthLandingScreen() {
     const navigation = useNavigation<AuthLandingNavProp>();
 
-    function onLoginPress() {
+    function handleLoginPress() {
         console.log("Going to login")
         navigation.navigate('Login')
     }
 
-    function onSignupPress() {
+    function handleSignupPress() {
         console.log("Going to signup")
         navigation.navigate('Signup')
     }
@@ -39,12 +39,12 @@ export default function AuthLandingScreen() {
                     <Button
                         style={landingscrnStyles.loginButton}
                         labelStyle={landingscrnStyles.loginButtonLabel}
-                        onPress={onLoginPress}
+                        onPress={handleLoginPress}
                     >Login</Button>
                     <Button
                         style={landingscrnStyles.signupButton}
                         labelStyle={landingscrnStyles.signupButtonLabel}
-                        onPress={onSignupPress}>Signup</Button>
+                        onPress={handleSignupPress}>Signup</Button>
                 </View>
             </ImageBackground>
         </View >
