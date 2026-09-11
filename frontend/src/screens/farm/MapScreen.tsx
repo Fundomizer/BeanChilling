@@ -7,6 +7,8 @@ import { Annotation, MapStyle } from "../../types/gisTypes";
 import { SPACING } from "../../styles/theme";
 import EditBar from "../../components/map/EditBar";
 import { AnnotationModal } from "../../components/map/AnnotationModal";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import { useNavigation } from "@react-navigation/native";
 
 
 /**
@@ -15,6 +17,7 @@ import { AnnotationModal } from "../../components/map/AnnotationModal";
  */
 export default function MapScreen() {
 
+    const navigation = useNavigation()
     const mapStyles = fetchMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
@@ -107,6 +110,11 @@ export default function MapScreen() {
 
     return (
         <View style={container.parentView}>
+            <ScreenHeader
+                title="Farm Name Here" // TODO
+                left="back"
+                onLeftPress={() => navigation.goBack()}
+            ></ScreenHeader>
             <Map
                 mapStyle={mapStyle!}
                 annotations={mapAnnotations}
@@ -139,7 +147,7 @@ export default function MapScreen() {
     )
 }
 
-const container = StyleSheet.create({
+const container = StyleSheet.create({ // TODO move this in an external style sheet
     parentView: {
         flex: 1,
     },

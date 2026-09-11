@@ -8,8 +8,13 @@ export type AuthStackParams = {
 export type RootStackParams = {
     Auth: undefined,
     Home: undefined,
+    // Dashboard/Home screens
     Notifications: undefined,
     ActivityLogs: undefined,
     Settings: undefined,
     EditInformation: undefined
+    // Farm screens
+    AddFarm: undefined,
+    EditFarm: undefined,
+    ViewMap: undefined,
 }

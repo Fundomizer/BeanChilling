@@ -33,7 +33,6 @@ export default function HomeBottomTabNav() {
                     headerShown: false,
                 }}>
                 <Tab.Screen name='Home' component={DashboardScreen} />
-                <Tab.Screen name='Maps' component={MapScreen} />
                 <Tab.Screen name='Farm' component={FarmScreen} />
                 <Tab.Screen name='Profile' component={ProfileScreen} />
             </Tab.Navigator>
