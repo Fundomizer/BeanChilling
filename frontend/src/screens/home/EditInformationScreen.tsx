@@ -1,13 +1,10 @@
-import { ScrollView, View } from 'react-native';
-import { Button } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import ScreenHeader from '../../components/common/ScreenHeader';
-import AsyncState from '../../components/common/AsyncState';
+import FormScreen from '../../components/common/FormScreen';
 import FormField from '../../components/common/FormField';
+import ActionButton from '../../components/common/ActionButton';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import { UserProfile } from '../../types/ProfileTypes';
-import { editInformationStyles } from '../../styles/profile/editInformationStyle';
 
 interface ProfileField {
     key: keyof UserProfile;
@@ -29,44 +26,36 @@ export default function EditInformationScreen() {
     const { data, loading, error, saving, reload, change, save } = useUserProfile();
 
     async function handleSave() {
-        const ok = await save();
-        if (ok) navigation.goBack();
+        if (await save()) navigation.goBack();
     }
 
     return (
-        <View style={editInformationStyles.root}>
-            <ScreenHeader
-                title="Edit Information"
-                left="back"
-                onLeftPress={() => navigation.goBack()}
-            />
-
-            <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
-                <ScrollView
-                    contentContainerStyle={editInformationStyles.content}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    {FIELDS.map((field) => (
-                        <FormField key={field.key} label={field.label}>
-                            <AppTextInput
-                                value={data?.[field.key] ?? ''}
-                                onChangeText={(text) => change(field.key, text)}
-                                keyboardType={field.keyboardType}
-                                mode="flat"
-                            />
-                        </FormField>
-                    ))}
-
-                    <Button
-                        onPress={handleSave}
-                        disabled={saving}
-                        loading={saving}
-                        icon="content-save"
-                        style={editInformationStyles.saveButton}
-                        labelStyle={editInformationStyles.saveLabel}
-                    >Save changes</Button>
-                </ScrollView>
-            </AsyncState>
-        </View>
+        <FormScreen
+            title="Edit Information"
+            onBack={() => navigation.goBack()}
+            loading={loading}
+            error={error}
+            onRetry={reload}
+            hasData={Boolean(data)}
+            actions={
+                <ActionButton
+                    label="Save changes"
+                    icon="check"
+                    onPress={handleSave}
+                    loading={saving}
+                />
+            }
+        >
+            {FIELDS.map((field) => (
+                <FormField key={field.key} label={field.label}>
+                    <AppTextInput
+                        value={data?.[field.key] ?? ''}
+                        onChangeText={(text) => change(field.key, text)}
+                        keyboardType={field.keyboardType}
+                        mode="flat"
+                    />
+                </FormField>
+            ))}
+        </FormScreen>
     );
 }

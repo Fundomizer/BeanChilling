@@ -1,0 +1,46 @@
+[
+    {
+        "harvest_id": 1,
+        "farm_id": 1,
+        "farm_name": "Juan's Farm to Cup",
+        "harvest_date": "2026-05-18",
+        "quantity": 320,
+        "unit": "kg",
+        "quality_grade": "Grade A",
+        "harvest_method": "Hand Picking",
+        "notes": ""
+    },
+    {
+        "harvest_id": 2,
+        "farm_id": 2,
+        "farm_name": "Juan's Highland Brew Farm",
+        "harvest_date": "2026-05-18",
+        "quantity": 5,
+        "unit": "tons",
+        "quality_grade": "Premium",
+        "harvest_method": "Mechanical Harvesting",
+        "notes": ""
+    },
+    {
+        "harvest_id": 3,
+        "farm_id": 1,
+        "farm_name": "Juan's Farm to Cup",
+        "harvest_date": "2026-01-20",
+        "quantity": 200,
+        "unit": "kg",
+        "quality_grade": "Grade B",
+        "harvest_method": "Hand Picking",
+        "notes": ""
+    },
+    {
+        "harvest_id": 4,
+        "farm_id": 3,
+        "farm_name": "Juan Coffee Estate",
+        "harvest_date": "2025-12-13",
+        "quantity": 2,
+        "unit": "kg",
+        "quality_grade": "Standard",
+        "harvest_method": "Hand Picking",
+        "notes": ""
+    }
+]

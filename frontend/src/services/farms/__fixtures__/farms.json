@@ -1,0 +1,41 @@
+[
+    {
+        "farm_id": 1,
+        "name": "Juan's Farm to Cup",
+        "farm_owner_id": 1,
+        "altitude": 1450,
+        "size": 12.5,
+        "processes": "Washed, Honey",
+        "tree_count": 340,
+        "owner_name": "Juan Cruz",
+        "address": "Bakakeng North, Maryheights",
+        "permissions": ["Mary Lou"],
+        "farming_practices": ""
+    },
+    {
+        "farm_id": 2,
+        "name": "Juan's Highland Brew Farm",
+        "farm_owner_id": 1,
+        "altitude": 1600,
+        "size": 8.2,
+        "processes": "Natural",
+        "tree_count": 210,
+        "owner_name": "Juan Cruz",
+        "address": "12 Military Cut-Off, Baguio City",
+        "permissions": [],
+        "farming_practices": ""
+    },
+    {
+        "farm_id": 3,
+        "name": "Juan Coffee Estate",
+        "farm_owner_id": 1,
+        "altitude": 1300,
+        "size": 15.0,
+        "processes": "Washed",
+        "tree_count": 420,
+        "owner_name": "Juan Cruz",
+        "address": "Pine St., Outlook Drive, Baguio City",
+        "permissions": [],
+        "farming_practices": ""
+    }
+]

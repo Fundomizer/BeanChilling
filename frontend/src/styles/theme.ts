@@ -51,6 +51,17 @@ export const COLORS = {
     drawerItem: '#514540',
     drawerLogout: '#534C4E',
 
+    // Farm and harvesting cards
+    cardSurface: '#EADBC1',     // Inset card on the app canvas
+    cardMeta: '#8A6A50',        // Owner and address under a card title
+
+    // Forms (add farm, add record)
+    inputSurface: '#FDFBF7',    // Text inputs, dropdowns and note boxes
+    inputBorder: '#D9CBB4',
+    inputPlaceholder: '#A79684',
+    chipSurface: '#CFE0C3',     // Permission chips
+    chipText: '#2F4A24',
+
     // Semantic
     positive: '#11C00B',
     negative: '#C0140B',

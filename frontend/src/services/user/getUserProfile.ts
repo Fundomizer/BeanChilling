@@ -1,5 +1,5 @@
-import { API_BASE, USE_MOCK_DATA } from '../../utils/loadEnv';
-import { getJson } from '../apiClient';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
+import { getJson, sendJson } from '../apiClient';
 import { CurrentUserDto } from '../../types/DrawerTypes';
 import { UserProfile } from '../../types/ProfileTypes';
 import currentUserFixture from './__fixtures__/currentUser.json';
@@ -32,18 +32,12 @@ export async function updateUserProfile(profile: UserProfile): Promise<void> {
 
     const [firstName, ...rest] = profile.fullName.trim().split(' ');
 
-    const response = await fetch(`${API_BASE}/api/users/me`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            first_name: firstName ?? '',
-            last_name: rest.join(' '),
-            email: profile.email,
-            phone_number: profile.phoneNumber,
-            address: profile.address,
-            city_province: profile.cityProvince,
-        }),
+    await sendJson('/api/users/me', 'PATCH', {
+        first_name: firstName ?? '',
+        last_name: rest.join(' '),
+        email: profile.email,
+        phone_number: profile.phoneNumber,
+        address: profile.address,
+        city_province: profile.cityProvince,
     });
-
-    if (!response.ok) throw new Error('Could not save your details');
 }

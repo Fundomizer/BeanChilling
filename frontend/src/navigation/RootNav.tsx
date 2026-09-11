@@ -5,6 +5,9 @@ import NotificationScreen from "../screens/home/NotificationScreen";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
+import FarmFormScreen from "../screens/home/FarmFormScreen";
+import HarvestingScreen from "../screens/home/HarvestingScreen";
+import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import { RootStackParams } from "../types/navigationTypes";
 
 const Stack = createStackNavigator<RootStackParams>();
@@ -22,6 +25,9 @@ export default function RootNav() {
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
+            <Stack.Screen name="FarmForm" component={FarmFormScreen}></Stack.Screen>
+            <Stack.Screen name="Harvesting" component={HarvestingScreen}></Stack.Screen>
+            <Stack.Screen name="HarvestForm" component={HarvestFormScreen}></Stack.Screen>
         </Stack.Navigator>
     )
 }

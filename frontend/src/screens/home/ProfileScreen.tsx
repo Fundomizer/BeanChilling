@@ -5,10 +5,11 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import ScreenHeader from '../../components/common/ScreenHeader';
 import Avatar from '../../components/common/Avatar';
 import ListRow from '../../components/common/ListRow';
+import IconButton from '../../components/common/IconButton';
 import AsyncState from '../../components/common/AsyncState';
 import { useDrawer } from '../../components/navigation/DrawerProvider';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
-import { RootStackParams } from '../../types/navigationTypes';
+import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
 import { profileScreenStyles } from '../../styles/profile/profileScreenStyle';
 
@@ -26,7 +27,6 @@ interface ProfileMenuItem {
 const MENU_ITEMS: ProfileMenuItem[] = [
     { id: 'edit-information', label: 'Edit Information', icon: 'account' },
     { id: 'my-farm', label: 'My Farm', icon: 'sprout' },
-    { id: 'messages', label: 'Messages', icon: 'message-text' },
     { id: 'partners', label: 'Partners', icon: 'account-multiple' },
     { id: 'change-password', label: 'Change Password', icon: 'lock' },
     { id: 'help-support', label: 'Help & Support', icon: 'help-circle-outline' },
@@ -40,7 +40,7 @@ export default function ProfileScreen() {
     const { data: user, loading, error, reload } = useCurrentUser();
 
     /** Destinations without a screen yet simply do nothing. */
-    const ROUTE_BY_ITEM: Partial<Record<string, keyof RootStackParams>> = {
+    const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
         'edit-information': 'EditInformation',
     };
 
@@ -60,14 +60,11 @@ export default function ProfileScreen() {
                 left="menu"
                 onLeftPress={open}
                 right={
-                    <Pressable
+                    <IconButton
+                        name="cog"
+                        label="Settings"
                         onPress={() => navigation.navigate('Settings')}
-                        hitSlop={12}
-                        accessibilityRole="button"
-                        accessibilityLabel="Settings"
-                    >
-                        <MaterialDesignIcons name={'cog' as never} size={24} color={COLORS.brandText} />
-                    </Pressable>
+                    />
                 }
             />
 
