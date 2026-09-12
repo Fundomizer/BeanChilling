@@ -24,6 +24,12 @@ export type Farm = {
     permissions: string[]
     /** Free text: irrigation, fertilisation, pest control and so on. */
     farmingPractices: string
+    /** Shown on the My Farms card. Formatting is the backend's job. */
+    treeCount: string
+    /** Hectares, e.g. "4.2 ha". */
+    area: string
+    arabicaCount: string
+    robustaCount: string
 }
 
 /** The blank farm the Add Farm screen starts from. */
@@ -35,6 +41,10 @@ export function emptyFarm(): Farm {
         address: '',
         permissions: [],
         farmingPractices: '',
+        treeCount: '',
+        area: '',
+        arabicaCount: '',
+        robustaCount: '',
     }
 }
 
@@ -58,6 +68,13 @@ export type FarmDto = {
     permissions?: string[]
     /** Not on the entity yet. Needs a column on the farms table. */
     farming_practices?: string
+    /**
+     * Not on the entity yet. `tree_count` exists, but the split between
+     * varieties does not - it needs either columns here or a count over the
+     * trees table, which already carries a `variety`.
+     */
+    arabica_count?: number
+    robusta_count?: number
 }
 
 /** Sent when saving. The id is absent when the farm is new. */

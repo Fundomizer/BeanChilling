@@ -1,37 +1,45 @@
 import { StyleSheet } from 'react-native';
 import { COLORS, SPACING, TYPOGRAPHY } from '../theme';
 
-/** Full-bleed block: it runs to both screen edges and under the status bar. */
+/**
+ * The wordmark sits on the page cream; only the greeting is on the filled
+ * block, and that block runs to both screen edges.
+ */
 export const dashboardHeaderStyles = StyleSheet.create({
+    strip: {
+        backgroundColor: COLORS.background,
+        paddingHorizontal: SPACING.screen.horizontal,
+        paddingTop: 6,
+        paddingBottom: 12,
+    },
+    wordmark: {
+        fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        fontSize: TYPOGRAPHY.sizes.medium,
+        color: COLORS.headerSurface,
+    },
     block: {
         backgroundColor: COLORS.headerSurface,
         paddingHorizontal: SPACING.screen.horizontal,
-        paddingTop: 14,
-        paddingBottom: 24,
-        gap: 6,
-    },
-    topRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 10,
-    },
-    wordmark: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontWeight: TYPOGRAPHY.weights.medium,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        letterSpacing: TYPOGRAPHY.tracking.wide,
-        color: COLORS.onHeaderSurface,
+        paddingTop: 18,
+        paddingBottom: 22,
+        gap: 2,
     },
     greeting: {
         fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.onHeaderSurfaceMuted,
+    },
+    name: {
+        fontFamily: TYPOGRAPHY.displayFamily,
         fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.big,
+        fontSize: TYPOGRAPHY.sizes.title,
         color: COLORS.onHeaderSurface,
     },
     context: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.xSmall,
         color: COLORS.onHeaderSurfaceMuted,
+        marginTop: 6,
     },
 })

@@ -48,6 +48,36 @@ export type HarvestOptions = {
     harvestMethods: string[]
 }
 
+/** One farm's total on the yield comparison. */
+export type FarmYield = {
+    farmId: string
+    farmName: string
+    /** Rendered verbatim, e.g. "2,156 kg". */
+    total: string
+    /** Raw figure, used only to size the bar against the largest farm. */
+    amount: number
+}
+
+/** One period on the harvest summary. */
+export type HarvestSummary = {
+    id: string
+    /** e.g. "Dec 1-15, 2024". The backend owns the wording. */
+    period: string
+    grade: string
+    method: string
+    /** Rendered verbatim, e.g. "420 kg". */
+    total: string
+}
+
+/**
+ * The Harvest tab: totals per farm and recent periods, rather than the full
+ * record list, which sits behind "View All Harvest Records".
+ */
+export type FarmOverview = {
+    yields: FarmYield[]
+    summary: HarvestSummary[]
+}
+
 // --- Wire format -----------------------------------------------------------
 
 export type HarvestRecordDto = {
@@ -74,6 +104,27 @@ export type HarvestRecordWriteDto = {
     quality_grade: string
     harvest_method: string
     notes: string
+}
+
+export type FarmYieldDto = {
+    farm_id: number
+    farm_name: string
+    total_kg: number
+}
+
+export type HarvestSummaryDto = {
+    summary_id: number
+    period_label: string
+    quality_grade: string
+    harvest_method: string
+    quantity: number
+    unit: string
+}
+
+/** There is no harvest table yet, so this whole endpoint is still to be built. */
+export type FarmOverviewDto = {
+    yields?: FarmYieldDto[]
+    summary?: HarvestSummaryDto[]
 }
 
 export type HarvestOptionsDto = {

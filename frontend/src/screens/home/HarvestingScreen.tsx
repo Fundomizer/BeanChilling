@@ -10,7 +10,7 @@ import { RootStackParams } from '../../types/navigationTypes';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
 import { COLORS } from '../../styles/theme';
 
-type HarvestingNav = StackNavigationProp<RootStackParams, 'Harvesting'>;
+type HarvestingNav = StackNavigationProp<RootStackParams>;
 
 export default function HarvestingScreen() {
     const navigation = useNavigation<HarvestingNav>()

@@ -91,7 +91,7 @@ function StatCardBody({ body, compact = false }: { body: StatBody; compact?: boo
                     {body.trend && (
                         <Text style={statCardStyles.trendLine}>
                             <Text style={[statCardStyles.trendValue, trendColour(body.trend.direction)]}>
-                                {body.trend.value}
+                                {`${trendArrow(body.trend.direction)}${body.trend.value}`}
                             </Text>
                             {body.trend.caption ? ` ${body.trend.caption}` : ''}
                         </Text>
@@ -114,6 +114,18 @@ function StatCardBody({ body, compact = false }: { body: StatBody; compact?: boo
             // Unknown body kind from a newer backend: render nothing rather
             // than crash the whole dashboard.
             return null
+    }
+}
+
+/** The designs prefix a rising or falling figure with an arrow. */
+function trendArrow(direction: TrendDirection): string {
+    switch (direction) {
+        case 'up':
+            return '\u2191'
+        case 'down':
+            return '\u2193'
+        default:
+            return ''
     }
 }
 

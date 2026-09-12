@@ -1,23 +1,23 @@
-
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppTabBar from '../components/navigation/AppTabBar';
 import DrawerProvider from '../components/navigation/DrawerProvider';
 import DashboardScreen from '../screens/home/DashboardScreen';
-import MapScreen from '../screens/home/MapScreen';
 import FarmScreen from '../screens/home/FarmScreen';
+import ScannerScreen from '../screens/home/ScannerScreen';
+import FarmOverviewScreen from '../screens/home/FarmOverviewScreen';
 import ProfileScreen from '../screens/home/ProfileScreen';
+import { HomeTabParams } from '../types/navigationTypes';
 
-const Tab = createBottomTabNavigator()
+const Tab = createBottomTabNavigator<HomeTabParams>()
 
 /**
  * Bottom navigation for the signed-in app.
  *
- * The tab set matches the Figma designs (frame 501:37 and the ~43 other farmer
- * frames): Home, Maps, Farm, Profile.
+ * Five tabs, matching the redesign: Home, Farms, Scanner, Harvest, Profile.
+ * The map lost its tab and is reached from My Farm instead.
  *
- * Wrapped in DrawerProvider because the designs draw the navigation drawer over
- * several screens - Home, Server SysAd and others - not just the dashboard, and
- * 17 frames carry a menu button in their header.
+ * Wrapped in DrawerProvider because the drawer is drawn over several screens,
+ * not just one.
  */
 export default function HomeBottomTabNav() {
     return (
@@ -33,8 +33,9 @@ export default function HomeBottomTabNav() {
                     headerShown: false,
                 }}>
                 <Tab.Screen name='Home' component={DashboardScreen} />
-                <Tab.Screen name='Maps' component={MapScreen} />
-                <Tab.Screen name='Farm' component={FarmScreen} />
+                <Tab.Screen name='Farms' component={FarmScreen} />
+                <Tab.Screen name='Scanner' component={ScannerScreen} />
+                <Tab.Screen name='Harvest' component={FarmOverviewScreen} />
                 <Tab.Screen name='Profile' component={ProfileScreen} />
             </Tab.Navigator>
         </DrawerProvider>

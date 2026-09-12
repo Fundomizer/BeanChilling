@@ -44,7 +44,7 @@ export const statCardStyles = StyleSheet.create({
         gap: 2,
     },
     compactValue: {
-        fontFamily: TYPOGRAPHY.fontFamily,
+        fontFamily: TYPOGRAPHY.displayFamily,
         fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.large,
         color: COLORS.brandText,

@@ -2,14 +2,17 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { actionButtonStyles } from '../../styles/common/actionButtonStyle';
 
-type ActionTone = 'primary' | 'danger';
+type ActionTone = 'primary' | 'accent' | 'danger';
 
 interface ActionButtonProps {
     label: string;
     onPress: () => void;
     /** Material Design Icons glyph shown before the label. */
     icon?: string;
-    /** Primary is the brown confirm button; danger is the red destructive one. */
+    /**
+     * primary is the brown confirm button, accent the green one the redesign
+     * uses for View Map and Add Farm, danger the red destructive one.
+     */
     tone?: ActionTone;
     /**
      * bar is the full-width button that closes a form; tile is the square
@@ -53,6 +56,7 @@ export default function ActionButton({
             style={({ pressed }) => [
                 actionButtonStyles.button,
                 isTile && actionButtonStyles.tile,
+                tone === 'accent' && actionButtonStyles.accent,
                 tone === 'danger' && actionButtonStyles.danger,
                 inactive && actionButtonStyles.inactive,
                 pressed && actionButtonStyles.pressed,

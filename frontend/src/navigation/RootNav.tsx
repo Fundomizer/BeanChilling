@@ -6,6 +6,7 @@ import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
 import FarmFormScreen from "../screens/home/FarmFormScreen";
+import MapScreen from "../screens/home/MapScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import { RootStackParams } from "../types/navigationTypes";
@@ -26,7 +27,9 @@ export default function RootNav() {
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
             <Stack.Screen name="FarmForm" component={FarmFormScreen}></Stack.Screen>
-            <Stack.Screen name="Harvesting" component={HarvestingScreen}></Stack.Screen>
+            {/* The map lost its tab in the redesign; My Farm opens it */}
+            <Stack.Screen name="Maps" component={MapScreen}></Stack.Screen>
+            <Stack.Screen name="HarvestRecords" component={HarvestingScreen}></Stack.Screen>
             <Stack.Screen name="HarvestForm" component={HarvestFormScreen}></Stack.Screen>
         </Stack.Navigator>
     )

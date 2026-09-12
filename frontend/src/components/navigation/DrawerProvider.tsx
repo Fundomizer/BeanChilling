@@ -16,14 +16,15 @@ import AppDrawer from './AppDrawer';
  */
 const ITEMS_BY_ROLE: Record<UserType, DrawerItem[]> = {
     farm_owner: [
+        { id: 'notifications', label: 'Notifications', iconName: 'bell-outline' },
         { id: 'activity-logs', label: 'Activity Logs', iconName: 'history' },
-        { id: 'harvesting', label: 'Harvesting', iconName: 'basket' },
-        { id: 'my-farm', label: 'My Farm', iconName: 'sprout' },
     ],
     coffee_roaster: [
+        { id: 'notifications', label: 'Notifications', iconName: 'bell-outline' },
         { id: 'activity-logs', label: 'Activity Logs', iconName: 'history' },
     ],
     system_administrator: [
+        { id: 'notifications', label: 'Notifications', iconName: 'bell-outline' },
         { id: 'activity-logs', label: 'Activity Logs', iconName: 'history' },
         { id: 'manage-users', label: 'Manage Users', iconName: 'account-group' },
         { id: 'server', label: 'Server', iconName: 'server' },
@@ -58,8 +59,8 @@ export function useDrawer(): DrawerContextValue {
  * drawer, so a destination can be listed before its screen exists.
  */
 const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
+    notifications: 'Notifications',
     'activity-logs': 'ActivityLogs',
-    harvesting: 'Harvesting',
 }
 
 export default function DrawerProvider({ children }: { children: ReactNode }) {

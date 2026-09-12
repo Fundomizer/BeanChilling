@@ -12,9 +12,13 @@ export const COLORS = {
     brandText: '#5A2610',       // Titles, headings, card text
     divider: '#DCCDB4',         // Hairline under the header
 
-    // Bottom navigation
-    tabBarBackground: '#553737',
-    tabBarActivePill: '#715555',
+    // Bottom navigation. The redesign sits the bar on a near-white surface,
+    // lighter than the page cream, and marks the active tab in green rather
+    // than by weight or a pill.
+    tabBarBackground: '#FAF7F2',
+    tabBarBorder: '#EDE4D6',
+    tabBarActive: '#4E7A3A',
+    tabBarInactive: '#8B8078',
     onTabBar: '#FFFFFF',
 
     // Weather panel
@@ -69,6 +73,11 @@ export const COLORS = {
     accentGreen: '#4E7A3A',         // Quick-action glyphs, positive accents
     sectionLabel: '#9A7E68',        // Small-caps labels above each block
 
+    // Activity dots on the dashboard, by category
+    dotGrowth: '#4E7A3A',
+    dotHarvest: '#C8802A',
+    dotNeutral: '#8A6A50',
+
     // Semantic
     positive: '#11C00B',
     negative: '#C0140B',
@@ -77,6 +86,13 @@ export const COLORS = {
 
 export const TYPOGRAPHY = {
     fontFamily: 'Outfit',
+    /**
+     * The display face used for the wordmark, the user's name and the stat
+     * figures. The redesign draws these in a serif; only Outfit is bundled, so
+     * this falls back to the platform serif. Swap this one value once a display
+     * face is added to src/assets/fonts and linked.
+     */
+    displayFamily: 'serif',
     sizes: {
         xLarge: 32,
         display: 28,    // Dashboard stat values

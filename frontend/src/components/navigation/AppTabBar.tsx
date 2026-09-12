@@ -14,16 +14,17 @@ import { appTabBarStyles } from '../../styles/navigation/appTabBarStyle';
  * in their items, so this map is the seam where that variation will live.
  */
 const ROUTE_ICONS: Record<string, string> = {
-    Home: 'home',
-    Maps: 'map',
-    Farm: 'sprout',
-    Profile: 'account',
+    Home: 'home-outline',
+    Farms: 'layers-outline',
+    Scanner: 'leaf',
+    Harvest: 'shimmer',
+    Profile: 'account-outline',
 }
 
 const FALLBACK_ICON = 'circle-outline'
 
 /**
- * Bottom navigation styled to the Figma designs.
+ * Bottom navigation styled to the redesign.
  *
  * Supplied to Tab.Navigator through its `tabBar` prop rather than built as a
  * standalone navbar, so React Navigation stays the single source of truth for
@@ -69,15 +70,14 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                         accessibilityState={isFocused ? { selected: true } : {}}
                         accessibilityLabel={options.tabBarAccessibilityLabel ?? String(label)}
                     >
-                        {/* The pill wraps icon and label together, as in the designs */}
-                        <View style={[appTabBarStyles.pill, isFocused && appTabBarStyles.pillActive]}>
+                        {/* No pill in the redesign: the active tab is simply darker */}
+                        <View style={appTabBarStyles.item}>
                             <MaterialDesignIcons
                                 name={(ROUTE_ICONS[route.name] ?? FALLBACK_ICON) as never}
-                                size={24}
-                                color={COLORS.onTabBar}
-                                style={isFocused ? undefined : appTabBarStyles.iconInactive}
+                                size={22}
+                                color={isFocused ? COLORS.tabBarActive : COLORS.tabBarInactive}
                             />
-                            <Text style={[appTabBarStyles.label, !isFocused && appTabBarStyles.labelInactive]}>
+                            <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]}>
                                 {String(label)}
                             </Text>
                         </View>

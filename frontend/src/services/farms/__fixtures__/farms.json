@@ -1,41 +1,34 @@
 [
     {
         "farm_id": 1,
-        "name": "Juan's Farm to Cup",
+        "name": "Bukidnon Highland Farm",
         "farm_owner_id": 1,
         "altitude": 1450,
-        "size": 12.5,
+        "size": 4.2,
         "processes": "Washed, Honey",
-        "tree_count": 340,
-        "owner_name": "Juan Cruz",
-        "address": "Bakakeng North, Maryheights",
-        "permissions": ["Mary Lou"],
-        "farming_practices": ""
+        "tree_count": 847,
+        "owner_name": "Maria Santos",
+        "address": "Bukidnon, Mindanao",
+        "permissions": [
+            "Mary Lou"
+        ],
+        "farming_practices": "",
+        "arabica_count": 618,
+        "robusta_count": 237
     },
     {
         "farm_id": 2,
-        "name": "Juan's Highland Brew Farm",
+        "name": "Lantapan Plot B",
         "farm_owner_id": 1,
-        "altitude": 1600,
-        "size": 8.2,
+        "altitude": 1100,
+        "size": 2.1,
         "processes": "Natural",
-        "tree_count": 210,
-        "owner_name": "Juan Cruz",
-        "address": "12 Military Cut-Off, Baguio City",
+        "tree_count": 437,
+        "owner_name": "Maria Santos",
+        "address": "Lantapan, Bukidnon",
         "permissions": [],
-        "farming_practices": ""
-    },
-    {
-        "farm_id": 3,
-        "name": "Juan Coffee Estate",
-        "farm_owner_id": 1,
-        "altitude": 1300,
-        "size": 15.0,
-        "processes": "Washed",
-        "tree_count": 420,
-        "owner_name": "Juan Cruz",
-        "address": "Pine St., Outlook Drive, Baguio City",
-        "permissions": [],
-        "farming_practices": ""
+        "farming_practices": "",
+        "arabica_count": 237,
+        "robusta_count": 200
     }
 ]

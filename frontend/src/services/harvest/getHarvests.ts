@@ -2,6 +2,8 @@ import { getJson, sendJson } from '../apiClient';
 import { USE_MOCK_DATA } from '../../utils/loadEnv';
 import {
     emptyHarvestRecord,
+    FarmOverview,
+    FarmOverviewDto,
     HarvestOptions,
     HarvestOptionsDto,
     HarvestRecord,
@@ -9,6 +11,7 @@ import {
     HarvestRecordWriteDto,
 } from '../../types/HarvestTypes';
 import harvestsFixture from './__fixtures__/harvests.json';
+import overviewFixture from './__fixtures__/farmOverview.json';
 import optionsFixture from './__fixtures__/harvestOptions.json';
 
 /**
@@ -90,5 +93,31 @@ function toRecord(dto: HarvestRecordDto): HarvestRecord {
         qualityGrade: dto.quality_grade,
         harvestMethod: dto.harvest_method,
         notes: dto.notes ?? '',
+    }
+}
+
+/**
+ * Totals per farm and the recent harvest periods, for the Harvest tab.
+ */
+export async function getFarmOverview(signal?: AbortSignal): Promise<FarmOverview> {
+    // While the endpoint is being built, serve the sample response instead.
+    const dto = USE_MOCK_DATA
+        ? (overviewFixture as FarmOverviewDto)
+        : await getJson<FarmOverviewDto>('/api/harvests/overview', signal)
+
+    return {
+        yields: (dto.yields ?? []).map((row) => ({
+            farmId: String(row.farm_id),
+            farmName: row.farm_name,
+            total: `${row.total_kg.toLocaleString()} kg`,
+            amount: row.total_kg,
+        })),
+        summary: (dto.summary ?? []).map((row) => ({
+            id: String(row.summary_id),
+            period: row.period_label,
+            grade: row.quality_grade,
+            method: row.harvest_method,
+            total: `${row.quantity.toLocaleString()} ${row.unit}`.trim(),
+        })),
     }
 }

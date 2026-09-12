@@ -1,7 +1,7 @@
 {
   "role": "farm_owner",
-  "user_name": "Juan Cruz",
-  "context_line": "Juan's Farm to Cup - 3 farms active",
+  "user_name": "Maria Santos",
+  "context_line": "Bukidnon Highland Farm - 2 farms active",
   "stats": [
     {
       "id": "total-plants",
@@ -9,8 +9,8 @@
       "icon_key": "totalPlants",
       "body": {
         "kind": "measure",
-        "value": "970",
-        "trend": { "value": "+12", "direction": "up", "caption": "this month" }
+        "value": "1,284",
+        "trend": { "value": "12", "direction": "up", "caption": "this month" }
       }
     },
     {
@@ -19,7 +19,7 @@
       "icon_key": "farms",
       "body": {
         "kind": "measure",
-        "value": "3",
+        "value": "2",
         "trend": { "value": "Active", "direction": "neutral" }
       }
     },
@@ -29,8 +29,8 @@
       "icon_key": "arabica",
       "body": {
         "kind": "measure",
-        "value": "620",
-        "trend": { "value": "64%", "direction": "neutral" }
+        "value": "847",
+        "trend": { "value": "66%", "direction": "neutral" }
       }
     },
     {
@@ -39,8 +39,8 @@
       "icon_key": "robusta",
       "body": {
         "kind": "measure",
-        "value": "350",
-        "trend": { "value": "36%", "direction": "neutral" }
+        "value": "437",
+        "trend": { "value": "34%", "direction": "neutral" }
       }
     }
   ],

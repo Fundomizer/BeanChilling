@@ -14,8 +14,8 @@ const GLYPH_BY_KEY: Record<string, string> = {
     activeFarms: 'home-variant-outline',
     daysTillHarvest: 'calendar-clock',
     coffeeTrees: 'tree-outline',
-    logHarvest: 'basket-plus-outline',
-    scanLeaf: 'line-scan',
+    logHarvest: 'shimmer',
+    scanLeaf: 'camera-outline',
 }
 
 const FALLBACK_GLYPH = 'chart-box-outline'

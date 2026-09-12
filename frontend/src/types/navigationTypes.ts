@@ -1,3 +1,5 @@
+import { NavigatorScreenParams } from '@react-navigation/native';
+
 export type AuthStackParams = {
     AuthLanding: undefined,
     Login: undefined,
@@ -5,16 +7,35 @@ export type AuthStackParams = {
     Home: undefined
 }
 
+/**
+ * The bottom tabs of the signed-in app.
+ *
+ * Declared so the navigator can be typed: without it every tab name is an
+ * unchecked string and a typo between here and the tab bar's icon map only
+ * shows up as a fallback glyph.
+ */
+export type HomeTabParams = {
+    Home: undefined,
+    Farms: undefined,
+    Scanner: undefined,
+    Harvest: undefined,
+    Profile: undefined
+}
+
 export type RootStackParams = {
     Auth: undefined,
-    Home: undefined,
+    /** The tab navigator. Params let a screen jump straight to one tab. */
+    Home: NavigatorScreenParams<HomeTabParams> | undefined,
+    /** The map, reached from My Farm rather than from a tab of its own. */
+    Maps: undefined,
     Notifications: undefined,
     ActivityLogs: undefined,
     Settings: undefined,
     EditInformation: undefined,
     /** A blank id adds a farm; an id edits that one. */
     FarmForm: { farmId: string },
-    Harvesting: undefined,
+    /** The full harvest record list, reached from the Harvest tab. */
+    HarvestRecords: undefined,
     /** A blank id adds a record; an id edits that one. */
     HarvestForm: { harvestId: string }
 }

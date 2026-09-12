@@ -70,5 +70,15 @@ function toFarm(dto: FarmDto): Farm {
         imageUrl: dto.image_url,
         permissions: dto.permissions ?? [],
         farmingPractices: dto.farming_practices ?? '',
+        // Blank rather than "0" when the backend has not sent a figure, so the
+        // card shows a dash instead of claiming the farm is empty.
+        treeCount: numberOrBlank(dto.tree_count),
+        area: dto.size ? `${dto.size} ha` : '',
+        arabicaCount: numberOrBlank(dto.arabica_count),
+        robustaCount: numberOrBlank(dto.robusta_count),
     }
+}
+
+function numberOrBlank(value?: number): string {
+    return typeof value === 'number' ? value.toLocaleString() : ''
 }

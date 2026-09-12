@@ -3,40 +3,40 @@
     "log_id": 1,
     "user_id": 1,
     "farm_id": 1,
-    "category": "farm",
-    "title": "Farm Information Updated",
-    "description": "Farm details and records were modified.",
-    "date": "2026-09-02",
-    "time": "09:30"
+    "category": "tree",
+    "title": "New plant added - Plot A-42",
+    "description": "A new coffee plant was documented on Plot A-42.",
+    "date": "2026-09-12",
+    "time": "04:30"
   },
   {
     "log_id": 2,
     "user_id": 1,
-    "farm_id": null,
-    "category": "profile",
-    "title": "Profile Updated",
-    "description": "Personal account information was updated.",
-    "date": "2026-09-01",
-    "time": "14:22"
+    "farm_id": 1,
+    "category": "harvest",
+    "title": "Harvest logged - 240kg",
+    "description": "240 kg recorded against Bukidnon Highland Farm.",
+    "date": "2026-09-11",
+    "time": "04:00"
   },
   {
     "log_id": 3,
     "user_id": 1,
-    "farm_id": null,
-    "category": "password",
-    "title": "Password Changed",
-    "description": "User updated their account password.",
-    "date": "2026-08-29",
-    "time": "08:55"
+    "farm_id": 1,
+    "category": "farm",
+    "title": "Farm info updated - Bukidnon Plot A",
+    "description": "Farm details and records were modified.",
+    "date": "2026-09-10",
+    "time": "04:00"
   },
   {
     "log_id": 4,
     "user_id": 1,
     "farm_id": null,
-    "category": "signup",
-    "title": "Farmer Signup Successful",
-    "description": "Your account was created successfully.",
-    "date": "2026-08-12",
+    "category": "profile",
+    "title": "Profile Updated",
+    "description": "Personal account information was updated.",
+    "date": "2026-09-05",
     "time": "09:00"
   }
 ]

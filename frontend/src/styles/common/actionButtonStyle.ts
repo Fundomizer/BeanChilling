@@ -19,6 +19,9 @@ export const actionButtonStyles = StyleSheet.create({
         backgroundColor: COLORS.surface,
         ...CARD_SHADOW_SOFT,
     },
+    accent: {
+        backgroundColor: COLORS.accentGreen,
+    },
     danger: {
         backgroundColor: COLORS.negative,
     },

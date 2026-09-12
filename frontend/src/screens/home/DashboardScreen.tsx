@@ -7,11 +7,11 @@ import SectionHeading from '../../components/common/SectionHeading';
 import StatGrid from '../../components/dashboard/StatGrid';
 import ActionButton from '../../components/common/ActionButton';
 import ListRow from '../../components/common/ListRow';
-import IconButton from '../../components/common/IconButton';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
 import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
+import { resolveActivityDot } from '../../assets/activityCategories';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { COLORS } from '../../styles/theme';
@@ -33,8 +33,7 @@ export default function DashboardScreen() {
      */
     const ACTION_HANDLERS: Partial<Record<string, () => void>> = {
         'log-harvest': () => navigation.navigate('HarvestForm', { harvestId: '' }),
-        // TODO point at the scanner once that screen exists
-        'scan-leaf': () => {},
+        'scan-leaf': () => navigation.navigate('Home', { screen: 'Scanner' }),
     }
 
     function reloadAll() {
@@ -61,14 +60,6 @@ export default function DashboardScreen() {
                     greeting={greetingForTime()}
                     userName={dashboard.data?.userName ?? ''}
                     contextLine={dashboard.data?.contextLine ?? ''}
-                    right={
-                        <IconButton
-                            name="bell"
-                            label="Notifications"
-                            color={COLORS.onHeaderSurface}
-                            onPress={() => navigation.navigate('Notifications')}
-                        />
-                    }
                 />
 
                 <View style={dashboardScreenStyles.gutter}>
@@ -110,14 +101,7 @@ export default function DashboardScreen() {
                     )}
 
                     <View style={dashboardScreenStyles.section}>
-                        <SectionHeading
-                            title="Recent Activity"
-                            variant="label"
-                            action={{
-                                label: 'See all',
-                                onPress: () => navigation.navigate('ActivityLogs'),
-                            }}
-                        />
+                        <SectionHeading title="Recent Activity" variant="label" />
 
                         <AsyncState
                             loading={activity.loading}
@@ -133,11 +117,15 @@ export default function DashboardScreen() {
                                             key={log.id}
                                             variant="compact"
                                             leadingShape="dot"
-                                            badgeColor={COLORS.accentGreen}
+                                            badgeColor={resolveActivityDot(log.category)}
                                             title={log.title}
                                             trailing={
                                                 <Text style={dashboardScreenStyles.activityTime}>
-                                                    {formatRelativeTime(log.createdAt)}
+                                                    {formatRelativeTime(
+                                                        log.createdAt,
+                                                        Date.now(),
+                                                        'short',
+                                                    )}
                                                 </Text>
                                             }
                                         />

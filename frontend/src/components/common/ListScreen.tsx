@@ -6,11 +6,18 @@ import { listScreenStyles } from '../../styles/common/listScreenStyle';
 
 type ListScreenProps<T> = {
     title: string
-    onBack: () => void
+    /**
+     * back for a pushed screen; none for a tab root, which has nothing on the
+     * stack to pop.
+     */
+    left?: 'back' | 'none'
+    onBack?: () => void
     /** Passed to the header's trailing slot, e.g. My Farm's add button. */
     headerRight?: ReactNode
     /** Sits above the first row, e.g. the Harvesting "Records" heading. */
     header?: ReactNode
+    /** Inset pads the list into the screen gutter, for card-shaped rows. */
+    contentInset?: 'bleed' | 'inset'
     items: T[] | null
     loading: boolean
     error?: string | null
@@ -30,9 +37,11 @@ type ListScreenProps<T> = {
  */
 export default function ListScreen<T>({
     title,
+    left = 'back',
     onBack,
     headerRight,
     header,
+    contentInset = 'bleed',
     items,
     loading,
     error = null,
@@ -43,7 +52,7 @@ export default function ListScreen<T>({
 }: ListScreenProps<T>) {
     return (
         <View style={listScreenStyles.root}>
-            <ScreenHeader title={title} left="back" onLeftPress={onBack} right={headerRight} />
+            <ScreenHeader title={title} left={left} onLeftPress={onBack} right={headerRight} />
 
             <AsyncState loading={loading} error={error} onRetry={onRetry} hasData={Boolean(items)}>
                 <FlatList
@@ -54,7 +63,9 @@ export default function ListScreen<T>({
                     ListFooterComponent={
                         footerText ? <Text style={listScreenStyles.footer}>{footerText}</Text> : undefined
                     }
-                    contentContainerStyle={listScreenStyles.list}
+                    contentContainerStyle={
+                        contentInset === 'inset' ? listScreenStyles.listInset : listScreenStyles.list
+                    }
                 />
             </AsyncState>
         </View>
