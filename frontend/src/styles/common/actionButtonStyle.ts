@@ -5,7 +5,12 @@ import { CARD_SHADOW_SOFT, COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme
 export const actionButtonStyles = StyleSheet.create({
     button: {
         height: 46,
-        borderRadius: COMPONENT_STYLES.buttonBorderRadius,
+        // The redesign softens every button well past the 5dp the auth screens
+        // use, so this is set here rather than on the shared token.
+        borderRadius: 16,
+        // Only shows on buttons that size to their label, such as the floating
+        // Add Farm action; the full-width ones are unaffected.
+        paddingHorizontal: 20,
         backgroundColor: COLORS.accentColor,
         alignItems: 'center',
         justifyContent: 'center',
@@ -21,6 +26,15 @@ export const actionButtonStyles = StyleSheet.create({
     },
     accent: {
         backgroundColor: COLORS.accentGreen,
+    },
+    // Fully rounded: half the height, so the ends are true semicircles
+    pill: {
+        borderRadius: 23,
+    },
+    outline: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: COLORS.cardBorder,
     },
     danger: {
         backgroundColor: COLORS.negative,

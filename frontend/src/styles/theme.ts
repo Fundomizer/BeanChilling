@@ -7,15 +7,15 @@ export const COLORS = {
     mainTextColor: '#000',      // Body text and header icons
 
     // Screen chrome
-    background: '#F3E8D5',      // App canvas
-    surface: '#F8F7F7',         // Cards and raised surfaces
+    background: '#F5F2EC',      // App canvas: near-white, faintly warm
+    surface: '#FCFBF8',         // Cards and raised surfaces
     brandText: '#5A2610',       // Titles, headings, card text
     divider: '#DCCDB4',         // Hairline under the header
 
     // Bottom navigation. The redesign sits the bar on a near-white surface,
     // lighter than the page cream, and marks the active tab in green rather
     // than by weight or a pill.
-    tabBarBackground: '#FAF7F2',
+    tabBarBackground: '#FCFBF8',
     tabBarBorder: '#EDE4D6',
     tabBarActive: '#4E7A3A',
     tabBarInactive: '#8B8078',
@@ -58,6 +58,13 @@ export const COLORS = {
     // Farm and harvesting cards
     cardSurface: '#EADBC1',     // Inset card on the app canvas
     cardMeta: '#8A6A50',        // Owner and address under a card title
+    cardBorder: '#E8E0D4',      // Outline the redesign draws around each card
+    cardFooter: '#E9E3D6',      // Tinted band holding a card's buttons
+    cardDivider: '#EFE9DE',     // Rule between a card's sections
+
+    // Figures, tinted by what they count
+    amber: '#B5751F',           // Robusta, and the second farm's yield bar
+    chipMutedSurface: '#E9EDE4',
 
     // Forms (add farm, add record)
     inputSurface: '#FDFBF7',    // Text inputs, dropdowns and note boxes
@@ -110,6 +117,11 @@ export const TYPOGRAPHY = {
         h4: 18,
         h5: 16,
     },
+    /**
+     * The redesign sets tabular figures - farm stats, yields, harvest totals -
+     * in a monospace face so the columns line up.
+     */
+    monoFamily: 'monospace',
     /** Letter spacing for the small-caps section labels. */
     tracking: {
         wide: 0.8,

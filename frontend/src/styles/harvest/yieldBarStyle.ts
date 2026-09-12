@@ -19,7 +19,7 @@ export const yieldBarStyles = StyleSheet.create({
         color: COLORS.brandText,
     },
     total: {
-        fontFamily: TYPOGRAPHY.displayFamily,
+        fontFamily: TYPOGRAPHY.monoFamily,
         fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.normal,
         color: COLORS.brandText,
@@ -28,11 +28,11 @@ export const yieldBarStyles = StyleSheet.create({
         height: 8,
         borderRadius: 4,
         overflow: 'hidden',
-        backgroundColor: COLORS.divider,
+        backgroundColor: COLORS.cardFooter,
     },
+    // Colour comes from the caller
     fill: {
         height: '100%',
         borderRadius: 4,
-        backgroundColor: COLORS.accentGreen,
     },
 })

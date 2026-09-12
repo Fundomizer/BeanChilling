@@ -12,6 +12,8 @@ type ListScreenProps<T> = {
      */
     left?: 'back' | 'none'
     onBack?: () => void
+    /** Passed to the header; the redesigned screens left-align their title. */
+    align?: 'center' | 'left'
     /** Passed to the header's trailing slot, e.g. My Farm's add button. */
     headerRight?: ReactNode
     /** Sits above the first row, e.g. the Harvesting "Records" heading. */
@@ -39,6 +41,7 @@ export default function ListScreen<T>({
     title,
     left = 'back',
     onBack,
+    align = 'center',
     headerRight,
     header,
     contentInset = 'bleed',
@@ -52,7 +55,13 @@ export default function ListScreen<T>({
 }: ListScreenProps<T>) {
     return (
         <View style={listScreenStyles.root}>
-            <ScreenHeader title={title} left={left} onLeftPress={onBack} right={headerRight} />
+            <ScreenHeader
+                title={title}
+                left={left}
+                onLeftPress={onBack}
+                right={headerRight}
+                align={align}
+            />
 
             <AsyncState loading={loading} error={error} onRetry={onRetry} hasData={Boolean(items)}>
                 <FlatList

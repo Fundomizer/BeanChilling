@@ -1,7 +1,15 @@
 {
   "yields": [
-    { "farm_id": 1, "farm_name": "Bukidnon Highland Farm", "total_kg": 2156 },
-    { "farm_id": 2, "farm_name": "Lantapan Plot B", "total_kg": 1340 }
+    {
+      "farm_id": 1,
+      "farm_name": "Bukidnon Highland Farm",
+      "total_kg": 2150
+    },
+    {
+      "farm_id": 2,
+      "farm_name": "Lantapan Plot B",
+      "total_kg": 1340
+    }
   ],
   "summary": [
     {

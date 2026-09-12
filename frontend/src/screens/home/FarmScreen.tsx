@@ -21,6 +21,7 @@ export default function FarmScreen() {
                 title="My Farms"
                 // A tab root: there is nothing on the stack to go back to
                 left="none"
+                align="left"
                 items={data}
                 loading={loading}
                 error={error}

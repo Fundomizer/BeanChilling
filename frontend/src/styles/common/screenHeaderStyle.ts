@@ -23,10 +23,25 @@ export const screenHeaderStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.title,
         color: COLORS.brandText,
     },
+    // In-flow variant: sits beside the leading control, sized to its text
+    titleLeft: {
+        position: 'relative',
+        left: undefined,
+        right: undefined,
+        top: undefined,
+        bottom: undefined,
+        flexShrink: 1,
+        textAlign: 'left',
+        fontFamily: TYPOGRAPHY.displayFamily,
+    },
     slot: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    // The leading slot hugs its control when the title sits beside it
+    slotLead: {
+        flex: 0,
     },
     slotEnd: {
         justifyContent: 'flex-end',

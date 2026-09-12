@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { actionButtonStyles } from '../../styles/common/actionButtonStyle';
 
-type ActionTone = 'primary' | 'accent' | 'danger';
+type ActionTone = 'primary' | 'accent' | 'outline' | 'danger';
 
 interface ActionButtonProps {
     label: string;
@@ -11,7 +11,8 @@ interface ActionButtonProps {
     icon?: string;
     /**
      * primary is the brown confirm button, accent the green one the redesign
-     * uses for View Map and Add Farm, danger the red destructive one.
+     * uses for View Map and Add Farm, outline the bordered one it uses for
+     * secondary actions, danger the red destructive one.
      */
     tone?: ActionTone;
     /**
@@ -19,6 +20,11 @@ interface ActionButtonProps {
      * quick-action card on the dashboard, with the glyph above the label.
      */
     layout?: 'bar' | 'tile';
+    /**
+     * rounded is the softened rectangle used by forms and footers; pill is the
+     * fully rounded shape the farm cards use for View Map and Edit.
+     */
+    shape?: 'rounded' | 'pill';
     loading?: boolean;
     disabled?: boolean;
 }
@@ -37,15 +43,18 @@ export default function ActionButton({
     icon,
     tone = 'primary',
     layout = 'bar',
+    shape = 'rounded',
     loading = false,
     disabled = false,
 }: ActionButtonProps) {
     const inactive = disabled || loading
     const isTile = layout === 'tile'
-    // The tile sits on a light card, so its glyph and label invert
-    const contentColor = isTile
-        ? actionButtonStyles.tileLabel.color
-        : actionButtonStyles.label.color
+    // The tile and the outlined button both sit on light ground, so their
+    // glyph and label take the dark label colour rather than the white one
+    const contentColor =
+        isTile || tone === 'outline'
+            ? actionButtonStyles.tileLabel.color
+            : actionButtonStyles.label.color
 
     return (
         <Pressable
@@ -56,7 +65,9 @@ export default function ActionButton({
             style={({ pressed }) => [
                 actionButtonStyles.button,
                 isTile && actionButtonStyles.tile,
+                shape === 'pill' && actionButtonStyles.pill,
                 tone === 'accent' && actionButtonStyles.accent,
+                tone === 'outline' && actionButtonStyles.outline,
                 tone === 'danger' && actionButtonStyles.danger,
                 inactive && actionButtonStyles.inactive,
                 pressed && actionButtonStyles.pressed,
@@ -73,7 +84,13 @@ export default function ActionButton({
                             color={isTile ? actionButtonStyles.tileGlyph.color : contentColor}
                         />
                     )}
-                    <Text style={isTile ? actionButtonStyles.tileLabel : actionButtonStyles.label}>
+                    <Text
+                        style={
+                            isTile || tone === 'outline'
+                                ? actionButtonStyles.tileLabel
+                                : actionButtonStyles.label
+                        }
+                    >
                         {label}
                     </Text>
                 </View>

@@ -11,12 +11,16 @@ interface FarmCardProps {
     onEdit: () => void;
 }
 
-/** The four figures the card shows, in the order the designs put them. */
-const STATS: { key: keyof Farm; label: string }[] = [
+/**
+ * The four figures the card shows, in the order the designs put them.
+ *
+ * The two variety counts are tinted; the totals stay in the body colour.
+ */
+const STATS: { key: keyof Farm; label: string; tint?: string }[] = [
     { key: 'treeCount', label: 'Trees' },
     { key: 'area', label: 'Area' },
-    { key: 'arabicaCount', label: 'Arabica' },
-    { key: 'robustaCount', label: 'Robusta' },
+    { key: 'arabicaCount', label: 'Arabica', tint: COLORS.accentGreen },
+    { key: 'robustaCount', label: 'Robusta', tint: COLORS.amber },
 ];
 
 /**
@@ -30,7 +34,8 @@ const STATS: { key: keyof Farm; label: string }[] = [
 export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
     return (
         <View style={farmCardStyles.card}>
-            <Text style={farmCardStyles.name}>{farm.name}</Text>
+            <View style={farmCardStyles.identity}>
+                <Text style={farmCardStyles.name}>{farm.name}</Text>
 
             {farm.address ? (
                 <View style={farmCardStyles.locationRow}>
@@ -42,13 +47,19 @@ export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
                     <Text style={farmCardStyles.location}>{farm.address}</Text>
                 </View>
             ) : null}
+            </View>
 
             <View style={farmCardStyles.statRow}>
                 {STATS.map((stat) => (
                     <View key={stat.key} style={farmCardStyles.stat}>
                         {/* A dash rather than a zero when the backend sent nothing */}
-                        <Text style={farmCardStyles.statValue}>
-                            {(farm[stat.key] as string) || '—'}
+                        <Text
+                            style={[
+                                farmCardStyles.statValue,
+                                stat.tint ? { color: stat.tint } : null,
+                            ]}
+                        >
+                            {(farm[stat.key] as string) || '\u2014'}
                         </Text>
                         <Text style={farmCardStyles.statLabel}>{stat.label}</Text>
                     </View>
@@ -61,13 +72,19 @@ export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
                 <View style={farmCardStyles.action}>
                     <ActionButton
                         label="View Map"
-                        icon="map-marker-outline"
+                        icon="eye-outline"
                         tone="accent"
+                        shape="pill"
                         onPress={onViewMap}
                     />
                 </View>
                 <View style={farmCardStyles.action}>
-                    <ActionButton label="Edit" icon="pencil-outline" onPress={onEdit} />
+                    <ActionButton
+                        label="Edit"
+                        icon="pencil-outline"
+                        shape="pill"
+                        onPress={onEdit}
+                    />
                 </View>
             </View>
         </View>

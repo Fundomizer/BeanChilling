@@ -9,7 +9,11 @@ import YieldBar from '../../components/harvest/YieldBar';
 import HarvestSummaryRow from '../../components/harvest/HarvestSummaryRow';
 import { useFarmOverview } from '../../hooks/useFarmOverview';
 import { RootStackParams } from '../../types/navigationTypes';
+import { COLORS } from '../../styles/theme';
 import { farmOverviewStyles } from '../../styles/harvest/farmOverviewStyle';
+
+/** Bar colours, cycled so each farm reads distinctly against the others. */
+const YIELD_COLORS = [COLORS.accentGreen, COLORS.amber];
 
 type FarmOverviewNav = StackNavigationProp<RootStackParams>;
 
@@ -27,8 +31,14 @@ export default function FarmOverviewScreen() {
 
     return (
         <View style={farmOverviewStyles.root}>
-            {/* A tab root: there is nothing on the stack to go back to */}
-            <ScreenHeader title="Farm Overview" left="none" />
+            {/* The designs draw a chevron here, but this is a tab root with
+                nothing to pop, so it returns to the dashboard. */}
+            <ScreenHeader
+                title="Farm Overview"
+                left="back"
+                onLeftPress={() => navigation.navigate('Home', { screen: 'Home' })}
+                align="left"
+            />
 
             <AsyncState
                 loading={loading}
@@ -44,8 +54,13 @@ export default function FarmOverviewScreen() {
                         <SectionHeading title="Yield Comparison" variant="label" />
 
                         <View style={farmOverviewStyles.card}>
-                            {(data?.yields ?? []).map((row) => (
-                                <YieldBar key={row.farmId} item={row} max={max} />
+                            {(data?.yields ?? []).map((row, index) => (
+                                <YieldBar
+                                    key={row.farmId}
+                                    item={row}
+                                    max={max}
+                                    color={YIELD_COLORS[index % YIELD_COLORS.length]}
+                                />
                             ))}
                         </View>
                     </View>
@@ -62,6 +77,7 @@ export default function FarmOverviewScreen() {
 
                     <ActionButton
                         label="View All Harvest Records"
+                        tone="outline"
                         onPress={() => navigation.navigate('HarvestRecords')}
                     />
                 </ScrollView>

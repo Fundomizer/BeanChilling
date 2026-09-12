@@ -6,7 +6,7 @@ export const harvestSummaryStyles = StyleSheet.create({
         gap: 6,
         paddingVertical: 12,
         borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: COLORS.menuSeparator,
+        borderBottomColor: COLORS.cardDivider,
     },
     topLine: {
         flexDirection: 'row',
@@ -22,10 +22,10 @@ export const harvestSummaryStyles = StyleSheet.create({
         color: COLORS.brandText,
     },
     total: {
-        fontFamily: TYPOGRAPHY.displayFamily,
+        fontFamily: TYPOGRAPHY.monoFamily,
         fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.brandText,
+        color: COLORS.accentGreen,
     },
     detailLine: {
         flexDirection: 'row',
@@ -36,13 +36,13 @@ export const harvestSummaryStyles = StyleSheet.create({
         paddingVertical: 2,
         paddingHorizontal: 8,
         borderRadius: 6,
-        backgroundColor: COLORS.chipSurface,
+        backgroundColor: COLORS.chipMutedSurface,
     },
     chipLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontWeight: TYPOGRAPHY.weights.medium,
-        fontSize: TYPOGRAPHY.sizes.xxSmall,
-        color: COLORS.chipText,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        color: COLORS.accentGreen,
     },
     method: {
         fontFamily: TYPOGRAPHY.fontFamily,
