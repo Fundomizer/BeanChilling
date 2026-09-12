@@ -6,6 +6,7 @@ import {
 	SafeAreaView,
 } from 'react-native-safe-area-context';
 import RootNav from './src/navigation/RootNav';
+import { PaperProvider } from 'react-native-paper';
 
 function App() {
 	const isDarkMode = useColorScheme() === 'dark';
@@ -24,9 +25,11 @@ function AppContent() {
 	// background runs to the bottom of the screen, as the designs show.
 	return (
 		<SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-			<NavigationContainer>
-				<RootNav></RootNav>
-			</NavigationContainer>
+			<PaperProvider>
+				<NavigationContainer>
+					<RootNav></RootNav>
+				</NavigationContainer>
+			</PaperProvider>
 		</SafeAreaView>
 	);
 }
