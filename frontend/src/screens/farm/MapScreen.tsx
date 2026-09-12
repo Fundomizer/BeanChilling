@@ -124,10 +124,10 @@ export default function MapScreen() {
             >
             </Map>
 
-            {/* Tool bar */}
             <View style={container.menu}>
-                <Button title="Toggle edit mode" onPress={handleToggleEdit}></Button>
-                <Button title="Switch Style" onPress={handleCycleStyle}></Button>
+                <Pressable onPress={handleCycleStyle} style={container.styleButton}>
+                    <Text style={container.styleButtonLabel}>{mapStyle.name ?? 'Switch Style'}</Text>
+                </Pressable>
             </View>
 
             {/* */}
@@ -165,12 +165,23 @@ const container = StyleSheet.create({ // TODO move this in an external style she
         flexDirection: "row",
         gap: SPACING.container.elementSpacing,
         position: "absolute",
-        top: 40,
-        right: 20,
+        top: 80,
+        right: 60,
     },
     editbar: {
         position: "absolute",
         bottom: 10,
-        height: 50
-    }
+        height: 20
+    },
+    styleButton: {
+        backgroundColor: "rgba(20, 24, 20, 0.75)",
+        borderRadius: 16,
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+    },
+    styleButtonLabel: {
+        color: "#FFFFFF",
+        fontSize: 12,
+        fontWeight: "600",
+    },
 })
