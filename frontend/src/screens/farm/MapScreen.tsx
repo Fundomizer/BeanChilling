@@ -1,14 +1,15 @@
-import { Text, View, Button } from "react-native";
-import Map from "../../components/map/Map";
-import { StyleSheet } from "react-native";
-import { useRef, useState } from "react";
-import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
-import { Annotation, MapStyle } from "../../types/gisTypes";
-import { SPACING } from "../../styles/theme";
-import EditBar from "../../components/map/EditBar";
-import { AnnotationModal } from "../../components/map/AnnotationModal";
-import ScreenHeader from "../../components/common/ScreenHeader";
 import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
+import { Button, Pressable, StyleSheet, Text, View } from "react-native";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import AddTreeSheet from "../../components/map/AddTreeSheet";
+import { AnnotationModal } from "../../components/map/AnnotationModal";
+import FarmMapFooter from "../../components/map/FarmMapFooter";
+import Map from "../../components/map/Map";
+import MapFabMenu from "../../components/map/MapFabMenu";
+import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
+import { SPACING } from "../../styles/theme";
+import { Annotation, MapStyle } from "../../types/gisTypes";
 
 
 /**
@@ -139,9 +140,10 @@ export default function MapScreen() {
                 readOnly={annotModalReadOnly}
             ></AnnotationModal>
 
-            {/* Edit bar */}
-            <View style={container.editbar}>
-                {editMode && <EditBar onToggleAnnotate={handleToggleAnnotate}></EditBar>}
+            <MapFabMenu
+                onManualGeotag={() => null}
+                onScanLeaf={() => null}
+            ></MapFabMenu>
             </View>
         </View>
     )
