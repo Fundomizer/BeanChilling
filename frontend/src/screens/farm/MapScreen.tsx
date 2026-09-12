@@ -144,7 +144,14 @@ export default function MapScreen() {
                 onManualGeotag={() => null}
                 onScanLeaf={() => null}
             ></MapFabMenu>
+            <View>
+                <FarmMapFooter
+                    treeCount={100}//TODO Change this later on to the actual number
+                    arabicaCount={50}
+                    robustaCount={50}
+                ></FarmMapFooter>
             </View>
+
         </View>
     )
 }
