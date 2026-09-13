@@ -6,11 +6,11 @@ export type MapStyle = {
     Icon?: Image
 }
 
-export type Annotation = {
+export type CoffeeTree = {
     coordinates: Array<number>,
-    thumbnail?: Image,
-    title: string,
-    description?: string,
-    coffeeType?: string,
-    datePlanted?: string
+    name: string,
+    farm: string,
+    datePlanted: string,
+    dateDocumented: string,
+    treeAge: string,
 }

@@ -1,13 +1,13 @@
 import { Camera, MapView } from "@maplibre/maplibre-react-native";
 import { StyleSheet } from "react-native";
-import { Annotation, MapStyle } from "../../types/gisTypes";
-import AnnotationMarker from "./AnnotationMarker";
+import { CoffeeTree, MapStyle } from "../../types/gisTypes";
+import TreeMarker from "./TreeMarker";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
-    annotations?: Annotation[]
-    onMapPress: (event: any) => void,
-    onAnnotPress: (annot: Annotation) => void;
+    coffeePins?: CoffeeTree[]
+    handleMapPress: (event: any) => void,
+    handlePinPress: (annot: CoffeeTree) => void;
 }
 
 /**
@@ -19,11 +19,11 @@ type MapComponentProps = {
  * 
  * Props:
  * - mapStyle: MapStyle object containing the URL for the map tiles
- * - annotations: optional array of Annotation objects to render as markers
- * - onMapPress: callback fired when the user taps on the map
- * 
+ * - coffeePins: Array of Annotation objects to render as markers or pins on the map
+ * - handleMapPress: callback fired when the user taps on the map
+ * - handlePinPress: Callback fired when the user taps on a pin
  */
-export default function Map({ mapStyle, annotations, onMapPress, onAnnotPress }: MapComponentProps) {
+export default function Map({ mapStyle, coffeePins, handleMapPress, handlePinPress }: MapComponentProps) {
 
     // TODO Clean upt he coordinates here later on
     // Variables and values here are currently magic numbers (no semantics)
@@ -43,7 +43,7 @@ export default function Map({ mapStyle, annotations, onMapPress, onAnnotPress }:
             scrollEnabled={true}
             rotateEnabled={true}
             mapStyle={crrntMapStyle.URL}
-            onPress={onMapPress}
+            onPress={handleMapPress}
             attributionEnabled={false}
         >
             <Camera
@@ -57,13 +57,12 @@ export default function Map({ mapStyle, annotations, onMapPress, onAnnotPress }:
                 }}
             ></Camera>
 
-            {annotations && annotations.map((annot, index) => {
+            {coffeePins && coffeePins.map((annot, index) => {
                 return (
-                    <AnnotationMarker
-                        annot={annot}
+                    <TreeMarker
                         key={index}
-                        onPress={onAnnotPress}
-                    ></AnnotationMarker>
+                        coffeeTree={annot}
+                    ></TreeMarker>
                 )
             })}
 

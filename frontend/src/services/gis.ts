@@ -1,4 +1,4 @@
-import { Annotation, MapStyle } from "../types/gisTypes"
+import { CoffeeTree, MapStyle } from "../types/gisTypes"
 import { MAPTILER_VECTOR_MAP_KEY } from "../utils/loadEnv"
 
 /**
@@ -30,16 +30,24 @@ export function fetchMapStyles(): MapStyle[] {
 /**
  * Returns a list of annotations.
  */
-export function fetchMapAnnotations(): Annotation[] {
+export function fetchMapAnnotations(): CoffeeTree[] {
     // TODO this should call the API endpoint of the Flask server
-    const annotation1: Annotation = {
+    const annotation1: CoffeeTree = {
         coordinates: [120.599, 16.402],
-        title: "Coffee farm"
+        name: "Robusta",
+        farm: "Bukidnon",
+        datePlanted: "May 8, 2020",
+        dateDocumented: "May 8, 2020",
+        treeAge: "2 years"
     }
 
-    const annotation2: Annotation = {
+    const annotation2: CoffeeTree = {
         coordinates: [120.60096991856136, 16.399443335821246],
-        title: "Another farm"
+        name: "Arabica",
+        farm: "Bukidnon",
+        datePlanted: "May 9, 2020",
+        dateDocumented: "May 9, 2020",
+        treeAge: "2 years"
     }
 
     return [annotation1, annotation2]
@@ -48,6 +56,6 @@ export function fetchMapAnnotations(): Annotation[] {
 /**
  * Adds or Persists a new annotation.
  */
-export function createMapAnnotation(annotation: Annotation) {
+export function createMapAnnotation(annotation: CoffeeTree) {
     console.log("New annotation: ", annotation)
 }

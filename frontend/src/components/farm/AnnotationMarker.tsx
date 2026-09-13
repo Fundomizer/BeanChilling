@@ -1,11 +1,11 @@
 import { MarkerView } from "@maplibre/maplibre-react-native"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { TYPOGRAPHY } from "../../styles/theme"
-import { Annotation } from "../../types/gisTypes"
+import { CoffeeTree } from "../../types/gisTypes"
 
 type MapAnnotProps = {
-    annot: Annotation
-    onPress: (annot: Annotation) => void;
+    annot: CoffeeTree
+    onPress: (annot: CoffeeTree) => void;
 }
 
 /**
@@ -21,8 +21,8 @@ type MapAnnotProps = {
 export default function AnnotationMarker({ annot, onPress }: MapAnnotProps) {
 
     function handleOnPress() {
-        console.log(`Annotation: ${annot.title} has been pressed`);
-        console.log("Current annotation object: ", annot);
+        // console.log(`Annotation: ${annot.title} has been pressed`);
+        // console.log("Current annotation object: ", annot);
         onPress(annot)
     }
 
@@ -35,8 +35,8 @@ export default function AnnotationMarker({ annot, onPress }: MapAnnotProps) {
                 onPress={handleOnPress}
             >
                 <View style={styles.bubble}>
-                    <Text style={styles.title}>{annot.title}</Text>
-                    {annot.description?.trim() && <Text style={styles.description}>{annot.description}</Text>}
+                    {/* <Text style={styles.title}>{annot.title}</Text> */}
+                    {/* {annot.description?.trim() && <Text style={styles.description}>{annot.description}</Text>} */}
                 </View>
                 <View style={styles.pointer}></View>
             </Pressable>

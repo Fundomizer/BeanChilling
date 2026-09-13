@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button, Modal, StyleSheet, Text, TextInput, View } from "react-native";
 import { SPACING } from "../../styles/theme";
-import { Annotation } from "../../types/gisTypes";
+import { CoffeeTree } from "../../types/gisTypes";
 
 type AnnotationModalProps = {
     visible: boolean,
     pendingCoord: [number, number] | undefined | null,
     readOnly?: boolean,
-    annotation: Annotation | undefined,
+    annotation: CoffeeTree | undefined,
     onSave: (title: string, desc: string | undefined) => void,
     onCancel: () => void,
 }
