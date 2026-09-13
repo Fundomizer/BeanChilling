@@ -2,11 +2,11 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { Button, Pressable, StyleSheet, Text, View } from "react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import AddTreeSheet from "../../components/map/AddTreeSheet";
-import { AnnotationModal } from "../../components/map/AnnotationModal";
-import FarmMapFooter from "../../components/map/FarmMapFooter";
-import Map from "../../components/map/Map";
-import MapFabMenu from "../../components/map/MapFabMenu";
+import AddTreeSheet from "../../components/farm/AddTreeSheet";
+import { AnnotationModal } from "../../components/farm/AnnotationModal";
+import FarmMapFooter from "../../components/farm/FarmMapFooter";
+import Map from "../../components/farm/Map";
+import MapFabMenu from "../../components/farm/MapFabMenu";
 import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
 import { SPACING } from "../../styles/theme";
 import { Annotation, MapStyle } from "../../types/gisTypes";
@@ -30,6 +30,11 @@ export default function MapScreen() {
     const [annotModalDetails, setAnnotModalDetails] = useState<Annotation | undefined>(undefined);
     const [annotModalReadOnly, setAnnotModalReadOnly] = useState<boolean>(false)
     const [selectedCoords, setSelectedCoords] = useState<[number, number] | undefined | null>()
+
+    // Manual geotagging flow
+    const [geotagMode, setGeotagMode] = useState<boolean>(false)
+    const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
+    const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
 
     /**
      * Cycle through available map styles sequentially.
@@ -109,6 +114,20 @@ export default function MapScreen() {
         setAnnotModalVisible(true)
     }
 
+    /**
+         * Saves a new coffee tree annotation from the Add Coffee Tree sheet.
+         */
+    function handleSaveTree() {
+    }
+
+    /**
+     * Cancels the Add Coffee Tree sheet without saving.
+     */
+    function handleCancelAddTree() {
+        setPendingCoords(null)
+        setAddTreeSheetVisible(false)
+    }
+
     return (
         <View style={container.parentView}>
             <ScreenHeader
@@ -130,7 +149,6 @@ export default function MapScreen() {
                 </Pressable>
             </View>
 
-            {/* */}
             <AnnotationModal
                 visible={annotModalVisible}
                 pendingCoord={selectedCoords}
@@ -139,6 +157,13 @@ export default function MapScreen() {
                 annotation={annotModalDetails}
                 readOnly={annotModalReadOnly}
             ></AnnotationModal>
+
+            <AddTreeSheet
+                visible={addTreeSheetVisible}
+                coordinates={pendingCoords}
+                onSave={handleSaveTree}
+                onCancel={handleCancelAddTree}
+            ></AddTreeSheet>
 
             <MapFabMenu
                 onManualGeotag={() => null}

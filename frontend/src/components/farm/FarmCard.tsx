@@ -1,7 +1,7 @@
+import { Eye, MapPin, SquarePen } from 'lucide-react-native';
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
-import { Card, Text, Button } from 'react-native-paper';
-import { MapPin, Eye, SquarePen } from 'lucide-react-native';
+import { StyleSheet, View, ViewStyle } from 'react-native';
+import { Button, Card, Text } from 'react-native-paper';
 
 export interface FarmCardProps {
     name: string;

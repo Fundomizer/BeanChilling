@@ -1,5 +1,5 @@
 import { MarkerView } from "@maplibre/maplibre-react-native"
-import { Image, View, Text, StyleSheet, Pressable } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 import { TYPOGRAPHY } from "../../styles/theme"
 import { Annotation } from "../../types/gisTypes"
 

@@ -10,5 +10,7 @@ export type Annotation = {
     coordinates: Array<number>,
     thumbnail?: Image,
     title: string,
-    description?: string
+    description?: string,
+    coffeeType?: string,
+    datePlanted?: string
 }

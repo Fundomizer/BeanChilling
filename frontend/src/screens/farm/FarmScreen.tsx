@@ -2,7 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { ScrollView, View } from "react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import FarmCard from "../../components/map/FarmCard";
+import FarmCard from "../../components/farm/FarmCard";
 import { RootStackParams } from "../../types/navigationTypes";
 import { Button } from "react-native-paper";
 

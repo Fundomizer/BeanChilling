@@ -1,6 +1,6 @@
+import { useEffect, useState } from "react";
 import { Button, Modal, StyleSheet, Text, TextInput, View } from "react-native";
 import { SPACING } from "../../styles/theme";
-import { useEffect, useState } from "react";
 import { Annotation } from "../../types/gisTypes";
 
 type AnnotationModalProps = {

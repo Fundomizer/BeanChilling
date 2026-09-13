@@ -1,7 +1,7 @@
+import { Camera, MapPin, Plus } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { FAB, Portal, Provider } from 'react-native-paper';
-import { Plus, MapPin, Camera } from 'lucide-react-native';
+import { FAB, Portal } from 'react-native-paper';
 
 export interface TreeFabMenuProps {
     onManualGeotag: () => void;
