@@ -1,3 +1,4 @@
+import { useIsFocused } from '@react-navigation/native';
 import { Camera, MapPin, Plus } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -26,34 +27,32 @@ export default function MapFabMenu({
 }: TreeFabMenuProps) {
     const [open, setOpen] = useState(false);
     return (
-            <Portal>
-                <FAB.Group
-                    open={open}
-                    visible
-                    icon={MainIcon}
-                    fabStyle={styles.fab}
-                    color={styles.fabIconColor.color}
-                    backdropColor={styles.backdrop.backgroundColor}
-                    onStateChange={({ open }) => setOpen(open)}
-                    actions={[
-                        {
-                            icon: ManualGeotagIcon,
-                            label: 'Manual Geotagging',
-                            style: styles.actionButton,
-                            labelStyle: styles.actionLabel,
-                            onPress: onManualGeotag,
-                        },
-                        {
-                            icon: ScanLeafIcon,
-                            label: 'Scan Leaf',
-                            style: styles.actionButton,
-                            labelStyle: styles.actionLabel,
-                            onPress: onScanLeaf,
-                        },
-                    ]}
-                />
-            </Portal>
-        
+
+        <FAB.Group
+            open={open}
+            visible
+            icon={MainIcon}
+            fabStyle={styles.fab}
+            color={styles.fabIconColor.color}
+            backdropColor={styles.backdrop.backgroundColor}
+            onStateChange={({ open }) => setOpen(open)}
+            actions={[
+                {
+                    icon: ManualGeotagIcon,
+                    label: 'Manual Geotagging',
+                    style: styles.actionButton,
+                    labelStyle: styles.actionLabel,
+                    onPress: onManualGeotag,
+                },
+                {
+                    icon: ScanLeafIcon,
+                    label: 'Scan Leaf',
+                    style: styles.actionButton,
+                    labelStyle: styles.actionLabel,
+                    onPress: onScanLeaf,
+                },
+            ]}
+        />
     );
 }
 

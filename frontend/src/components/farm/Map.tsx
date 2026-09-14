@@ -74,5 +74,6 @@ export default function Map({ mapStyle, coffeePins: treePins, handleMapPress, ha
 const container = StyleSheet.create({
     mapView: {
         flex: 1,
+        overflow: 'hidden'
     }
 })
