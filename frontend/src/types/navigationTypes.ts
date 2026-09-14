@@ -1,3 +1,5 @@
+import { CoffeeTree } from "./gisTypes"
+
 export type AuthStackParams = {
     AuthLanding: undefined,
     Login: undefined,
@@ -17,4 +19,5 @@ export type RootStackParams = {
     AddFarm: undefined,
     EditFarm: undefined,
     ViewMap: undefined,
+    TreeDetails: { tree: CoffeeTree },
 }

@@ -9,6 +9,7 @@ import { RootStackParams } from "../types/navigationTypes";
 import AddFarmScreen from "../screens/farm/AddFarmScreen";
 import EditFarmScreen from "../screens/farm/EditFarmScreen";
 import MapScreen from "../screens/farm/MapScreen";
+import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
 
 const Stack = createStackNavigator<RootStackParams>();
 
@@ -30,6 +31,7 @@ export default function RootNav() {
             <Stack.Screen name="AddFarm" component={AddFarmScreen}></Stack.Screen>
             <Stack.Screen name="EditFarm" component={EditFarmScreen}></Stack.Screen>
             <Stack.Screen name="ViewMap" component={MapScreen}></Stack.Screen>
+            <Stack.Screen name="TreeDetails" component={TreeDetailsScreen}></Stack.Screen>
         </Stack.Navigator>
     )
 }

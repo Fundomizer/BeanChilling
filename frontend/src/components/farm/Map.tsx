@@ -6,8 +6,8 @@ import TreeMarker from "./TreeMarker";
 type MapComponentProps = {
     mapStyle: MapStyle,
     coffeePins?: CoffeeTree[]
-    handleMapPress: (event: any) => void,
-    handlePinPress: (annot: CoffeeTree) => void;
+    handleMapPress?: (event: any) => void,
+    handlePinPress: (tree: CoffeeTree) => void;
 }
 
 /**
@@ -23,7 +23,7 @@ type MapComponentProps = {
  * - handleMapPress: callback fired when the user taps on the map
  * - handlePinPress: Callback fired when the user taps on a pin
  */
-export default function Map({ mapStyle, coffeePins, handleMapPress, handlePinPress }: MapComponentProps) {
+export default function Map({ mapStyle, coffeePins: treePins, handleMapPress, handlePinPress }: MapComponentProps) {
 
     // TODO Clean upt he coordinates here later on
     // Variables and values here are currently magic numbers (no semantics)
@@ -57,11 +57,12 @@ export default function Map({ mapStyle, coffeePins, handleMapPress, handlePinPre
                 }}
             ></Camera>
 
-            {coffeePins && coffeePins.map((annot, index) => {
+            {treePins && treePins.map((tree) => {
                 return (
                     <TreeMarker
-                        key={index}
-                        coffeeTree={annot}
+                        key={tree.id}
+                        coffeeTree={tree}
+                        onPress={() => handlePinPress(tree)}
                     ></TreeMarker>
                 )
             })}

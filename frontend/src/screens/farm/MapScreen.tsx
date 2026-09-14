@@ -1,16 +1,18 @@
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import AddTreeSheet from "../../components/farm/AddTreeSheet";
-import { AnnotationModal } from "../../components/farm/AnnotationModal";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
-import { createMapAnnotation, fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
+import { fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
 import { SPACING } from "../../styles/theme";
 import { CoffeeTree, MapStyle } from "../../types/gisTypes";
+import { StackNavigationProp } from "@react-navigation/stack";
+import { RootStackParams } from "../../types/navigationTypes";
 
+
+type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
 
 /**
  * MapScreen orchestrates the map view, edit tools, and annotation workflow.
@@ -18,7 +20,8 @@ import { CoffeeTree, MapStyle } from "../../types/gisTypes";
  */
 export default function MapScreen() {
 
-    const navigation = useNavigation()
+    const navigation = useNavigation<MapScreenNavigationProp>()
+
     const mapStyles = fetchMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
@@ -88,20 +91,24 @@ export default function MapScreen() {
         setAddTreeSheetVisible(false)
     }
 
+    function handleTreePress(tree: CoffeeTree) {
+        navigation.navigate('TreeDetails', { tree });
+    }
+
     return (
         <View style={container.parentView}>
+
             <ScreenHeader
                 title="Farm Name Here" // TODO
                 left="back"
                 onLeftPress={() => navigation.goBack()}
-            ></ScreenHeader>
+            />
+
             <Map
                 mapStyle={mapStyle!}
                 coffeePins={mapAnnotations}
-                handleMapPress={onMapClick}
-                handlePinPress={onAnnotClick}
-            >
-            </Map>
+                handlePinPress={handleTreePress}
+            />
 
             <View style={container.menu}>
                 <Pressable onPress={handleCycleStyle} style={container.styleButton}>
@@ -109,20 +116,15 @@ export default function MapScreen() {
                 </Pressable>
             </View>
 
-            <AddTreeSheet
-                visible={addTreeSheetVisible}
-                coordinates={pendingCoords}
-                onSave={handleSaveTree}
-                onCancel={handleCancelAddTree}
-            ></AddTreeSheet>
-
             <MapFabMenu
                 onManualGeotag={() => null}
                 onScanLeaf={() => null}
-            ></MapFabMenu>
+            />
+
             <View>
                 <FarmMapFooter
-                    treeCount={100}//TODO Change this later on to the actual number
+                    //TODO Change this later on to the actual number
+                    treeCount={100}
                     arabicaCount={50}
                     robustaCount={50}
                 ></FarmMapFooter>
