@@ -1,4 +1,4 @@
-import { CoffeeTree } from "./gisTypes"
+import { CoffeeTree, Farm } from "./gisTypes"
 
 export type AuthStackParams = {
     AuthLanding: undefined,
@@ -18,6 +18,6 @@ export type RootStackParams = {
     // Farm screens
     AddFarm: undefined,
     EditFarm: undefined,
-    ViewMap: undefined,
+    ViewMap: { farm: Farm },
     TreeDetails: { tree: CoffeeTree },
 }

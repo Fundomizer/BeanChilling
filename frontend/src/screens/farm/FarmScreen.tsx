@@ -1,10 +1,12 @@
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { ScrollView, View } from "react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import FarmCard from "../../components/farm/FarmCard";
 import { RootStackParams } from "../../types/navigationTypes";
 import { Button } from "react-native-paper";
+import { fetchFarms } from "../../services/gis";
+import { Farm } from "../../types/gisTypes";
 
 type FarmScreenNavProp = StackNavigationProp<RootStackParams>
 
@@ -13,11 +15,11 @@ export default function FarmScreen() {
     const navigation = useNavigation<FarmScreenNavProp>();
     const farms = fetchFarms();
 
-    function handleMapPress() {
-        navigation.navigate('ViewMap')
+    function handleViewMapPress(farm: Farm) {
+        navigation.navigate('ViewMap', { farm })
     }
 
-    function handleEditFarmPress() {
+    function handleEditFarmPress(farm: Farm) {
         navigation.navigate('EditFarm')
     }
 

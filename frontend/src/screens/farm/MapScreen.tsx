@@ -1,11 +1,11 @@
-import { useNavigation } from "@react-navigation/native";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
-import { fetchMapAnnotations, fetchMapStyles } from "../../services/gis";
+import { fetchCoffeeMarkers, fetchMapStyles } from "../../services/gis";
 import { SPACING } from "../../styles/theme";
 import { CoffeeTree, MapStyle } from "../../types/gisTypes";
 import { StackNavigationProp } from "@react-navigation/stack";
@@ -21,6 +21,8 @@ type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
 export default function MapScreen() {
 
     const navigation = useNavigation<MapScreenNavigationProp>()
+    const route = useRoute<RouteProp<RootStackParams, 'ViewMap'>>();
+    const farm = route.params.farm;
 
     const mapStyles = fetchMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
@@ -29,7 +31,7 @@ export default function MapScreen() {
     // Editing
     const [editMode, setEditMode] = useState<boolean>(false)
     const [annotateMode, setAnnotateMode] = useState<boolean>(false)
-    const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(fetchMapAnnotations())
+    const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(fetchCoffeeMarkers(farm.id))
     const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
     const [annotModalDetails, setAnnotModalDetails] = useState<CoffeeTree | undefined>(undefined);
     const [annotModalReadOnly, setAnnotModalReadOnly] = useState<boolean>(false)
@@ -123,10 +125,9 @@ export default function MapScreen() {
 
             <View>
                 <FarmMapFooter
-                    //TODO Change this later on to the actual number
-                    treeCount={100}
-                    arabicaCount={50}
-                    robustaCount={50}
+                    treeCount={farm.treeCount}
+                    arabicaCount={farm.arabicaCount}
+                    robustaCount={farm.robustaCount}
                 ></FarmMapFooter>
             </View>
 
