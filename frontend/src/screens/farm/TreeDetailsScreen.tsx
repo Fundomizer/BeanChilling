@@ -58,18 +58,19 @@ export default function TreeDetailsScreen() {
                 title={tree.name}
                 left="back"
                 onLeftPress={() => navigation.goBack()}
+                right={
+                    <Pressable onPress={handleEditPress} style={styles.editButton}>
+                        <SquarePen size={14} color="#2E2B26" />
+                        <Text style={styles.editButtonLabel}>Edit</Text>
+                    </Pressable>
+                }
             />
 
-            {/* Edit button — move into ScreenHeader's right slot instead if it supports one */}
-            <View style={styles.editRow}>
-                <Pressable onPress={handleEditPress} style={styles.editButton}>
-                    <SquarePen size={14} color="#2E2B26" />
-                    <Text style={styles.editButtonLabel}>Edit</Text>
-                </Pressable>
-            </View>
-
             <ScrollView contentContainerStyle={styles.scrollContent}>
-                {/* Hero image */}
+
+                {/* Hero image for placeholders 
+                    TODO add proper logic here for the images later on
+                */}
                 <View style={styles.heroWrapper}>
                     {photoUri ? (
                         <Image source={{ uri: photoUri }} style={styles.heroImage} />
@@ -103,7 +104,9 @@ export default function TreeDetailsScreen() {
                     </View>
                 </View>
 
-                {/* QR code row */}
+                {/* QR code row 
+                    TODO remove the inline styling
+                */}
                 {tree.qrCode && (
                     <View style={styles.qrCard}>
                         <View style={styles.qrIconBox}>
@@ -150,7 +153,9 @@ export default function TreeDetailsScreen() {
                     </View>
                 </View>
 
-                {/* Health status */}
+                {/* Health status 
+                    TODO remove the inline styling
+                */}
                 {tree.healthStatus && (
                     <>
                         <Text style={styles.sectionLabel}>Health Status</Text>
@@ -167,7 +172,9 @@ export default function TreeDetailsScreen() {
                     <Text style={styles.notesText}>{tree.notes || 'No notes recorded.'}</Text>
                 </View>
 
-                {/* Delete */}
+                {/* Delete 
+                TODO remove the inline styling  
+                */}
                 <Pressable onPress={handleDeletePress} style={styles.deleteButton}>
                     <Trash2 size={16} color="#B23B2E" />
                     <Text style={styles.deleteButtonLabel}>Delete Tree Record</Text>
