@@ -32,34 +32,38 @@ export function fetchMapStyles(): MapStyle[] {
  */
 export function fetchMapAnnotations(): CoffeeTree[] {
     // TODO this should call the API endpoint of the Flask server
-    const annotation1: CoffeeTree = {
-        coordinates: [120.599, 16.402],
-        id: 1,
-        name: "Robusta1",
-        coffeeType: "arabica",
-        farm: "Bukidnon",
-        datePlanted: "May 8, 2020",
-        dateDocumented: "May 8, 2020",
-        treeAge: "2 years",
-        healthStatus: "unknown",
-        qrCode: "demo-qr1",
-        notes: "Need to get this checked out"
-    }
+export function fetchFarms(): Farm[] {
+    // TODO this should call the API endpoint of the Flask server
 
-    const annotation2: CoffeeTree = {
-        coordinates: [120.60096991856136, 16.399443335821246],
-        id: 2,
-        name: "Arabica",
-        farm: "Bukidnon",
-        coffeeType: "arabica",
-        datePlanted: "May 9, 2020",
-        dateDocumented: "May 9, 2020",
-        treeAge: "2 years",
-        healthStatus: "healthy",
-        qrCode: "demo-qr2"
-    }
-
-    return [annotation1, annotation2]
+    return [
+        {
+            id: 1,
+            name: "Bukidnon Highland Farm",
+            address: "Bukidnon, Mindanao",
+            areaHectares: 42000, // ~4.2 ha
+            treeCount: 847,
+            arabicaCount: 610,
+            robustaCount: 237,
+        },
+        {
+            id: 2,
+            name: "Lantapan Plot B",
+            address: "Lantapan, Bukidnon",
+            areaHectares: 18500, // ~1.85 ha
+            treeCount: 312,
+            arabicaCount: 90,
+            robustaCount: 222,
+        },
+        {
+            id: 3,
+            name: "Sitio Kibangay Farm",
+            address: "Malaybalay, Bukidnon",
+            areaHectares: 65000, // ~6.5 ha
+            treeCount: 1204,
+            arabicaCount: 980,
+            robustaCount: 224,
+        },
+    ]
 }
 
 /**

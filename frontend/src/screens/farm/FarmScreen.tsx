@@ -11,6 +11,7 @@ type FarmScreenNavProp = StackNavigationProp<RootStackParams>
 export default function FarmScreen() {
 
     const navigation = useNavigation<FarmScreenNavProp>();
+    const farms = fetchFarms();
 
     function handleMapPress() {
         navigation.navigate('ViewMap')
@@ -33,20 +34,24 @@ export default function FarmScreen() {
             </ScreenHeader>
 
             <ScrollView>
-                <FarmCard
-                    // TODO this should be dynamic not hard coded
-                    // A farm card will be generated for each farm
-                    // But since there is no backend functionality for that yet, keep it hard code
+                {
+                    farms && farms.map((farm) => {
+                        return (
+                            <FarmCard
+                                key={farm.id}
+                                name={farm.name}
+                                address={farm.address}
+                                treeCount={farm.treeCount}
+                                areaHectares={farm.areaHectares}
+                                arabicaCount={farm.arabicaCount}
+                                robustaCount={farm.robustaCount}
+                                onViewMap={() => handleViewMapPress(farm)}
+                                onEdit={() => handleEditFarmPress(farm)}
+                            />
+                        )
+                    })
+                }
 
-                    name="Bukidnon Highland Farm"
-                    address="Bukidnon, Mindanao"
-                    treeCount={847}
-                    areaHectares={4.2} // TODO this might not be possible to calculate 
-                    arabicaCount={610}
-                    robustaCount={237}
-                    onViewMap={handleMapPress}
-                    onEdit={handleEditFarmPress}
-                />
             </ScrollView>
             <Button onPress={handleAddFarmPress}>+</Button>
         </View>
