@@ -5,15 +5,16 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import FarmCard from "../../components/farm/FarmCard";
 import { RootStackParams } from "../../types/navigationTypes";
 import { Button } from "react-native-paper";
-import { fetchFarms } from "../../services/gis";
+
 import { Farm } from "../../types/gisTypes";
+import { getFarms } from "../../services/gis/getFarm";
 
 type FarmScreenNavProp = StackNavigationProp<RootStackParams>
 
 export default function FarmScreen() {
 
     const navigation = useNavigation<FarmScreenNavProp>();
-    const farms = fetchFarms();
+    const farms = getFarms();
 
     function handleViewMapPress(farm: Farm) {
         navigation.navigate('ViewMap', { farm })

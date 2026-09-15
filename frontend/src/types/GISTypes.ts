@@ -33,6 +33,7 @@ export type Farm = {
     treeCount: number,
     arabicaCount: number,
     robustaCount: number,
+    trees: Array<CoffeeTree>;
 
     // TODO keep this as optional values for now
     bounds?: number
