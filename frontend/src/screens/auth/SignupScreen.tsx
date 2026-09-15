@@ -10,38 +10,62 @@ import AppDropdown from "../../components/wrappers/AppDropdown";
 import AppTextInput from "../../components/wrappers/AppTextInput";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
-import { signup } from "../../services/auth/signup";
+import { useAuth } from "../../hooks/useAuth";
+import { SelfRegisterableRole } from "../../types/AuthTypes";
 
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
 
+// Matches the backend's UserType.SELF_REGISTERABLE -- System Administrator
+// isn't offered here, since those accounts are provisioned separately (the
+// `flask create-admin` CLI command), not self-registered. Also drops the
+// "Both" option the mockup/placeholder list had: the schema stores one role
+// per account, so "Both" has nothing to actually register as.
+const ROLES: { label: string, value: SelfRegisterableRole }[] = [
+    { label: 'Farmer', value: 'farm_owner' },
+    { label: 'Roaster', value: 'coffee_roaster' },
+]
+
 export default function SignupScreen() {
 
     const navigation = useNavigation<SignupNavProp>();
+    const { signup, submitting, error: apiError } = useAuth();
+    // The Figure 7 mockup only shows Email/Password/Confirm Password/Role,
+    // but the `user` table requires first_name and last_name (NOT NULL) --
+    // so these two fields are added here rather than sending blank names.
+    const [firstName, setFirstName] = useState('')
+    const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
+    const [role, setRole] = useState<SelfRegisterableRole | undefined>(undefined)
     const [agreeTermsCons, setAgreeTermsCons] = useState(false)
-    const sampleRoles: { label: string, value: string }[] = [
-        // TODO Might want to make this list controllable from the server
-        { label: 'Farmer', value: 'Farmer' },
-        { label: 'Roaster', value: 'Roaster' },
-        { label: 'Both', value: 'Both' }
-    ]
+    const [formError, setFormError] = useState<string | null>(null)
 
     function handleGoToLoginPress() {
-        console.log("Going to login")
         navigation.navigate("Login")
     }
 
-    function handleSignup() {
-        // TODO add business logic here later on
-        console.log("Signing up")
+    async function handleSignup() {
+        if (!firstName || !lastName || !email || !password || !role) {
+            setFormError('Please fill in every field and choose a role.')
+            return
+        }
+        if (password !== confirmPassword) {
+            setFormError('Passwords do not match.')
+            return
+        }
+        if (!agreeTermsCons) {
+            setFormError('Please agree to the Terms and Privacy Policy.')
+            return
+        }
 
-        signup(email, password, confirmPassword)
-
-        navigation.navigate('Home')
+        setFormError(null)
+        const ok = await signup(firstName, lastName, email, password, role)
+        if (ok) navigation.navigate('Home')
     }
+
+    const displayedError = formError ?? apiError
 
     return (
         <View style={authSharedStyles.rootView}
@@ -54,8 +78,19 @@ export default function SignupScreen() {
                     <View style={authSharedStyles.formView}>
                         <Text style={signupscrnStyle.header}>Create an Account</Text>
                         <AppTextInput
+                            placeholder="First Name"
+                            onChangeText={setFirstName}
+                            leftIcon={require('../../assets/icons/personCheckIcon.png')}
+                        ></AppTextInput>
+                        <AppTextInput
+                            placeholder="Last Name"
+                            onChangeText={setLastName}
+                            leftIcon={require('../../assets/icons/personCheckIcon.png')}
+                        ></AppTextInput>
+                        <AppTextInput
                             placeholder="Email"
                             onChangeText={setEmail}
+                            keyboardType="email-address"
                             leftIcon={require('../../assets/icons/mailIcon.png')}
                         ></AppTextInput>
                         <AppTextInput
@@ -74,8 +109,9 @@ export default function SignupScreen() {
                             // These first 4 fields are needed
                             labelField='label'
                             valueField='value'
-                            data={sampleRoles}
-                            onChange={() => console.log('Role has been picked')}
+                            data={ROLES}
+                            value={role}
+                            onChange={(item) => setRole(item.value)}
                             placeholder='Choose Role'
                             leftIcon={require('../../assets/icons/personCheckIcon.png')}
                         />
@@ -90,11 +126,15 @@ export default function SignupScreen() {
                             >
                             </AppCheckbox>
                         </View>
+
+                        {displayedError && <Text style={authSharedStyles.errorText}>{displayedError}</Text>}
                     </View>
 
                     <Button
                         style={signupscrnStyle.signupButton}
                         labelStyle={signupscrnStyle.signupButtonLabel}
+                        disabled={submitting}
+                        loading={submitting}
                         onPress={() => { handleSignup() }}> Sign up
                     </Button>
 
@@ -111,4 +151,3 @@ export default function SignupScreen() {
         </View >
     )
 }
-

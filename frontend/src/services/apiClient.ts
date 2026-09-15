@@ -2,11 +2,16 @@ import { API_BASE } from '../utils/loadEnv';
 
 export class ApiError extends Error {
     readonly status: number
+    /** The parsed JSON error body, when the server sent one (e.g.
+     * `{ error: "email_already_registered" }`). Callers that need to show a
+     * specific message -- not just "something went wrong" -- read this. */
+    readonly body: unknown
 
-    constructor(message: string, status: number) {
+    constructor(message: string, status: number, body: unknown = undefined) {
         super(message)
         this.name = 'ApiError'
         this.status = status
+        this.body = body
     }
 }
 
@@ -28,4 +33,26 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
     }
 
     return (await response.json()) as T
+}
+
+/**
+ * Minimal JSON POST helper, mirroring getJson. Used by auth (register/login)
+ * for now; not authenticated -- it doesn't attach a bearer token, since
+ * neither of those calls has one yet.
+ */
+export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+    const response = await fetch(`${API_BASE}${path}`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal,
+    })
+
+    const responseBody = await response.json().catch(() => undefined)
+
+    if (!response.ok) {
+        throw new ApiError(`Request to ${path} failed`, response.status, responseBody)
+    }
+
+    return responseBody as T
 }
