@@ -139,12 +139,12 @@ export default function TreeDetailsScreen() {
 
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Date Planted</Text>
-                        <Text style={styles.infoValue}>{formatDate(tree.datePlanted)}</Text>
+                        <Text style={styles.infoValue}>{formatDate(tree.datePlanted.toLocaleTimeString())}</Text>
                     </View>
 
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Date Documented</Text>
-                        <Text style={styles.infoValue}>{formatDate(tree.dateDocumented)}</Text>
+                        <Text style={styles.infoValue}>{formatDate(tree.dateDocumented.toLocaleDateString())}</Text>
                     </View>
 
                     <View style={styles.infoRowLast}>

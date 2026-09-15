@@ -13,8 +13,8 @@ export type CoffeeTree = {
     coffeeType: "arabica" | "robusta",
     farm: string,
     farmId: string | number, // TODO change this to its proper variable type later on
-    datePlanted: string,
-    dateDocumented: string,
+    datePlanted: Date,
+    dateDocumented: Date,
     treeAge: string,
     healthStatus: "healthy" | "monitor" | "diseased" | "unknown",
     notes?: string,
