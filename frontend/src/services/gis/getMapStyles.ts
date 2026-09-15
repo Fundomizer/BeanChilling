@@ -1,10 +1,10 @@
-import { CoffeeTree, Farm, MapStyle } from "../types/gisTypes"
-import { MAPTILER_VECTOR_MAP_KEY } from "../utils/loadEnv"
+import { MapStyle } from "../../types/gisTypes"
+import { MAPTILER_VECTOR_MAP_KEY } from "../../utils/loadEnv"
 
 /**
  * Returns a list of available map styles.
  */
-export function fetchMapStyles(): MapStyle[] {
+export function getMapStyles(): MapStyle[] {
     // TODO change this to the actual requesting/fetching of map styles from the server
     // TODO this should call the API endpoint of the Flask server
     // TODO the API key should be put in the server side
@@ -24,11 +24,4 @@ export function fetchMapStyles(): MapStyle[] {
     }
 
     return [base, topo, satellite]
-}
-
-/**
- * Adds or Persists a new annotation.
- */
-export function createMapAnnotation(annotation: CoffeeTree) {
-    console.log("New annotation: ", annotation)
 }

@@ -1,14 +1,15 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { StackNavigationProp } from "@react-navigation/stack";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Snackbar } from "react-native-paper";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
-import { fetchCoffeeMarkers, fetchMapStyles } from "../../services/gis";
+import { getMapStyles } from "../../services/gis/getMapStyles";
 import { SPACING } from "../../styles/theme";
 import { CoffeeTree, MapStyle } from "../../types/gisTypes";
-import { StackNavigationProp } from "@react-navigation/stack";
 import { RootStackParams } from "../../types/navigationTypes";
 
 
@@ -24,14 +25,14 @@ export default function MapScreen() {
     const route = useRoute<RouteProp<RootStackParams, 'ViewMap'>>();
     const farm = route.params.farm;
 
-    const mapStyles = fetchMapStyles()
+    const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
 
     // Editing
     const [editMode, setEditMode] = useState<boolean>(false)
     const [annotateMode, setAnnotateMode] = useState<boolean>(false)
-    const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(fetchCoffeeMarkers(farm.id))
+    const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(farm.trees)
     const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
     const [annotModalDetails, setAnnotModalDetails] = useState<CoffeeTree | undefined>(undefined);
     const [annotModalReadOnly, setAnnotModalReadOnly] = useState<boolean>(false)
@@ -48,49 +49,23 @@ export default function MapScreen() {
         setStyleIndex((styleIndex === mapStyles.length - 1) ? 0 : styleIndex + 1)
     }
 
-    function handleToggleEdit() {
-        setEditMode(!editMode)
-
-        // Turn off edit tools
-        setAnnotateMode(false)
+    function handleManualGeotagPress() {
+        setGeotagMode(true)
     }
 
-    function handleToggleAnnotate() {
-        setAnnotateMode(!annotateMode)
+    function handleCancelManualGeotagPress() {
+        setGeotagMode(false)
     }
 
-    function onSaveAnnot(title: string, desc: string | undefined) {
-    }
+    function handleGeotagMapPress(event: any) {
+        if (!geotagMode) return;
 
-    function onCancelAnnot() {
-        setAnnotModalVisible(false)
-        setAnnotModalReadOnly(false)
-    }
+        console.log("Press event: ", event)
+        const { geometry } = event
 
-    function onMapClick(event: any) {
-        if (!annotateMode || !editMode) return
 
-        console.log("Recieved event object: ", event);
-        const { geometry } = event;
-        const [longitude, latitude] = geometry.coordinates;
-        setSelectedCoords([longitude, latitude])
-        setAnnotModalVisible(true)
-    }
 
-    function onAnnotClick(annot: CoffeeTree) {
-        console.log("Received Annotation object: ", annot);
-
-        setAnnotModalDetails(annot)
-        setAnnotModalReadOnly(true)
-        setAnnotModalVisible(true)
-    }
-
-    function handleSaveTree() {
-    }
-
-    function handleCancelAddTree() {
-        setPendingCoords(null)
-        setAddTreeSheetVisible(false)
+        setGeotagMode(false)
     }
 
     function handleTreePress(tree: CoffeeTree) {
@@ -110,6 +85,7 @@ export default function MapScreen() {
                 mapStyle={mapStyle!}
                 coffeePins={mapAnnotations}
                 handlePinPress={handleTreePress}
+                handleMapPress={handleGeotagMapPress}
             />
 
             <View style={container.menu}>
@@ -117,11 +93,11 @@ export default function MapScreen() {
                     <Text style={container.styleButtonLabel}>{mapStyle.name ?? 'Switch Style'}</Text>
                 </Pressable>
             </View>
-
-            <MapFabMenu
-                onManualGeotag={() => null}
-                onScanLeaf={() => null}
-            />
+            {!geotagMode && !addTreeSheetVisible &&
+                (<MapFabMenu
+                    onManualGeotag={handleManualGeotagPress}
+                    onScanLeaf={() => null}
+                />)}
 
             <View>
                 <FarmMapFooter
@@ -130,6 +106,20 @@ export default function MapScreen() {
                     robustaCount={farm.robustaCount}
                 ></FarmMapFooter>
             </View>
+
+            <Snackbar
+                visible={geotagMode}
+                onDismiss={handleCancelManualGeotagPress}
+                duration={Snackbar.DURATION_MEDIUM}
+                style={container.geotagToast}
+                action={{
+                    label: 'Cancel',
+                    onPress: handleCancelManualGeotagPress,
+                    textColor: "#FFFFFF",
+                }}
+            >
+                Tap on the map to place a tree marker
+            </Snackbar>
 
         </View>
     )
@@ -162,5 +152,11 @@ const container = StyleSheet.create({ // TODO move this in an external style she
         color: "#FFFFFF",
         fontSize: 12,
         fontWeight: "600",
+    },
+    geotagToast: {
+        backgroundColor: 'rgba(20, 24, 20, 0.9)',
+        borderRadius: 20,
+        marginHorizontal: 60,
+
     },
 })
