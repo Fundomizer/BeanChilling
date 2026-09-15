@@ -1,6 +1,9 @@
-from flask import Flask
-from app.routes.gis_route import location_bp
+from app import create_app
 
-server = Flask(__name__, static_folder="")
+server = create_app()
 
-server.register_blueprint(location_bp)
+if __name__ == "__main__":
+    # Lets `python run.py` start the dev server directly, in addition to the
+    # `flask --app run:server run --reload` workflow in the README -- both
+    # now work, since `server` is still a module-level Flask instance.
+    server.run(debug=True)

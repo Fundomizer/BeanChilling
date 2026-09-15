@@ -1,0 +1,40 @@
+from flask import Flask
+
+from app.config import Config
+from app.extensions import cors, db, jwt, migrate
+
+
+def create_app(config_class: type = Config) -> Flask:
+    app = Flask(__name__, static_folder="")
+    app.config.from_object(config_class)
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    jwt.init_app(app)
+    # Wide open for now -- the mobile app and the admin web app both need to
+    # call this from different origins during dev, and there's no cookie-based
+    # session to protect (auth is bearer-token JWT). Tighten to explicit
+    # origins before this ever leaves a dev machine.
+    cors.init_app(app, resources={r"/api/*": {"origins": "*"}})
+
+    # Import models after db.init_app() so every table is registered on
+    # SQLAlchemy's metadata before Flask-Migrate's autogenerate looks at it.
+    from app import models  # noqa: F401
+
+    from app.routes.auth_route import auth_bp
+    from app.routes.coffee_variety_route import coffee_variety_bp
+    from app.routes.gis_route import location_bp
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(coffee_variety_bp)
+    app.register_blueprint(location_bp)
+
+    from app.middleware.error_handlers import register_error_handlers
+
+    register_error_handlers(app)
+
+    from app.cli import register_cli
+
+    register_cli(app)
+
+    return app
