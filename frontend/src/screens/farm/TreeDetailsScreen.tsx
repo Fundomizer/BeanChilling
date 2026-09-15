@@ -11,20 +11,8 @@ import {
 } from "lucide-react-native";
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
-
-function formatCoordinates([lng, lat]: [number, number]): string {
-    const latDir = lat >= 0 ? 'N' : 'S';
-    const lngDir = lng >= 0 ? 'E' : 'W';
-    return `${Math.abs(lat).toFixed(4)}°${latDir} ${Math.abs(lng).toFixed(4)}°${lngDir}`;
-}
-
-function formatDate(isoDate: string): string {
-    return new Date(isoDate).toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-    });
-}
+import { formatDate } from "../../utils/dateFormatter";
+import { formatCoordinates } from "../../utils/coordinatesFormatter";
 
 export default function TreeDetailsScreen() {
 
