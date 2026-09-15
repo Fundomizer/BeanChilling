@@ -1,21 +1,15 @@
+import React, { useState, useEffect } from 'react';
+import { View, Modal, Pressable, StyleSheet } from 'react-native';
+import { Text, TextInput, Button } from 'react-native-paper';
+import { Leaf, X, Calendar } from 'lucide-react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Calendar, Leaf, X } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { Button, Text, TextInput } from 'react-native-paper';
-
-export type CoffeeType = 'arabica' | 'robusta';
-
-export interface NewTreeDetails {
-    coffeeType: CoffeeType;
-    name?: string;
-    datePlanted: Date;
-}
+import { CoffeeTree } from '../../types/gisTypes';
+import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 
 export interface AddTreeSheetProps {
     visible: boolean;
     coordinates: [number, number] | null; // [lng, lat]
-    onSave: (details: NewTreeDetails) => void;
+    onSave: (details: OtherTreeDetails) => void;
     onCancel: () => void;
 }
 
@@ -49,7 +43,7 @@ export default function AddTreeSheet({
     onSave,
     onCancel,
 }: AddTreeSheetProps) {
-    const [coffeeType, setCoffeeType] = useState<CoffeeType>('arabica');
+    const [coffeeType, setCoffeeType] = useState<CoffeeTree["coffeeType"]>("arabica");
     const [name, setName] = useState('');
     const [datePlanted, setDatePlanted] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
@@ -66,7 +60,7 @@ export default function AddTreeSheet({
     function handleSave() {
         onSave({
             coffeeType,
-            name: name.trim() || undefined,
+            name: name.trim(),
             datePlanted,
         });
     }

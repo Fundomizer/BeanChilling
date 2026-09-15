@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Snackbar } from "react-native-paper";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
@@ -14,6 +15,12 @@ import { RootStackParams } from "../../types/navigationTypes";
 
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
+
+export type OtherTreeDetails = {
+    coffeeType: CoffeeTree['coffeeType'],
+    name: string,
+    datePlanted: Date,
+}
 
 /**
  * MapScreen orchestrates the map view, edit tools, and annotation workflow.
@@ -30,18 +37,14 @@ export default function MapScreen() {
     const [styleIndex, setStyleIndex] = useState<number>(1)
 
     // Editing
-    const [editMode, setEditMode] = useState<boolean>(false)
-    const [annotateMode, setAnnotateMode] = useState<boolean>(false)
     const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(farm.trees)
-    const [annotModalVisible, setAnnotModalVisible] = useState<boolean>(false)
-    const [annotModalDetails, setAnnotModalDetails] = useState<CoffeeTree | undefined>(undefined);
-    const [annotModalReadOnly, setAnnotModalReadOnly] = useState<boolean>(false)
-    const [selectedCoords, setSelectedCoords] = useState<[number, number] | undefined | null>()
 
     // Manual geotagging flow
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
     const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
+
+
 
     function handleCycleStyle() {
         const crntStyle = mapStyles[styleIndex]
@@ -62,10 +65,38 @@ export default function MapScreen() {
 
         console.log("Press event: ", event)
         const { geometry } = event
-
-
-
+        setPendingCoords([geometry.coordinates[0], geometry.coordinates[1]])
         setGeotagMode(false)
+        setAddTreeSheetVisible(true)
+    }
+
+    function handleCancelAddTree() {
+
+
+        setPendingCoords(null);
+        setAddTreeSheetVisible(false);
+    }
+
+    function handleSaveTree(details: OtherTreeDetails) {
+        if (!pendingCoords) return;
+
+        const newTree: CoffeeTree = {
+            id: Date.now(),
+            coordinates: pendingCoords,
+            name: details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta'),
+            coffeeType: details.coffeeType,
+            farm: farm.name,
+            datePlanted: details.datePlanted,
+            dateDocumented: new Date(details.datePlanted),
+            treeAge: '0 months',
+            healthStatus: 'unknown',
+            qrCode: `TREE-${Date.now()}`,
+            farmId: farm.id
+        };
+
+        setMapAnnotations([...mapAnnotations, newTree]);
+        setPendingCoords(null);
+        setAddTreeSheetVisible(false);
     }
 
     function handleTreePress(tree: CoffeeTree) {
@@ -120,6 +151,13 @@ export default function MapScreen() {
             >
                 Tap on the map to place a tree marker
             </Snackbar>
+
+            <AddTreeSheet
+                visible={addTreeSheetVisible}
+                coordinates={pendingCoords}
+                onSave={handleSaveTree}
+                onCancel={handleCancelAddTree}
+            />
 
         </View>
     )
