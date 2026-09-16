@@ -5,9 +5,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import ScreenHeader from '../../components/common/ScreenHeader';
 import Avatar from '../../components/common/Avatar';
 import ListRow from '../../components/common/ListRow';
-import IconButton from '../../components/common/IconButton';
 import AsyncState from '../../components/common/AsyncState';
-import { useDrawer } from '../../components/navigation/DrawerProvider';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
@@ -16,33 +14,38 @@ import { profileScreenStyles } from '../../styles/profile/profileScreenStyle';
 interface ProfileMenuItem {
     id: string;
     label: string;
+    /** Second line under the label, where the design shows one. */
+    detail?: string;
     icon: string;
 }
 
 /**
- * Destinations listed on the profile card.
+ * Destinations listed under the profile.
  *
- * App structure rather than backend data, matching Figma frame 504:381.
+ * App structure rather than backend data, so it lives here rather than behind a
+ * service. My Farm and Partners are gone: farms have their own tab now.
  */
 const MENU_ITEMS: ProfileMenuItem[] = [
-    { id: 'edit-information', label: 'Edit Information', icon: 'account' },
-    { id: 'my-farm', label: 'My Farm', icon: 'sprout' },
-    { id: 'partners', label: 'Partners', icon: 'account-multiple' },
-    { id: 'change-password', label: 'Change Password', icon: 'lock' },
+    {
+        id: 'edit-information',
+        label: 'Edit Information',
+        detail: 'Name, email, phone, address',
+        icon: 'square-edit-outline',
+    },
+    { id: 'change-password', label: 'Change Password', icon: 'lock-outline' },
     { id: 'help-support', label: 'Help & Support', icon: 'help-circle-outline' },
 ];
 
 type ProfileNavProp = StackNavigationProp<RootStackParams, 'Home'>;
 
+/** Destinations without a screen yet simply do nothing. */
+const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
+    'edit-information': 'EditInformation',
+};
+
 export default function ProfileScreen() {
     const navigation = useNavigation<ProfileNavProp>();
-    const { open } = useDrawer();
     const { data: user, loading, error, reload } = useCurrentUser();
-
-    /** Destinations without a screen yet simply do nothing. */
-    const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
-        'edit-information': 'EditInformation',
-    };
 
     function handleSelect(id: string) {
         const route = ROUTE_BY_ITEM[id];
@@ -55,48 +58,70 @@ export default function ProfileScreen() {
 
     return (
         <View style={profileScreenStyles.root}>
-            <ScreenHeader
-                title="My Profile"
-                left="menu"
-                onLeftPress={open}
-                right={
-                    <IconButton
-                        name="cog"
-                        label="Settings"
-                        onPress={() => navigation.navigate('Settings')}
-                    />
-                }
-            />
+            {/* A tab root: there is nothing on the stack to go back to */}
+            <ScreenHeader title="Profile" left="none" align="left" />
 
             <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(user)}>
                 <ScrollView contentContainerStyle={profileScreenStyles.content}>
-                    <View style={profileScreenStyles.identity}>
-                        <Avatar uri={user?.avatarUrl} size={120} editable />
+                    <View style={profileScreenStyles.hero}>
+                        <Avatar
+                            uri={user?.avatarUrl}
+                            size={116}
+                            // The design shows the first letter of the name when
+                            // there is no photo, not a generic silhouette.
+                            initials={user?.name?.trim().charAt(0).toUpperCase()}
+                            tone={COLORS.amber}
+                        />
+
                         <Text style={profileScreenStyles.name}>{user?.name ?? ''}</Text>
-                        <Text style={profileScreenStyles.role}>{user?.roleLabel ?? ''}</Text>
+
+                        <Text style={profileScreenStyles.role}>
+                            {[user?.roleLabel, user?.location].filter(Boolean).join(' · ')}
+                        </Text>
+
+                        <Pressable
+                            onPress={() => navigation.navigate('Settings')}
+                            style={profileScreenStyles.settingsButton}
+                            accessibilityRole="button"
+                            accessibilityLabel="Settings"
+                        >
+                            <MaterialDesignIcons
+                                name={'cog-outline' as never}
+                                size={20}
+                                color={COLORS.onHeaderSurface}
+                            />
+                        </Pressable>
                     </View>
 
-                    <View style={profileScreenStyles.card}>
+                    <View style={profileScreenStyles.menu}>
                         {MENU_ITEMS.map((item) => (
                             <ListRow
                                 key={item.id}
                                 title={item.label}
+                                body={item.detail}
                                 icon={item.icon}
+                                iconColor={COLORS.accentGreen}
                                 variant="plain"
                                 trailing="chevron"
                                 onPress={() => handleSelect(item.id)}
                             />
                         ))}
-                    </View>
 
-                    <Pressable
-                        onPress={handleLogout}
-                        style={profileScreenStyles.logout}
-                        accessibilityRole="button"
-                    >
-                        <MaterialDesignIcons name={'logout' as never} size={20} color={COLORS.menuLabel} />
-                        <Text style={profileScreenStyles.logoutLabel}>Logout</Text>
-                    </Pressable>
+                        <Pressable
+                            onPress={handleLogout}
+                            style={profileScreenStyles.logoutRow}
+                            accessibilityRole="button"
+                        >
+                            <View style={profileScreenStyles.logoutBadge}>
+                                <MaterialDesignIcons
+                                    name={'logout' as never}
+                                    size={20}
+                                    color={COLORS.dangerInk}
+                                />
+                            </View>
+                            <Text style={profileScreenStyles.logoutLabel}>Logout</Text>
+                        </Pressable>
+                    </View>
                 </ScrollView>
             </AsyncState>
         </View>

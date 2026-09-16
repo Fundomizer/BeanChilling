@@ -1,10 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { COLORS } from '../theme';
+import { COLORS, TYPOGRAPHY } from '../theme';
 
 export const avatarStyles = StyleSheet.create({
     container: {
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    // Sized by the component so it scales with the avatar
+    initials: {
+        fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.onTabBar,
     },
     image: {
         resizeMode: 'cover',

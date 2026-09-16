@@ -14,7 +14,9 @@ export type DrawerUser = {
     /** Display form of the role, e.g. "Farmer". */
     roleLabel: string
     role: UserType
-    /** Optional profile photo. Falls back to a generic avatar when absent. */
+    /** Where the user is, shown under their name. */
+    location: string
+    /** Optional profile photo. Falls back to their initials when absent. */
     avatarUrl?: string
 }
 

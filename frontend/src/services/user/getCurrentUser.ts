@@ -6,7 +6,7 @@ import currentUserFixture from './__fixtures__/currentUser.json';
 
 /** Display labels for the roles defined by the backend. */
 const ROLE_LABELS: Record<UserType, string> = {
-    farm_owner: 'Farmer',
+    farm_owner: 'Farm Owner',
     coffee_roaster: 'Roaster',
     system_administrator: 'System Admin',
 }
@@ -26,6 +26,7 @@ export async function getCurrentUser(signal?: AbortSignal): Promise<DrawerUser> 
         name: `${dto.first_name} ${dto.last_name}`.trim(),
         role: dto.type,
         roleLabel: ROLE_LABELS[dto.type] ?? dto.type,
+        location: dto.city_province ?? '',
         avatarUrl: dto.avatar_url,
     }
 }

@@ -27,7 +27,6 @@ export type RootStackParams = {
     Auth: undefined,
     /** The tab navigator. Params let a screen jump straight to one tab. */
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
-    Notifications: undefined,
     ActivityLogs: undefined,
     Settings: undefined,
     EditInformation: undefined,

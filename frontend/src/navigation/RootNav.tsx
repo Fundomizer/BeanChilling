@@ -1,7 +1,6 @@
 import { createStackNavigator } from "@react-navigation/stack";
 import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
-import NotificationScreen from "../screens/home/NotificationScreen";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
@@ -23,7 +22,6 @@ export default function RootNav() {
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
             {/* Sits above the tab navigator: the designs show it full screen,
                 covering the tab bar, with a back chevron rather than tabs. */}
-            <Stack.Screen name="Notifications" component={NotificationScreen}></Stack.Screen>
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
