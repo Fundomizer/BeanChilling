@@ -17,23 +17,39 @@ interface ScreenHeaderProps {
      * things here: a notification bell, an Export button, a settings cog.
      */
     right?: ReactNode;
+    /**
+     * center keeps the title optically centred between the slots; left sets it
+     * beside the leading control, as the redesigned screens do.
+     */
+    align?: 'center' | 'left';
 }
 
 /**
  * The header shared by every screen in the app.
  *
- * The title is absolutely positioned so it stays optically centred no matter
- * how wide the left and right slots are.
+ * When centred the title is absolutely positioned, so it stays optically
+ * centred no matter how wide the left and right slots are. When left-aligned it
+ * sits in the row itself, next to the leading control.
  */
-export default function ScreenHeader({ title, left = 'menu', onLeftPress, right }: ScreenHeaderProps) {
+export default function ScreenHeader({
+    title,
+    left = 'menu',
+    onLeftPress,
+    right,
+    align = 'center',
+}: ScreenHeaderProps) {
+    const isLeft = align === 'left'
+
     return (
         <View>
             <View style={screenHeaderStyles.container}>
-                <Text style={screenHeaderStyles.title} numberOfLines={1}>
-                    {title}
-                </Text>
+                {!isLeft && (
+                    <Text style={screenHeaderStyles.title} numberOfLines={1}>
+                        {title}
+                    </Text>
+                )}
 
-                <View style={screenHeaderStyles.slot}>
+                <View style={[screenHeaderStyles.slot, isLeft && screenHeaderStyles.slotLead]}>
                     {left !== 'none' && (
                         <Pressable
                             onPress={onLeftPress}
@@ -53,6 +69,15 @@ export default function ScreenHeader({ title, left = 'menu', onLeftPress, right 
                         </Pressable>
                     )}
                 </View>
+
+                {isLeft && (
+                    <Text
+                        style={[screenHeaderStyles.title, screenHeaderStyles.titleLeft]}
+                        numberOfLines={1}
+                    >
+                        {title}
+                    </Text>
+                )}
 
                 <View style={[screenHeaderStyles.slot, screenHeaderStyles.slotEnd]}>{right}</View>
             </View>

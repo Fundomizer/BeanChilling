@@ -13,6 +13,14 @@ export const sectionHeadingStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.h3,
         color: COLORS.brandText,
     },
+    // Small-caps rule above a dashboard block
+    label: {
+        fontWeight: TYPOGRAPHY.weights.medium,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        letterSpacing: TYPOGRAPHY.tracking.wider,
+        textTransform: 'uppercase',
+        color: COLORS.sectionLabel,
+    },
     action: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontWeight: TYPOGRAPHY.weights.medium,

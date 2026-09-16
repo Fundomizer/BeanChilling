@@ -1,0 +1,34 @@
+import { StyleSheet } from 'react-native';
+import { COLORS, COMPONENT_STYLES } from '../theme';
+
+/** Shapes shared by the controls the form screens drop into FormField. */
+export const formControlStyles = StyleSheet.create({
+    // A control with a button beside it, e.g. Location and its map pin
+    withTrailing: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingRight: 12,
+        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
+        backgroundColor: COLORS.inputSurface,
+    },
+    grow: {
+        flex: 1,
+    },
+    textArea: {
+        minHeight: 110,
+        textAlignVertical: 'top',
+    },
+    // Quantity and its unit dropdown sit on one line
+    split: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+    },
+    splitMain: {
+        flex: 2,
+    },
+    splitUnit: {
+        flex: 1,
+    },
+})

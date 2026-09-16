@@ -1,0 +1,5 @@
+{
+    "units": ["kg", "tons", "sacks"],
+    "quality_grades": ["Premium", "Grade A", "Grade B", "Standard"],
+    "harvest_methods": ["Hand Picking", "Strip Picking", "Mechanical Harvesting"]
+}

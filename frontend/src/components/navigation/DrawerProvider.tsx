@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParams } from '../../types/navigationTypes';
+import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { UserType } from '../../types/DashboardTypes';
 import { DrawerItem } from '../../types/DrawerTypes';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
@@ -16,15 +16,15 @@ import AppDrawer from './AppDrawer';
  */
 const ITEMS_BY_ROLE: Record<UserType, DrawerItem[]> = {
     farm_owner: [
+        { id: 'notifications', label: 'Notifications', iconName: 'bell-outline' },
         { id: 'activity-logs', label: 'Activity Logs', iconName: 'history' },
-        { id: 'my-farm', label: 'My Farm', iconName: 'sprout' },
-        { id: 'messages', label: 'Messages', iconName: 'message-text' },
     ],
     coffee_roaster: [
+        { id: 'notifications', label: 'Notifications', iconName: 'bell-outline' },
         { id: 'activity-logs', label: 'Activity Logs', iconName: 'history' },
-        { id: 'messages', label: 'Messages', iconName: 'message-text' },
     ],
     system_administrator: [
+        { id: 'notifications', label: 'Notifications', iconName: 'bell-outline' },
         { id: 'activity-logs', label: 'Activity Logs', iconName: 'history' },
         { id: 'manage-users', label: 'Manage Users', iconName: 'account-group' },
         { id: 'server', label: 'Server', iconName: 'server' },
@@ -58,7 +58,8 @@ export function useDrawer(): DrawerContextValue {
  * Maps a drawer item to a route. Items without an entry here just close the
  * drawer, so a destination can be listed before its screen exists.
  */
-const ROUTE_BY_ITEM: Partial<Record<string, keyof RootStackParams>> = {
+const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
+    notifications: 'Notifications',
     'activity-logs': 'ActivityLogs',
 }
 

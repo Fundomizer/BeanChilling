@@ -4,13 +4,19 @@ const DAY = 24 * HOUR
 const WEEK = 7 * DAY
 
 /**
- * Renders an ISO timestamp as the relative strings the designs use:
- * "2m ago", "1 day ago", "4 days ago", "1 week ago".
+ * Renders an ISO timestamp as the relative strings the designs use.
+ *
+ * long  - "2 hours ago", "1 day ago", "1 week ago"  (the activity log screen)
+ * short - "2h ago", "Yesterday", "2 days ago"       (the dashboard preview)
  *
  * Formatted here rather than on the server so the value does not go stale while
  * the screen is open.
  */
-export function formatRelativeTime(iso: string, now: number = Date.now()): string {
+export function formatRelativeTime(
+    iso: string,
+    now: number = Date.now(),
+    length: 'long' | 'short' = 'long',
+): string {
     const then = Date.parse(iso)
     if (Number.isNaN(then)) return ''
 
@@ -18,8 +24,17 @@ export function formatRelativeTime(iso: string, now: number = Date.now()): strin
 
     if (elapsed < MINUTE) return 'just now'
     if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m ago`
-    if (elapsed < DAY) return plural(Math.floor(elapsed / HOUR), 'hour')
-    if (elapsed < WEEK) return plural(Math.floor(elapsed / DAY), 'day')
+
+    if (elapsed < DAY) {
+        const hours = Math.floor(elapsed / HOUR)
+        return length === 'short' ? `${hours}h ago` : plural(hours, 'hour')
+    }
+
+    if (elapsed < WEEK) {
+        const days = Math.floor(elapsed / DAY)
+        if (length === 'short' && days === 1) return 'Yesterday'
+        return plural(days, 'day')
+    }
 
     return plural(Math.floor(elapsed / WEEK), 'week')
 }

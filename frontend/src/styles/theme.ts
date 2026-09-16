@@ -7,14 +7,18 @@ export const COLORS = {
     mainTextColor: '#000',      // Body text and header icons
 
     // Screen chrome
-    background: '#F3E8D5',      // App canvas
-    surface: '#F8F7F7',         // Cards and raised surfaces
+    background: '#F5F2EC',      // App canvas: near-white, faintly warm
+    surface: '#FCFBF8',         // Cards and raised surfaces
     brandText: '#5A2610',       // Titles, headings, card text
     divider: '#DCCDB4',         // Hairline under the header
 
-    // Bottom navigation
-    tabBarBackground: '#553737',
-    tabBarActivePill: '#715555',
+    // Bottom navigation. The redesign sits the bar on a near-white surface,
+    // lighter than the page cream, and marks the active tab in green rather
+    // than by weight or a pill.
+    tabBarBackground: '#FCFBF8',
+    tabBarBorder: '#EDE4D6',
+    tabBarActive: '#4E7A3A',
+    tabBarInactive: '#8B8078',
     onTabBar: '#FFFFFF',
 
     // Weather panel
@@ -51,6 +55,36 @@ export const COLORS = {
     drawerItem: '#514540',
     drawerLogout: '#534C4E',
 
+    // Farm and harvesting cards
+    cardSurface: '#EADBC1',     // Inset card on the app canvas
+    cardMeta: '#8A6A50',        // Owner and address under a card title
+    cardBorder: '#E8E0D4',      // Outline the redesign draws around each card
+    cardFooter: '#E9E3D6',      // Tinted band holding a card's buttons
+    cardDivider: '#EFE9DE',     // Rule between a card's sections
+
+    // Figures, tinted by what they count
+    amber: '#B5751F',           // Robusta, and the second farm's yield bar
+    chipMutedSurface: '#E9EDE4',
+
+    // Forms (add farm, add record)
+    inputSurface: '#FDFBF7',    // Text inputs, dropdowns and note boxes
+    inputBorder: '#D9CBB4',
+    inputPlaceholder: '#A79684',
+    chipSurface: '#CFE0C3',     // Permission chips
+    chipText: '#2F4A24',
+
+    // Dashboard hero block (Figma Make redesign v13)
+    headerSurface: '#3B2418',       // Dark brown block behind the greeting
+    onHeaderSurface: '#FBF6EC',
+    onHeaderSurfaceMuted: 'rgba(251, 246, 236, 0.62)',
+    accentGreen: '#4E7A3A',         // Quick-action glyphs, positive accents
+    sectionLabel: '#9A7E68',        // Small-caps labels above each block
+
+    // Activity dots on the dashboard, by category
+    dotGrowth: '#4E7A3A',
+    dotHarvest: '#C8802A',
+    dotNeutral: '#8A6A50',
+
     // Semantic
     positive: '#11C00B',
     negative: '#C0140B',
@@ -59,6 +93,13 @@ export const COLORS = {
 
 export const TYPOGRAPHY = {
     fontFamily: 'Outfit',
+    /**
+     * The display face used for the wordmark, the user's name and the stat
+     * figures. The redesign draws these in a serif; only Outfit is bundled, so
+     * this falls back to the platform serif. Swap this one value once a display
+     * face is added to src/assets/fonts and linked.
+     */
+    displayFamily: 'serif',
     sizes: {
         xLarge: 32,
         display: 28,    // Dashboard stat values
@@ -75,6 +116,16 @@ export const TYPOGRAPHY = {
         h3: 20,
         h4: 18,
         h5: 16,
+    },
+    /**
+     * The redesign sets tabular figures - farm stats, yields, harvest totals -
+     * in a monospace face so the columns line up.
+     */
+    monoFamily: 'monospace',
+    /** Letter spacing for the small-caps section labels. */
+    tracking: {
+        wide: 0.8,
+        wider: 1.2,
     },
     weights: {
         thin: '100',
@@ -122,6 +173,18 @@ export const CARD_SHADOW = {
     shadowOpacity: 0.25,
     shadowRadius: 9,
     elevation: 4,
+} as const
+
+/**
+ * A lighter shadow than CARD_SHADOW, for the many small cards the redesigned
+ * dashboard puts on one screen - the heavy one stacks up and muddies them.
+ */
+export const CARD_SHADOW_SOFT = {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
 } as const
 
 export const BUTTON_STYLES = {

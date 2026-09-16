@@ -1,3 +1,4 @@
+import { ReactElement } from 'react';
 import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { COLORS } from '../../styles/theme';
@@ -15,24 +16,35 @@ interface ListRowProps {
     image?: ImageSourcePropType;
     /** When set, the icon sits inside a filled circle of this colour. */
     badgeColor?: string;
+    /**
+     * Circle suits a glyph badge, square a photo thumbnail as the farm list
+     * uses, and dot the small status marker on the dashboard's activity rows.
+     */
+    leadingShape?: 'circle' | 'square' | 'dot';
     /** Shows the unread marker on the right. */
     unread?: boolean;
-    /** Trailing affordance. The profile menu uses a chevron. */
-    trailing?: 'chevron' | 'none';
+    /**
+     * Trailing affordance. The profile menu uses a chevron; pass an element to
+     * put a control there instead, as the farm list does with its edit button.
+     */
+    trailing?: 'chevron' | 'none' | ReactElement;
     /**
      * banded sits on the tinted list background used by notifications and
-     * activity logs; plain sits on a white card, as the profile menu does.
+     * activity logs; plain sits on a white card, as the profile menu does; card
+     * is the inset rounded row the farm list uses; compact is the short,
+     * borderless row the dashboard stacks inside one card.
      */
-    variant?: 'banded' | 'plain';
+    variant?: 'banded' | 'plain' | 'card' | 'compact';
     onPress?: () => void;
 }
 
 /**
  * A row in a banded list.
  *
- * Shared by Notifications (with a coloured badge) and Activity Logs and
- * Messages (without one) - the designs use the same skeleton for all three,
- * differing only in whether the icon is circled.
+ * Shared by Notifications (with a coloured badge), Activity Logs, the profile
+ * menu (without one) and My Farm (a square photo and an edit button) - the
+ * designs use the same skeleton, differing only in the leading and trailing
+ * slots.
  */
 export default function ListRow({
     title,
@@ -41,30 +53,45 @@ export default function ListRow({
     icon,
     image,
     badgeColor,
+    leadingShape = 'circle',
     unread = false,
     trailing = 'none',
     variant = 'banded',
     onPress,
 }: ListRowProps) {
-    const hasLeading = Boolean(image || icon)
+    // A dot carries no glyph or image, so it needs its own reason to render
+    const hasLeading = Boolean(image || icon || leadingShape === 'dot')
 
     return (
         <Pressable
             onPress={onPress}
             disabled={!onPress}
-            style={[listRowStyles.row, variant === 'plain' && listRowStyles.rowPlain]}
+            style={[
+                listRowStyles.row,
+                variant === 'plain' && listRowStyles.rowPlain,
+                variant === 'card' && listRowStyles.rowCard,
+                variant === 'compact' && listRowStyles.rowCompact,
+            ]}
             accessibilityRole={onPress ? 'button' : undefined}
         >
             {hasLeading && (
                 <View
                     style={[
                         listRowStyles.leading,
+                        leadingShape === 'square' && listRowStyles.leadingSquare,
+                        leadingShape === 'dot' && listRowStyles.leadingDot,
                         variant === 'plain' && listRowStyles.leadingPlain,
                         badgeColor ? { backgroundColor: badgeColor } : null,
                     ]}
                 >
-                    {image ? (
-                        <Image source={image} style={listRowStyles.image} resizeMode="contain" />
+                    {leadingShape === 'dot' ? null : image ? (
+                        <Image
+                            source={image}
+                            style={
+                                leadingShape === 'square' ? listRowStyles.thumbnail : listRowStyles.image
+                            }
+                            resizeMode={leadingShape === 'square' ? 'cover' : 'contain'}
+                        />
                     ) : (
                         <MaterialDesignIcons
                             name={icon as never}
@@ -76,7 +103,9 @@ export default function ListRow({
             )}
 
             <View style={listRowStyles.content}>
-                <Text style={listRowStyles.title}>{title}</Text>
+                <Text style={[listRowStyles.title, variant === 'compact' && listRowStyles.titleCompact]}>
+                    {title}
+                </Text>
                 {body ? (
                     <Text style={listRowStyles.body} numberOfLines={2}>
                         {body}
@@ -87,8 +116,10 @@ export default function ListRow({
 
             {unread && <View style={listRowStyles.unreadDot} />}
 
-            {trailing === 'chevron' && (
+            {trailing === 'chevron' ? (
                 <MaterialDesignIcons name={'chevron-right' as never} size={22} color={COLORS.chevron} />
+            ) : (
+                trailing !== 'none' && trailing
             )}
         </Pressable>
     )

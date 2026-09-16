@@ -1,0 +1,34 @@
+[
+    {
+        "farm_id": 1,
+        "name": "Bukidnon Highland Farm",
+        "farm_owner_id": 1,
+        "altitude": 1450,
+        "size": 4.2,
+        "processes": "Washed, Honey",
+        "tree_count": 847,
+        "owner_name": "Maria Santos",
+        "address": "Bukidnon, Mindanao",
+        "permissions": [
+            "Mary Lou"
+        ],
+        "farming_practices": "",
+        "arabica_count": 610,
+        "robusta_count": 237
+    },
+    {
+        "farm_id": 2,
+        "name": "Lantapan Plot B",
+        "farm_owner_id": 1,
+        "altitude": 1100,
+        "size": 2.1,
+        "processes": "Natural",
+        "tree_count": 437,
+        "owner_name": "Maria Santos",
+        "address": "Lantapan, Bukidnon",
+        "permissions": [],
+        "farming_practices": "",
+        "arabica_count": 237,
+        "robusta_count": 200
+    }
+]

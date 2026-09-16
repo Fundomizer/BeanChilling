@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Dashboard } from '../types/DashboardTypes';
-import { WeatherSnapshot } from '../types/WeatherTypes';
 import { getDashboard } from '../services/dashboard/getDashboard';
-import { getWeather } from '../services/dashboard/getWeather';
 
 type AsyncState<T> = {
     data: T | null
@@ -13,14 +11,13 @@ type AsyncState<T> = {
 const initialState = { data: null, loading: true, error: null }
 
 /**
- * Loads everything the dashboard screen needs.
+ * Loads the dashboard: the greeting, the stat tiles and the quick actions.
  *
- * The two requests are tracked separately so a weather outage still leaves the
- * stat tiles on screen, and vice versa.
+ * One request now that the weather panel is gone, so there is no second
+ * resource to fail independently.
  */
 export function useDashboard() {
     const [dashboard, setDashboard] = useState<AsyncState<Dashboard>>(initialState)
-    const [weather, setWeather] = useState<AsyncState<WeatherSnapshot>>(initialState)
 
     const loadDashboard = useCallback((signal?: AbortSignal) => {
         setDashboard((prev) => ({ ...prev, loading: true, error: null }))
@@ -32,27 +29,11 @@ export function useDashboard() {
             })
     }, [])
 
-    const loadWeather = useCallback((signal?: AbortSignal) => {
-        setWeather((prev) => ({ ...prev, loading: true, error: null }))
-        return getWeather(signal)
-            .then((data) => setWeather({ data, loading: false, error: null }))
-            .catch((cause: Error) => {
-                if (cause.name === 'AbortError') return
-                setWeather({ data: null, loading: false, error: 'Weather unavailable' })
-            })
-    }, [])
-
     useEffect(() => {
         const controller = new AbortController()
         loadDashboard(controller.signal)
-        loadWeather(controller.signal)
         return () => controller.abort()
-    }, [loadDashboard, loadWeather])
+    }, [loadDashboard])
 
-    return {
-        dashboard,
-        weather,
-        reloadDashboard: () => loadDashboard(),
-        reloadWeather: () => loadWeather(),
-    }
+    return { dashboard, reloadDashboard: () => loadDashboard() }
 }

@@ -47,9 +47,25 @@ export type DashboardStat = {
     body: StatBody
 }
 
+/**
+ * A shortcut on the dashboard. The backend decides which ones a role gets; the
+ * app decides where each id goes, the way the drawer maps its items to routes.
+ */
+export type QuickAction = {
+    id: string
+    label: string
+    /** Key into the glyph registry in assets/dashboardGlyphs. */
+    iconKey: string
+}
+
 export type Dashboard = {
     role: UserType
+    /** Display name for the greeting line. */
+    userName: string
+    /** The line under the greeting, e.g. "Juan's Farm to Cup - 3 farms active". */
+    contextLine: string
     stats: DashboardStat[]
+    quickActions: QuickAction[]
 }
 
 // --- Wire format -----------------------------------------------------------
@@ -72,7 +88,16 @@ export type DashboardStatDto = {
     body: StatBodyDto
 }
 
+export type QuickActionDto = {
+    id: string
+    label: string
+    icon_key: string
+}
+
 export type DashboardDto = {
     role: UserType
+    user_name: string
+    context_line: string
     stats: DashboardStatDto[]
+    quick_actions?: QuickActionDto[]
 }

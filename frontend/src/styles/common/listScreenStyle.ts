@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, TYPOGRAPHY } from '../theme';
+import { COLORS, SPACING, TYPOGRAPHY } from '../theme';
 
 export const listScreenStyles = StyleSheet.create({
     root: {
@@ -8,6 +8,13 @@ export const listScreenStyles = StyleSheet.create({
     },
     list: {
         flexGrow: 1,
+    },
+    // Used by screens whose rows are inset cards rather than full-bleed bands
+    listInset: {
+        flexGrow: 1,
+        paddingHorizontal: SPACING.screen.horizontal,
+        paddingTop: 16,
+        paddingBottom: 96,
     },
     // Figma centres this well below the last row
     footer: {

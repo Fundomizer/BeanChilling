@@ -1,0 +1,40 @@
+{
+  "yields": [
+    {
+      "farm_id": 1,
+      "farm_name": "Bukidnon Highland Farm",
+      "total_kg": 2150
+    },
+    {
+      "farm_id": 2,
+      "farm_name": "Lantapan Plot B",
+      "total_kg": 1340
+    }
+  ],
+  "summary": [
+    {
+      "summary_id": 1,
+      "period_label": "Dec 1-15, 2024",
+      "quality_grade": "Premium",
+      "harvest_method": "Selective picking",
+      "quantity": 420,
+      "unit": "kg"
+    },
+    {
+      "summary_id": 2,
+      "period_label": "Nov 1-15, 2024",
+      "quality_grade": "Grade A",
+      "harvest_method": "Strip picking",
+      "quantity": 390,
+      "unit": "kg"
+    },
+    {
+      "summary_id": 3,
+      "period_label": "Oct 1-15, 2024",
+      "quality_grade": "Premium",
+      "harvest_method": "Selective picking",
+      "quantity": 510,
+      "unit": "kg"
+    }
+  ]
+}
