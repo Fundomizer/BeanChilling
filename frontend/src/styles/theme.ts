@@ -1,3 +1,5 @@
+import { MD3LightTheme } from 'react-native-paper';
+
 export const COLORS = {
     // TODO add color scheme here
     accentColor: '#553737',
@@ -21,11 +23,6 @@ export const COLORS = {
     tabBarInactive: '#8B8078',
     onTabBar: '#FFFFFF',
 
-    // Weather panel
-    weatherPanel: 'rgba(27, 54, 123, 0.9)',
-    onWeatherPanel: '#FFFFFF',
-    onWeatherPanelMuted: 'rgba(255, 255, 255, 0.65)',
-    weatherSeries: '#F2E4B8',   // Chart stroke and fill
 
     // Notification list (Figma frame 511:64)
     listRow: '#EADBC1',         // Banded row background
@@ -73,10 +70,34 @@ export const COLORS = {
     chipSurface: '#CFE0C3',     // Permission chips
     chipText: '#2F4A24',
 
+    // Map and tree records (the GIS flow)
+    //
+    // These screens arrived with their own palette. The values are kept exactly
+    // as they were rather than snapped to near neighbours: several sit only a
+    // few units from an existing token, and rounding them would repaint the
+    // flow while pretending to be a refactor.
+    mapCanvas: '#FBF8F2',            // Page ground and card fill on the map screens
+    inkText: '#2E2B26',              // Primary label ink
+    mutedInk: '#8A8578',             // Secondary labels and glyphs
+    tintedFill: '#EFE9DA',           // Soft filled chips, note boxes, quiet buttons
+    arabicaGreen: '#4C7A57',         // Arabica badges and figures
+    arabicaGreenDeep: '#3C5A45',     // The map's primary action
+    healthSurface: '#E3ECE4',        // Ground behind a health pill
+    imagePlaceholder: '#DDD6C4',     // Empty photo well
+    imageScrim: 'rgba(20, 24, 20, 0.45)',   // Controls sitting on a photo
+    faintInk: '#A39D8C',             // Qualifiers and captions, quieter than mutedInk
+    commitSurface: '#7A3B36',        // The deep maroon on a sheet's commit action
+
+    // Destructive, tinted rather than solid
+    dangerSurface: '#F6E4E1',
+    dangerBorder: '#E7B9B2',
+    dangerInk: '#B23B2E',
+
     // Dashboard hero block (Figma Make redesign v13)
     headerSurface: '#3B2418',       // Dark brown block behind the greeting
     onHeaderSurface: '#FBF6EC',
     onHeaderSurfaceMuted: 'rgba(251, 246, 236, 0.62)',
+    headerControl: 'rgba(251, 246, 236, 0.16)',   // A control lifted off the hero block
     accentGreen: '#4E7A3A',         // Quick-action glyphs, positive accents
     sectionLabel: '#9A7E68',        // Small-caps labels above each block
 
@@ -109,6 +130,13 @@ export const TYPOGRAPHY = {
         medium: 18,
         normal: 14,
         xSmall: 12,     // Captions, breakdown rows
+        // Sizes the GIS screens use that fall between the steps above. Kept so
+        // the conversion does not resize a dozen labels; fold them into the
+        // scale when that flow gets a design pass.
+        caption: 11,
+        body: 13,
+        lead: 15,
+        subhead: 17,
         small: 10,
         xxSmall: 9,     // Bottom tab labels
         h1: 26,
@@ -161,6 +189,8 @@ export const COMPONENT_STYLES = {
     cardBorderRadius: 20,
     panelBorderRadius: 24,
     pillBorderRadius: 15,
+    softBorderRadius: 16,   // Cards and quiet buttons on the map screens
+    mapPinSize: 30,         // A tree marker; its radius is derived, not fixed
 } as const
 
 /**
@@ -185,6 +215,24 @@ export const CARD_SHADOW_SOFT = {
     shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 2,
+} as const
+
+/**
+ * Theme handed to react-native-paper.
+ *
+ * Paper defaults to following the device colour scheme, which would hand every
+ * Paper component a dark palette on a dark-mode phone while the rest of the app
+ * stays light. Our design is a single fixed light scheme, so it is pinned here.
+ */
+export const PAPER_THEME = {
+    ...MD3LightTheme,
+    colors: {
+        ...MD3LightTheme.colors,
+        primary: COLORS.accentColor,
+        onSurface: COLORS.mainTextColor,
+        background: COLORS.background,
+        surface: COLORS.surface,
+    },
 } as const
 
 export const BUTTON_STYLES = {

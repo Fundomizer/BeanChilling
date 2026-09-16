@@ -34,7 +34,7 @@ export default function SignupScreen() {
         navigation.navigate("Login")
     }
 
-    function handleSignup() {
+    function handleSignupPress() {
         // TODO add business logic here later on
         console.log("Signing up")
 
@@ -95,7 +95,7 @@ export default function SignupScreen() {
                     <Button
                         style={signupscrnStyle.signupButton}
                         labelStyle={signupscrnStyle.signupButtonLabel}
-                        onPress={() => { handleSignup() }}> Sign up
+                        onPress={() => { handleSignupPress() }}> Sign up
                     </Button>
 
                     <Text

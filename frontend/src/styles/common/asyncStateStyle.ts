@@ -9,6 +9,7 @@ export const asyncStateStyles = StyleSheet.create({
         paddingVertical: 24,
     },
     message: {
+        color: COLORS.brandText,
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         textAlign: 'center',
@@ -18,9 +19,6 @@ export const asyncStateStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.normal,
         textDecorationLine: 'underline',
+        color: COLORS.brandText,
     },
-    textOnLight: { color: COLORS.brandText },
-    textOnDark: { color: COLORS.onWeatherPanel },
-    retryOnLight: { color: COLORS.brandText },
-    retryOnDark: { color: COLORS.weatherSeries },
 })

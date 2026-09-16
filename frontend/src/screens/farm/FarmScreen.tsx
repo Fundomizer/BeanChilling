@@ -7,7 +7,7 @@ import ActionButton from '../../components/common/ActionButton';
 import { useFarms } from '../../hooks/useFarms';
 import { Farm } from '../../types/FarmTypes';
 import { RootStackParams } from '../../types/navigationTypes';
-import { farmScreenStyles } from '../../styles/home/farmScreenStyle';
+import { farmScreenStyles } from '../../styles/farm/farmScreenStyle';
 
 type FarmNav = StackNavigationProp<RootStackParams>;
 
@@ -31,7 +31,9 @@ export default function FarmScreen() {
                 renderItem={(item) => (
                     <FarmCard
                         farm={item}
-                        onViewMap={() => navigation.navigate('Maps')}
+                        // Only the id crosses: the map resolves its own farm
+                        // and trees rather than carrying them through the route.
+                        onViewMap={() => navigation.navigate('ViewMap', { farmId: item.id })}
                         onEdit={() => navigation.navigate('FarmForm', { farmId: item.id })}
                     />
                 )}
