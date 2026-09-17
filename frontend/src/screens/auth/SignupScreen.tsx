@@ -22,8 +22,8 @@ type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
 // "Both" option the mockup/placeholder list had: the schema stores one role
 // per account, so "Both" has nothing to actually register as.
 const ROLES: { label: string, value: SelfRegisterableRole }[] = [
-    { label: 'Farmer', value: 'farm_owner' },
-    { label: 'Roaster', value: 'coffee_roaster' },
+    { label: 'Coffee Farmer', value: 'farm_owner' },
+    { label: 'Coffee Roaster', value: 'coffee_roaster' },
 ]
 
 export default function SignupScreen() {
