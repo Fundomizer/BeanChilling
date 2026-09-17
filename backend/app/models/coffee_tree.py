@@ -4,14 +4,18 @@ from app.extensions import db
 from app.models._table_options import MYSQL_TABLE_OPTIONS
 
 
+def _pluralize(count: int, unit: str) -> str:
+    return f"{count} {unit}" if count == 1 else f"{count} {unit}s"
+
+
 def _format_age(planted: date | None) -> str:
     if planted is None:
         return "unknown"
-    months = (date.today().year - planted.year) * 12 + (date.today().month - planted.month)
+    months = max((date.today().year - planted.year) * 12 + (date.today().month - planted.month), 0)
     if months < 12:
-        return f"{max(months, 0)} months"
+        return _pluralize(months, "month")
     years, remainder = divmod(months, 12)
-    return f"{years} years, {remainder} months" if remainder else f"{years} years"
+    return f"{_pluralize(years, 'year')}, {_pluralize(remainder, 'month')}" if remainder else _pluralize(years, "year")
 
 
 class CoffeeTree(db.Model):
