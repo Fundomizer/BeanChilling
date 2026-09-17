@@ -8,8 +8,8 @@ import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
-import { getGisFarm } from "../../services/gis/getFarm";
 import { useFarm } from "../../hooks/useFarm";
+import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
 import { getMapStyles } from "../../services/gis/getMapStyles";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
@@ -34,18 +34,16 @@ export default function MapScreen() {
     const navigation = useNavigation<MapScreenNavigationProp>()
     const route = useRoute<RouteProp<RootStackParams, 'ViewMap'>>();
     const { farmId } = route.params
-    // The farm itself comes from the farm contract, so the name and the counts
-    // match the card that opened this screen; the GIS sample supplies only the
-    // pins, which the farms endpoint does not carry yet.
+    
     const { data: farm } = useFarm(farmId)
-    const gisFarm = getGisFarm(farmId)
+    const gisFarm = getCoffeeMarkers(farmId)
 
     const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
 
     // Editing
-    const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(gisFarm?.trees ?? [])
+    const [coffeeMarkers, setCoffeeMarkers] = useState<CoffeeTree[]>(gisFarm)
 
     // Manual geotagging flow
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
@@ -101,7 +99,7 @@ export default function MapScreen() {
             farmId: farm.id
         };
 
-        setMapAnnotations([...mapAnnotations, newTree]);
+        setCoffeeMarkers([...coffeeMarkers, newTree]);
         setPendingCoords(null);
         setAddTreeSheetVisible(false);
     }
@@ -121,7 +119,7 @@ export default function MapScreen() {
 
             <Map
                 mapStyle={mapStyle!}
-                coffeePins={mapAnnotations}
+                coffeeMarkers={coffeeMarkers}
                 handlePinPress={handleTreePress}
                 handleMapPress={handleGeotagMapPress}
             />

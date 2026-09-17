@@ -19,7 +19,6 @@ export default function FarmScreen() {
         <View style={farmScreenStyles.root}>
             <ListScreen<Farm>
                 title="My Farms"
-                // A tab root: there is nothing on the stack to go back to
                 left="none"
                 align="left"
                 items={data}
@@ -31,15 +30,12 @@ export default function FarmScreen() {
                 renderItem={(item) => (
                     <FarmCard
                         farm={item}
-                        // Only the id crosses: the map resolves its own farm
-                        // and trees rather than carrying them through the route.
                         onViewMap={() => navigation.navigate('ViewMap', { farmId: item.id })}
                         onEdit={() => navigation.navigate('FarmForm', { farmId: item.id })}
                     />
                 )}
             />
 
-            {/* Floats over the list, as the designs draw it */}
             <View style={farmScreenStyles.floatingAction}>
                 <ActionButton
                     label="Add Farm"

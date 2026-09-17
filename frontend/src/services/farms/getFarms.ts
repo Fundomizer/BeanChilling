@@ -55,6 +55,8 @@ export async function saveFarm(farm: Farm): Promise<void> {
  * Removes a farm. No-ops while USE_MOCK_API is set.
  */
 export async function deleteFarm(farm: Farm): Promise<void> {
+
+    // TODO add business logic here later on
     if (USE_MOCK_DATA || !farm.id) return
     await sendJson(`/api/farms/${farm.id}`, 'DELETE')
 }

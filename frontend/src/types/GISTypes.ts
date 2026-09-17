@@ -26,22 +26,19 @@ export type CoffeeTree = {
 }
 
 /**
- * The map's view of a farm: its pins and bounds.
- *
- * Named apart from the Farm in FarmTypes.ts, which is the farm contract the
- * rest of the app uses. Only the map needs this shape.
+ * Coffee Tree type for importing mock data from json file from fixtures
  */
-export type GisFarm = {
-    id: number,
-    name: string,
-    address: string,
-    areaHectares: number, // TODO remove this if areaSquare is not applicable
-    treeCount: number,
-    arabicaCount: number,
-    robustaCount: number,
-    trees: Array<CoffeeTree>;
-
-    // TODO keep this as optional values for now
-    bounds?: number
-    coordinates?: [number, number]
+export type CoffeeTreeJSON = {
+    coordinates: number[];
+    id: number;
+    name: string;
+    coffeeType: string;
+    farm: string;
+    farmId: number;
+    datePlanted: string;
+    dateDocumented: string;
+    treeAge: string;
+    healthStatus: string;
+    notes?: string;
+    qrCode?: string;
 }

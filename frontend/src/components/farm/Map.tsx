@@ -5,19 +5,16 @@ import TreeMarker from "./TreeMarker";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
-    coffeePins?: CoffeeTree[]
+    coffeeMarkers?: CoffeeTree[]
     handleMapPress?: (event: any) => void,
     handlePinPress: (tree: CoffeeTree) => void;
 }
 
-// MapLibre zoom levels, not SPACING - hoisted here so the 16 and 24 below
-// read as camera bounds and don't get mistaken for spacing tokens.
+// MapLibre zoom levels
 const minZoomLvl = 16
 const maxZoomLevel = 24
 
-/**
- * Map
- * 
+/** 
  * Wraps the MapLibre MapView with camera controls and annotation rendering.
  * Provides a reusable map component that accepts a style, annotations,
  * and an onMapPress handler for user interactions.
@@ -28,7 +25,7 @@ const maxZoomLevel = 24
  * - handleMapPress: callback fired when the user taps on the map
  * - handlePinPress: Callback fired when the user taps on a pin
  */
-export default function Map({ mapStyle, coffeePins: treePins, handleMapPress, handlePinPress }: MapComponentProps) {
+export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePinPress }: MapComponentProps) {
 
     // Centre on the farm's first pin. The bounds used to be fixed to one farm's
     // corner of Baguio, which opened an empty locked viewport for every other
@@ -53,7 +50,8 @@ export default function Map({ mapStyle, coffeePins: treePins, handleMapPress, ha
                 maxZoomLevel={maxZoomLevel}
             ></Camera>
 
-            {treePins && treePins.map((tree) => {
+            {coffeeMarkers && coffeeMarkers.map((tree) => {
+                console.log("Adding coffee marker: ", tree)
                 return (
                     <TreeMarker
                         key={tree.id}
