@@ -5,7 +5,7 @@ from marshmallow import ValidationError
 from app.middleware.auth_middleware import roles_required
 from app.models import UserType
 from app.schemas.farm_schema import FarmWriteSchema
-from app.services.farm_service import create_farm, list_farms_for_user
+from app.services.farm_service import create_farm, get_farm_for_user, list_farms_for_user
 
 farm_bp = Blueprint("farm_bp", __name__, url_prefix="/api/farms")
 
@@ -29,3 +29,12 @@ def create():
 def list_farms():
     farms = list_farms_for_user(int(get_jwt_identity()))
     return jsonify([farm.to_dict() for farm in farms])
+
+
+@farm_bp.route("/<int:farm_id>", methods=["GET"])
+@jwt_required()
+def get_farm(farm_id):
+    farm = get_farm_for_user(farm_id, int(get_jwt_identity()))
+    if farm is None:
+        return jsonify({"error": "not_found"}), 404
+    return jsonify(farm.to_dict())
