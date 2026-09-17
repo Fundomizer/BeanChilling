@@ -25,4 +25,36 @@ export const scannerScreenStyles = StyleSheet.create({
         color: COLORS.mutedText,
         textAlign: 'center',
     },
+    preview: {
+        width: 220,
+        height: 220,
+        borderRadius: 12,
+    },
+    resultCard: {
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: COLORS.surface,
+        borderRadius: 12,
+        paddingVertical: SPACING.screen.horizontal,
+        paddingHorizontal: SPACING.screen.horizontal,
+        width: '100%',
+    },
+    resultVariety: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        fontSize: TYPOGRAPHY.sizes.large,
+        color: COLORS.brandText,
+    },
+    errorText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.negative,
+        textAlign: 'center',
+    },
+    disclaimerText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        color: COLORS.negative,
+        textAlign: 'center',
+    },
 })
