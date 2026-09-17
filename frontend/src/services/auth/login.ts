@@ -1,4 +1,22 @@
+import { postJson } from '../apiClient';
+import { AuthResponse, AuthUser, LoginRequest } from '../../types/AuthTypes';
+import { setSession } from './session';
 
-export function login(email: string, password: string) {
-    // TODO Add business logic here later on
+/**
+ * Logs in against POST /api/auth/login. Throws ApiError on a non-2xx
+ * response (invalid_credentials, account_suspended, validation_error) --
+ * callers read `error.body?.error` for which one. On success, stashes the
+ * tokens in the in-memory session (see session.ts) and returns the user.
+ */
+export async function login(email: string, password: string): Promise<AuthUser> {
+    const body: LoginRequest = { email, password }
+    const data = await postJson<AuthResponse>('/api/auth/login', body)
+
+    setSession({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        user: data.user,
+    })
+
+    return data.user
 }

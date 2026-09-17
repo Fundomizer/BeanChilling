@@ -8,28 +8,24 @@ import AppTextInput from "../../components/wrappers/AppTextInput";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
 import { AuthStackParams } from "../../types/navigationTypes";
-import { login } from "../../services/auth/login";
+import { useAuth } from "../../hooks/useAuth";
 
 type LoginNavProp = StackNavigationProp<AuthStackParams, 'Login'>;
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
+    const { login, submitting, error } = useAuth();
     const [rememberMe, setRememberMe] = useState(false)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
 
     function handleGoToSingupPress() {
-        console.log("Going to sign up")
         navigation.navigate("Signup")
     }
 
-    function handleLoginPress() {
-        // TODO add business logic here later on
-        console.log("Logging in")
-
-        login(email, password)
-
-        navigation.navigate('Home')
+    async function handleLoginPress() {
+        const ok = await login(email, password)
+        if (ok) navigation.navigate('Home')
     }
 
     return (
@@ -70,10 +66,14 @@ export default function LoginScreen() {
                             </View>
                             <Text style={loginscrnStyle.forgotPassword}>Forgot Password?</Text>
                         </View>
+
+                        {error && <Text style={authSharedStyles.errorText}>{error}</Text>}
                     </View>
 
                     <Button
                         onPress={() => { handleLoginPress() }}
+                        disabled={submitting}
+                        loading={submitting}
                         style={loginscrnStyle.loginButton}
                         labelStyle={loginscrnStyle.loginButtonLabel}
                     >Login</Button>

@@ -33,3 +33,9 @@ $RECYCLE.BIN/
 
 # Logs
 *.log
+
+CLAUDE.md
+
+# AI training pipeline: code only, never the raw/prepared datasets or checkpoints
+# (multi-GB image datasets don't belong in git; see ai/ for local setup)
+ai/
