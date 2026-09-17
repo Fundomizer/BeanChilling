@@ -23,10 +23,12 @@ def create_app(config_class: type = Config) -> Flask:
 
     from app.routes.auth_route import auth_bp
     from app.routes.coffee_variety_route import coffee_variety_bp
+    from app.routes.farm_route import farm_bp
     from app.routes.gis_route import location_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(coffee_variety_bp)
+    app.register_blueprint(farm_bp)
     app.register_blueprint(location_bp)
 
     from app.middleware.error_handlers import register_error_handlers

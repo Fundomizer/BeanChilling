@@ -24,3 +24,24 @@ class Farm(db.Model):
 
     owner = db.relationship("User", foreign_keys=[farm_owner_id])
     bounds = db.relationship("Bounds", foreign_keys=[coords_id])
+    trees = db.relationship("CoffeeTree", backref="farm", lazy="select")
+
+    def to_dict(self) -> dict:
+        # address/image_url/permissions/farming_practices aren't backed by
+        # columns yet (see FarmDto in frontend/src/types/FarmTypes.ts) --
+        # omitted rather than faked, since the frontend already treats them
+        # as optional.
+        return {
+            "farm_id": self.farm_id,
+            "name": self.name,
+            "farm_owner_id": self.farm_owner_id,
+            "altitude": self.altitude,
+            "size": float(self.size) if self.size is not None else None,
+            "processes": self.processes,
+            "tree_count": len(self.trees),
+            "owner_name": (
+                f"{self.owner.first_name} {self.owner.last_name}" if self.owner else None
+            ),
+            "arabica_count": sum(1 for t in self.trees if t.type == "arabica"),
+            "robusta_count": sum(1 for t in self.trees if t.type == "robusta"),
+        }
