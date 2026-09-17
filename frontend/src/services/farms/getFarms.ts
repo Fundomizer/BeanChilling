@@ -1,17 +1,16 @@
 import { getJson, sendJson } from '../apiClient';
-import { USE_MOCK_DATA } from '../../utils/loadEnv';
 import { emptyFarm, Farm, FarmDto, FarmWriteDto } from '../../types/FarmTypes';
-import farmsFixture from './__fixtures__/farms.json';
 
 /**
  * Fetches the farms the signed-in user owns.
+ *
+ * Unlike most other services in this app, this one no longer checks
+ * USE_MOCK_DATA -- POST/GET /api/farms are real and tested now, so this
+ * always calls them. (Dashboard/harvest/etc. still fall back to fixtures
+ * until their endpoints exist.)
  */
 export async function getFarms(signal?: AbortSignal): Promise<Farm[]> {
-    // While the endpoint is being built, serve the sample response instead.
-    const dto = USE_MOCK_DATA
-        ? (farmsFixture as FarmDto[])
-        : await getJson<FarmDto[]>('/api/farms', signal)
-
+    const dto = await getJson<FarmDto[]>('/api/farms', signal)
     return (dto ?? []).map(toFarm)
 }
 
@@ -21,21 +20,19 @@ export async function getFarms(signal?: AbortSignal): Promise<Farm[]> {
  */
 export async function getFarm(id: string, signal?: AbortSignal): Promise<Farm> {
     if (!id) return emptyFarm()
-
-    if (USE_MOCK_DATA) {
-        const match = (farmsFixture as FarmDto[]).find((dto) => String(dto.farm_id) === id)
-        return match ? toFarm(match) : emptyFarm()
-    }
-
     return toFarm(await getJson<FarmDto>(`/api/farms/${id}`, signal))
 }
 
 /**
- * Creates or updates a farm. No-ops while USE_MOCK_API is set.
+ * Creates or updates a farm.
+ *
+ * Only creation (POST /api/farms) is implemented server-side so far --
+ * editing an existing farm (PATCH /api/farms/<id>) will fail until that
+ * route exists, since the thesis's own use case is "register a farm," not
+ * edit one. Left calling PATCH rather than silently no-opping so that gap
+ * is visible (a real error) instead of hidden.
  */
 export async function saveFarm(farm: Farm): Promise<void> {
-    if (USE_MOCK_DATA) return
-
     const body: FarmWriteDto = {
         name: farm.name,
         owner_name: farm.ownerName,
@@ -52,13 +49,12 @@ export async function saveFarm(farm: Farm): Promise<void> {
 }
 
 /**
- * Removes a farm. No-ops while USE_MOCK_API is set.
+ * Removes a farm. Not implemented server-side (no DELETE /api/farms/<id>
+ * route exists yet) -- kept as a no-op rather than issuing a request that
+ * would just fail.
  */
 export async function deleteFarm(farm: Farm): Promise<void> {
-
-    // TODO add business logic here later on
-    if (USE_MOCK_DATA || !farm.id) return
-    await sendJson(`/api/farms/${farm.id}`, 'DELETE')
+    // TODO implement DELETE /api/farms/<id> on the backend, then call it here
 }
 
 function toFarm(dto: FarmDto): Farm {

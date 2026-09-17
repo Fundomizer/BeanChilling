@@ -1,36 +1,64 @@
+import { getJson, sendJson } from "../apiClient";
 import { CoffeeTree, CoffeeTreeJSON } from "../../types/GISTypes";
-import { USE_MOCK_DATA } from "../../utils/loadEnv";
-import coffeeMarkers from "./__fixtures__/cofffeTrees.json";
 
-export function getCoffeeMarkers(farmId: string): CoffeeTree[] {
+/**
+ * Fetches the coffee trees documented under a farm.
+ *
+ * Real now (GET /api/farms/<farmId>/coffee-trees) -- no USE_MOCK_DATA branch,
+ * matching getFarms.ts. Async, unlike its previous mock-only version, since
+ * a real network call can't be synchronous; MapScreen's caller was updated
+ * to await it accordingly.
+ */
+export async function getCoffeeMarkers(farmId: string, signal?: AbortSignal): Promise<CoffeeTree[]> {
+    const dto = await getJson<CoffeeTreeJSON[]>(`/api/farms/${farmId}/coffee-trees`, signal)
+    return (dto ?? []).map(toCoffeeTree);
+}
 
-    // TODO connect this to the backend later on, once endpoints are added in
-    if (!USE_MOCK_DATA) return [];
-
-    const rawData = coffeeMarkers as CoffeeTreeJSON[];
-    return rawData
-        .filter(tree => String(tree.farmId) === farmId)
-        .map(toCoffeeTree);
+/** What AddTreeSheet collects, plus the GPS pin the map tap already resolved. */
+export type NewCoffeeTree = {
+    name: string
+    coffeeType: CoffeeTree['coffeeType']
+    datePlanted: Date
+    coordinates: [number, number] // [lng, lat]
 }
 
 /**
- * Saves a new or existing CoffeeTree object. 
- * The CoffeeTree object can either be a fresh and new record,
- * or a modified or edited record.
- * @param coffee The CoffeeTree object to save
+ * Creates a coffee tree under a farm (POST /api/farms/<farmId>/coffee-trees).
+ * Returns the saved tree, including the id and QR code the backend assigns
+ * -- callers should use this instead of building a CoffeeTree locally, since
+ * a client-generated id/QR code would not match what is actually persisted.
+ */
+export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Promise<CoffeeTree> {
+    const body = {
+        name: tree.name,
+        type: tree.coffeeType,
+        date_planted: tree.datePlanted.toISOString().slice(0, 10),
+        lng: tree.coordinates[0],
+        lat: tree.coordinates[1],
+    }
+    const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${farmId}/coffee-trees`, 'POST', body)
+    return toCoffeeTree(dto as CoffeeTreeJSON)
+}
+
+/**
+ * Saves an existing (already-created) CoffeeTree's edits. Not implemented
+ * server-side yet -- no PATCH /api/farms/<farmId>/coffee-trees/<id> route
+ * exists, since editing a documented tree isn't part of the thesis's "Build
+ * tree profile" use case (creation is). Kept as a no-op rather than issuing
+ * a request that would just fail.
  */
 export function saveCoffeeTree(coffee: CoffeeTree) {
-    // TODO implement business logic here
+    // TODO implement an edit endpoint on the backend, then call it here
 }
 
 export function deleteCoffeeTree(coffeeID: string) {
-    // TODO implement business logic here
+    // TODO implement a delete endpoint on the backend, then call it here
 }
 
 /**
  * Convert a JSON read object into `CoffeeTree`
  * @param raw The JSON body containing the CoffeeTree object properties
- * @returns 
+ * @returns
  */
 function toCoffeeTree(raw: CoffeeTreeJSON): CoffeeTree {
     return {

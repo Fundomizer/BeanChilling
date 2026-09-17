@@ -1,6 +1,6 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Snackbar } from "react-native-paper";
 import ScreenHeader from "../../components/common/ScreenHeader";
@@ -9,7 +9,8 @@ import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
 import { useFarm } from "../../hooks/useFarm";
-import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { useResource } from "../../hooks/useResource";
+import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
 import { getMapStyles } from "../../services/gis/getMapStyles";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
@@ -36,19 +37,25 @@ export default function MapScreen() {
     const { farmId } = route.params
     
     const { data: farm } = useFarm(farmId)
-    const gisFarm = getCoffeeMarkers(farmId)
+
+    const loadCoffeeMarkers = useCallback(
+        (signal?: AbortSignal) => getCoffeeMarkers(farmId, signal),
+        [farmId],
+    )
+    const { data: coffeeMarkers, setData: setCoffeeMarkers } = useResource<CoffeeTree[]>(
+        loadCoffeeMarkers,
+        "Could not load this farm's coffee trees",
+    )
 
     const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
 
-    // Editing
-    const [coffeeMarkers, setCoffeeMarkers] = useState<CoffeeTree[]>(gisFarm)
-
     // Manual geotagging flow
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
     const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
+    const [saveTreeError, setSaveTreeError] = useState<string | null>(null)
 
 
 
@@ -82,26 +89,24 @@ export default function MapScreen() {
         setAddTreeSheetVisible(false);
     }
 
-    function handleSaveTree(details: OtherTreeDetails) {
+    async function handleSaveTree(details: OtherTreeDetails) {
         if (!pendingCoords || !farm) return;
 
-        const newTree: CoffeeTree = {
-            id: Date.now(),
-            coordinates: pendingCoords,
-            name: details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta'),
-            coffeeType: details.coffeeType,
-            farm: farm.name,
-            datePlanted: details.datePlanted,
-            dateDocumented: new Date(details.datePlanted),
-            treeAge: '0 months',
-            healthStatus: 'unknown',
-            qrCode: `TREE-${Date.now()}`,
-            farmId: farm.id
-        };
+        const name = details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta')
 
-        setCoffeeMarkers([...coffeeMarkers, newTree]);
-        setPendingCoords(null);
-        setAddTreeSheetVisible(false);
+        try {
+            const savedTree = await createCoffeeTree(farm.id, {
+                name,
+                coffeeType: details.coffeeType,
+                datePlanted: details.datePlanted,
+                coordinates: pendingCoords,
+            })
+            setCoffeeMarkers([...(coffeeMarkers ?? []), savedTree]);
+            setPendingCoords(null);
+            setAddTreeSheetVisible(false);
+        } catch {
+            setSaveTreeError('Could not save this tree. Check your connection and try again.')
+        }
     }
 
     function handleTreePress(tree: CoffeeTree) {
@@ -119,7 +124,7 @@ export default function MapScreen() {
 
             <Map
                 mapStyle={mapStyle!}
-                coffeeMarkers={coffeeMarkers}
+                coffeeMarkers={coffeeMarkers ?? []}
                 handlePinPress={handleTreePress}
                 handleMapPress={handleGeotagMapPress}
             />
@@ -156,6 +161,14 @@ export default function MapScreen() {
                 }}
             >
                 Tap on the map to place a tree marker
+            </Snackbar>
+
+            <Snackbar
+                visible={saveTreeError !== null}
+                onDismiss={() => setSaveTreeError(null)}
+                duration={Snackbar.DURATION_SHORT}
+            >
+                {saveTreeError}
             </Snackbar>
 
             <AddTreeSheet
