@@ -26,11 +26,9 @@ const maxZoomLevel = 24
  * - handlePinPress: Callback fired when the user taps on a pin
  */
 export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePinPress }: MapComponentProps) {
-
-    // Centre on the farm's first pin. The bounds used to be fixed to one farm's
-    // corner of Baguio, which opened an empty locked viewport for every other
-    // farm; deriving the centre from the pins keeps every farm reachable.
-    const centre = treePins?.[0]?.coordinates
+    
+    const centre = [120.599, 16.402] // TODO temporary fix
+    //treePins?.[0]?.coordinates
 
     return (
         <MapView
