@@ -24,6 +24,12 @@ export type OtherTreeDetails = {
     coffeeType: CoffeeTree['coffeeType'],
     name: string,
     datePlanted: Date,
+    // Not persisted by the backend yet (no Dropbox/photo-storage integration
+    // -- see coffee_tree_service.py's notes), so these only last for this
+    // app session: merged onto the saved tree locally in handleSaveTree,
+    // not sent to or returned by the API.
+    treePhotoUri?: string,
+    leafPhotoUri?: string,
 }
 
 /**
@@ -101,7 +107,15 @@ export default function MapScreen() {
                 datePlanted: details.datePlanted,
                 coordinates: pendingCoords,
             })
-            setCoffeeMarkers([...(coffeeMarkers ?? []), savedTree]);
+            // Photos aren't persisted server-side yet, so they're attached
+            // here rather than round-tripped through the API -- gone on
+            // reload until Dropbox storage exists.
+            const savedTreeWithPhotos: CoffeeTree = {
+                ...savedTree,
+                treePhotoUri: details.treePhotoUri,
+                leafPhotoUri: details.leafPhotoUri,
+            }
+            setCoffeeMarkers([...(coffeeMarkers ?? []), savedTreeWithPhotos]);
             setPendingCoords(null);
             setAddTreeSheetVisible(false);
         } catch {

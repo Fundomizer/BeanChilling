@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Modal, Pressable, Text } from 'react-native';
+import { ActivityIndicator, View, Image, Modal, Pressable, Text } from 'react-native';
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import { launchCamera } from 'react-native-image-picker';
 import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
+import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 
@@ -54,20 +56,65 @@ export default function AddTreeSheet({
     const [datePlanted, setDatePlanted] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
 
+    // Thesis Figure 14: adding a tree starts with a tree photo, then a leaf
+    // photo the classifier suggests a variety from, which the farmer confirms
+    // or corrects (the Arabica/Robusta buttons above still do the confirming
+    // -- classifying a leaf just changes which one starts selected). Tree
+    // photo is optional for now (pure documentation, no processing depends on
+    // it); leaf photo is required, since it's what the variety suggestion --
+    // the actual "Classify variety (CNN)" use case -- depends on.
+    const [treePhotoUri, setTreePhotoUri] = useState<string | null>(null);
+    const [leafPhotoUri, setLeafPhotoUri] = useState<string | null>(null);
+    const [classifying, setClassifying] = useState(false);
+    const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
+    const [classifyError, setClassifyError] = useState<string | null>(null);
+
     // Reset the form each time the sheet is opened for a new coordinate
     useEffect(() => {
         if (visible) {
             setCoffeeType('arabica');
             setName('');
             setDatePlanted(new Date());
+            setTreePhotoUri(null);
+            setLeafPhotoUri(null);
+            setSuggestion(null);
+            setClassifyError(null);
         }
     }, [visible]);
+
+    async function handleTakeTreePhoto() {
+        const response = await launchCamera({ mediaType: 'photo', quality: 0.8 });
+        const uri = response.assets?.[0]?.uri;
+        if (uri) setTreePhotoUri(uri);
+    }
+
+    async function handleTakeLeafPhoto() {
+        const response = await launchCamera({ mediaType: 'photo', quality: 0.8 });
+        const uri = response.assets?.[0]?.uri;
+        if (!uri) return;
+
+        setLeafPhotoUri(uri);
+        setSuggestion(null);
+        setClassifyError(null);
+        setClassifying(true);
+        try {
+            const result = await classifyLeaf(uri);
+            setSuggestion({ variety: result.variety, confidence: result.confidence });
+            setCoffeeType(result.variety);
+        } catch {
+            setClassifyError('Could not classify this leaf. Pick the variety manually below.');
+        } finally {
+            setClassifying(false);
+        }
+    }
 
     function handleSave() {
         onSave({
             coffeeType,
             name: name.trim(),
             datePlanted,
+            treePhotoUri: treePhotoUri ?? undefined,
+            leafPhotoUri: leafPhotoUri ?? undefined,
         });
     }
 
@@ -93,6 +140,50 @@ export default function AddTreeSheet({
                     </View>
 
                     <View style={addTreeSheetStyles.divider} />
+
+                    {/* Tree Photo -- optional documentation photo of the tree itself */}
+                    <Text style={addTreeSheetStyles.label}>
+                        Tree Photo <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
+                    </Text>
+                    <Pressable onPress={handleTakeTreePhoto} style={addTreeSheetStyles.photoBox}>
+                        {treePhotoUri ? (
+                            <Image source={{ uri: treePhotoUri }} style={addTreeSheetStyles.photoPreview} />
+                        ) : (
+                            <>
+                                <MaterialDesignIcons name={'camera-outline' as never} size={20} color={COLORS.mutedInk} />
+                                <Text style={addTreeSheetStyles.photoBoxLabel}>Take Photo</Text>
+                            </>
+                        )}
+                    </Pressable>
+
+                    {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
+                    <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
+                    <Pressable onPress={handleTakeLeafPhoto} style={addTreeSheetStyles.photoBox}>
+                        {leafPhotoUri ? (
+                            <Image source={{ uri: leafPhotoUri }} style={addTreeSheetStyles.photoPreview} />
+                        ) : (
+                            <>
+                                <MaterialDesignIcons name={'leaf' as never} size={20} color={COLORS.mutedInk} />
+                                <Text style={addTreeSheetStyles.photoBoxLabel}>Take Photo</Text>
+                            </>
+                        )}
+                    </Pressable>
+
+                    {classifying && (
+                        <View style={addTreeSheetStyles.suggestionRow}>
+                            <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                            <Text style={addTreeSheetStyles.suggestionText}>Classifying leaf...</Text>
+                        </View>
+                    )}
+                    {suggestion && !classifying && (
+                        <Text style={addTreeSheetStyles.suggestionText}>
+                            Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
+                            {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
+                        </Text>
+                    )}
+                    {classifyError && (
+                        <Text style={addTreeSheetStyles.classifyErrorText}>{classifyError}</Text>
+                    )}
 
                     {/* Coffee Type */}
                     <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
@@ -191,6 +282,10 @@ export default function AddTreeSheet({
                     <Button
                         mode="contained"
                         onPress={handleSave}
+                        // Leaf photo is required (thesis Figure 14/use case diagram:
+                        // "Capture leaf photo" can't be skipped when building a tree
+                        // profile) -- tree photo stays optional.
+                        disabled={!leafPhotoUri || classifying}
                         style={addTreeSheetStyles.saveButton}
                         contentStyle={addTreeSheetStyles.saveButtonContent}
                         labelStyle={addTreeSheetStyles.saveButtonLabel}
