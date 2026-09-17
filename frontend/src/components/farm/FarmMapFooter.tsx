@@ -1,11 +1,15 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Text } from 'react-native-paper';
+import { Text, View } from 'react-native';
+import { Button } from 'react-native-paper';
+import { COLORS } from '../../styles/theme';
+import { farmMapFooterStyles } from '../../styles/farm/farmMapFooterStyle';
 
 export interface FarmMapFooterProps {
     treeCount: number;
     arabicaCount: number;
     robustaCount: number;
+    // Optional: MapScreen doesn't pass this today, so the button currently
+    // no-ops there until a caller wires it up.
     onEditTrees?: () => void;
 }
 
@@ -15,34 +19,40 @@ export default function FarmMapFooter({
     robustaCount,
     onEditTrees,
 }: FarmMapFooterProps) {
+    // The three headline figures, tinted the way FarmCard's STATS array
+    // tints its variety counts - the total stays in the body colour.
+    const stats: { value: string; label: string; tint?: string }[] = [
+        { value: `${treeCount}`, label: 'Trees' },
+        { value: `${arabicaCount} A`, label: 'Arabica', tint: COLORS.arabicaGreen },
+        { value: `${robustaCount} R`, label: 'Robusta', tint: COLORS.amber },
+    ];
+
     return (
-        <View style={styles.footer}>
-            <View style={styles.statsRow}>
-                <View style={styles.statItem}>
-                    <Text style={styles.statValueNeutral}>{treeCount}</Text>
-                    <Text style={styles.statLabel}>Trees</Text>
-                </View>
-
-                <View style={styles.statDivider} />
-
-                <View style={styles.statItem}>
-                    <Text style={styles.statValueArabica}>{arabicaCount} A</Text>
-                    <Text style={styles.statLabel}>Arabica</Text>
-                </View>
-
-                <View style={styles.statDivider} />
-
-                <View style={styles.statItem}>
-                    <Text style={styles.statValueRobusta}>{robustaCount} R</Text>
-                    <Text style={styles.statLabel}>Robusta</Text>
-                </View>
+        <View style={farmMapFooterStyles.footer}>
+            <View style={farmMapFooterStyles.statsRow}>
+                {stats.map((stat, index) => (
+                    <React.Fragment key={stat.label}>
+                        {index > 0 && <View style={farmMapFooterStyles.statDivider} />}
+                        <View style={farmMapFooterStyles.statItem}>
+                            <Text
+                                style={[
+                                    farmMapFooterStyles.statValue,
+                                    stat.tint ? { color: stat.tint } : null,
+                                ]}
+                            >
+                                {stat.value}
+                            </Text>
+                            <Text style={farmMapFooterStyles.statLabel}>{stat.label}</Text>
+                        </View>
+                    </React.Fragment>
+                ))}
 
                 <Button
                     mode="contained"
                     onPress={onEditTrees}
-                    style={styles.editButton}
-                    contentStyle={styles.editButtonContent}
-                    labelStyle={styles.editButtonLabel}
+                    style={farmMapFooterStyles.editButton}
+                    contentStyle={farmMapFooterStyles.editButtonContent}
+                    labelStyle={farmMapFooterStyles.editButtonLabel}
                 >
                     Edit Trees
                 </Button>
@@ -50,61 +60,3 @@ export default function FarmMapFooter({
         </View>
     );
 }
-
-const styles = StyleSheet.create({ // TODO move this to a different stylesheet
-    footer: {
-        backgroundColor: '#FBF8F2',
-        borderTopWidth: 1,
-        borderTopColor: '#EAE3D4',
-        paddingVertical: 14,
-        paddingHorizontal: 18,
-    },
-    statsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    statItem: {
-        alignItems: 'flex-start',
-        marginRight: 14,
-    },
-    statDivider: {
-        width: 1,
-        height: 28,
-        backgroundColor: '#EAE3D4',
-        marginRight: 14,
-    },
-    statValueNeutral: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: '#2E2B26',
-    },
-    statValueArabica: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: '#4C7A57',
-    },
-    statValueRobusta: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: '#B5651D',
-    },
-    statLabel: {
-        fontSize: 10,
-        color: '#A39D8C',
-        letterSpacing: 0.2,
-    },
-    editButton: {
-        marginLeft: 'auto',
-        borderRadius: 24,
-        backgroundColor: '#7A3B36',
-    },
-    editButtonContent: {
-        paddingVertical: 2,
-        paddingHorizontal: 4,
-    },
-    editButtonLabel: {
-        color: '#FFFFFF',
-        fontSize: 13,
-        fontWeight: '600',
-    },
-});

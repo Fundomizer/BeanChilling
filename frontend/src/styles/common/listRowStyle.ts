@@ -17,13 +17,15 @@ export const listRowStyles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: COLORS.listSeparator,
     },
-    // Profile menu rows: white card, lighter rule, tighter height
+    // Profile menu rows: no card of their own, just a rule between each. The
+    // screen supplies the gutter, so the rule runs the width of the content.
     rowPlain: {
-        minHeight: 58,
-        paddingVertical: 4,
-        backgroundColor: COLORS.menuCard,
-        borderBottomColor: COLORS.menuSeparator,
-        gap: 20,
+        minHeight: 72,
+        paddingVertical: 14,
+        paddingHorizontal: 0,
+        backgroundColor: 'transparent',
+        borderBottomColor: COLORS.cardBorder,
+        gap: 18,
     },
     // Farm rows: rounded card floating on the canvas rather than a full-bleed band
     rowCard: {
@@ -86,6 +88,10 @@ export const listRowStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.brandText,
+    },
+    // The profile menu's second line is quieter than a banded row's body
+    bodyPlain: {
+        color: COLORS.mutedInk,
     },
     titleCompact: {
         fontWeight: TYPOGRAPHY.weights.regular,

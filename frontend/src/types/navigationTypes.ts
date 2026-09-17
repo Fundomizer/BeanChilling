@@ -1,6 +1,5 @@
-import { CoffeeTree, Farm } from "./gisTypes"
-
 import { NavigatorScreenParams } from '@react-navigation/native';
+import { CoffeeTree } from './GISTypes';
 
 export type AuthStackParams = {
     AuthLanding: undefined,
@@ -28,9 +27,6 @@ export type RootStackParams = {
     Auth: undefined,
     /** The tab navigator. Params let a screen jump straight to one tab. */
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
-    /** The map, reached from My Farm rather than from a tab of its own. */
-    Maps: undefined,
-    Notifications: undefined,
     ActivityLogs: undefined,
     Settings: undefined,
     EditInformation: undefined,
@@ -39,7 +35,18 @@ export type RootStackParams = {
     /** The full harvest record list, reached from the Harvest tab. */
     HarvestRecords: undefined,
     /** A blank id adds a record; an id edits that one. */
-    HarvestForm: { harvestId: string }
+    HarvestForm: { harvestId: string },
+    /**
+     * The farm map, opened from a farm card. Only the id crosses the boundary;
+     * the map resolves its own farm and trees.
+     */
+    ViewMap: { farmId: string },
+    /**
+     * One tree's detail sheet, opened from a map marker. The tree travels whole
+     * because a just-geotagged tree lives only in the map's local state and has
+     * no id to look up yet.
+     */
+    TreeDetails: { tree: CoffeeTree }
 }
 
 /**

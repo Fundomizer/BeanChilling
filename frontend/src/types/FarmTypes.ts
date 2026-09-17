@@ -11,41 +11,21 @@
  * thing as the farming practices the form collects.
  */
 
+import { CoffeeTree } from "./GISTypes"
+
 export type Farm = {
     id: string
     name: string
-    /** Display name of the owner. Empty when the backend has not sent one. */
-    ownerName: string
-    /** Where the farm is. Shown under the owner on the list card. */
+    ownerName: string // TODO might change this to owner id instead in order to tie it to a user
     address: string
-    /** Remote photo. Undefined falls back to a glyph. */
     imageUrl?: string
-    /** Names of the people granted access to this farm. */
-    permissions: string[]
-    /** Free text: irrigation, fertilisation, pest control and so on. */
+    permissions: string[] // TODO removal or change to user ids instead of names
     farmingPractices: string
-    /** Shown on the My Farms card. Formatting is the backend's job. */
     treeCount: string
-    /** Hectares, e.g. "4.2 ha". */
     area: string
     arabicaCount: string
     robustaCount: string
-}
-
-/** The blank farm the Add Farm screen starts from. */
-export function emptyFarm(): Farm {
-    return {
-        id: '',
-        name: '',
-        ownerName: '',
-        address: '',
-        permissions: [],
-        farmingPractices: '',
-        treeCount: '',
-        area: '',
-        arabicaCount: '',
-        robustaCount: '',
-    }
+    trees?: CoffeeTree
 }
 
 // --- Wire format -----------------------------------------------------------
@@ -72,9 +52,9 @@ export type FarmDto = {
      * Not on the entity yet. `tree_count` exists, but the split between
      * varieties does not - it needs either columns here or a count over the
      * trees table, which already carries a `variety`.
-     */
-    arabica_count?: number
-    robusta_count?: number
+    */
+   arabica_count?: number
+   robusta_count?: number
 }
 
 /** Sent when saving. The id is absent when the farm is new. */
@@ -85,4 +65,20 @@ export type FarmWriteDto = {
     address: string
     permissions: string[]
     farming_practices: string
+}
+
+/** The blank farm the Add Farm screen starts from. */
+export function emptyFarm(): Farm {
+    return {
+        id: '',
+        name: '',
+        ownerName: '',
+        address: '',
+        permissions: [],
+        farmingPractices: '',
+        treeCount: '',
+        area: '',
+        arabicaCount: '',
+        robustaCount: '',
+    }
 }

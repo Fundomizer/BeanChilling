@@ -1,16 +1,19 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Snackbar } from "react-native-paper";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
+import { useFarm } from "../../hooks/useFarm";
+import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
 import { getMapStyles } from "../../services/gis/getMapStyles";
-import { SPACING } from "../../styles/theme";
-import { CoffeeTree, MapStyle } from "../../types/gisTypes";
+import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
+import { COLORS } from "../../styles/theme";
+import { CoffeeTree, MapStyle } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
 
@@ -30,14 +33,17 @@ export default function MapScreen() {
 
     const navigation = useNavigation<MapScreenNavigationProp>()
     const route = useRoute<RouteProp<RootStackParams, 'ViewMap'>>();
-    const farm = route.params.farm;
+    const { farmId } = route.params
+    
+    const { data: farm } = useFarm(farmId)
+    const gisFarm = getCoffeeMarkers(farmId)
 
     const mapStyles = getMapStyles()
     const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
     const [styleIndex, setStyleIndex] = useState<number>(1)
 
     // Editing
-    const [mapAnnotations, setMapAnnotations] = useState<CoffeeTree[]>(farm.trees)
+    const [coffeeMarkers, setCoffeeMarkers] = useState<CoffeeTree[]>(gisFarm)
 
     // Manual geotagging flow
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
@@ -63,7 +69,6 @@ export default function MapScreen() {
     function handleGeotagMapPress(event: any) {
         if (!geotagMode) return;
 
-        console.log("Press event: ", event)
         const { geometry } = event
         setPendingCoords([geometry.coordinates[0], geometry.coordinates[1]])
         setGeotagMode(false)
@@ -78,7 +83,7 @@ export default function MapScreen() {
     }
 
     function handleSaveTree(details: OtherTreeDetails) {
-        if (!pendingCoords) return;
+        if (!pendingCoords || !farm) return;
 
         const newTree: CoffeeTree = {
             id: Date.now(),
@@ -94,7 +99,7 @@ export default function MapScreen() {
             farmId: farm.id
         };
 
-        setMapAnnotations([...mapAnnotations, newTree]);
+        setCoffeeMarkers([...coffeeMarkers, newTree]);
         setPendingCoords(null);
         setAddTreeSheetVisible(false);
     }
@@ -104,37 +109,38 @@ export default function MapScreen() {
     }
 
     return (
-        <View style={container.parentView}>
+        <View style={mapScreenStyles.parentView}>
 
             <ScreenHeader
-                title="Farm Name Here" // TODO
+                title={farm?.name ?? 'Farm'}
                 left="back"
                 onLeftPress={() => navigation.goBack()}
             />
 
             <Map
                 mapStyle={mapStyle!}
-                coffeePins={mapAnnotations}
+                coffeeMarkers={coffeeMarkers}
                 handlePinPress={handleTreePress}
                 handleMapPress={handleGeotagMapPress}
             />
 
-            <View style={container.menu}>
-                <Pressable onPress={handleCycleStyle} style={container.styleButton}>
-                    <Text style={container.styleButtonLabel}>{mapStyle.name ?? 'Switch Style'}</Text>
+            <View style={mapScreenStyles.menu}>
+                <Pressable onPress={handleCycleStyle} style={mapScreenStyles.styleButton}>
+                    <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
                 </Pressable>
             </View>
             {!geotagMode && !addTreeSheetVisible &&
                 (<MapFabMenu
                     onManualGeotag={handleManualGeotagPress}
-                    onScanLeaf={() => null}
+                    // The scanner lives on its own tab, so hand off to it
+                    onScanLeaf={() => navigation.navigate('Home', { screen: 'Scanner' })}
                 />)}
 
             <View>
                 <FarmMapFooter
-                    treeCount={farm.treeCount}
-                    arabicaCount={farm.arabicaCount}
-                    robustaCount={farm.robustaCount}
+                    treeCount={Number(farm?.treeCount) || 0}
+                    arabicaCount={Number(farm?.arabicaCount) || 0}
+                    robustaCount={Number(farm?.robustaCount) || 0}
                 ></FarmMapFooter>
             </View>
 
@@ -142,11 +148,11 @@ export default function MapScreen() {
                 visible={geotagMode}
                 onDismiss={handleCancelManualGeotagPress}
                 duration={Snackbar.DURATION_MEDIUM}
-                style={container.geotagToast}
+                style={mapScreenStyles.geotagToast}
                 action={{
                     label: 'Cancel',
                     onPress: handleCancelManualGeotagPress,
-                    textColor: "#FFFFFF",
+                    textColor: COLORS.onTabBar,
                 }}
             >
                 Tap on the map to place a tree marker
@@ -162,39 +168,3 @@ export default function MapScreen() {
         </View>
     )
 }
-
-const container = StyleSheet.create({ // TODO move this in an external style sheet
-    parentView: {
-        flex: 1,
-    },
-    menu: {
-        display: "flex",
-        flexDirection: "row",
-        gap: SPACING.container.elementSpacing,
-        position: "absolute",
-        top: 80,
-        right: 60,
-    },
-    editbar: {
-        position: "absolute",
-        bottom: 10,
-        height: 20
-    },
-    styleButton: {
-        backgroundColor: "rgba(20, 24, 20, 0.75)",
-        borderRadius: 16,
-        paddingVertical: 8,
-        paddingHorizontal: 14,
-    },
-    styleButtonLabel: {
-        color: "#FFFFFF",
-        fontSize: 12,
-        fontWeight: "600",
-    },
-    geotagToast: {
-        backgroundColor: 'rgba(20, 24, 20, 0.9)',
-        borderRadius: 20,
-        marginHorizontal: 60,
-
-    },
-})

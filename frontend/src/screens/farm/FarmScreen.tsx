@@ -1,62 +1,49 @@
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { StackNavigationProp } from "@react-navigation/stack";
-import { ScrollView, View } from "react-native";
-import ScreenHeader from "../../components/common/ScreenHeader";
-import FarmCard from "../../components/farm/FarmCard";
-import { RootStackParams } from "../../types/navigationTypes";
-import { Button } from "react-native-paper";
+import { View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import ListScreen from '../../components/common/ListScreen';
+import FarmCard from '../../components/farm/FarmCard';
+import ActionButton from '../../components/common/ActionButton';
+import { useFarms } from '../../hooks/useFarms';
+import { Farm } from '../../types/FarmTypes';
+import { RootStackParams } from '../../types/navigationTypes';
+import { farmScreenStyles } from '../../styles/farm/farmScreenStyle';
 
-import { Farm } from "../../types/gisTypes";
-import { getFarms } from "../../services/gis/getFarm";
-
-type FarmScreenNavProp = StackNavigationProp<RootStackParams>
+type FarmNav = StackNavigationProp<RootStackParams>;
 
 export default function FarmScreen() {
-
-    const navigation = useNavigation<FarmScreenNavProp>();
-    const farms = getFarms();
-
-    function handleViewMapPress(farm: Farm) {
-        navigation.navigate('ViewMap', { farm })
-    }
-
-    function handleEditFarmPress(farm: Farm) {
-        navigation.navigate('EditFarm')
-    }
-
-    function handleAddFarmPress() {
-        navigation.navigate('AddFarm')
-    }
+    const navigation = useNavigation<FarmNav>()
+    const { data, loading, error, reload } = useFarms()
 
     return (
-        <View>
-            <ScreenHeader
+        <View style={farmScreenStyles.root}>
+            <ListScreen<Farm>
                 title="My Farms"
                 left="none"
-            >
-            </ScreenHeader>
+                align="left"
+                items={data}
+                loading={loading}
+                error={error}
+                onRetry={reload}
+                keyExtractor={(item) => item.id}
+                contentInset="inset"
+                renderItem={(item) => (
+                    <FarmCard
+                        farm={item}
+                        onViewMap={() => navigation.navigate('ViewMap', { farmId: item.id })}
+                        onEdit={() => navigation.navigate('FarmForm', { farmId: item.id })}
+                    />
+                )}
+            />
 
-            <ScrollView>
-                {
-                    farms && farms.map((farm) => {
-                        return (
-                            <FarmCard
-                                key={farm.id}
-                                name={farm.name}
-                                address={farm.address}
-                                treeCount={farm.treeCount}
-                                areaHectares={farm.areaHectares}
-                                arabicaCount={farm.arabicaCount}
-                                robustaCount={farm.robustaCount}
-                                onViewMap={() => handleViewMapPress(farm)}
-                                onEdit={() => handleEditFarmPress(farm)}
-                            />
-                        )
-                    })
-                }
-
-            </ScrollView>
-            <Button onPress={handleAddFarmPress}>+</Button>
+            <View style={farmScreenStyles.floatingAction}>
+                <ActionButton
+                    label="Add Farm"
+                    icon="plus"
+                    tone="accent"
+                    onPress={() => navigation.navigate('FarmForm', { farmId: '' })}
+                />
+            </View>
         </View>
     )
 }

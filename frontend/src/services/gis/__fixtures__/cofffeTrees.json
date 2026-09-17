@@ -1,0 +1,155 @@
+[
+    {
+        "coordinates": [
+            120.599,
+            16.402
+        ],
+        "id": 1,
+        "name": "arabica1",
+        "coffeeType": "arabica",
+        "farm": "Bukidnon Highland Farm",
+        "farmId": 1,
+        "datePlanted": "2019-04-02",
+        "dateDocumented": "2025-01-26",
+        "treeAge": "7 years, 5 months",
+        "healthStatus": "healthy",
+        "notes": "",
+        "qrCode": "QR-F1-ARABICA-001"
+    },
+    {
+        "coordinates": [
+            120.60096991856136,
+            16.399443335821246
+        ],
+        "id": 2,
+        "name": "robusta1",
+        "coffeeType": "robusta",
+        "farm": "Bukidnon Highland Farm",
+        "farmId": 1,
+        "datePlanted": "2019-02-24",
+        "dateDocumented": "2026-11-24",
+        "treeAge": "7 years, 6 months",
+        "healthStatus": "diseased",
+        "notes": "Signs of coffee leaf rust, treatment scheduled.",
+        "qrCode": "QR-F1-ARABICA-002"
+    },
+    {
+        "coordinates": [
+            120.60250124,
+            16.40130552
+        ],
+        "id": 3,
+        "name": "arabica3",
+        "coffeeType": "arabica",
+        "farm": "Bukidnon Highland Farm",
+        "farmId": 1,
+        "datePlanted": "2022-09-25",
+        "dateDocumented": "2025-02-02",
+        "treeAge": "3 years, 11 months",
+        "healthStatus": "diseased",
+        "notes": "Signs of coffee leaf rust, treatment scheduled.",
+        "qrCode": "QR-F1-ARABICA-003"
+    },
+    {
+        "coordinates": [
+            125.06231,
+            8.12345
+        ],
+        "id": 11,
+        "name": "arabica1",
+        "coffeeType": "arabica",
+        "farm": "Lantapan Plot B",
+        "farmId": 2,
+        "datePlanted": "2018-11-23",
+        "dateDocumented": "2025-08-27",
+        "treeAge": "7 years, 10 months",
+        "healthStatus": "monitor",
+        "notes": "Leaf discoloration observed, monitoring for rust.",
+        "qrCode": "QR-F2-ARABICA-001"
+    },
+    {
+        "coordinates": [
+            125.06305,
+            8.12410
+        ],
+        "id": 12,
+        "name": "arabica2",
+        "coffeeType": "arabica",
+        "farm": "Lantapan Plot B",
+        "farmId": 2,
+        "datePlanted": "2022-02-03",
+        "dateDocumented": "2025-06-16",
+        "treeAge": "4 years, 7 months",
+        "healthStatus": "healthy",
+        "notes": "",
+        "qrCode": "QR-F2-ARABICA-002"
+    },
+    {
+        "coordinates": [
+            125.12788,
+            8.1573
+        ],
+        "id": 21,
+        "name": "arabica1",
+        "coffeeType": "arabica",
+        "farm": "Sagada Sunrise Farm",
+        "farmId": 3,
+        "datePlanted": "2023-09-19",
+        "dateDocumented": "2026-05-21",
+        "treeAge": "2 years, 12 months",
+        "healthStatus": "healthy",
+        "notes": "",
+        "qrCode": "QR-F3-ARABICA-001"
+    },
+    {
+        "coordinates": [
+            125.12850,
+            8.15680
+        ],
+        "id": 22,
+        "name": "arabica2",
+        "coffeeType": "arabica",
+        "farm": "Sagada Sunrise Farm",
+        "farmId": 3,
+        "datePlanted": "2019-09-19",
+        "dateDocumented": "2026-10-05",
+        "treeAge": "7 years, 0 months",
+        "healthStatus": "diseased",
+        "notes": "Signs of coffee leaf rust, treatment scheduled.",
+        "qrCode": "QR-F3-ARABICA-002"
+    },
+    {
+        "coordinates": [
+            17.086053,
+            120.899969
+        ],
+        "id": 23,
+        "name": "arabica3",
+        "coffeeType": "arabica",
+        "farm": "Sagada Sunrise Farm",
+        "farmId": 3,
+        "datePlanted": "2018-09-18",
+        "dateDocumented": "2026-01-30",
+        "treeAge": "8 years, 0 months",
+        "healthStatus": "diseased",
+        "notes": "Signs of coffee leaf rust, treatment scheduled.",
+        "qrCode": "QR-F3-ARABICA-003"
+    },
+    {
+        "coordinates": [
+            125.12905,
+            8.15602
+        ],
+        "id": 24,
+        "name": "arabica4",
+        "coffeeType": "arabica",
+        "farm": "Sagada Sunrise Farm",
+        "farmId": 3,
+        "datePlanted": "2020-10-26",
+        "dateDocumented": "2026-07-21",
+        "treeAge": "5 years, 10 months",
+        "healthStatus": "unknown",
+        "notes": "",
+        "qrCode": "QR-F3-ARABICA-004"
+    }
+]

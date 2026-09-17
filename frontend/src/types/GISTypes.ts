@@ -25,17 +25,20 @@ export type CoffeeTree = {
     leafPhotoUri?: string,
 }
 
-export type Farm = {
-    id: number,
-    name: string,
-    address: string,
-    areaHectares: number, // TODO remove this if areaSquare is not applicable
-    treeCount: number,
-    arabicaCount: number,
-    robustaCount: number,
-    trees: Array<CoffeeTree>;
-
-    // TODO keep this as optional values for now
-    bounds?: number
-    coordinates?: [number, number]
+/**
+ * Coffee Tree type for importing mock data from json file from fixtures
+ */
+export type CoffeeTreeJSON = {
+    coordinates: number[];
+    id: number;
+    name: string;
+    coffeeType: string;
+    farm: string;
+    farmId: number;
+    datePlanted: string;
+    dateDocumented: string;
+    treeAge: string;
+    healthStatus: string;
+    notes?: string;
+    qrCode?: string;
 }

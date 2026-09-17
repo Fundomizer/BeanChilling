@@ -1,18 +1,20 @@
 import { Camera, MapView } from "@maplibre/maplibre-react-native";
-import { StyleSheet } from "react-native";
-import { CoffeeTree, MapStyle } from "../../types/gisTypes";
+import { CoffeeTree, MapStyle } from "../../types/GISTypes";
+import { mapViewStyles } from "../../styles/farm/mapViewStyle";
 import TreeMarker from "./TreeMarker";
 
 type MapComponentProps = {
     mapStyle: MapStyle,
-    coffeePins?: CoffeeTree[]
+    coffeeMarkers?: CoffeeTree[]
     handleMapPress?: (event: any) => void,
     handlePinPress: (tree: CoffeeTree) => void;
 }
 
-/**
- * Map
- * 
+// MapLibre zoom levels
+const minZoomLvl = 16
+const maxZoomLevel = 24
+
+/** 
  * Wraps the MapLibre MapView with camera controls and annotation rendering.
  * Provides a reusable map component that accepts a style, annotations,
  * and an onMapPress handler for user interactions.
@@ -23,41 +25,33 @@ type MapComponentProps = {
  * - handleMapPress: callback fired when the user taps on the map
  * - handlePinPress: Callback fired when the user taps on a pin
  */
-export default function Map({ mapStyle, coffeePins: treePins, handleMapPress, handlePinPress }: MapComponentProps) {
+export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePinPress }: MapComponentProps) {
 
-    // TODO Clean upt he coordinates here later on
-    // Variables and values here are currently magic numbers (no semantics)
-    let xCoord = 120.599;
-    let yCoord = 16.402;
-    let minZoomLvl = 16
-    let maxZoomLevel = 24
-    let neBound = [120.59693696215652, 16.405750579469807]
-    let swBound = [120.60391647696633, 16.398108748899062]
-    const crrntMapStyle = mapStyle;
+    // Centre on the farm's first pin. The bounds used to be fixed to one farm's
+    // corner of Baguio, which opened an empty locked viewport for every other
+    // farm; deriving the centre from the pins keeps every farm reachable.
+    const centre = treePins?.[0]?.coordinates
 
     return (
         <MapView
-            style={container.mapView}
+            style={mapViewStyles.mapView}
             zoomEnabled={true}
             pitchEnabled={true}
             scrollEnabled={true}
             rotateEnabled={true}
-            mapStyle={crrntMapStyle.URL}
+            mapStyle={mapStyle.URL}
             onPress={handleMapPress}
             attributionEnabled={false}
         >
             <Camera
-                // centerCoordinate={[xCoord, yCoord]}
+                centerCoordinate={centre}
                 zoomLevel={minZoomLvl}
                 minZoomLevel={minZoomLvl}
                 maxZoomLevel={maxZoomLevel}
-                maxBounds={{
-                    ne: neBound,
-                    sw: swBound,
-                }}
             ></Camera>
 
-            {treePins && treePins.map((tree) => {
+            {coffeeMarkers && coffeeMarkers.map((tree) => {
+                console.log("Adding coffee marker: ", tree)
                 return (
                     <TreeMarker
                         key={tree.id}
@@ -70,10 +64,3 @@ export default function Map({ mapStyle, coffeePins: treePins, handleMapPress, ha
         </MapView>
     )
 }
-
-const container = StyleSheet.create({
-    mapView: {
-        flex: 1,
-        overflow: 'hidden'
-    }
-})

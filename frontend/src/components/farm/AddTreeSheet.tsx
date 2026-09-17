@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Modal, Pressable, StyleSheet } from 'react-native';
-import { Text, TextInput, Button } from 'react-native-paper';
-import { Leaf, X, Calendar } from 'lucide-react-native';
+import { View, Modal, Pressable, Text } from 'react-native';
+import { TextInput, Button } from 'react-native-paper';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { CoffeeTree } from '../../types/gisTypes';
+import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
+import { formatCoordinates } from '../../utils/coordinatesFormatter';
+import { COLORS } from '../../styles/theme';
+import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 
 export interface AddTreeSheetProps {
     visible: boolean;
@@ -13,14 +16,10 @@ export interface AddTreeSheetProps {
     onCancel: () => void;
 }
 
-function formatCoordinates(coordinates: [number, number] | null): string {
-    if (!coordinates) return '—';
-    const [lng, lat] = coordinates;
-    const latDir = lat >= 0 ? 'N' : 'S';
-    const lngDir = lng >= 0 ? 'E' : 'W';
-    return `${Math.abs(lat).toFixed(4)}°${latDir} ${Math.abs(lng).toFixed(4)}°${lngDir}`;
-}
-
+/**
+ * Kept local rather than taken from utils/dateFormatter: the sheet shows a
+ * planting date as "16 Sep 2026", and the shared helper spells the month out.
+ */
 function formatDate(date: Date): string {
     return date.toLocaleDateString('en-US', {
         day: '2-digit',
@@ -29,12 +28,19 @@ function formatDate(date: Date): string {
     });
 }
 
+// Paper takes a component for its input adornment, not an element
 function LeafIcon() {
-    return <Leaf size={16} color={iconColors.muted} />;
+    return <MaterialDesignIcons name={'leaf' as never} size={16} color={COLORS.mutedInk} />;
 }
 
 function CalendarIcon() {
-    return <Calendar size={18} color={iconColors.muted} />;
+    return (
+        <MaterialDesignIcons
+            name={'calendar-month-outline' as never}
+            size={18}
+            color={COLORS.mutedInk}
+        />
+    );
 }
 
 export default function AddTreeSheet({
@@ -72,39 +78,39 @@ export default function AddTreeSheet({
             animationType="slide"
             onRequestClose={onCancel}
         >
-            <View style={styles.backdrop}>
-                <Pressable style={styles.backdropTouchable} onPress={onCancel} />
+            <View style={addTreeSheetStyles.backdrop}>
+                <Pressable style={addTreeSheetStyles.backdropTouchable} onPress={onCancel} />
 
-                <View style={styles.sheet}>
-                    <View style={styles.dragHandle} />
+                <View style={addTreeSheetStyles.sheet}>
+                    <View style={addTreeSheetStyles.dragHandle} />
 
                     {/* Header */}
-                    <View style={styles.headerRow}>
-                        <Text style={styles.title}>Add Coffee Tree</Text>
-                        <Pressable onPress={onCancel} style={styles.closeButton}>
-                            <X size={18} color={iconColors.muted} />
+                    <View style={addTreeSheetStyles.headerRow}>
+                        <Text style={addTreeSheetStyles.title}>Add Coffee Tree</Text>
+                        <Pressable onPress={onCancel} style={addTreeSheetStyles.closeButton}>
+                            <MaterialDesignIcons name={'close' as never} size={18} color={COLORS.mutedInk} />
                         </Pressable>
                     </View>
 
-                    <View style={styles.divider} />
+                    <View style={addTreeSheetStyles.divider} />
 
                     {/* Coffee Type */}
-                    <Text style={styles.label}>Coffee Type</Text>
-                    <View style={styles.typeRow}>
+                    <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
+                    <View style={addTreeSheetStyles.typeRow}>
                         <Pressable
                             onPress={() => setCoffeeType('arabica')}
                             style={[
-                                styles.typeButton,
+                                addTreeSheetStyles.typeButton,
                                 coffeeType === 'arabica'
-                                    ? styles.typeButtonArabicaSelected
-                                    : styles.typeButtonUnselected,
+                                    ? addTreeSheetStyles.typeButtonArabicaSelected
+                                    : addTreeSheetStyles.typeButtonUnselected,
                             ]}
                         >
                             <Text
                                 style={
                                     coffeeType === 'arabica'
-                                        ? styles.typeLabelSelected
-                                        : styles.typeLabelUnselected
+                                        ? addTreeSheetStyles.typeLabelSelected
+                                        : addTreeSheetStyles.typeLabelUnselected
                                 }
                             >
                                 Arabica
@@ -114,17 +120,17 @@ export default function AddTreeSheet({
                         <Pressable
                             onPress={() => setCoffeeType('robusta')}
                             style={[
-                                styles.typeButton,
+                                addTreeSheetStyles.typeButton,
                                 coffeeType === 'robusta'
-                                    ? styles.typeButtonRobustaSelected
-                                    : styles.typeButtonUnselected,
+                                    ? addTreeSheetStyles.typeButtonRobustaSelected
+                                    : addTreeSheetStyles.typeButtonUnselected,
                             ]}
                         >
                             <Text
                                 style={
                                     coffeeType === 'robusta'
-                                        ? styles.typeLabelSelected
-                                        : styles.typeLabelUnselected
+                                        ? addTreeSheetStyles.typeLabelSelected
+                                        : addTreeSheetStyles.typeLabelUnselected
                                 }
                             >
                                 Robusta
@@ -132,9 +138,14 @@ export default function AddTreeSheet({
                         </Pressable>
                     </View>
 
-                    {/* Tree Name */}
-                    <Text style={styles.label}>
-                        Tree Name <Text style={styles.labelOptional}>(optional)</Text>
+                    {/*
+                        Tree Name. Left hand-rolled rather than moved onto FormField:
+                        that component's label is a plain string and cannot carry the
+                        two-tone "Tree Name (optional)" treatment, and its input has
+                        no slot for the leading leaf glyph.
+                    */}
+                    <Text style={addTreeSheetStyles.label}>
+                        Tree Name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
                     </Text>
                     <TextInput
                         mode="outlined"
@@ -142,23 +153,23 @@ export default function AddTreeSheet({
                         onChangeText={setName}
                         placeholder={coffeeType === 'arabica' ? 'Arabica 1' : 'Robusta 1'}
                         left={<TextInput.Icon icon={LeafIcon} />}
-                        style={styles.input}
-                        outlineStyle={styles.inputOutline}
+                        style={addTreeSheetStyles.input}
+                        outlineStyle={addTreeSheetStyles.inputOutline}
                     />
 
                     {/* Coordinates */}
-                    <Text style={styles.label}>Coordinates</Text>
-                    <View style={styles.coordBox}>
-                        <Text style={styles.coordText}>{formatCoordinates(coordinates)}</Text>
+                    <Text style={addTreeSheetStyles.label}>Coordinates</Text>
+                    <View style={addTreeSheetStyles.coordBox}>
+                        <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
                     </View>
 
                     {/* Date Planted */}
-                    <Text style={styles.label}>Date Planted</Text>
+                    <Text style={addTreeSheetStyles.label}>Date Planted</Text>
                     <Pressable
                         onPress={() => setShowDatePicker(true)}
-                        style={styles.dateBox}
+                        style={addTreeSheetStyles.dateBox}
                     >
-                        <Text style={styles.dateText}>{formatDate(datePlanted)}</Text>
+                        <Text style={addTreeSheetStyles.dateText}>{formatDate(datePlanted)}</Text>
                         <CalendarIcon />
                     </Pressable>
 
@@ -175,12 +186,14 @@ export default function AddTreeSheet({
                         />
                     )}
 
+                    {/* Paper's Button carries the contained fill, ripple and label
+                        styling this needs; react-native's Button has none of them */}
                     <Button
                         mode="contained"
                         onPress={handleSave}
-                        style={styles.saveButton}
-                        contentStyle={styles.saveButtonContent}
-                        labelStyle={styles.saveButtonLabel}
+                        style={addTreeSheetStyles.saveButton}
+                        contentStyle={addTreeSheetStyles.saveButtonContent}
+                        labelStyle={addTreeSheetStyles.saveButtonLabel}
                     >
                         Save Tree
                     </Button>
@@ -189,148 +202,3 @@ export default function AddTreeSheet({
         </Modal>
     );
 }
-
-const iconColors = {
-    muted: '#8A8578',
-};
-
-const styles = StyleSheet.create({
-    backdrop: {
-        flex: 1,
-        justifyContent: 'flex-end',
-        backgroundColor: 'rgba(20, 24, 20, 0.45)',
-    },
-    backdropTouchable: {
-        flex: 1,
-    },
-    sheet: {
-        backgroundColor: '#FBF8F2',
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        paddingHorizontal: 20,
-        paddingTop: 10,
-        paddingBottom: 28,
-    },
-    dragHandle: {
-        alignSelf: 'center',
-        width: 40,
-        height: 4,
-        borderRadius: 2,
-        backgroundColor: '#DDD6C4',
-        marginBottom: 14,
-    },
-    headerRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 12,
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: '700',
-        color: '#2E2B26',
-    },
-    closeButton: {
-        width: 30,
-        height: 30,
-        borderRadius: 15,
-        backgroundColor: '#EFE9DA',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    divider: {
-        height: 1,
-        backgroundColor: '#EAE3D4',
-        marginBottom: 16,
-    },
-    label: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#2E2B26',
-        marginBottom: 8,
-    },
-    labelOptional: {
-        fontSize: 13,
-        fontWeight: '400',
-        color: '#A39D8C',
-    },
-    typeRow: {
-        flexDirection: 'row',
-        gap: 10,
-        marginBottom: 18,
-    },
-    typeButton: {
-        flex: 1,
-        paddingVertical: 12,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    typeButtonArabicaSelected: {
-        backgroundColor: '#3C5A45',
-    },
-    typeButtonRobustaSelected: {
-        backgroundColor: '#B5651D',
-    },
-    typeButtonUnselected: {
-        backgroundColor: '#EFE9DA',
-    },
-    typeLabelSelected: {
-        color: '#FFFFFF',
-        fontWeight: '700',
-        fontSize: 14,
-    },
-    typeLabelUnselected: {
-        color: '#6B6558',
-        fontWeight: '600',
-        fontSize: 14,
-    },
-    input: {
-        backgroundColor: '#FBF8F2',
-        marginBottom: 16,
-    },
-    inputOutline: {
-        borderColor: '#DDD6C4',
-        borderRadius: 12,
-    },
-    coordBox: {
-        backgroundColor: '#EFE9DA',
-        borderRadius: 12,
-        paddingVertical: 14,
-        paddingHorizontal: 14,
-        marginBottom: 16,
-    },
-    coordText: {
-        fontFamily: 'monospace',
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#4C7A57',
-    },
-    dateBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        backgroundColor: '#EFE9DA',
-        borderRadius: 12,
-        paddingVertical: 14,
-        paddingHorizontal: 14,
-        marginBottom: 22,
-    },
-    dateText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#2E2B26',
-    },
-    saveButton: {
-        borderRadius: 26,
-        backgroundColor: '#7A3B36',
-    },
-    saveButtonContent: {
-        paddingVertical: 6,
-    },
-    saveButtonLabel: {
-        color: '#FFFFFF',
-        fontSize: 15,
-        fontWeight: '700',
-    },
-});

@@ -16,6 +16,8 @@ interface ListRowProps {
     image?: ImageSourcePropType;
     /** When set, the icon sits inside a filled circle of this colour. */
     badgeColor?: string;
+    /** Tints the glyph itself, as the profile menu does in green. */
+    iconColor?: string;
     /**
      * Circle suits a glyph badge, square a photo thumbnail as the farm list
      * uses, and dot the small status marker on the dashboard's activity rows.
@@ -53,6 +55,7 @@ export default function ListRow({
     icon,
     image,
     badgeColor,
+    iconColor,
     leadingShape = 'circle',
     unread = false,
     trailing = 'none',
@@ -96,7 +99,7 @@ export default function ListRow({
                         <MaterialDesignIcons
                             name={icon as never}
                             size={variant === 'plain' ? 24 : 30}
-                            color={badgeColor ? COLORS.brandText : COLORS.drawerItem}
+                            color={iconColor ?? (badgeColor ? COLORS.brandText : COLORS.drawerItem)}
                         />
                     )}
                 </View>
@@ -107,7 +110,10 @@ export default function ListRow({
                     {title}
                 </Text>
                 {body ? (
-                    <Text style={listRowStyles.body} numberOfLines={2}>
+                    <Text
+                        style={[listRowStyles.body, variant === 'plain' && listRowStyles.bodyPlain]}
+                        numberOfLines={2}
+                    >
                         {body}
                     </Text>
                 ) : null}

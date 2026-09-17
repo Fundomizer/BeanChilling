@@ -7,6 +7,7 @@ import {
 } from 'react-native-safe-area-context';
 import RootNav from './src/navigation/RootNav';
 import { PaperProvider } from 'react-native-paper';
+import { PAPER_THEME } from './src/styles/theme';
 
 function App() {
 	const isDarkMode = useColorScheme() === 'dark';
@@ -15,7 +16,11 @@ function App() {
 		<SafeAreaProvider>
 			{/* <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} /> */}
 			<SystemBars style='auto'></SystemBars>
-			<AppContent />
+			{/* Above the safe area so Paper's portals - the map's FAB scrim, for
+			    one - cover the whole screen rather than stopping at the inset. */}
+			<PaperProvider theme={PAPER_THEME}>
+				<AppContent />
+			</PaperProvider>
 		</SafeAreaProvider>
 	);
 }
@@ -25,11 +30,9 @@ function AppContent() {
 	// background runs to the bottom of the screen, as the designs show.
 	return (
 		<SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-			<PaperProvider>
-				<NavigationContainer>
-					<RootNav></RootNav>
-				</NavigationContainer>
-			</PaperProvider>
+			<NavigationContainer>
+				<RootNav></RootNav>
+			</NavigationContainer>
 		</SafeAreaView>
 	);
 }

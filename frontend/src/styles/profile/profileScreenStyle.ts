@@ -1,54 +1,68 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
 
+/**
+ * A filled hero block carrying the person, then a plain list of destinations on
+ * the page ground - no card, just rules between the rows.
+ */
 export const profileScreenStyles = StyleSheet.create({
     root: {
         flex: 1,
         backgroundColor: COLORS.background,
     },
     content: {
-        paddingBottom: 24,
+        paddingBottom: 32,
     },
-    // Figma 504:381: avatar, name and role centred above the white card
-    identity: {
+    hero: {
+        backgroundColor: COLORS.headerSurface,
         alignItems: 'center',
-        paddingTop: 22,
+        paddingTop: 28,
         paddingBottom: 26,
-        gap: 2,
+        gap: 10,
     },
     name: {
-        fontFamily: TYPOGRAPHY.fontFamily,
+        fontFamily: TYPOGRAPHY.displayFamily,
         fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.h2,
-        color: COLORS.brandText,
+        fontSize: TYPOGRAPHY.sizes.title,
+        color: COLORS.onHeaderSurface,
     },
     role: {
         fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.h5,
-        color: COLORS.roleText,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.onHeaderSurfaceMuted,
     },
-    // Full-bleed white panel holding the menu
-    card: {
-        backgroundColor: COLORS.menuCard,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
-        paddingTop: 8,
-        overflow: 'hidden',
-    },
-    logout: {
-        flexDirection: 'row',
+    // A circle on the hero rather than a slot in the header, as the design draws it
+    settingsButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 10,
-        height: 48,
-        marginTop: 28,
-        marginHorizontal: 31,
-        borderRadius: 10,
-        backgroundColor: COLORS.logoutSurface,
+        backgroundColor: COLORS.headerControl,
+        marginTop: 4,
+    },
+    menu: {
+        paddingHorizontal: SPACING.screen.horizontal,
+    },
+    logoutRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        paddingVertical: 18,
+    },
+    // The one destructive action, marked by its tinted glyph well
+    logoutBadge: {
+        width: 40,
+        height: 40,
+        borderRadius: COMPONENT_STYLES.buttonBorderRadius + 5,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: COLORS.dangerSurface,
     },
     logoutLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.h5,
-        color: COLORS.menuLabel,
+        color: COLORS.inkText,
     },
-});
+})

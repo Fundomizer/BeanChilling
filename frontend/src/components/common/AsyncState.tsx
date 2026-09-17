@@ -12,8 +12,6 @@ interface AsyncStateProps {
      * refresh so the view does not blank out under the user.
      */
     hasData?: boolean;
-    /** Cream surfaces use dark text, the navy weather panel uses light. */
-    tone?: 'onLight' | 'onDark';
     /** Lets a caller reserve space so the layout does not jump. */
     style?: StyleProp<ViewStyle>;
     children: ReactNode;
@@ -30,17 +28,13 @@ export default function AsyncState({
     error = null,
     onRetry,
     hasData = false,
-    tone = 'onLight',
     style,
     children,
 }: AsyncStateProps) {
-    const textStyle = tone === 'onDark' ? asyncStateStyles.textOnDark : asyncStateStyles.textOnLight
-    const linkStyle = tone === 'onDark' ? asyncStateStyles.retryOnDark : asyncStateStyles.retryOnLight
-
     if (loading && !hasData) {
         return (
             <View style={[asyncStateStyles.block, style]}>
-                <ActivityIndicator color={tone === 'onDark' ? COLORS.onWeatherPanel : COLORS.brandText} />
+                <ActivityIndicator color={COLORS.brandText} />
             </View>
         )
     }
@@ -48,10 +42,10 @@ export default function AsyncState({
     if (error) {
         return (
             <View style={[asyncStateStyles.block, style]}>
-                <Text style={[asyncStateStyles.message, textStyle]}>{error}</Text>
+                <Text style={asyncStateStyles.message}>{error}</Text>
                 {onRetry && (
                     <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button">
-                        <Text style={[asyncStateStyles.retry, linkStyle]}>Try again</Text>
+                        <Text style={asyncStateStyles.retry}>Try again</Text>
                     </Pressable>
                 )}
             </View>

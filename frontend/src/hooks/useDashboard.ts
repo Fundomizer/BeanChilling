@@ -1,39 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Dashboard } from '../types/DashboardTypes';
 import { getDashboard } from '../services/dashboard/getDashboard';
-
-type AsyncState<T> = {
-    data: T | null
-    loading: boolean
-    error: string | null
-}
-
-const initialState = { data: null, loading: true, error: null }
+import { useResource } from './useResource';
 
 /**
  * Loads the dashboard: the greeting, the stat tiles and the quick actions.
  *
- * One request now that the weather panel is gone, so there is no second
- * resource to fail independently.
+ * Returned under a `dashboard` key because the screen reads it as one object,
+ * a shape left over from when weather loaded alongside it.
  */
 export function useDashboard() {
-    const [dashboard, setDashboard] = useState<AsyncState<Dashboard>>(initialState)
+    const dashboard = useResource<Dashboard>(getDashboard, 'Could not load your dashboard')
 
-    const loadDashboard = useCallback((signal?: AbortSignal) => {
-        setDashboard((prev) => ({ ...prev, loading: true, error: null }))
-        return getDashboard(signal)
-            .then((data) => setDashboard({ data, loading: false, error: null }))
-            .catch((cause: Error) => {
-                if (cause.name === 'AbortError') return
-                setDashboard({ data: null, loading: false, error: 'Could not load your dashboard' })
-            })
-    }, [])
-
-    useEffect(() => {
-        const controller = new AbortController()
-        loadDashboard(controller.signal)
-        return () => controller.abort()
-    }, [loadDashboard])
-
-    return { dashboard, reloadDashboard: () => loadDashboard() }
+    return { dashboard, reloadDashboard: dashboard.reload }
 }

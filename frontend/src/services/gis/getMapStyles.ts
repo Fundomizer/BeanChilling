@@ -1,4 +1,4 @@
-import { MapStyle } from "../../types/gisTypes"
+import { MapStyle } from "../../types/GISTypes"
 import { MAPTILER_VECTOR_MAP_KEY } from "../../utils/loadEnv"
 
 /**

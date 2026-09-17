@@ -2,7 +2,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppTabBar from '../components/navigation/AppTabBar';
 import DrawerProvider from '../components/navigation/DrawerProvider';
 import DashboardScreen from '../screens/home/DashboardScreen';
-import MapScreen from '../screens/farm/MapScreen';
 import FarmScreen from '../screens/farm/FarmScreen';
 import ScannerScreen from '../screens/home/ScannerScreen';
 import FarmOverviewScreen from '../screens/home/FarmOverviewScreen';
