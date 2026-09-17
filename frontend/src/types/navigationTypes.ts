@@ -59,10 +59,3 @@ export type RootStackParams = {
 export type ParamlessRoute = {
     [K in keyof RootStackParams]: RootStackParams[K] extends undefined ? K : never
 }[keyof RootStackParams]
-    EditInformation: undefined
-    // Farm screens
-    AddFarm: undefined,
-    EditFarm: undefined,
-    ViewMap: { farm: Farm },
-    TreeDetails: { tree: CoffeeTree },
-}
