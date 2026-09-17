@@ -45,6 +45,10 @@ export const scannerScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.large,
         color: COLORS.brandText,
     },
+    varietyChoiceRow: {
+        flexDirection: 'row',
+        gap: 8,
+    },
     errorText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
