@@ -1,12 +1,14 @@
 import { MD3LightTheme } from 'react-native-paper';
 
 export const COLORS = {
-    // TODO add color scheme here
+
     accentColor: '#553737',
     headerTextColor: '#49291C',
     textInputBorderColor: '#C5C1C1',
     placeholderText: '',
     mainTextColor: '#000',      // Body text and header icons
+    white: 'white', // Just plain ass white
+
 
     // Screen chrome
     background: '#F5F2EC',      // App canvas: near-white, faintly warm

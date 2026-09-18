@@ -1,16 +1,20 @@
-import { useState } from 'react';
-import { Image, ImageSourcePropType, ImageStyle, StyleProp, View, ViewStyle } from 'react-native';
+import { useEffect, useState, ReactNode } from 'react';
+import {
+    Image,
+    ImageSourcePropType,
+    ImageStyle,
+    StyleProp,
+    View,
+    ViewStyle,
+} from 'react-native';
 import { TextInput, TextInputProps } from 'react-native-paper';
 import { TEXT_INPUT_STYLE } from '../../styles/wrappers/appTextInputStyle';
 
 interface AppTextInputProps extends Omit<TextInputProps, 'left' | 'right' | 'secureTextEntry'> {
     leftIcon?: ImageSourcePropType;
+    rightIcon?: ReactNode; // any component/element — only used when isSensitive is false
     isSensitive?: boolean; // true for passwords or other fields that should be maskable
-}
 
-interface AppTextInputProps extends Omit<TextInputProps, 'left' | 'right' | 'secureTextEntry'> {
-    leftIcon?: ImageSourcePropType;
-    isSensitive?: boolean;
     leftIconWrapperStyle?: StyleProp<ViewStyle>;
     leftIconImageStyle?: StyleProp<ImageStyle>;
     rightIconWrapperStyle?: StyleProp<ViewStyle>;
@@ -18,6 +22,7 @@ interface AppTextInputProps extends Omit<TextInputProps, 'left' | 'right' | 'sec
 
 export default function AppTextInput({
     leftIcon,
+    rightIcon,
     isSensitive = false,
     style,
     leftIconWrapperStyle,
@@ -27,10 +32,37 @@ export default function AppTextInput({
 }: AppTextInputProps) {
     const [isHidden, setIsHidden] = useState(isSensitive);
 
+    function determineRightIcon() {
+        if (isSensitive) {
+            return (
+                <TextInput.Icon
+                    icon={isHidden ? 'eye-off' : 'eye'}
+                    onPress={() => setIsHidden((prev) => !prev)}
+                    forceTextInputFocus={false}
+                    style={[TEXT_INPUT_STYLE.base.rightIconWrapper, rightIconWrapperStyle]}
+                />
+            );
+        }
+
+        if (rightIcon) {
+            return (
+                <TextInput.Icon
+                    icon={() => (
+                        <View style={[TEXT_INPUT_STYLE.base.rightIconWrapper, rightIconWrapperStyle]}>
+                            {rightIcon}
+                        </View>
+                    )}
+                />
+            );
+        }
+
+        return undefined;
+    }
+
     return (
         <TextInput
-        {...textInputProps}
-        style={[TEXT_INPUT_STYLE.base.input, style]}
+            {...textInputProps}
+            style={[TEXT_INPUT_STYLE.base.input, style]}
             secureTextEntry={isSensitive && isHidden}
             cursorColor="black"
             underlineColor="transparent"
@@ -50,16 +82,7 @@ export default function AppTextInput({
                     />
                 ) : undefined
             }
-            right={
-                isSensitive ? (
-                    <TextInput.Icon
-                        icon={isHidden ? 'eye-off' : 'eye'}
-                        onPress={() => setIsHidden((prev) => !prev)}
-                        forceTextInputFocus={false}
-                        style={[TEXT_INPUT_STYLE.base.rightIconWrapper, rightIconWrapperStyle]}
-                    />
-                ) : undefined
-            }
+            right={determineRightIcon()}
         />
     );
 }

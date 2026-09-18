@@ -4,7 +4,7 @@ import HomeBottomTabNav from "./HomeBottomNavTab";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
-import FarmFormScreen from "../screens/home/FarmFormScreen";
+import FarmFormScreen from "../screens/farm/FarmFormScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import MapScreen from "../screens/farm/MapScreen";

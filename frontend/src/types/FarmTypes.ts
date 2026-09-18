@@ -16,6 +16,7 @@ import { CoffeeTree } from "./GISTypes"
 export type Farm = {
     id: string
     name: string
+    coordinates: [number, number]
     ownerName: string // TODO might change this to owner id instead in order to tie it to a user
     address: string
     imageUrl?: string
@@ -53,8 +54,8 @@ export type FarmDto = {
      * varieties does not - it needs either columns here or a count over the
      * trees table, which already carries a `variety`.
     */
-   arabica_count?: number
-   robusta_count?: number
+    arabica_count?: number
+    robusta_count?: number
 }
 
 /** Sent when saving. The id is absent when the farm is new. */
@@ -80,5 +81,6 @@ export function emptyFarm(): Farm {
         area: '',
         arabicaCount: '',
         robustaCount: '',
+        coordinates: [0, 0,],
     }
 }

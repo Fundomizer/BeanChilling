@@ -1,15 +1,16 @@
-import { View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import FormScreen from '../../components/common/FormScreen';
-import FormField from '../../components/common/FormField';
-import ChipInput from '../../components/common/ChipInput';
+import { TouchableOpacity, View } from 'react-native';
+import GetLocation from 'react-native-get-location';
+import { Text } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
+import ChipInput from '../../components/common/ChipInput';
+import FormField from '../../components/common/FormField';
+import FormScreen from '../../components/common/FormScreen';
 import AppTextInput from '../../components/wrappers/AppTextInput';
-import IconButton from '../../components/common/IconButton';
 import { useFarm } from '../../hooks/useFarm';
-import { RootStackParams } from '../../types/navigationTypes';
 import { formControlStyles } from '../../styles/common/formControlStyle';
+import { RootStackParams } from '../../types/navigationTypes';
 
 type FarmFormRoute = RouteProp<RootStackParams, 'FarmForm'>;
 type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
@@ -31,6 +32,27 @@ export default function FarmFormScreen() {
 
     async function handleDelete() {
         if (await remove()) navigation.goBack()
+    }
+
+    function handleUseCurrentLocation() {
+        console.log("Handling map picking")
+
+        GetLocation.getCurrentPosition({
+            enableHighAccuracy: true,
+            timeout: 60000, // in miliseconds
+        })
+            .then(location => {
+                console.log("Location: ", location);
+
+            })
+            .catch(error => {
+                const { code, message } = error;
+                console.warn(code, message);
+            })
+    }
+
+    function handleClickOnMap() {
+
     }
 
     return (
@@ -92,7 +114,7 @@ export default function FarmFormScreen() {
                 />
             </FormField>
 
-            <FormField label="Location">
+            <FormField label="Address">
                 <View style={formControlStyles.withTrailing}>
                     <AppTextInput
                         value={data?.address ?? ''}
@@ -101,8 +123,30 @@ export default function FarmFormScreen() {
                         mode="flat"
                         style={formControlStyles.grow}
                     />
-                    {/* TODO open the map picker once that flow exists */}
-                    <IconButton name="map-marker" label="Pick on the map" onPress={() => {}} size={20} />
+
+                </View>
+            </FormField>
+
+            <FormField label="Location">
+                <View style={formControlStyles.locationButtonWrapper}>
+                    <TouchableOpacity
+                        style={formControlStyles.locationButtons}
+                        onPress={handleUseCurrentLocation}>
+                        <Text style={formControlStyles.locationButtonLabels}>
+                            Use Current location
+                        </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={handleClickOnMap}
+                        style={formControlStyles.locationButtons}>
+                        <Text style={formControlStyles.locationButtonLabels}>
+                            Click on the map
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+
+                <View style={formControlStyles.withTrailing}>
+
                 </View>
             </FormField>
 

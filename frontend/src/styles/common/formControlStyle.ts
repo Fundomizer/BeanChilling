@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES } from '../theme';
+import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
 
 /** Shapes shared by the controls the form screens drop into FormField. */
 export const formControlStyles = StyleSheet.create({
@@ -31,4 +31,24 @@ export const formControlStyles = StyleSheet.create({
     splitUnit: {
         flex: 1,
     },
+    locationButtonWrapper: {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-evenly',
+        gap: 20,
+    },
+    locationButtons: {
+        flex: 1,
+        backgroundColor: COLORS.accentGreen,
+        paddingHorizontal: 15,
+        paddingVertical: 10,
+        borderRadius: COMPONENT_STYLES.softBorderRadius,
+        alignItems: 'center'
+    },
+    locationButtonLabels: {
+        color: COLORS.white,
+        fontSize: TYPOGRAPHY.sizes.normal,
+    }
+
+
 })
