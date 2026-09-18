@@ -31,12 +31,6 @@ export const formControlStyles = StyleSheet.create({
     splitUnit: {
         flex: 1,
     },
-    locationButtonWrapper: {
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'space-evenly',
-        gap: 20,
-    },
     locationButtons: {
         flex: 1,
         backgroundColor: COLORS.accentGreen,

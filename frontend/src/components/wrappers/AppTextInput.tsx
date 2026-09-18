@@ -1,4 +1,4 @@
-import { useEffect, useState, ReactNode } from 'react';
+import { useState, ReactNode } from 'react';
 import {
     Image,
     ImageSourcePropType,

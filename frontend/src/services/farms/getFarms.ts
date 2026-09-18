@@ -23,7 +23,6 @@ function mockStore(): FarmDto[] {
  * Fetches the farms the signed-in user owns.
  */
 export async function getFarms(signal?: AbortSignal): Promise<Farm[]> {
-    // While the endpoint is being built, serve the sample response instead.
     const dto = USE_MOCK_DATA
         ? mockStore()
         : await getJson<FarmDto[]>('/api/farms', signal)
@@ -55,13 +54,10 @@ export async function saveFarm(farm: Farm): Promise<void> {
         const existing = store.findIndex((dto) => String(dto.farm_id) === farm.id)
 
         if (existing >= 0) {
-            // Merge only what the form collects, so an edit cannot blank out a
-            // farm's tree count or area
             store[existing] = { ...store[existing], ...editableFields(farm) }
             return
         }
 
-        // One past the highest id, so a new farm cannot collide with a fixture one
         const nextId = store.reduce((max, dto) => Math.max(max, dto.farm_id), 0) + 1
         store.push({
             farm_id: nextId,
@@ -128,16 +124,12 @@ function toFarm(dto: FarmDto): Farm {
     return {
         id: String(dto.farm_id),
         name: dto.name,
-        // The entity has no owner name or address yet, so the row hides them
-        // rather than showing a placeholder.
         ownerName: dto.owner_name ?? '',
         address: dto.address ?? '',
         imageUrl: dto.image_url,
         coordinates: dto.coordinates,
         permissions: dto.permissions ?? [],
         farmingPractices: dto.farming_practices ?? '',
-        // Blank rather than "0" when the backend has not sent a figure, so the
-        // card shows a dash instead of claiming the farm is empty.
         treeCount: numberOrBlank(dto.tree_count),
         area: dto.size ? `${dto.size} ha` : '',
         arabicaCount: numberOrBlank(dto.arabica_count),
