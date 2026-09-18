@@ -35,8 +35,8 @@ export type FarmDto = {
     farm_id: number
     name: string
     farm_owner_id: number
-    altitude: number
-    size: number
+    altitude: number // TODO might not need this at all
+    size: number // TODO might not need this at all
     processes: string
     tree_count: number
     /** Not on the entity yet. Join the owner and send their display name. */
@@ -56,6 +56,7 @@ export type FarmDto = {
     */
     arabica_count?: number
     robusta_count?: number
+    coordinates?: [number, number]
 }
 
 /** Sent when saving. The id is absent when the farm is new. */
