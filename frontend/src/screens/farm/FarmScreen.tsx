@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useCallback } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ListScreen from '../../components/common/ListScreen';
 import FarmCard from '../../components/farm/FarmCard';
@@ -14,6 +15,17 @@ type FarmNav = StackNavigationProp<RootStackParams>;
 export default function FarmScreen() {
     const navigation = useNavigation<FarmNav>()
     const { data, loading, error, reload } = useFarms()
+
+    /**
+     * The form opens on top of this screen rather than replacing it, so coming
+     * back does not remount and would otherwise show the list as it was before
+     * the edit. Refetching on focus keeps it honest.
+     */
+    useFocusEffect(
+        useCallback(() => {
+            reload()
+        }, [reload]),
+    )
 
     return (
         <View style={farmScreenStyles.root}>

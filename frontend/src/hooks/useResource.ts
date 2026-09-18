@@ -43,6 +43,13 @@ export function useResource<T>(
         return () => controller.abort()
     }, [load])
 
+    /**
+     * Stable across renders on purpose: callers put this in a dependency array
+     * (useFocusEffect, for one), and a fresh closure each render would make the
+     * effect re-fire forever.
+     */
+    const reload = useCallback(() => load(), [load])
+
     // setData is exposed for the one screen that writes through optimistically
-    return { data, setData, loading, error, reload: () => load() }
+    return { data, setData, loading, error, reload }
 }
