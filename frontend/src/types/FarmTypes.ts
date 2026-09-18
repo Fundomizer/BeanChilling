@@ -83,6 +83,5 @@ export function emptyFarm(): Farm {
         area: '',
         arabicaCount: '',
         robustaCount: '',
-        coordinates: [0, 0,],
     }
 }
