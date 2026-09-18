@@ -1,6 +1,6 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import GetLocation from 'react-native-get-location';
 import { Text } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
@@ -11,6 +11,8 @@ import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useFarm } from '../../hooks/useFarm';
 import { formControlStyles } from '../../styles/common/formControlStyle';
 import { RootStackParams } from '../../types/navigationTypes';
+import { useState } from 'react';
+import { COLORS } from '../../styles/theme';
 
 type FarmFormRoute = RouteProp<RootStackParams, 'FarmForm'>;
 type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
@@ -26,6 +28,8 @@ export default function FarmFormScreen() {
 
     const isNew = !farmId
 
+    const [locating, setLocating] = useState(false);
+
     async function handleSave() {
         if (await save()) navigation.goBack()
     }
@@ -37,18 +41,24 @@ export default function FarmFormScreen() {
     function handleUseCurrentLocation() {
         console.log("Handling map picking")
 
+        setLocating(true);
+
         GetLocation.getCurrentPosition({
             enableHighAccuracy: true,
             timeout: 60000, // in miliseconds
         })
             .then(location => {
                 console.log("Location: ", location);
-
+                const { latitude, longitude } = location;
+                change('coordinates', [latitude, longitude]);
             })
             .catch(error => {
                 const { code, message } = error;
                 console.warn(code, message);
             })
+            .finally(() => {
+                setLocating(false);
+            });
     }
 
     function handleClickOnMap() {
@@ -128,17 +138,27 @@ export default function FarmFormScreen() {
             </FormField>
 
             <FormField label="Location">
-                <View style={formControlStyles.locationButtonWrapper}>
+                <View style={formControlStyles.withTrailing}>
                     <TouchableOpacity
                         style={formControlStyles.locationButtons}
-                        onPress={handleUseCurrentLocation}>
-                        <Text style={formControlStyles.locationButtonLabels}>
-                            Use Current location
-                        </Text>
+                        onPress={handleUseCurrentLocation}
+                        disabled={locating}
+                    >
+
+                        {locating ?
+                            <ActivityIndicator
+                                size={'small'} color={COLORS.white}
+                            ></ActivityIndicator>
+                            :
+                            <Text style={formControlStyles.locationButtonLabels}>
+                                Use Current location
+                            </Text>
+                        }
                     </TouchableOpacity>
                     <TouchableOpacity
                         onPress={handleClickOnMap}
-                        style={formControlStyles.locationButtons}>
+                        style={formControlStyles.locationButtons}
+                    >
                         <Text style={formControlStyles.locationButtonLabels}>
                             Click on the map
                         </Text>
@@ -146,7 +166,14 @@ export default function FarmFormScreen() {
                 </View>
 
                 <View style={formControlStyles.withTrailing}>
-
+                    <AppTextInput
+                        value={
+                            data?.coordinates ?
+                                `${data?.coordinates[0]}° N, ${data?.coordinates[1]}° E` :
+                                'not set'
+                        }
+                        disabled={true}
+                    ></AppTextInput>
                 </View>
             </FormField>
 
