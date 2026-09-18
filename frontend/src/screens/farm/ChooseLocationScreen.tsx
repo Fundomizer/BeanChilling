@@ -11,7 +11,7 @@ export default function ChooseLocationScreen() {
     const navigation = useNavigation()
 
     const mapStyles = getMapStyles()
-    const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
+    const [mapStyle] = useState<MapStyle>(mapStyles[0]);
 
     return (
         <View>
@@ -23,7 +23,7 @@ export default function ChooseLocationScreen() {
 
 
             <Map
-                mapStyle={mapStyle!}
+                mapStyle={mapStyle}
             ></Map>
         </View>
     )

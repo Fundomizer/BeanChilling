@@ -142,7 +142,7 @@ export default function FarmFormScreen() {
                         <AppTextInput
                             value={data?.address ?? ''}
                             onChangeText={(text) => change('address', text)}
-                            placeholder="Select Location"
+                            placeholder="Enter farm address"
                             mode="flat"
                             style={formControlStyles.grow}
                         />
