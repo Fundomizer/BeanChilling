@@ -52,7 +52,7 @@ export default function FarmFormScreen() {
     }
 
     function handleClickOnMap() {
-
+        navigation.navigate('ChooseLocation')
     }
 
     return (

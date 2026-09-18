@@ -7,7 +7,7 @@ type MapComponentProps = {
     mapStyle: MapStyle,
     coffeeMarkers?: CoffeeTree[]
     handleMapPress?: (event: any) => void,
-    handlePinPress: (tree: CoffeeTree) => void;
+    handlePinPress?: (tree: CoffeeTree) => void;
 }
 
 // MapLibre zoom levels
@@ -49,12 +49,12 @@ export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePin
             ></Camera>
 
             {coffeeMarkers && coffeeMarkers.map((tree) => {
-                console.log("Adding coffee marker: ", tree)
+                
                 return (
                     <TreeMarker
                         key={tree.id}
                         coffeeTree={tree}
-                        onPress={() => handlePinPress(tree)}
+                        onPress={() => handlePinPress?.(tree)}
                     ></TreeMarker>
                 )
             })}

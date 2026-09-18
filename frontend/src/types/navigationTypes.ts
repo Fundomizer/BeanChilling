@@ -25,28 +25,16 @@ export type HomeTabParams = {
 
 export type RootStackParams = {
     Auth: undefined,
-    /** The tab navigator. Params let a screen jump straight to one tab. */
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
     Settings: undefined,
     EditInformation: undefined,
-    /** A blank id adds a farm; an id edits that one. */
     FarmForm: { farmId: string },
-    /** The full harvest record list, reached from the Harvest tab. */
     HarvestRecords: undefined,
-    /** A blank id adds a record; an id edits that one. */
     HarvestForm: { harvestId: string },
-    /**
-     * The farm map, opened from a farm card. Only the id crosses the boundary;
-     * the map resolves its own farm and trees.
-     */
     ViewMap: { farmId: string },
-    /**
-     * One tree's detail sheet, opened from a map marker. The tree travels whole
-     * because a just-geotagged tree lives only in the map's local state and has
-     * no id to look up yet.
-     */
-    TreeDetails: { tree: CoffeeTree }
+    TreeDetails: { tree: CoffeeTree },
+    ChooseLocation: undefined
 }
 
 /**
@@ -59,10 +47,12 @@ export type RootStackParams = {
 export type ParamlessRoute = {
     [K in keyof RootStackParams]: RootStackParams[K] extends undefined ? K : never
 }[keyof RootStackParams]
+    // TODO fix this red lines
+    // idk what these are for
     EditInformation: undefined
     // Farm screens
-    AddFarm: undefined,
-    EditFarm: undefined,
-    ViewMap: { farm: Farm },
-    TreeDetails: { tree: CoffeeTree },
+    AddFarm: undefined
+    EditFarm: undefined
+    ViewMap: { farm: Farm }
+    TreeDetails: { tree: CoffeeTree }
 }
