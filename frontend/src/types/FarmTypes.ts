@@ -16,7 +16,8 @@ import { CoffeeTree } from "./GISTypes"
 export type Farm = {
     id: string
     name: string
-    coordinates: [number, number]
+    /** Absent until the farms table carries a location. */
+    coordinates?: [number, number]
     ownerName: string // TODO might change this to owner id instead in order to tie it to a user
     address: string
     imageUrl?: string
@@ -82,6 +83,5 @@ export function emptyFarm(): Farm {
         area: '',
         arabicaCount: '',
         robustaCount: '',
-        coordinates: [0, 0,],
     }
 }

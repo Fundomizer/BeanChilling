@@ -47,12 +47,3 @@ export type RootStackParams = {
 export type ParamlessRoute = {
     [K in keyof RootStackParams]: RootStackParams[K] extends undefined ? K : never
 }[keyof RootStackParams]
-    // TODO fix this red lines
-    // idk what these are for
-    EditInformation: undefined
-    // Farm screens
-    AddFarm: undefined
-    EditFarm: undefined
-    ViewMap: { farm: Farm }
-    TreeDetails: { tree: CoffeeTree }
-}

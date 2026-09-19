@@ -2,10 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Loads one read-only resource and tracks the request around it.
- *
- * Seven hooks were repeating this block verbatim; the only things that ever
- * differed were the call and the message shown when it failed. useEditableRecord
- * covers the writable case.
+ * useEditableRecord covers the writable case.
  *
  * `fetch` must keep a stable identity or the effect re-runs forever - pass an
  * imported service function, or wrap a closure in useCallback.
@@ -43,6 +40,9 @@ export function useResource<T>(
         return () => controller.abort()
     }, [load])
 
-    // setData is exposed for the one screen that writes through optimistically
-    return { data, setData, loading, error, reload: () => load() }
+    // Memoised because callers pass it to useFocusEffect, which re-fires on
+    // every new closure
+    const reload = useCallback(() => load(), [load])
+
+    return { data, setData, loading, error, reload }
 }
