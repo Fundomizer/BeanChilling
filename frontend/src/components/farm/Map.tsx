@@ -1,4 +1,5 @@
 import { Camera, MapView } from "@maplibre/maplibre-react-native";
+import { ReactNode } from "react";
 import { CoffeeTree, MapStyle } from "../../types/GISTypes";
 import { mapViewStyles } from "../../styles/farm/mapViewStyle";
 import TreeMarker from "./TreeMarker";
@@ -8,11 +9,26 @@ type MapComponentProps = {
     coffeeMarkers?: CoffeeTree[]
     handleMapPress?: (event: any) => void,
     handlePinPress?: (tree: CoffeeTree) => void;
+    centre?: [number, number],
+    zoom?: number,
+    /** How far out this screen allows zooming, when the tree map's floor is too close. */
+    minZoom?: number,
+    showCompass?: boolean,
+    /** Fires after a pan or a pinch settles, with where the map ended up. */
+    onRegionChange?: (centre: [number, number], zoom: number) => void,
+    children?: ReactNode,
 }
 
 // MapLibre zoom levels
-const minZoomLvl = 16
-const maxZoomLevel = 24
+export const MIN_ZOOM = 16
+export const MAX_ZOOM = 24
+
+// TODO temporary fix - a farm's own coordinates should drive this
+const DEFAULT_CENTRE: [number, number] = [120.599, 16.402]
+
+// MapLibre numbers the corners 0: TopLeft, 1: TopRight, 2: BottomLeft, 3: BottomRight
+const COMPASS_TOP_RIGHT = 1
+const COMPASS_MARGINS = { x: 16, y: 90 }
 
 /** 
  * Wraps the MapLibre MapView with camera controls and annotation rendering.
@@ -24,11 +40,30 @@ const maxZoomLevel = 24
  * - coffeePins: Array of Annotation objects to render as markers or pins on the map
  * - handleMapPress: callback fired when the user taps on the map
  * - handlePinPress: Callback fired when the user taps on a pin
+ * - centre: where the camera opens, for a screen that knows better than the default
+ * - zoom: the camera's zoom level, for a screen with its own zoom controls
+ * - minZoom: a lower zoom floor than the tree map needs
+ * - showCompass: MapLibre's own north indicator, drawn top right
+ * - onRegionChange: where the map ended up after the user moved it
+ * - children: extra annotations the calling screen draws itself
  */
-export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePinPress }: MapComponentProps) {
-    
-    const centre = [120.599, 16.402] // TODO temporary fix
-    //treePins?.[0]?.coordinates
+export default function Map({
+    mapStyle,
+    coffeeMarkers,
+    handleMapPress,
+    handlePinPress,
+    centre = DEFAULT_CENTRE,
+    zoom = MIN_ZOOM,
+    minZoom = MIN_ZOOM,
+    showCompass = false,
+    onRegionChange,
+    children,
+}: MapComponentProps) {
+
+    function handleRegionDidChange(feature: any) {
+        const { geometry, properties } = feature
+        onRegionChange?.([geometry.coordinates[0], geometry.coordinates[1]], properties.zoomLevel)
+    }
 
     return (
         <MapView
@@ -40,12 +75,17 @@ export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePin
             mapStyle={mapStyle.URL}
             onPress={handleMapPress}
             attributionEnabled={false}
+            logoEnabled={false}
+            compassEnabled={showCompass}
+            compassViewPosition={COMPASS_TOP_RIGHT}
+            compassViewMargins={COMPASS_MARGINS}
+            onRegionDidChange={onRegionChange && handleRegionDidChange}
         >
             <Camera
                 centerCoordinate={centre}
-                zoomLevel={minZoomLvl}
-                minZoomLevel={minZoomLvl}
-                maxZoomLevel={maxZoomLevel}
+                zoomLevel={zoom}
+                minZoomLevel={minZoom}
+                maxZoomLevel={MAX_ZOOM}
             ></Camera>
 
             {coffeeMarkers && coffeeMarkers.map((tree) => {
@@ -58,6 +98,8 @@ export default function Map({ mapStyle, coffeeMarkers, handleMapPress, handlePin
                     ></TreeMarker>
                 )
             })}
+
+            {children}
 
         </MapView>
     )
