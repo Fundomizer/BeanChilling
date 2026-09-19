@@ -9,11 +9,10 @@ import AppTextInput from "../../components/wrappers/AppTextInput";
 import LocationMarker from "../../components/farm/LocationMarker";
 import Map, { MAX_ZOOM, MIN_ZOOM } from "../../components/farm/Map";
 import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { useMapStyle } from "../../hooks/useMapStyle";
 import { Place, searchPlaces } from "../../services/gis/geocoding";
-import { getMapStyles } from "../../services/gis/getMapStyles";
 import { chooseLocationStyles, SCALE_BAR_MAX_WIDTH } from "../../styles/farm/chooseLocationStyle";
 import { COLORS } from "../../styles/theme";
-import { MapStyle } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { scaleBarFor } from "../../utils/mapScale";
@@ -51,29 +50,21 @@ export default function ChooseLocationScreen() {
     const navigation = useNavigation<ChooseLocationNav>()
     const { farmId, coordinates } = useRoute<ChooseLocationRoute>().params
 
-    const mapStyles = getMapStyles()
-    const [styleIndex, setStyleIndex] = useState<number>(
-        Math.max(0, mapStyles.findIndex((style) => style.name === OPENING_STYLE)),
-    )
-    const mapStyle: MapStyle = mapStyles[styleIndex]
+    const { mapStyle, cycleStyle } = useMapStyle(OPENING_STYLE)
 
     const [picked, setPicked] = useState<[number, number] | null>(coordinates ?? null)
     const [zoom, setZoom] = useState<number>(MIN_ZOOM)
-    const [cameraCentre, setCameraCentre] = useState<[number, number] | undefined>(coordinates)
+    const [cameraTarget, setCameraTarget] = useState<[number, number] | undefined>(coordinates)
 
     const [query, setQuery] = useState<string>('')
     const [results, setResults] = useState<Place[]>([])
     const [searched, setSearched] = useState<boolean>(false)
-    const [centre, setCentre] = useState<[number, number] | null>(coordinates ?? null)
+    const [visibleCentre, setVisibleCentre] = useState<[number, number] | null>(coordinates ?? null)
 
     // The farm's existing trees, so the pin can be placed in relation to them
     const treeMarkers = getCoffeeMarkers(farmId)
 
-    const scaleBar = scaleBarFor(centre?.[1] ?? 0, zoom, SCALE_BAR_MAX_WIDTH)
-
-    function handleCycleStyle() {
-        setStyleIndex((styleIndex + 1) % mapStyles.length)
-    }
+    const scaleBar = scaleBarFor(visibleCentre?.[1] ?? 0, zoom, SCALE_BAR_MAX_WIDTH)
 
     function handleZoom(step: number) {
         setZoom(Math.min(MAX_ZOOM, Math.max(PICKER_MIN_ZOOM, zoom + step)))
@@ -98,7 +89,7 @@ export default function ChooseLocationScreen() {
      * where Confirm would save a point they cannot see.
      */
     function handleSelectPlace(place: Place) {
-        setCameraCentre(place.coordinates)
+        setCameraTarget(place.coordinates)
         setPicked(place.coordinates)
         setZoom(TOWN_ZOOM)
         setQuery(place.name)
@@ -115,7 +106,7 @@ export default function ChooseLocationScreen() {
     }
 
     function handleRegionChange(movedTo: [number, number], settledZoom: number) {
-        setCentre(movedTo)
+        setVisibleCentre(movedTo)
         setZoom(settledZoom)
     }
 
@@ -163,11 +154,11 @@ export default function ChooseLocationScreen() {
                 <Map
                     mapStyle={mapStyle}
                     coffeeMarkers={treeMarkers}
-                    centre={cameraCentre}
+                    centre={cameraTarget}
                     zoom={zoom}
                     minZoom={PICKER_MIN_ZOOM}
                     showCompass
-                    handleMapPress={handleMapPress}
+                    onMapPress={handleMapPress}
                     onRegionChange={handleRegionChange}
                 >
                     {picked && <LocationMarker coordinate={picked} />}
@@ -193,11 +184,11 @@ export default function ChooseLocationScreen() {
 
                 <View style={chooseLocationStyles.readingChip}>
                     <Text style={chooseLocationStyles.readingChipLabel}>
-                        {formatCoordinates(centre)}
+                        {formatCoordinates(visibleCentre)}
                     </Text>
                 </View>
 
-                <Pressable style={chooseLocationStyles.styleChip} onPress={handleCycleStyle}>
+                <Pressable style={chooseLocationStyles.styleChip} onPress={cycleStyle}>
                     <MaterialDesignIcons
                         name="layers-outline"
                         size={CONTROL_GLYPH_SIZE}

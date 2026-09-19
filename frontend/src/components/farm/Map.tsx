@@ -7,8 +7,8 @@ import TreeMarker from "./TreeMarker";
 type MapComponentProps = {
     mapStyle: MapStyle,
     coffeeMarkers?: CoffeeTree[]
-    handleMapPress?: (event: any) => void,
-    handlePinPress?: (tree: CoffeeTree) => void;
+    onMapPress?: (event: any) => void,
+    onPinPress?: (tree: CoffeeTree) => void;
     centre?: [number, number],
     zoom?: number,
     /** How far out this screen allows zooming, when the tree map's floor is too close. */
@@ -38,8 +38,8 @@ const COMPASS_MARGINS = { x: 16, y: 90 }
  * Props:
  * - mapStyle: MapStyle object containing the URL for the map tiles
  * - coffeePins: Array of Annotation objects to render as markers or pins on the map
- * - handleMapPress: callback fired when the user taps on the map
- * - handlePinPress: Callback fired when the user taps on a pin
+ * - onMapPress: callback fired when the user taps on the map
+ * - onPinPress: Callback fired when the user taps on a pin
  * - centre: where the camera opens, for a screen that knows better than the default
  * - zoom: the camera's zoom level, for a screen with its own zoom controls
  * - minZoom: a lower zoom floor than the tree map needs
@@ -50,8 +50,8 @@ const COMPASS_MARGINS = { x: 16, y: 90 }
 export default function Map({
     mapStyle,
     coffeeMarkers,
-    handleMapPress,
-    handlePinPress,
+    onMapPress,
+    onPinPress,
     centre = DEFAULT_CENTRE,
     zoom = MIN_ZOOM,
     minZoom = MIN_ZOOM,
@@ -73,7 +73,7 @@ export default function Map({
             scrollEnabled={true}
             rotateEnabled={true}
             mapStyle={mapStyle.URL}
-            onPress={handleMapPress}
+            onPress={onMapPress}
             attributionEnabled={false}
             logoEnabled={false}
             compassEnabled={showCompass}
@@ -94,7 +94,7 @@ export default function Map({
                     <TreeMarker
                         key={tree.id}
                         coffeeTree={tree}
-                        onPress={() => handlePinPress?.(tree)}
+                        onPress={() => onPinPress?.(tree)}
                     ></TreeMarker>
                 )
             })}

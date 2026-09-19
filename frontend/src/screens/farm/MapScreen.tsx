@@ -9,11 +9,11 @@ import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
 import { useFarm } from "../../hooks/useFarm";
+import { useMapStyle } from "../../hooks/useMapStyle";
 import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
-import { getMapStyles } from "../../services/gis/getMapStyles";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
-import { CoffeeTree, MapStyle } from "../../types/GISTypes";
+import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
 
@@ -38,9 +38,7 @@ export default function MapScreen() {
     const { data: farm } = useFarm(farmId)
     const gisFarm = getCoffeeMarkers(farmId)
 
-    const mapStyles = getMapStyles()
-    const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
-    const [styleIndex, setStyleIndex] = useState<number>(1)
+    const { mapStyle, cycleStyle } = useMapStyle()
 
     // Editing
     const [coffeeMarkers, setCoffeeMarkers] = useState<CoffeeTree[]>(gisFarm)
@@ -51,12 +49,6 @@ export default function MapScreen() {
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
 
 
-
-    function handleCycleStyle() {
-        const crntStyle = mapStyles[styleIndex]
-        setMapStyle(crntStyle)
-        setStyleIndex((styleIndex === mapStyles.length - 1) ? 0 : styleIndex + 1)
-    }
 
     function handleManualGeotagPress() {
         setGeotagMode(true)
@@ -118,14 +110,14 @@ export default function MapScreen() {
             />
 
             <Map
-                mapStyle={mapStyle!}
+                mapStyle={mapStyle}
                 coffeeMarkers={coffeeMarkers}
-                handlePinPress={handleTreePress}
-                handleMapPress={handleGeotagMapPress}
+                onPinPress={handleTreePress}
+                onMapPress={handleGeotagMapPress}
             />
 
             <View style={mapScreenStyles.menu}>
-                <Pressable onPress={handleCycleStyle} style={mapScreenStyles.styleButton}>
+                <Pressable onPress={cycleStyle} style={mapScreenStyles.styleButton}>
                     <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
                 </Pressable>
             </View>
