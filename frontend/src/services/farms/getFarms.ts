@@ -134,7 +134,6 @@ function toFarm(dto: FarmDto): Farm {
         area: dto.size ? `${dto.size} ha` : '',
         arabicaCount: numberOrBlank(dto.arabica_count),
         robustaCount: numberOrBlank(dto.robusta_count),
-        coordinates: [0, 0]
     }
 }
 
