@@ -30,11 +30,11 @@ export function useAuth() {
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
-    const login = useCallback(async (email: string, password: string): Promise<boolean> => {
+    const login = useCallback(async (email: string, password: string, rememberMe: boolean): Promise<boolean> => {
         setSubmitting(true)
         setError(null)
         try {
-            await loginRequest(email, password)
+            await loginRequest(email, password, rememberMe)
             return true
         } catch (cause) {
             setError(toMessage(cause))

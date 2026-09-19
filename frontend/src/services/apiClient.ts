@@ -1,4 +1,5 @@
 import { API_BASE } from '../utils/loadEnv';
+import { getAccessToken } from './auth/session';
 
 export class ApiError extends Error {
     readonly status: number
@@ -16,6 +17,17 @@ export class ApiError extends Error {
 }
 
 /**
+ * Bearer header for the signed-in user, when there is one. Spread into a
+ * request's headers -- omitted entirely (not sent as "Bearer null") when
+ * there's no session, so an unauthenticated request still reaches routes
+ * that don't require one.
+ */
+function authHeaders(): Record<string, string> {
+    const token = getAccessToken()
+    return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+/**
  * Minimal JSON GET helper.
  *
  * Every service goes through here so the base URL, headers and error shape are
@@ -24,7 +36,7 @@ export class ApiError extends Error {
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
     const response = await fetch(`${API_BASE}${path}`, {
         method: 'GET',
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json', ...authHeaders() },
         signal,
     })
 
@@ -48,7 +60,7 @@ export async function sendJson<T>(
 ): Promise<T | null> {
     const response = await fetch(`${API_BASE}${path}`, {
         method,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...authHeaders() },
         body: body === undefined ? undefined : JSON.stringify(body),
     })
 

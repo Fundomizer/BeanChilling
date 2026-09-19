@@ -25,6 +25,7 @@ class Farm(db.Model):
     owner = db.relationship("User", foreign_keys=[farm_owner_id])
     bounds = db.relationship("Bounds", foreign_keys=[coords_id])
     trees = db.relationship("CoffeeTree", backref="farm", lazy="select")
+    harvests = db.relationship("HarvestRecord", backref="farm", lazy="select")
 
     def to_dict(self) -> dict:
         # address/image_url/permissions/farming_practices aren't backed by

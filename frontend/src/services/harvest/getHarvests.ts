@@ -10,19 +10,17 @@ import {
     HarvestRecordDto,
     HarvestRecordWriteDto,
 } from '../../types/HarvestTypes';
-import harvestsFixture from './__fixtures__/harvests.json';
 import overviewFixture from './__fixtures__/farmOverview.json';
-import optionsFixture from './__fixtures__/harvestOptions.json';
 
 /**
  * Fetches the signed-in user's harvesting records, newest first.
+ *
+ * Real now (POST/GET/PATCH /api/harvests) -- no USE_MOCK_DATA branch, same as
+ * getFarms.ts. Only getFarmOverview below still reads its fixture, since the
+ * aggregation endpoint it needs isn't built yet.
  */
 export async function getHarvests(signal?: AbortSignal): Promise<HarvestRecord[]> {
-    // While the endpoint is being built, serve the sample response instead.
-    const dto = USE_MOCK_DATA
-        ? (harvestsFixture as HarvestRecordDto[])
-        : await getJson<HarvestRecordDto[]>('/api/harvests', signal)
-
+    const dto = await getJson<HarvestRecordDto[]>('/api/harvests', signal)
     return (dto ?? []).map(toRecord)
 }
 
@@ -33,13 +31,6 @@ export async function getHarvests(signal?: AbortSignal): Promise<HarvestRecord[]
 export async function getHarvest(id: string, signal?: AbortSignal): Promise<HarvestRecord> {
     if (!id) return emptyHarvestRecord()
 
-    if (USE_MOCK_DATA) {
-        const match = (harvestsFixture as HarvestRecordDto[]).find(
-            (dto) => String(dto.harvest_id) === id,
-        )
-        return match ? toRecord(match) : emptyHarvestRecord()
-    }
-
     return toRecord(await getJson<HarvestRecordDto>(`/api/harvests/${id}`, signal))
 }
 
@@ -47,9 +38,7 @@ export async function getHarvest(id: string, signal?: AbortSignal): Promise<Harv
  * The dropdown vocabularies used by the record form.
  */
 export async function getHarvestOptions(signal?: AbortSignal): Promise<HarvestOptions> {
-    const dto = USE_MOCK_DATA
-        ? (optionsFixture as HarvestOptionsDto)
-        : await getJson<HarvestOptionsDto>('/api/harvests/options', signal)
+    const dto = await getJson<HarvestOptionsDto>('/api/harvests/options', signal)
 
     return {
         units: dto.units ?? [],
@@ -59,11 +48,9 @@ export async function getHarvestOptions(signal?: AbortSignal): Promise<HarvestOp
 }
 
 /**
- * Creates or updates a record. No-ops while USE_MOCK_API is set.
+ * Creates or updates a record.
  */
 export async function saveHarvest(record: HarvestRecord): Promise<void> {
-    if (USE_MOCK_DATA) return
-
     const body: HarvestRecordWriteDto = {
         farm_id: Number(record.farmId),
         harvest_date: record.harvestDate,

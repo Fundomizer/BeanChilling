@@ -24,7 +24,7 @@ export default function LoginScreen() {
     }
 
     async function handleLoginPress() {
-        const ok = await login(email, password)
+        const ok = await login(email, password, rememberMe)
         if (ok) navigation.navigate('Home')
     }
 

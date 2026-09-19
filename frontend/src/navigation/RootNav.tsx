@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createStackNavigator } from "@react-navigation/stack";
 import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
@@ -10,12 +11,25 @@ import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import MapScreen from "../screens/farm/MapScreen";
 import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
 import { RootStackParams } from "../types/navigationTypes";
+import { restoreSession } from "../services/auth/session";
 
 const Stack = createStackNavigator<RootStackParams>();
 
 export default function RootNav() {
+    // Checks for a "Remember me" session before the navigator ever mounts,
+    // so a returning user lands on Home instead of Login. null means the
+    // check hasn't resolved yet -- nothing renders during that instant
+    // rather than flashing the Auth stack first.
+    const [initialRoute, setInitialRoute] = useState<'Auth' | 'Home' | null>(null)
+
+    useEffect(() => {
+        restoreSession().then((found) => setInitialRoute(found ? 'Home' : 'Auth'))
+    }, [])
+
+    if (initialRoute === null) return null
+
     return (
-        <Stack.Navigator screenOptions={{
+        <Stack.Navigator initialRouteName={initialRoute} screenOptions={{
             header: () => null // Removes the header
         }}>
             <Stack.Screen name="Auth" component={AuthStackNav}></Stack.Screen>
