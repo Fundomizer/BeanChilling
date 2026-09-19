@@ -9,9 +9,11 @@ import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useFarm } from '../../hooks/useFarm';
+import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { formControlStyles } from '../../styles/common/formControlStyle';
+import { Farm, FarmErrors, validateFarm } from '../../types/FarmTypes';
 import { RootStackParams } from '../../types/navigationTypes';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { COLORS } from '../../styles/theme';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 
@@ -26,6 +28,8 @@ const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
 
 const UNKNOWN_LOCATION_ERROR = 'Could not get your location'
 
+const ADDRESS_LOOKUP_ERROR = 'Could not look up the address - you can type it in'
+
 type FarmFormRoute = RouteProp<RootStackParams, 'FarmForm'>;
 type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
 
@@ -35,15 +39,54 @@ type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
  */
 export default function FarmFormScreen() {
     const navigation = useNavigation<FarmFormNav>()
-    const { farmId } = useRoute<FarmFormRoute>().params
-    const { data, loading, error, saving, reload, change, save, remove } = useFarm(farmId)
+    const { farmId, pickedCoordinates } = useRoute<FarmFormRoute>().params
+    const { data, loading, error, saving, reload, change: setFarmField, save, remove } = useFarm(farmId)
 
     const isNew = !farmId
 
     const [locating, setLocating] = useState(false);
     const [locationError, setLocationError] = useState<string | null>(null);
+    const [touched, setTouched] = useState(false);
+
+    const missing = data ? validateFarm(data) : {}
+    const canSave = !Object.keys(missing).length
+
+    /**
+     * A blank Add Farm screen has every field missing, and colouring it all red
+     * before the user has done anything is shouting at them. An existing farm
+     * is different: if its record is already incomplete, say so on arrival,
+     * because the greyed-out button is otherwise unexplained.
+     */
+    const errors: FarmErrors = touched || !isNew ? missing : {}
+
+    function change<K extends keyof Farm>(field: K, value: Farm[K]) {
+        setFarmField(field, value)
+        setTouched(true)
+    }
+
+    useEffect(() => {
+        if (pickedCoordinates) applyLocation(pickedCoordinates)
+    }, [pickedCoordinates])
+
+    /**
+     * Takes a location from either the GPS or the map and renames the farm to
+     * match it. Picking a location is deliberate, so it overwrites the address
+     * that was there - moving a farm on the map is how the user corrects it.
+     * A failed lookup never costs them the coordinates.
+     */
+    function applyLocation(coordinates: [number, number]) {
+        change('coordinates', coordinates)
+
+        getAddressForCoordinates(coordinates)
+            .then((address) => {
+                if (address) change('address', address)
+            })
+            .catch(() => setLocationError(ADDRESS_LOOKUP_ERROR))
+    }
 
     async function handleSave() {
+        if (!canSave) return
+
         if (await save()) navigation.goBack()
     }
 
@@ -61,7 +104,7 @@ export default function FarmFormScreen() {
         })
             .then(location => {
                 const { latitude, longitude } = location;
-                change('coordinates', [longitude, latitude]);
+                applyLocation([longitude, latitude]);
             })
             .catch(reason => {
                 setLocationError(
@@ -74,7 +117,7 @@ export default function FarmFormScreen() {
     }
 
     function handleClickOnMap() {
-        navigation.navigate('ChooseLocation')
+        navigation.navigate('ChooseLocation', { farmId, coordinates: data?.coordinates })
     }
 
     return (
@@ -88,7 +131,12 @@ export default function FarmFormScreen() {
                 hasData={Boolean(data)}
                 actions={
                     isNew ? (
-                        <ActionButton label="Add Farm" onPress={handleSave} loading={saving} />
+                        <ActionButton
+                            label="Add Farm"
+                            onPress={handleSave}
+                            loading={saving}
+                            disabled={!canSave}
+                        />
                     ) : (
                         <>
                             <ActionButton
@@ -103,12 +151,13 @@ export default function FarmFormScreen() {
                                 icon="check"
                                 onPress={handleSave}
                                 loading={saving}
+                                disabled={!canSave}
                             />
                         </>
                     )
                 }
             >
-                <FormField label="Farm Name">
+                <FormField label="Farm Name" required error={errors.name}>
                     <AppTextInput
                         value={data?.name ?? ''}
                         onChangeText={(text) => change('name', text)}
@@ -117,7 +166,7 @@ export default function FarmFormScreen() {
                     />
                 </FormField>
 
-                <FormField label="Farm Owner">
+                <FormField label="Farm Owner" required error={errors.ownerName}>
                     <AppTextInput
                         value={data?.ownerName ?? ''}
                         onChangeText={(text) => change('ownerName', text)}
@@ -137,7 +186,7 @@ export default function FarmFormScreen() {
                     />
                 </FormField>
 
-                <FormField label="Address">
+                <FormField label="Address" required error={errors.address}>
                     <View style={formControlStyles.withTrailing}>
                         <AppTextInput
                             value={data?.address ?? ''}
@@ -150,7 +199,7 @@ export default function FarmFormScreen() {
                     </View>
                 </FormField>
 
-                <FormField label="Location">
+                <FormField label="Location" required error={errors.coordinates}>
                     <View style={formControlStyles.withTrailing}>
                         <TouchableOpacity
                             style={formControlStyles.locationButtons}
