@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify
-from services.gis_services import calc_location
+from app.services.gis_services import calc_location
 
 location_bp = Blueprint("location", __name__)
 

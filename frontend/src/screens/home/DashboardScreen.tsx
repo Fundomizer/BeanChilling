@@ -1,7 +1,8 @@
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { RootStackParams } from '../../types/navigationTypes';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
 import SectionHeading from '../../components/common/SectionHeading';
 import StatGrid from '../../components/dashboard/StatGrid';
@@ -17,7 +18,10 @@ import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { COLORS } from '../../styles/theme';
 import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle';
 
-type DashboardNavProp = StackNavigationProp<RootStackParams, 'Home'>
+type DashboardNavProp = CompositeNavigationProp<
+    BottomTabNavigationProp<HomeTabParams, 'Home'>,
+    StackNavigationProp<RootStackParams>
+>
 
 /** How many activity rows fit under the dashboard before it needs scrolling. */
 const ACTIVITY_PREVIEW_COUNT = 3
@@ -33,7 +37,7 @@ export default function DashboardScreen() {
      */
     const ACTION_HANDLERS: Partial<Record<string, () => void>> = {
         'log-harvest': () => navigation.navigate('HarvestForm', { harvestId: '' }),
-        'scan-leaf': () => navigation.navigate('Home', { screen: 'Scanner' }),
+        'scan-leaf': () => navigation.navigate('Scanner'),
     }
 
     function reloadAll() {

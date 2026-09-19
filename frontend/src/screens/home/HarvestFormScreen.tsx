@@ -1,15 +1,19 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import FormScreen from '../../components/common/FormScreen';
 import FormField from '../../components/common/FormField';
 import ActionButton from '../../components/common/ActionButton';
+import IconButton from '../../components/common/IconButton';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import AppDropdown from '../../components/wrappers/AppDropdown';
 import { useHarvestRecord } from '../../hooks/useHarvestRecord';
 import { useFarms } from '../../hooks/useFarms';
 import { RootStackParams } from '../../types/navigationTypes';
 import { formControlStyles } from '../../styles/common/formControlStyle';
+import { formatHarvestDate } from '../../utils/formatHarvestDate';
 
 type HarvestFormRoute = RouteProp<RootStackParams, 'HarvestForm'>;
 type HarvestFormNav = StackNavigationProp<RootStackParams, 'HarvestForm'>;
@@ -29,6 +33,7 @@ export default function HarvestFormScreen() {
     const { data, options, loading, error, saving, reload, change, save } =
         useHarvestRecord(harvestId)
     const { data: farms } = useFarms()
+    const [showDatePicker, setShowDatePicker] = useState(false)
 
     const isNew = !harvestId
 
@@ -70,12 +75,34 @@ export default function HarvestFormScreen() {
             </FormField>
 
             <FormField label="Harvest Date">
-                <AppTextInput
-                    value={data?.harvestDate ?? ''}
-                    onChangeText={(text) => change('harvestDate', text)}
-                    placeholder="MM/DD/YYYY"
-                    mode="flat"
-                />
+                <View style={formControlStyles.withTrailing}>
+                    <AppTextInput
+                        value={data?.harvestDate ? formatHarvestDate(data.harvestDate) : ''}
+                        placeholder="MM/DD/YYYY"
+                        mode="flat"
+                        editable={false}
+                        style={formControlStyles.grow}
+                    />
+                    <IconButton
+                        name="calendar"
+                        label="Pick harvest date"
+                        onPress={() => setShowDatePicker(true)}
+                        size={20}
+                    />
+                </View>
+
+                {showDatePicker && (
+                    <DateTimePicker
+                        value={data?.harvestDate ? new Date(data.harvestDate) : new Date()}
+                        mode="date"
+                        display="default"
+                        maximumDate={new Date()}
+                        onChange={(_event, selectedDate) => {
+                            setShowDatePicker(false)
+                            if (selectedDate) change('harvestDate', selectedDate.toISOString().slice(0, 10))
+                        }}
+                    />
+                )}
             </FormField>
 
             <FormField label="Quantity Harvested">

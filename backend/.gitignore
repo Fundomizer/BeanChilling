@@ -32,6 +32,9 @@ pytest_cache/
 db.sqlite3
 instance/
 
+# Deployed ML model weights (see app/ml_models/README.md)
+app/ml_models/*.pt
+
 # Jupyter Notebook
 ipynb_checkpoints
 

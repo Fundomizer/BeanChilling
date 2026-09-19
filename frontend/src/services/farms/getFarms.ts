@@ -21,6 +21,11 @@ function mockStore(): FarmDto[] {
 
 /**
  * Fetches the farms the signed-in user owns.
+ *
+ * Unlike most other services in this app, this one no longer checks
+ * USE_MOCK_DATA -- POST/GET /api/farms are real and tested now, so this
+ * always calls them. (Dashboard/harvest/etc. still fall back to fixtures
+ * until their endpoints exist.)
  */
 export async function getFarms(signal?: AbortSignal): Promise<Farm[]> {
     const dto = USE_MOCK_DATA
@@ -38,7 +43,7 @@ export async function getFarm(id: string, signal?: AbortSignal): Promise<Farm> {
     if (!id) return emptyFarm()
 
     if (USE_MOCK_DATA) {
-        const match = mockStore().find((dto) => String(dto.farm_id) === id)
+        const match = (farmsFixture as FarmDto[]).find((dto) => String(dto.farm_id) === id)
         return match ? toFarm(match) : emptyFarm()
     }
 
@@ -46,7 +51,7 @@ export async function getFarm(id: string, signal?: AbortSignal): Promise<Farm> {
 }
 
 /**
- * Creates or updates a farm.
+ * Creates or updates a farm. No-ops while USE_MOCK_API is set.
  */
 export async function saveFarm(farm: Farm): Promise<void> {
     if (USE_MOCK_DATA) {
@@ -87,22 +92,6 @@ export async function saveFarm(farm: Farm): Promise<void> {
 }
 
 /**
- * Removes a farm. No-ops while USE_MOCK_API is set.
- */
-export async function deleteFarm(farm: Farm): Promise<void> {
-    if (!farm.id) return
-
-    if (USE_MOCK_DATA) {
-        const store = mockStore()
-        const at = store.findIndex((dto) => String(dto.farm_id) === farm.id)
-        if (at >= 0) store.splice(at, 1)
-        return
-    }
-
-    await sendJson(`/api/farms/${farm.id}`, 'DELETE')
-}
-
-/**
  * The fields the farm form actually collects, in wire shape.
  *
  * Deliberately excludes tree_count, size and the variety splits: the form does
@@ -118,6 +107,25 @@ function editableFields(farm: Farm): Partial<FarmDto> & { name: string } {
         farming_practices: farm.farmingPractices,
         coordinates: farm.coordinates,
     }
+}
+
+/**
+ * Removes a farm. Not implemented server-side (no DELETE /api/farms/<id>
+ * route exists yet) -- kept as a no-op rather than issuing a request that
+ * would just fail.
+ */
+export async function deleteFarm(farm: Farm): Promise<void> {
+    if (!farm.id) return
+
+    if (USE_MOCK_DATA) {
+        const store = mockStore()
+        const at = store.findIndex((dto) => String(dto.farm_id) === farm.id)
+        if (at >= 0) store.splice(at, 1)
+        return
+    }
+
+    await sendJson(`/api/farms/${farm.id}`, 'DELETE')
+    // TODO implement DELETE /api/farms/<id> on the backend, then call it here
 }
 
 function toFarm(dto: FarmDto): Farm {

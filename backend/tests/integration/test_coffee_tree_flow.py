@@ -1,0 +1,102 @@
+"""Integration tests for coffee-tree creation/listing under a farm (thesis
+§3.3's "Build tree profile" use case, minus the leaf-photo/classification
+sub-step and QR/photo storage, which aren't wired into this endpoint yet).
+"""
+_FARM_OWNER = {
+    "first_name": "Robe",
+    "last_name": "Abadecio",
+    "email": "robe@samcis.test",
+    "password": "hunter2222",
+    "type": "farm_owner",
+}
+
+_TREE_PAYLOAD = {
+    "name": "Arabica 1",
+    "type": "arabica",
+    "date_planted": "2022-08-04",
+    "lat": 16.4023,
+    "lng": 120.5960,
+}
+
+
+def _auth_headers(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _register_and_get_token(client, user=_FARM_OWNER):
+    response = client.post("/api/auth/register", json=user)
+    return response.get_json()["access_token"]
+
+
+def _create_farm(client, token, name="SAMCIS Plantation"):
+    response = client.post("/api/farms", json={"name": name}, headers=_auth_headers(token))
+    return response.get_json()["farm_id"]
+
+
+def test_farm_owner_can_create_and_list_a_tree(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    create_response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees", json=_TREE_PAYLOAD, headers=_auth_headers(token)
+    )
+    assert create_response.status_code == 201
+    body = create_response.get_json()
+    assert body["name"] == "Arabica 1"
+    assert body["coffeeType"] == "arabica"
+    assert body["coordinates"] == [120.596, 16.4023]
+    assert body["farmId"] == farm_id
+    assert body["farm"] == "SAMCIS Plantation"
+    assert body["qrCode"] == f"TREE-{body['id']}"
+
+    list_response = client.get(f"/api/farms/{farm_id}/coffee-trees", headers=_auth_headers(token))
+    assert list_response.status_code == 200
+    trees = list_response.get_json()
+    assert len(trees) == 1
+    assert trees[0]["id"] == body["id"]
+
+
+def test_create_tree_rejects_an_invalid_variety(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees",
+        json={**_TREE_PAYLOAD, "type": "liberica"},
+        headers=_auth_headers(token),
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "validation_error"
+
+
+def test_cannot_create_a_tree_under_someone_elses_farm(client):
+    owner_token = _register_and_get_token(client)
+    farm_id = _create_farm(client, owner_token)
+
+    other_owner = {**_FARM_OWNER, "email": "someone.else@samcis.test"}
+    other_token = _register_and_get_token(client, user=other_owner)
+
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees", json=_TREE_PAYLOAD, headers=_auth_headers(other_token)
+    )
+
+    assert response.status_code == 404
+
+
+def test_get_single_farm_returns_404_for_a_nonexistent_farm(client):
+    token = _register_and_get_token(client)
+
+    response = client.get("/api/farms/999", headers=_auth_headers(token))
+
+    assert response.status_code == 404
+
+
+def test_get_single_farm_returns_the_farm_for_its_owner(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.get(f"/api/farms/{farm_id}", headers=_auth_headers(token))
+
+    assert response.status_code == 200
+    assert response.get_json()["farm_id"] == farm_id

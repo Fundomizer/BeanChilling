@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { SPACING, TYPOGRAPHY } from "../theme";
+import { COLORS, SPACING, TYPOGRAPHY } from "../theme";
 
 export const authSharedStyles = StyleSheet.create({
     rootView: {
@@ -32,5 +32,10 @@ export const authSharedStyles = StyleSheet.create({
     goToOtherText: {
         textDecorationLine: 'underline',
         fontWeight: TYPOGRAPHY.weights.bold,
-    }
+    },
+    errorText: {
+        color: COLORS.negative,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        textAlign: 'center',
+    },
 })

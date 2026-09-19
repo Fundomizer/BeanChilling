@@ -2,6 +2,7 @@ import { ScrollView, View, Image, Pressable, Text } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { useState } from "react";
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import QRCode from 'react-native-qrcode-svg';
 import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
@@ -118,7 +119,7 @@ export default function TreeDetailsScreen() {
                 {tree.qrCode && (
                     <View style={styles.qrCard}>
                         <View style={styles.qrIconBox}>
-                            <MaterialDesignIcons name={'qrcode' as never} size={20} color={COLORS.inkText} />
+                            <QRCode value={tree.qrCode} size={36} />
                         </View>
 
                         <View style={styles.qrTextGroup}>

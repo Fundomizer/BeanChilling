@@ -5,6 +5,7 @@ import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { UserType } from '../../types/DashboardTypes';
 import { DrawerItem } from '../../types/DrawerTypes';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
+import { clearPersistedSession, clearSession } from '../../services/auth/session';
 import AppDrawer from './AppDrawer';
 
 /**
@@ -77,8 +78,10 @@ export default function DrawerProvider({ children }: { children: ReactNode }) {
     }
 
     function handleLogout() {
-        // TODO clear the session and return to the auth stack
+        clearSession()
+        clearPersistedSession()
         close()
+        navigation.reset({ index: 0, routes: [{ name: 'Auth' }] })
     }
 
     return (
