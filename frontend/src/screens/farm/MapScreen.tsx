@@ -156,10 +156,17 @@ export default function MapScreen() {
                 />)}
 
             <View>
+                {/* Counted from the markers on the map, which a save updates
+                    straight away -- the farm record above is fetched once, so
+                    its counts would stay stale until the screen reopened. */}
                 <FarmMapFooter
-                    treeCount={Number(farm?.treeCount) || 0}
-                    arabicaCount={Number(farm?.arabicaCount) || 0}
-                    robustaCount={Number(farm?.robustaCount) || 0}
+                    treeCount={coffeeMarkers ? coffeeMarkers.length : Number(farm?.treeCount) || 0}
+                    arabicaCount={coffeeMarkers
+                        ? coffeeMarkers.filter((tree) => tree.coffeeType === 'arabica').length
+                        : Number(farm?.arabicaCount) || 0}
+                    robustaCount={coffeeMarkers
+                        ? coffeeMarkers.filter((tree) => tree.coffeeType === 'robusta').length
+                        : Number(farm?.robustaCount) || 0}
                 ></FarmMapFooter>
             </View>
 
