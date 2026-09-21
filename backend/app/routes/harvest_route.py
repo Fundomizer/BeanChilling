@@ -13,6 +13,7 @@ from app.services.harvest_service import (
     create_harvest,
     get_harvest_for_user,
     list_harvests_for_user,
+    overview_for_user,
     update_harvest,
 )
 
@@ -29,6 +30,12 @@ def options():
         "quality_grades": QUALITY_GRADES,
         "harvest_methods": HARVEST_METHODS,
     })
+
+
+@harvest_bp.route("/overview", methods=["GET"])
+@jwt_required()
+def overview():
+    return jsonify(overview_for_user(int(get_jwt_identity())))
 
 
 @harvest_bp.route("", methods=["POST"])

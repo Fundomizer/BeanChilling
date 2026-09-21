@@ -1,5 +1,6 @@
 from app.extensions import db
 from app.models import Farm
+from app.services import activity_log_service
 
 
 def create_farm(owner_id: int, name: str, coordinates=None, **fields) -> Farm:
@@ -11,6 +12,14 @@ def create_farm(owner_id: int, name: str, coordinates=None, **fields) -> Farm:
     )
     db.session.add(farm)
     db.session.commit()
+
+    activity_log_service.record(
+        user_id=owner_id,
+        farm_id=farm.farm_id,
+        title=f"Farm added - {name}",
+        description=f"{name} was registered.",
+        category="farm",
+    )
     return farm
 
 
@@ -31,10 +40,28 @@ def update_farm(farm: Farm, **fields) -> Farm:
     for key, value in fields.items():
         setattr(farm, key, value)
     db.session.commit()
+
+    activity_log_service.record(
+        user_id=farm.farm_owner_id,
+        farm_id=farm.farm_id,
+        title=f"Farm info updated - {farm.name}",
+        description="Farm details were modified.",
+        category="farm",
+    )
     return farm
 
 
 def delete_farm(farm: Farm) -> None:
+    owner_id, name = farm.farm_owner_id, farm.name
     # Its trees and harvests go with it (see the cascade on Farm's relationships).
     db.session.delete(farm)
     db.session.commit()
+
+    # No farm_id on this entry: the table cascades on it, so tying the entry
+    # to the farm it records the removal of would delete it again.
+    activity_log_service.record(
+        user_id=owner_id,
+        title=f"Farm removed - {name}",
+        description=f"{name} and its records were deleted.",
+        category="farm",
+    )
