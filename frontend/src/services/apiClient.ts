@@ -1,5 +1,5 @@
 import { API_BASE } from '../utils/loadEnv';
-import { getAccessToken } from './auth/session';
+import { expireSession, getAccessToken, getSession, setAccessToken } from './auth/session';
 
 export class ApiError extends Error {
     readonly status: number
@@ -27,6 +27,69 @@ function authHeaders(): Record<string, string> {
     return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
+/** A refresh in flight, shared so a burst of expired requests only refreshes once. */
+let refreshInFlight: Promise<'refreshed' | 'rejected' | 'unavailable'> | null = null
+
+/**
+ * Trades the stored refresh token for a new access token.
+ *
+ * 'rejected' means the server refused the refresh token itself (expired or
+ * invalid), so the session is dead. 'unavailable' means we couldn't find out
+ * (no network, server error) -- the session may be perfectly fine, so the
+ * caller must not sign the user out over it.
+ */
+function refreshAccessToken(): Promise<'refreshed' | 'rejected' | 'unavailable'> {
+    if (refreshInFlight) return refreshInFlight
+
+    const refreshToken = getSession()?.refreshToken
+    if (!refreshToken) return Promise.resolve('rejected')
+
+    refreshInFlight = (async () => {
+        try {
+            const response = await fetch(`${API_BASE}/api/auth/refresh`, {
+                method: 'POST',
+                headers: { Accept: 'application/json', Authorization: `Bearer ${refreshToken}` },
+            })
+
+            if (response.status === 401 || response.status === 422) return 'rejected' as const
+            if (!response.ok) return 'unavailable' as const
+
+            const body = (await response.json()) as { access_token: string }
+            await setAccessToken(body.access_token)
+            return 'refreshed' as const
+        } catch {
+            return 'unavailable' as const
+        } finally {
+            refreshInFlight = null
+        }
+    })()
+
+    return refreshInFlight
+}
+
+/**
+ * fetch() for authenticated calls. When the server answers 401 to a request
+ * that carried a session -- the access token has expired -- it refreshes the
+ * token once and replays the request, so the caller never sees the expiry. If
+ * the refresh token is rejected too, the session is expired and the user is
+ * returned to Login.
+ */
+async function authedFetch(path: string, init: RequestInit): Promise<Response> {
+    const send = () =>
+        fetch(`${API_BASE}${path}`, {
+            ...init,
+            headers: { ...(init.headers as Record<string, string>), ...authHeaders() },
+        })
+
+    const response = await send()
+    if (response.status !== 401 || !getSession()) return response
+
+    const outcome = await refreshAccessToken()
+    if (outcome === 'refreshed') return send()
+    if (outcome === 'rejected') expireSession()
+    return response
+}
+
 /**
  * Minimal JSON GET helper.
  *
@@ -34,9 +97,9 @@ function authHeaders(): Record<string, string> {
  * defined in exactly one place.
  */
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await authedFetch(path, {
         method: 'GET',
-        headers: { Accept: 'application/json', ...authHeaders() },
+        headers: { Accept: 'application/json' },
         signal,
     })
 
@@ -58,9 +121,9 @@ export async function sendJson<T>(
     method: 'POST' | 'PATCH' | 'DELETE',
     body?: unknown,
 ): Promise<T | null> {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await authedFetch(path, {
         method,
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...authHeaders() },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
     })
 
