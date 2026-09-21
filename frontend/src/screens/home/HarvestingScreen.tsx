@@ -5,6 +5,7 @@ import DetailCard from '../../components/common/DetailCard';
 import IconButton from '../../components/common/IconButton';
 import SectionHeading from '../../components/common/SectionHeading';
 import { useHarvests } from '../../hooks/useHarvests';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { HarvestRecord } from '../../types/HarvestTypes';
 import { RootStackParams } from '../../types/navigationTypes';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
@@ -15,6 +16,9 @@ type HarvestingNav = StackNavigationProp<RootStackParams>;
 export default function HarvestingScreen() {
     const navigation = useNavigation<HarvestingNav>()
     const { data, loading, error, reload } = useHarvests()
+
+    // The form opens on top of this list, so coming back doesn't remount it
+    useRefreshOnFocus(reload)
 
     return (
         <ListScreen<HarvestRecord>

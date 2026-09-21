@@ -11,6 +11,7 @@ import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
 import { resolveActivityDot } from '../../assets/activityCategories';
 import { greetingForTime } from '../../utils/greetingForTime';
@@ -30,6 +31,11 @@ export default function DashboardScreen() {
     const navigation = useNavigation<DashboardNavProp>()
     const { dashboard, reloadDashboard } = useDashboard()
     const activity = useActivityLogs()
+
+    // The tiles and the activity preview change whenever a farm, tree or
+    // harvest is added elsewhere, and this tab stays mounted underneath.
+    useRefreshOnFocus(reloadDashboard)
+    useRefreshOnFocus(activity.reload)
 
     /**
      * Where each quick action goes. Ids come from the backend, routes are the
