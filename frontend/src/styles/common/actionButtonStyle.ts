@@ -31,6 +31,10 @@ export const actionButtonStyles = StyleSheet.create({
     pill: {
         borderRadius: 23,
     },
+    // The quiet companion to a primary action, e.g. Cancel beside Confirm
+    quiet: {
+        backgroundColor: COLORS.tintedFill,
+    },
     outline: {
         backgroundColor: 'transparent',
         borderWidth: 1,

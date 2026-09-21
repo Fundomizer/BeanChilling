@@ -87,6 +87,8 @@ export const COLORS = {
     healthSurface: '#E3ECE4',        // Ground behind a health pill
     imagePlaceholder: '#DDD6C4',     // Empty photo well
     imageScrim: 'rgba(20, 24, 20, 0.45)',   // Controls sitting on a photo
+    mapControlSurface: 'rgba(20, 24, 20, 0.75)',  // A chip or button floating on map tiles
+    mapPinHalo: 'rgba(181, 117, 31, 0.22)',       // The soft ring around a placed location pin
     faintInk: '#A39D8C',             // Qualifiers and captions, quieter than mutedInk
     commitSurface: '#7A3B36',        // The deep maroon on a sheet's commit action
 

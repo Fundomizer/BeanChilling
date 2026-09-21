@@ -9,12 +9,12 @@ import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
 import { useFarm } from "../../hooks/useFarm";
+import { useMapStyle } from "../../hooks/useMapStyle";
 import { useResource } from "../../hooks/useResource";
 import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
-import { getMapStyles } from "../../services/gis/getMapStyles";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
-import { CoffeeTree, MapStyle } from "../../types/GISTypes";
+import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
 
@@ -53,9 +53,7 @@ export default function MapScreen() {
         "Could not load this farm's coffee trees",
     )
 
-    const mapStyles = getMapStyles()
-    const [mapStyle, setMapStyle] = useState<MapStyle>(mapStyles[0]);
-    const [styleIndex, setStyleIndex] = useState<number>(1)
+    const { mapStyle, cycleStyle } = useMapStyle()
 
     // Manual geotagging flow
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
@@ -64,12 +62,6 @@ export default function MapScreen() {
     const [saveTreeError, setSaveTreeError] = useState<string | null>(null)
 
 
-
-    function handleCycleStyle() {
-        const crntStyle = mapStyles[styleIndex]
-        setMapStyle(crntStyle)
-        setStyleIndex((styleIndex === mapStyles.length - 1) ? 0 : styleIndex + 1)
-    }
 
     function handleManualGeotagPress() {
         setGeotagMode(true)
@@ -137,14 +129,14 @@ export default function MapScreen() {
             />
 
             <Map
-                mapStyle={mapStyle!}
+                mapStyle={mapStyle}
                 coffeeMarkers={coffeeMarkers ?? []}
-                handlePinPress={handleTreePress}
-                handleMapPress={handleGeotagMapPress}
+                onPinPress={handleTreePress}
+                onMapPress={handleGeotagMapPress}
             />
 
             <View style={mapScreenStyles.menu}>
-                <Pressable onPress={handleCycleStyle} style={mapScreenStyles.styleButton}>
+                <Pressable onPress={cycleStyle} style={mapScreenStyles.styleButton}>
                     <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
                 </Pressable>
             </View>

@@ -2,8 +2,8 @@ import { StyleSheet } from 'react-native';
 import { COLORS, TYPOGRAPHY } from '../theme';
 
 /**
- * The map's bottom bar: three tree figures on the left, the Edit Trees
- * button pinned to the right by the row's auto margin.
+ * The map's bottom bar: three tree figures on the left, the Trees button
+ * pinned to the right by the row's auto margin.
  */
 export const farmMapFooterStyles = StyleSheet.create({
     footer: {

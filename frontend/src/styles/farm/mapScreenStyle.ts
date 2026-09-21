@@ -23,9 +23,7 @@ export const mapScreenStyles = StyleSheet.create({
         right: 60,
     },
     styleButton: {
-        // Darker than COLORS.imageScrim: this chip carries a label and has to
-        // stay readable over satellite tiles, not just tint them.
-        backgroundColor: "rgba(20, 24, 20, 0.75)",
+        backgroundColor: COLORS.mapControlSurface,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
         paddingVertical: 8,
         paddingHorizontal: 14,

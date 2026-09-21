@@ -86,3 +86,37 @@ export function emptyFarm(): Farm {
         robustaCount: '',
     }
 }
+
+
+/**
+ * The text fields a farm cannot be saved without, and how to name them when
+ * they are missing. The location is checked separately, being a coordinate
+ * pair rather than text.
+ *
+ * Permissions and the farming-practices note are the only optional fields: a
+ * farm nobody shares is normal, and Lantapan Plot B ships with an empty
+ * permissions list.
+ */
+const REQUIRED_TEXT_FIELDS: Record<RequiredTextField, string> = {
+    name: 'Farm name',
+    ownerName: 'Farm owner',
+    address: 'Address',
+}
+
+type RequiredTextField = 'name' | 'ownerName' | 'address'
+
+/** The message to show under each field that is missing, keyed by field. */
+export type FarmErrors = Partial<Record<RequiredTextField | 'coordinates', string>>
+
+/** Checks a farm before it is saved, for both the add and the edit screens. */
+export function validateFarm(farm: Farm): FarmErrors {
+    const errors: FarmErrors = {}
+
+    for (const field of Object.keys(REQUIRED_TEXT_FIELDS) as RequiredTextField[]) {
+        if (!farm[field].trim()) errors[field] = `${REQUIRED_TEXT_FIELDS[field]} is required`
+    }
+
+    if (!farm.coordinates) errors.coordinates = 'Location is required'
+
+    return errors
+}

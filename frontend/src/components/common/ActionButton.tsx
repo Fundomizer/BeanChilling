@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { actionButtonStyles } from '../../styles/common/actionButtonStyle';
 
-type ActionTone = 'primary' | 'accent' | 'outline' | 'danger';
+type ActionTone = 'primary' | 'accent' | 'outline' | 'quiet' | 'danger';
 
 interface ActionButtonProps {
     label: string;
@@ -12,7 +12,8 @@ interface ActionButtonProps {
     /**
      * primary is the brown confirm button, accent the green one the redesign
      * uses for View Map and Add Farm, outline the bordered one it uses for
-     * secondary actions, danger the red destructive one.
+     * secondary actions, quiet the tinted one that partners a primary action,
+     * danger the red destructive one.
      */
     tone?: ActionTone;
     /**
@@ -49,12 +50,12 @@ export default function ActionButton({
 }: ActionButtonProps) {
     const inactive = disabled || loading
     const isTile = layout === 'tile'
-    // The tile and the outlined button both sit on light ground, so their
-    // glyph and label take the dark label colour rather than the white one
-    const contentColor =
-        isTile || tone === 'outline'
-            ? actionButtonStyles.tileLabel.color
-            : actionButtonStyles.label.color
+    // These sit on light ground, so their glyph and label take the dark label
+    // colour rather than the white one
+    const onLightGround = isTile || tone === 'outline' || tone === 'quiet'
+    const contentColor = onLightGround
+        ? actionButtonStyles.tileLabel.color
+        : actionButtonStyles.label.color
 
     return (
         <Pressable
@@ -68,6 +69,7 @@ export default function ActionButton({
                 shape === 'pill' && actionButtonStyles.pill,
                 tone === 'accent' && actionButtonStyles.accent,
                 tone === 'outline' && actionButtonStyles.outline,
+                tone === 'quiet' && actionButtonStyles.quiet,
                 tone === 'danger' && actionButtonStyles.danger,
                 inactive && actionButtonStyles.inactive,
                 pressed && actionButtonStyles.pressed,
@@ -85,11 +87,7 @@ export default function ActionButton({
                         />
                     )}
                     <Text
-                        style={
-                            isTile || tone === 'outline'
-                                ? actionButtonStyles.tileLabel
-                                : actionButtonStyles.label
-                        }
+                        style={onLightGround ? actionButtonStyles.tileLabel : actionButtonStyles.label}
                     >
                         {label}
                     </Text>
