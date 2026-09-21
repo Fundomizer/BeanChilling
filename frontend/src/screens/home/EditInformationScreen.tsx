@@ -23,7 +23,7 @@ const FIELDS: ProfileField[] = [
 
 export default function EditInformationScreen() {
     const navigation = useNavigation();
-    const { data, loading, error, saving, reload, change, save } = useUserProfile();
+    const { data, loading, error, saving, saveFailure, reload, change, save } = useUserProfile();
 
     async function handleSave() {
         if (await save()) navigation.goBack();
@@ -37,6 +37,7 @@ export default function EditInformationScreen() {
             error={error}
             onRetry={reload}
             hasData={Boolean(data)}
+            saveError={saveFailure}
             actions={
                 <ActionButton
                     label="Save changes"

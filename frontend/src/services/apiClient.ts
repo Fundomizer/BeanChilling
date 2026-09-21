@@ -128,7 +128,10 @@ export async function sendJson<T>(
     })
 
     if (!response.ok) {
-        throw new ApiError(`Request to ${path} failed`, response.status)
+        // Carry the server's reason along (e.g. which emails on a farm aren't
+        // roasters) so a form can show it, as postJson/postForm already do.
+        const errorBody = await response.json().catch(() => undefined)
+        throw new ApiError(`Request to ${path} failed`, response.status, errorBody)
     }
 
     // 204 and empty bodies are normal for DELETE

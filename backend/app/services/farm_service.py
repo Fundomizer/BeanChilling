@@ -1,9 +1,22 @@
+from sqlalchemy import func
+
 from app.extensions import db
-from app.models import Farm
+from app.models import Farm, FarmUser, User, UserType
 from app.services import activity_log_service
 
 
-def create_farm(owner_id: int, name: str, coordinates=None, **fields) -> Farm:
+class UnknownRoasterError(Exception):
+    """Emails in a farm's Permissions list that aren't active coffee roasters."""
+
+    def __init__(self, emails: list[str]):
+        super().__init__(", ".join(emails))
+        self.emails = emails
+
+
+def create_farm(owner_id: int, name: str, coordinates=None, permissions=None, **fields) -> Farm:
+    # Resolve the roasters before writing anything, so a typo'd email doesn't
+    # leave a half-created farm behind.
+    roasters = _resolve_roasters(permissions)
     farm = Farm(
         farm_owner_id=owner_id,
         name=name,
@@ -20,21 +33,90 @@ def create_farm(owner_id: int, name: str, coordinates=None, **fields) -> Farm:
         description=f"{name} was registered.",
         category="farm",
     )
+    _apply_roasters(farm, roasters)
     return farm
 
 
+def visible_to(user_id: int):
+    """SQL condition for the farms a user may *look at*: their own, plus any an
+    owner has granted them. Anything that reads farm data (trees, harvests)
+    filters on this so the access rule lives in one place; anything that
+    changes data uses get_owned_farm instead."""
+    granted = db.select(FarmUser.farm_id).where(FarmUser.user_id == user_id)
+    return db.or_(Farm.farm_owner_id == user_id, Farm.farm_id.in_(granted))
+
+
 def list_farms_for_user(user_id: int) -> list[Farm]:
-    # Ownership only for now -- farm_user (shared/roaster access) isn't
-    # wired into listing yet, since no sharing/invite flow exists to
-    # populate it.
-    return Farm.query.filter_by(farm_owner_id=user_id).all()
+    """Farms the user owns plus farms an owner has granted them access to."""
+    return Farm.query.filter(visible_to(user_id)).order_by(Farm.farm_id).all()
 
 
 def get_farm_for_user(farm_id: int, user_id: int) -> Farm | None:
+    """A farm the user may look at (owned or granted) -- for read routes."""
+    return Farm.query.filter(Farm.farm_id == farm_id, visible_to(user_id)).first()
+
+
+def get_owned_farm(farm_id: int, user_id: int) -> Farm | None:
+    """A farm the user owns -- for anything that changes it or its records."""
     return Farm.query.filter_by(farm_id=farm_id, farm_owner_id=user_id).first()
 
 
+def _resolve_roasters(emails: list[str] | None) -> list[User]:
+    """The active coffee-roaster accounts behind a farm's Permissions emails.
+
+    Raises UnknownRoasterError naming every email that doesn't match one, so the
+    owner can fix them all at once (and never grants access to the wrong kind of
+    account by typo -- farm owners and admins can't be added this way).
+    """
+    wanted: dict[str, str] = {}
+    for raw in emails or []:
+        email = raw.strip()
+        if email:
+            wanted.setdefault(email.lower(), email)
+    if not wanted:
+        return []
+
+    found = User.query.filter(
+        func.lower(User.email).in_(wanted),
+        User.type == UserType.COFFEE_ROASTER,
+        User.is_active.is_(True),
+    ).all()
+    missing = [original for lowered, original in wanted.items() if lowered not in {u.email.lower() for u in found}]
+    if missing:
+        raise UnknownRoasterError(missing)
+    return found
+
+
+def _apply_roasters(farm: Farm, roasters: list[User]) -> None:
+    """Make the farm's view grants exactly `roasters`, logging who was added/removed."""
+    current = {grant.user_id: grant for grant in farm.access_grants}
+    wanted = {user.user_id: user for user in roasters}
+
+    for user_id, user in wanted.items():
+        if user_id not in current:
+            db.session.add(FarmUser(farm_id=farm.farm_id, user_id=user_id, permissions=FarmUser.VIEW))
+            _log_access(farm, "Farm access granted", f"{user.first_name} {user.last_name} can now view {farm.name}.")
+    for user_id, grant in current.items():
+        if user_id not in wanted:
+            who = grant.user
+            db.session.delete(grant)
+            _log_access(farm, "Farm access removed", f"{who.first_name} {who.last_name} can no longer view {farm.name}.")
+    db.session.commit()
+    db.session.refresh(farm)
+
+
+def _log_access(farm: Farm, title: str, description: str) -> None:
+    activity_log_service.record(
+        user_id=farm.farm_owner_id,
+        farm_id=farm.farm_id,
+        title=f"{title} - {farm.name}",
+        description=description,
+        category="farm",
+    )
+
+
 def update_farm(farm: Farm, **fields) -> Farm:
+    roasters = _resolve_roasters(fields.pop("permissions")) if "permissions" in fields else None
     if "coordinates" in fields:
         farm.coordinate = Farm.encode_coordinates(fields.pop("coordinates"))
     for key, value in fields.items():
@@ -48,6 +130,8 @@ def update_farm(farm: Farm, **fields) -> Farm:
         description="Farm details were modified.",
         category="farm",
     )
+    if roasters is not None:
+        _apply_roasters(farm, roasters)
     return farm
 
 

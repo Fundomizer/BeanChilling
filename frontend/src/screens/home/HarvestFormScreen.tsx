@@ -31,7 +31,7 @@ function toChoices(values: string[] = []) {
 export default function HarvestFormScreen() {
     const navigation = useNavigation<HarvestFormNav>()
     const { harvestId } = useRoute<HarvestFormRoute>().params
-    const { data, options, loading, error, saving, reload, change, save } =
+    const { data, options, loading, error, saving, saveFailure, reload, change, save } =
         useHarvestRecord(harvestId)
     const { data: farms } = useFarms()
     const [showDatePicker, setShowDatePicker] = useState(false)
@@ -50,6 +50,7 @@ export default function HarvestFormScreen() {
             error={error}
             onRetry={reload}
             hasData={Boolean(data)}
+            saveError={saveFailure}
             actions={
                 <ActionButton
                     label={isNew ? 'Add Record' : 'Save changes'}

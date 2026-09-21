@@ -2,7 +2,8 @@ import { getJson, sendJson } from '../apiClient';
 import { emptyFarm, Farm, FarmDto, FarmWriteDto } from '../../types/FarmTypes';
 
 /**
- * Fetches the farms the signed-in user owns.
+ * Fetches the farms the signed-in user owns, plus any an owner has shared with them
+ * (a roaster's whole list).
  *
  * Always calls the real API -- there is deliberately no USE_MOCK_DATA branch
  * here. Farms are the parent of trees and harvests, which are always real, so
@@ -66,6 +67,7 @@ function toFarm(dto: FarmDto): Farm {
         area: dto.size ? `${dto.size} ha` : '',
         arabicaCount: numberOrBlank(dto.arabica_count),
         robustaCount: numberOrBlank(dto.robusta_count),
+        access: dto.access ?? 'owner',
     }
 }
 

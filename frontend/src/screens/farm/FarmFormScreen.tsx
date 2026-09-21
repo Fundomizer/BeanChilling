@@ -40,7 +40,7 @@ type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
 export default function FarmFormScreen() {
     const navigation = useNavigation<FarmFormNav>()
     const { farmId, pickedCoordinates } = useRoute<FarmFormRoute>().params
-    const { data, loading, error, saving, reload, change: setFarmField, save, remove } = useFarm(farmId)
+    const { data, loading, error, saving, saveFailure, reload, change: setFarmField, save, remove } = useFarm(farmId)
 
     const isNew = !farmId
 
@@ -129,6 +129,7 @@ export default function FarmFormScreen() {
                 error={error}
                 onRetry={reload}
                 hasData={Boolean(data)}
+                saveError={saveFailure}
                 actions={
                     isNew ? (
                         <ActionButton
@@ -175,15 +176,19 @@ export default function FarmFormScreen() {
                     />
                 </FormField>
 
-                <FormField label="Permissions">
+                <FormField label="Roaster Access">
                     <ChipInput
                         values={data?.permissions ?? []}
                         onAdd={(entry) => change('permissions', [...(data?.permissions ?? []), entry])}
                         onRemove={(entry) =>
                             change('permissions', (data?.permissions ?? []).filter((v) => v !== entry))
                         }
-                        placeholder="Add permissions"
+                        placeholder="Add a roaster's email"
+                        keyboardType="email-address"
                     />
+                    <Text style={formControlStyles.hint}>
+                        Coffee roasters with these emails can view this farm's map, trees and harvests. They cannot change anything.
+                    </Text>
                 </FormField>
 
                 <FormField label="Address" required error={errors.address}>

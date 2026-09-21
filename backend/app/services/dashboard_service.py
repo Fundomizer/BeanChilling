@@ -23,9 +23,11 @@ def _share(count: int, total: int) -> dict:
 def build_dashboard(user: User) -> dict:
     """Shape of DashboardDto (frontend/src/types/DashboardTypes.ts).
 
-    Only farm owners have farm data to summarize -- farm_user (shared/roaster
-    access) isn't wired into listing yet -- so other roles get a greeting and
-    no tiles, which the screen renders as "Nothing to show yet".
+    Farm owners and coffee roasters get tiles over the farms they can see (a
+    roaster's are the ones owners granted them). Roasters get no quick actions:
+    logging a harvest and scanning leaves for a new tree are owner tasks. Other
+    roles get a greeting and no tiles, which the screen renders as "Nothing to
+    show yet".
     """
     dashboard = {
         "role": user.type,
@@ -34,7 +36,7 @@ def build_dashboard(user: User) -> dict:
         "stats": [],
         "quick_actions": [],
     }
-    if user.type != UserType.FARM_OWNER:
+    if user.type not in (UserType.FARM_OWNER, UserType.COFFEE_ROASTER):
         return dashboard
 
     farms = list_farms_for_user(user.user_id)
@@ -68,5 +70,6 @@ def build_dashboard(user: User) -> dict:
         _measure("arabica", "Arabica", "arabica", arabica, _share(arabica, len(trees))),
         _measure("robusta", "Robusta", "robusta", robusta, _share(robusta, len(trees))),
     ]
-    dashboard["quick_actions"] = _QUICK_ACTIONS
+    if user.type == UserType.FARM_OWNER:
+        dashboard["quick_actions"] = _QUICK_ACTIONS
     return dashboard

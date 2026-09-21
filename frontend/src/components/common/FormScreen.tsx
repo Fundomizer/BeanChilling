@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import ScreenHeader from './ScreenHeader';
 import AsyncState from './AsyncState';
 import { formScreenStyles } from '../../styles/common/formScreenStyle';
@@ -11,6 +11,8 @@ interface FormScreenProps {
     error?: string | null;
     onRetry?: () => void;
     hasData?: boolean;
+    /** Why the last save failed. Shown under the fields so the form (and what was typed) stays. */
+    saveError?: string | null;
     /** The labelled fields. */
     children: ReactNode;
     /**
@@ -31,6 +33,7 @@ export default function FormScreen({
     error = null,
     onRetry,
     hasData = true,
+    saveError = null,
     children,
     actions,
 }: FormScreenProps) {
@@ -44,6 +47,8 @@ export default function FormScreen({
                     keyboardShouldPersistTaps="handled"
                 >
                     {children}
+
+                    {saveError && <Text style={formScreenStyles.saveError}>{saveError}</Text>}
 
                     {actions && <View style={formScreenStyles.actions}>{actions}</View>}
                 </ScrollView>

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getJson, sendJson } from '../src/services/apiClient';
+import { ApiError, getJson, sendJson } from '../src/services/apiClient';
 import {
     clearSession,
     getAccessToken,
@@ -133,4 +133,24 @@ test('without a session a 401 is just an error, with no refresh attempt', async 
     await expect(getJson('/api/farms')).rejects.toMatchObject({ status: 401 });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test('a rejected write carries the error body from the server so a form can show the reason', async () => {
+    const body = { error: 'validation_error', details: { permissions: ['No coffee roaster account for a@b.test.'] } };
+    fetchMock.mockResolvedValueOnce(reply(400, body));
+
+    const failure = await sendJson('/api/farms/2', 'PATCH', { permissions: ['a@b.test'] }).catch((e) => e) as ApiError;
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure.status).toBe(400);
+    expect(failure.body).toEqual(body);
+});
+
+test('a rejected write with no JSON body still throws, with an empty body', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500, json: async () => { throw new Error('not json'); }, text: async () => '' });
+
+    const failure = await sendJson('/api/farms/2', 'DELETE').catch((e) => e) as ApiError;
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure.body).toBeUndefined();
 });

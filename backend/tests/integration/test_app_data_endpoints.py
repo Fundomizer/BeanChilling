@@ -109,13 +109,14 @@ def test_dashboard_counts_trees_planted_this_month(client):
     assert trend["direction"] == "up"
 
 
-def test_dashboard_for_a_roaster_has_no_farm_tiles(client):
+def test_dashboard_for_a_roaster_with_no_access_is_empty_and_has_no_quick_actions(client):
     token = _token(client, user=_ROASTER)
 
     dashboard = client.get("/api/dashboard", headers=_headers(token)).get_json()
 
     assert dashboard["role"] == "coffee_roaster"
-    assert dashboard["stats"] == []
+    assert dashboard["context_line"] == "No farms yet"
+    assert {stat["id"]: stat["body"]["value"] for stat in dashboard["stats"]}["farms"] == "0"
     assert dashboard["quick_actions"] == []
 
 

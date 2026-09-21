@@ -21,14 +21,19 @@ export type Farm = {
     ownerName: string // TODO might change this to owner id instead in order to tie it to a user
     address: string
     imageUrl?: string
-    permissions: string[] // TODO removal or change to user ids instead of names
+    /** Emails of the coffee roasters the owner has let view this farm. */
+    permissions: string[]
     farmingPractices: string
     treeCount: string
     area: string
     arabicaCount: string
     robustaCount: string
     trees?: CoffeeTree
+    /** "owner" may edit; "viewer" is a roaster the owner shared this farm with. */
+    access: FarmAccess
 }
+
+export type FarmAccess = 'owner' | 'viewer'
 
 // --- Wire format -----------------------------------------------------------
 
@@ -46,8 +51,10 @@ export type FarmDto = {
     address?: string
     /** Not on the entity yet. Needs a column on the farms table. */
     image_url?: string
-    /** Not on the entity yet. Needs a farm-permissions join table. */
+    /** Emails of the roasters with view access. Only sent to the farm's owner. */
     permissions?: string[]
+    /** What the requester may do: "owner" edits, "viewer" only looks. */
+    access?: FarmAccess
     /** Not on the entity yet. Needs a column on the farms table. */
     farming_practices?: string
     /**
@@ -84,6 +91,7 @@ export function emptyFarm(): Farm {
         area: '',
         arabicaCount: '',
         robustaCount: '',
+        access: 'owner',
     }
 }
 

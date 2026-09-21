@@ -22,10 +22,13 @@ class Farm(db.Model):
     processes = db.Column(db.String(255))
     size = db.Column(db.Numeric(10, 2))
     # Added for the Add/Edit Farm form (FarmDto in frontend/src/types/
-    # FarmTypes.ts) -- not in the original ERD dump. `permissions` is a plain
-    # list of names for now: no farm-permissions join table exists yet.
+    # FarmTypes.ts) -- not in the original ERD dump.
     address = db.Column(db.String(500))
     farming_practices = db.Column(db.String(1000))
+    # Superseded by the farm_user grants (Farm.access_grants): the form's
+    # "Permissions" field now names coffee roasters who may view the farm, and
+    # that lives in farm_user. Nothing reads or writes this column any more;
+    # a later migration can drop it.
     permissions = db.Column(db.JSON)
     coordinate = db.Column(db.String(255))  # farm pin, "<lat>,<lng>" like CoffeeTree.coordinate
 
@@ -35,6 +38,9 @@ class Farm(db.Model):
     # trees and harvests, while children can still be created by farm_id alone.
     trees = db.relationship("CoffeeTree", backref="farm", lazy="select", cascade="all, delete")
     harvests = db.relationship("HarvestRecord", backref="farm", lazy="select", cascade="all, delete")
+    # Coffee roasters the owner has let view this farm (thesis 2.4.4). The
+    # owner themself is not a row here -- farm_owner_id is the ownership link.
+    access_grants = db.relationship("FarmUser", backref="farm", lazy="select", cascade="all, delete")
 
     @staticmethod
     def encode_coordinates(coordinates: list[float] | None) -> str | None:
@@ -44,9 +50,14 @@ class Farm(db.Model):
         lng, lat = coordinates
         return f"{lat},{lng}"
 
-    def to_dict(self) -> dict:
+    def to_dict(self, viewer_id: int | None = None) -> dict:
+        """`viewer_id` is who is asking. `access` tells the client whether it may
+        edit ("owner") or only look ("viewer"), and only the owner is shown who
+        else has access -- a roaster shouldn't learn other roasters' emails."""
+        is_owner = viewer_id is None or viewer_id == self.farm_owner_id
         # image_url still isn't backed by a column (needs photo storage).
         data = {
+            "access": "owner" if is_owner else "viewer",
             "farm_id": self.farm_id,
             "name": self.name,
             "farm_owner_id": self.farm_owner_id,
@@ -61,7 +72,7 @@ class Farm(db.Model):
             "robusta_count": sum(1 for t in self.trees if t.type == "robusta"),
             "address": self.address or "",
             "farming_practices": self.farming_practices or "",
-            "permissions": self.permissions or [],
+            "permissions": sorted(g.user.email for g in self.access_grants) if is_owner else [],
         }
         if self.coordinate:
             lat, lng = (float(v) for v in self.coordinate.split(","))

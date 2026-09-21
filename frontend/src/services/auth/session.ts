@@ -35,6 +35,15 @@ export function getSession(): Session | null {
     return currentSession
 }
 
+/**
+ * Whether the signed-in user is a farm owner -- the only role that can add or
+ * change farms, trees and harvests. Roasters (and anyone else) get a read-only
+ * app; the server enforces the same rule, this just hides the buttons.
+ */
+export function isFarmOwner(): boolean {
+    return currentSession?.user.type === 'farm_owner'
+}
+
 export function getAccessToken(): string | null {
     return currentSession?.accessToken ?? null
 }
