@@ -5,7 +5,13 @@ from marshmallow import ValidationError
 from app.middleware.auth_middleware import roles_required
 from app.models import UserType
 from app.schemas.farm_schema import FarmWriteSchema
-from app.services.farm_service import create_farm, get_farm_for_user, list_farms_for_user
+from app.services.farm_service import (
+    create_farm,
+    delete_farm,
+    get_farm_for_user,
+    list_farms_for_user,
+    update_farm,
+)
 
 farm_bp = Blueprint("farm_bp", __name__, url_prefix="/api/farms")
 
@@ -38,3 +44,29 @@ def get_farm(farm_id):
     if farm is None:
         return jsonify({"error": "not_found"}), 404
     return jsonify(farm.to_dict())
+
+
+@farm_bp.route("/<int:farm_id>", methods=["PATCH"])
+@roles_required(UserType.FARM_OWNER)
+def update(farm_id):
+    farm = get_farm_for_user(farm_id, int(get_jwt_identity()))
+    if farm is None:
+        return jsonify({"error": "not_found"}), 404
+
+    try:
+        data = _farm_write_schema.load(request.get_json(silent=True) or {}, partial=True)
+    except ValidationError as err:
+        return jsonify({"error": "validation_error", "details": err.messages}), 400
+
+    return jsonify(update_farm(farm, **data).to_dict())
+
+
+@farm_bp.route("/<int:farm_id>", methods=["DELETE"])
+@roles_required(UserType.FARM_OWNER)
+def remove(farm_id):
+    farm = get_farm_for_user(farm_id, int(get_jwt_identity()))
+    if farm is None:
+        return jsonify({"error": "not_found"}), 404
+
+    delete_farm(farm)
+    return "", 204

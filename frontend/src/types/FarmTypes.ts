@@ -68,6 +68,7 @@ export type FarmWriteDto = {
     address: string
     permissions: string[]
     farming_practices: string
+    coordinates?: [number, number]
 }
 
 /** The blank farm the Add Farm screen starts from. */
