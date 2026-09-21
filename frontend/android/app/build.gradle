@@ -107,6 +107,20 @@ android {
     }
 }
 
+// Release builds refuse plain-HTTP requests (the React Native Gradle Plugin
+// sets usesCleartextTraffic=false for them), so an APK pointed at an http://
+// backend -- a laptop on the LAN, say -- can't reach it. Build that kind of
+// alpha explicitly with -PallowCleartext=true; leave it off once the backend is
+// served over https.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.manifestPlaceholders.put(
+            "usesCleartextTraffic",
+            (project.findProperty("allowCleartext") ?: "false").toString()
+        )
+    }
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
