@@ -11,7 +11,9 @@ import MapFabMenu from "../../components/farm/MapFabMenu";
 import { useFarm } from "../../hooks/useFarm";
 import { useMapStyle } from "../../hooks/useMapStyle";
 import { useResource } from "../../hooks/useResource";
+import { ApiError } from "../../services/apiClient";
 import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { uploadTreePhoto } from "../../services/photos/photoStorage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
@@ -24,10 +26,8 @@ export type OtherTreeDetails = {
     coffeeType: CoffeeTree['coffeeType'],
     name: string,
     datePlanted: Date,
-    // Not persisted by the backend yet (no Dropbox/photo-storage integration
-    // -- see coffee_tree_service.py's notes), so these only last for this
-    // app session: merged onto the saved tree locally in handleSaveTree,
-    // not sent to or returned by the API.
+    // Local files from the camera/gallery. Saving uploads them to Dropbox
+    // (services/photos/photoStorage.ts); only the resulting paths go to the API.
     treePhotoUri?: string,
     leafPhotoUri?: string,
 }
@@ -92,24 +92,39 @@ export default function MapScreen() {
 
         const name = details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta')
 
+        // Photos go straight to Dropbox first; the tree then saves with their paths.
+        let treePhotoPath: string | undefined
+        let leafPhotoPath: string | undefined
+        let notice: string | null = null
+        try {
+            [treePhotoPath, leafPhotoPath] = await Promise.all([
+                details.treePhotoUri ? uploadTreePhoto(farm.id, details.treePhotoUri, 'tree') : undefined,
+                details.leafPhotoUri ? uploadTreePhoto(farm.id, details.leafPhotoUri, 'leaf') : undefined,
+            ])
+        } catch (cause) {
+            if (cause instanceof ApiError && cause.status === 503) {
+                // The server has no Dropbox credentials yet. Don't lose the tree
+                // over that: save it without photos and say so.
+                notice = 'Tree saved without its photos - photo storage is not set up on the server yet.'
+            } else {
+                setSaveTreeError('Could not upload the photos. Check your connection and try again.')
+                return
+            }
+        }
+
         try {
             const savedTree = await createCoffeeTree(farm.id, {
                 name,
                 coffeeType: details.coffeeType,
                 datePlanted: details.datePlanted,
                 coordinates: pendingCoords,
+                treePhotoPath,
+                leafPhotoPath,
             })
-            // Photos aren't persisted server-side yet, so they're attached
-            // here rather than round-tripped through the API -- gone on
-            // reload until Dropbox storage exists.
-            const savedTreeWithPhotos: CoffeeTree = {
-                ...savedTree,
-                treePhotoUri: details.treePhotoUri,
-                leafPhotoUri: details.leafPhotoUri,
-            }
-            setCoffeeMarkers([...(coffeeMarkers ?? []), savedTreeWithPhotos]);
+            setCoffeeMarkers([...(coffeeMarkers ?? []), savedTree]);
             setPendingCoords(null);
             setAddTreeSheetVisible(false);
+            if (notice) setSaveTreeError(notice)
         } catch {
             setSaveTreeError('Could not save this tree. Check your connection and try again.')
         }
@@ -140,7 +155,7 @@ export default function MapScreen() {
                     <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
                 </Pressable>
             </View>
-            {!geotagMode && !addTreeSheetVisible &&
+            {farm?.access !== 'viewer' && !geotagMode && !addTreeSheetVisible &&
                 (<MapFabMenu
                     onManualGeotag={handleManualGeotagPress}
                     // The scanner lives on its own tab, so hand off to it

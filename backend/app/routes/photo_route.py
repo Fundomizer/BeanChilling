@@ -1,0 +1,53 @@
+from flask import Blueprint, jsonify, redirect
+from flask_jwt_extended import get_jwt_identity, jwt_required
+
+from app.middleware.auth_middleware import roles_required
+from app.models import UserType
+from app.services import dropbox_service
+from app.services.coffee_tree_service import get_tree_for_user
+from app.services.farm_service import get_owned_farm
+
+photo_bp = Blueprint("photo_bp", __name__, url_prefix="/api")
+
+
+def _storage_error(err: Exception):
+    if isinstance(err, dropbox_service.DropboxNotConfiguredError):
+        return jsonify({"error": "photo_storage_not_configured"}), 503
+    return jsonify({"error": "photo_storage_unavailable"}), 502
+
+
+@photo_bp.route("/farms/<int:farm_id>/photo-upload-sessions", methods=["POST"])
+@roles_required(UserType.FARM_OWNER)
+def create_upload_session(farm_id):
+    """What the phone needs to upload a photo straight to Dropbox: a short-lived
+    token, the URL, and the folder this farm's photos must go in."""
+    if get_owned_farm(farm_id, int(get_jwt_identity())) is None:
+        return jsonify({"error": "not_found"}), 404
+
+    try:
+        token, expires_in = dropbox_service.get_access_token()
+    except (dropbox_service.DropboxNotConfiguredError, dropbox_service.DropboxError) as err:
+        return _storage_error(err)
+
+    return jsonify({
+        "access_token": token,
+        "expires_in": expires_in,
+        "upload_url": dropbox_service.UPLOAD_URL,
+        "folder": dropbox_service.folder_for_farm(farm_id),
+    })
+
+
+@photo_bp.route("/coffee-trees/<int:tree_id>/photos/<kind>", methods=["GET"])
+@jwt_required()
+def get_photo(tree_id, kind):
+    """Sends the requester to a temporary Dropbox link for the tree's photo, if
+    they may see the tree (owner, or a roaster the farm was shared with)."""
+    tree = get_tree_for_user(tree_id, int(get_jwt_identity()))
+    path = {"tree": tree.tree_photo_path, "leaf": tree.leaf_photo_path}.get(kind) if tree else None
+    if not path:
+        return jsonify({"error": "not_found"}), 404
+
+    try:
+        return redirect(dropbox_service.temporary_link(path), code=302)
+    except (dropbox_service.DropboxNotConfiguredError, dropbox_service.DropboxError) as err:
+        return _storage_error(err)

@@ -29,6 +29,11 @@ class CoffeeTree(db.Model):
     age = db.Column(db.Integer)
     type = db.Column(db.String(100))  # coffee variety, e.g. "arabica" / "robusta"
     coordinate = db.Column(db.String(255))  # GPS pin, "<lat>,<lng>" e.g. "16.4023,120.5960"
+    # Where the photographs live in Dropbox (thesis 2.4.2), e.g.
+    # "/farms/3/tree-1758450000.jpg". Only the path is stored; the photo is
+    # fetched through GET /api/coffee-trees/<id>/photos/<kind>.
+    tree_photo_path = db.Column(db.String(500))
+    leaf_photo_path = db.Column(db.String(500))
 
     def to_dict(self) -> dict:
         # Matches frontend/src/types/GISTypes.ts's CoffeeTreeJSON field-for-
@@ -50,4 +55,12 @@ class CoffeeTree(db.Model):
             "treeAge": _format_age(self.date_planted),
             "healthStatus": "unknown",  # no disease-detection feature yet
             "qrCode": f"TREE-{self.tree_id}",
+            "treePhotoUrl": self._photo_url("tree", self.tree_photo_path),
+            "leafPhotoUrl": self._photo_url("leaf", self.leaf_photo_path),
         }
+
+    def _photo_url(self, kind: str, path: str | None) -> str | None:
+        # A relative API URL rather than a Dropbox link: links expire after a
+        # few hours and would be stale in a cached list, and this route also
+        # checks the requester may see the tree.
+        return f"/api/coffee-trees/{self.tree_id}/photos/{kind}" if path else None

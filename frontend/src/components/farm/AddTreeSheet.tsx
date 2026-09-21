@@ -14,7 +14,7 @@ import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 export interface AddTreeSheetProps {
     visible: boolean;
     coordinates: [number, number] | null; // [lng, lat]
-    onSave: (details: OtherTreeDetails) => void;
+    onSave: (details: OtherTreeDetails) => void | Promise<void>;
     onCancel: () => void;
 }
 
@@ -68,6 +68,8 @@ export default function AddTreeSheet({
     const [classifying, setClassifying] = useState(false);
     const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
     const [classifyError, setClassifyError] = useState<string | null>(null);
+    // Saving uploads the photos to Dropbox first, which takes a moment -- block a second tap
+    const [saving, setSaving] = useState(false);
 
     // Reset the form each time the sheet is opened for a new coordinate
     useEffect(() => {
@@ -108,14 +110,19 @@ export default function AddTreeSheet({
         }
     }
 
-    function handleSave() {
-        onSave({
-            coffeeType,
-            name: name.trim(),
-            datePlanted,
-            treePhotoUri: treePhotoUri ?? undefined,
-            leafPhotoUri: leafPhotoUri ?? undefined,
-        });
+    async function handleSave() {
+        setSaving(true);
+        try {
+            await onSave({
+                coffeeType,
+                name: name.trim(),
+                datePlanted,
+                treePhotoUri: treePhotoUri ?? undefined,
+                leafPhotoUri: leafPhotoUri ?? undefined,
+            });
+        } finally {
+            setSaving(false);
+        }
     }
 
     return (
@@ -286,7 +293,8 @@ export default function AddTreeSheet({
                         // Leaf photo is required (thesis Figure 14/use case diagram:
                         // "Capture leaf photo" can't be skipped when building a tree
                         // profile) -- tree photo stays optional.
-                        disabled={!leafPhotoUri || classifying}
+                        disabled={!leafPhotoUri || classifying || saving}
+                        loading={saving}
                         style={addTreeSheetStyles.saveButton}
                         contentStyle={addTreeSheetStyles.saveButtonContent}
                         labelStyle={addTreeSheetStyles.saveButtonLabel}

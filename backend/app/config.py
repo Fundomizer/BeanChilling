@@ -32,3 +32,9 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     JWT_TOKEN_LOCATION = ["headers"]
+
+    # Dropbox holds the tree/leaf photographs (thesis 2.4.2). Unset in dev is
+    # fine: photo upload then answers 503 and everything else works.
+    DROPBOX_APP_KEY = os.environ.get("DROPBOX_APP_KEY")
+    DROPBOX_APP_SECRET = os.environ.get("DROPBOX_APP_SECRET")
+    DROPBOX_REFRESH_TOKEN = os.environ.get("DROPBOX_REFRESH_TOKEN")

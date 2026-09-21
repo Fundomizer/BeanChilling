@@ -20,9 +20,9 @@ export type CoffeeTree = {
     notes?: string,
     qrCode?: string,
 
-    // TODO may need to change the data type here to a proper image
-    treePhotoUri?: string,
-    leafPhotoUri?: string,
+    /** Relative API URLs for the photographs in Dropbox; see services/photos/photoStorage.ts. */
+    treePhotoUrl?: string | null,
+    leafPhotoUrl?: string | null,
 }
 
 /**
@@ -41,4 +41,6 @@ export type CoffeeTreeJSON = {
     healthStatus: string;
     notes?: string;
     qrCode?: string;
+    treePhotoUrl?: string | null;
+    leafPhotoUrl?: string | null;
 }

@@ -21,6 +21,9 @@ export type NewCoffeeTree = {
     coffeeType: CoffeeTree['coffeeType']
     datePlanted: Date
     coordinates: [number, number] // [lng, lat]
+    /** Paths in Dropbox, from uploadTreePhoto(); omitted when there is no photo. */
+    treePhotoPath?: string
+    leafPhotoPath?: string
 }
 
 /**
@@ -36,6 +39,8 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
         date_planted: toIsoDate(tree.datePlanted),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
+        tree_photo_path: tree.treePhotoPath,
+        leaf_photo_path: tree.leafPhotoPath,
     }
     const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${farmId}/coffee-trees`, 'POST', body)
     return toCoffeeTree(dto as CoffeeTreeJSON)

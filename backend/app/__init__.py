@@ -29,6 +29,7 @@ def create_app(config_class: type = Config) -> Flask:
     from app.routes.farm_route import farm_bp
     from app.routes.gis_route import location_bp
     from app.routes.harvest_route import harvest_bp
+    from app.routes.photo_route import photo_bp
     from app.routes.user_route import user_bp
 
     app.register_blueprint(activity_log_bp)
@@ -39,6 +40,7 @@ def create_app(config_class: type = Config) -> Flask:
     app.register_blueprint(farm_bp)
     app.register_blueprint(location_bp)
     app.register_blueprint(harvest_bp)
+    app.register_blueprint(photo_bp)
     app.register_blueprint(user_bp)
 
     from app.middleware.error_handlers import register_error_handlers
