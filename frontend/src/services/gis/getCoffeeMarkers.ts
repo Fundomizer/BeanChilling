@@ -1,5 +1,6 @@
 import { getJson, sendJson } from "../apiClient";
 import { CoffeeTree, CoffeeTreeJSON } from "../../types/GISTypes";
+import { toIsoDate } from "../../utils/isoDate";
 
 /**
  * Fetches the coffee trees documented under a farm.
@@ -32,7 +33,7 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
     const body = {
         name: tree.name,
         type: tree.coffeeType,
-        date_planted: tree.datePlanted.toISOString().slice(0, 10),
+        date_planted: toIsoDate(tree.datePlanted),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
     }

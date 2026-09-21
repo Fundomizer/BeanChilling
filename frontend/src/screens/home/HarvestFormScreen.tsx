@@ -14,6 +14,7 @@ import { useFarms } from '../../hooks/useFarms';
 import { RootStackParams } from '../../types/navigationTypes';
 import { formControlStyles } from '../../styles/common/formControlStyle';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
+import { fromIsoDate, toIsoDate } from '../../utils/isoDate';
 
 type HarvestFormRoute = RouteProp<RootStackParams, 'HarvestForm'>;
 type HarvestFormNav = StackNavigationProp<RootStackParams, 'HarvestForm'>;
@@ -93,14 +94,15 @@ export default function HarvestFormScreen() {
 
                 {showDatePicker && (
                     <DateTimePicker
-                        value={data?.harvestDate ? new Date(data.harvestDate) : new Date()}
+                        value={data?.harvestDate ? fromIsoDate(data.harvestDate) : new Date()}
                         mode="date"
                         display="default"
                         maximumDate={new Date()}
-                        onChange={(_event, selectedDate) => {
+                        onValueChange={(_event, selectedDate) => {
                             setShowDatePicker(false)
-                            if (selectedDate) change('harvestDate', selectedDate.toISOString().slice(0, 10))
+                            change('harvestDate', toIsoDate(selectedDate))
                         }}
+                        onDismiss={() => setShowDatePicker(false)}
                     />
                 )}
             </FormField>

@@ -270,10 +270,11 @@ export default function AddTreeSheet({
                             mode="date"
                             display="default"
                             maximumDate={new Date()}
-                            onChange={(_event, selectedDate) => {
+                            onValueChange={(_event, selectedDate) => {
                                 setShowDatePicker(false);
-                                if (selectedDate) setDatePlanted(selectedDate);
+                                setDatePlanted(selectedDate);
                             }}
+                            onDismiss={() => setShowDatePicker(false)}
                         />
                     )}
 
