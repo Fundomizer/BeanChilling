@@ -137,6 +137,27 @@ export async function sendJson<T>(
 }
 
 /**
+ * Multipart POST for uploading a file (a leaf photo) instead of JSON. Same
+ * auth and token-refresh behaviour as the JSON helpers; no Content-Type is
+ * set so fetch can add the multipart boundary itself.
+ */
+export async function postForm<T>(path: string, form: FormData): Promise<T> {
+    const response = await authedFetch(path, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: form,
+    })
+
+    const responseBody = await response.json().catch(() => undefined)
+
+    if (!response.ok) {
+        throw new ApiError(`Request to ${path} failed`, response.status, responseBody)
+    }
+
+    return responseBody as T
+}
+
+/**
  * Minimal JSON POST helper, mirroring getJson. Used by auth (register/login)
  * for now; not authenticated -- it doesn't attach a bearer token, since
  * neither of those calls has one yet.
