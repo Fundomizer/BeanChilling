@@ -6,7 +6,7 @@ import { UserType } from '../../types/DashboardTypes';
 import { DrawerItem } from '../../types/DrawerTypes';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
-import { clearPersistedSession, clearSession } from '../../services/auth/session';
+import { signOut } from '../../services/auth/session';
 import AppDrawer from './AppDrawer';
 
 /**
@@ -82,10 +82,8 @@ export default function DrawerProvider({ children }: { children: ReactNode }) {
     }
 
     function handleLogout() {
-        clearSession()
-        clearPersistedSession()
         close()
-        navigation.reset({ index: 0, routes: [{ name: 'Auth' }] })
+        signOut()
     }
 
     return (

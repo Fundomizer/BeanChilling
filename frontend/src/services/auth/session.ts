@@ -79,6 +79,14 @@ export function expireSession(): void {
 }
 
 /**
+ * The user chose to sign out. Same outcome as an expired session -- forgotten
+ * in memory and on disk, and back to the login screen -- so it shares the path.
+ */
+export function signOut(): void {
+    expireSession()
+}
+
+/**
  * Loads a persisted session into memory on app startup, before RootNav
  * decides whether to open on Auth or Home. Returns whether one was found.
  *
