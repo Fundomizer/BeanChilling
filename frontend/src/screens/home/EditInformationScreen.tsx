@@ -53,6 +53,11 @@ export default function EditInformationScreen() {
                         value={data?.[field.key] ?? ''}
                         onChangeText={(text) => change(field.key, text)}
                         keyboardType={field.keyboardType}
+                        // Stops the keyboard capitalizing the first letter of an
+                        // email as the farmer types it (harmless with the DB's
+                        // case-insensitive collation, but looks wrong if anyone
+                        // reads it back, e.g. on the admin side).
+                        autoCapitalize={field.keyboardType === 'email-address' ? 'none' : undefined}
                         mode="flat"
                     />
                 </FormField>
