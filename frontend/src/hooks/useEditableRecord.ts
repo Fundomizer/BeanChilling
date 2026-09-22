@@ -7,7 +7,12 @@ interface EditableRecordOptions<T> {
     /** Only the edit screens pass this. */
     remove?: (value: T) => Promise<unknown>;
     loadError: string;
-    saveError: string;
+    /**
+     * What to tell the user when a save or delete fails. A function gets the
+     * failure itself, so a form can pass on the server's reason (e.g. which
+     * email on a farm isn't a roaster) instead of a generic sentence.
+     */
+    saveError: string | ((cause: unknown) => string);
 }
 
 /**
@@ -27,6 +32,9 @@ export function useEditableRecord<T>({
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
+    // Kept apart from `error` on purpose: `error` replaces the whole form with
+    // a message and a reload, which would throw away what the user just typed.
+    const [saveFailure, setSaveFailure] = useState<string | null>(null)
 
     const fetch = useCallback(
         (signal?: AbortSignal) => {
@@ -54,17 +62,19 @@ export function useEditableRecord<T>({
 
     /** Updates one field locally as the user types. */
     const change = useCallback(<K extends keyof T>(field: K, value: T[K]) => {
+        setSaveFailure(null)
         setData((prev) => (prev ? { ...prev, [field]: value } : prev))
     }, [])
 
     const commit = useCallback(async () => {
         if (!data) return false
         setSaving(true)
+        setSaveFailure(null)
         try {
             await save(data)
             return true
-        } catch {
-            setError(saveError)
+        } catch (cause) {
+            setSaveFailure(describeFailure(saveError, cause))
             return false
         } finally {
             setSaving(false)
@@ -74,11 +84,12 @@ export function useEditableRecord<T>({
     const destroy = useCallback(async () => {
         if (!data || !remove) return false
         setSaving(true)
+        setSaveFailure(null)
         try {
             await remove(data)
             return true
-        } catch {
-            setError(saveError)
+        } catch (cause) {
+            setSaveFailure(describeFailure(saveError, cause))
             return false
         } finally {
             setSaving(false)
@@ -90,9 +101,14 @@ export function useEditableRecord<T>({
         loading,
         error,
         saving,
+        saveFailure,
         reload: () => fetch(),
         change,
         save: commit,
         remove: destroy,
     }
+}
+
+function describeFailure(saveError: EditableRecordOptions<unknown>['saveError'], cause: unknown): string {
+    return typeof saveError === 'function' ? saveError(cause) : saveError
 }

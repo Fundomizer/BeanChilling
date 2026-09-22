@@ -39,6 +39,14 @@ class User(db.Model):
     # (Figure 47). server_default is needed alongside default= so existing
     # rows get a value when this migrates in, not just new ones.
     is_active = db.Column(db.Boolean, nullable=False, default=True, server_default=db.text("1"))
+    # Profile fields the Edit Information screen collects, and the master
+    # notification switch on the Settings screen -- none were in the ERD dump.
+    phone_number = db.Column(db.String(50))
+    address = db.Column(db.String(500))
+    city_province = db.Column(db.String(255))
+    notifications_enabled = db.Column(
+        db.Boolean, nullable=False, default=True, server_default=db.text("1")
+    )
 
     def set_password(self, plain_password: str) -> None:
         self.hashed_password = generate_password_hash(plain_password)
@@ -55,4 +63,17 @@ class User(db.Model):
             "type": self.type,
             "is_active": self.is_active,
             "date_created": self.date_created.isoformat() if self.date_created else None,
+        }
+
+    def to_profile_dict(self) -> dict:
+        # Shape of CurrentUserDto (frontend/src/types/DrawerTypes.ts), served
+        # by /api/users/me to both the navigation drawer and the edit screen.
+        return {
+            "first_name": self.first_name,
+            "last_name": self.last_name,
+            "type": self.type,
+            "email": self.email,
+            "phone_number": self.phone_number or "",
+            "address": self.address or "",
+            "city_province": self.city_province or "",
         }

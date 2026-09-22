@@ -19,6 +19,9 @@ type Session = {
 }
 
 let currentSession: Session | null = null
+// Whether the session on disk should follow changes to the in-memory one
+let sessionPersisted = false
+let sessionExpiredHandler: (() => void) | null = null
 
 export function setSession(session: Session): void {
     currentSession = session
@@ -32,6 +35,15 @@ export function getSession(): Session | null {
     return currentSession
 }
 
+/**
+ * Whether the signed-in user is a farm owner -- the only role that can add or
+ * change farms, trees and harvests. Roasters (and anyone else) get a read-only
+ * app; the server enforces the same rule, this just hides the buttons.
+ */
+export function isFarmOwner(): boolean {
+    return currentSession?.user.type === 'farm_owner'
+}
+
 export function getAccessToken(): string | null {
     return currentSession?.accessToken ?? null
 }
@@ -39,22 +51,57 @@ export function getAccessToken(): string | null {
 /** Saves the current session so it survives an app restart. */
 export async function persistSession(session: Session): Promise<void> {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+    sessionPersisted = true
 }
 
 /** Forgets any persisted session, e.g. on logout. */
 export async function clearPersistedSession(): Promise<void> {
+    sessionPersisted = false
     await AsyncStorage.removeItem(STORAGE_KEY)
+}
+
+/**
+ * Swaps in a freshly refreshed access token, keeping the refresh token and
+ * user. Writes through to disk too when this session is a remembered one, so
+ * the next app start doesn't restore the stale token.
+ */
+export async function setAccessToken(accessToken: string): Promise<void> {
+    if (!currentSession) return
+
+    currentSession = { ...currentSession, accessToken }
+    if (sessionPersisted) await persistSession(currentSession)
+}
+
+/** Registered once by the navigation root so an expired session can send the user to Login. */
+export function setSessionExpiredHandler(handler: (() => void) | null): void {
+    sessionExpiredHandler = handler
+}
+
+/**
+ * The refresh token was rejected -- the session can't be revived, so forget
+ * it everywhere and let the app return to the login screen.
+ */
+export function expireSession(): void {
+    clearSession()
+    clearPersistedSession().catch(() => {})
+    sessionExpiredHandler?.()
+}
+
+/**
+ * The user chose to sign out. Same outcome as an expired session -- forgotten
+ * in memory and on disk, and back to the login screen -- so it shares the path.
+ */
+export function signOut(): void {
+    expireSession()
 }
 
 /**
  * Loads a persisted session into memory on app startup, before RootNav
  * decides whether to open on Auth or Home. Returns whether one was found.
  *
- * Access tokens expire after an hour (see backend/app/config.py) -- a
- * restored session that's gone stale isn't detected here, since that needs
- * an actual request to fail. The first API call after restoring will 401 in
- * that case; wiring a refresh-token retry for that is a follow-up, not done
- * here.
+ * The restored access token may well have expired (they last an hour, see
+ * backend/app/config.py) -- that's fine: the first request that comes back
+ * 401 refreshes it with the stored refresh token (see apiClient.ts).
  */
 export async function restoreSession(): Promise<boolean> {
     const raw = await AsyncStorage.getItem(STORAGE_KEY)
@@ -62,6 +109,7 @@ export async function restoreSession(): Promise<boolean> {
 
     try {
         currentSession = JSON.parse(raw) as Session
+        sessionPersisted = true
         return true
     } catch {
         await clearPersistedSession()

@@ -40,6 +40,7 @@ def register_user(first_name: str, last_name: str, email: str, password: str, ty
         user_id=user.user_id,
         title=f"{role_label} Signup Successful",
         description="Your account was created successfully.",
+        category="signup",
     )
     return user
 
@@ -55,6 +56,7 @@ def authenticate(email: str, password: str) -> User:
         user_id=user.user_id,
         title="User Logged In",
         description="Successful login.",
+        category="login",
     )
     return user
 

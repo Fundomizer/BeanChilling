@@ -29,12 +29,12 @@ export type RootStackParams = {
     ActivityLogs: undefined,
     Settings: undefined,
     EditInformation: undefined,
-    FarmForm: { farmId: string },
+    FarmForm: { farmId: string, pickedCoordinates?: [number, number] },
     HarvestRecords: undefined,
     HarvestForm: { harvestId: string },
     ViewMap: { farmId: string },
     TreeDetails: { tree: CoffeeTree },
-    ChooseLocation: undefined
+    ChooseLocation: { farmId: string, coordinates?: [number, number] }
 }
 
 /**

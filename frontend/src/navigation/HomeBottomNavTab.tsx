@@ -6,6 +6,7 @@ import FarmScreen from '../screens/farm/FarmScreen';
 import ScannerScreen from '../screens/home/ScannerScreen';
 import FarmOverviewScreen from '../screens/home/FarmOverviewScreen';
 import ProfileScreen from '../screens/home/ProfileScreen';
+import { isFarmOwner } from '../services/auth/session';
 import { HomeTabParams } from '../types/navigationTypes';
 
 const Tab = createBottomTabNavigator<HomeTabParams>()
@@ -13,13 +14,17 @@ const Tab = createBottomTabNavigator<HomeTabParams>()
 /**
  * Bottom navigation for the signed-in app.
  *
- * Five tabs, matching the redesign: Home, Farms, Scanner, Harvest, Profile.
+ * Five tabs for a farm owner, matching the redesign: Home, Farms, Scanner, Harvest,
+ * Profile. Roasters get the same minus Scanner.
  * The map lost its tab and is reached from My Farm instead.
  *
  * Wrapped in DrawerProvider because the drawer is drawn over several screens,
  * not just one.
  */
 export default function HomeBottomTabNav() {
+    // Classifying a leaf is part of documenting a tree, which only owners do
+    const showScanner = isFarmOwner()
+
     return (
         <DrawerProvider>
             <Tab.Navigator
@@ -34,7 +39,7 @@ export default function HomeBottomTabNav() {
                 }}>
                 <Tab.Screen name='Home' component={DashboardScreen} />
                 <Tab.Screen name='Farms' component={FarmScreen} />
-                <Tab.Screen name='Scanner' component={ScannerScreen} />
+                {showScanner && <Tab.Screen name='Scanner' component={ScannerScreen} />}
                 <Tab.Screen name='Harvest' component={FarmOverviewScreen} />
                 <Tab.Screen name='Profile' component={ProfileScreen} />
             </Tab.Navigator>

@@ -8,7 +8,8 @@ import { farmCardStyles } from '../../styles/farm/farmCardStyle';
 interface FarmCardProps {
     farm: Farm;
     onViewMap: () => void;
-    onEdit: () => void;
+    /** Omitted for a farm the user only has view access to. */
+    onEdit?: () => void;
 }
 
 /**
@@ -25,7 +26,7 @@ const STATS: { key: keyof Farm; label: string; tint?: string }[] = [
 
 /**
  * One farm on the My Farms screen: name, where it is, its four headline
- * figures, and the two things you can do with it.
+ * figures, and the things you can do with it (View Map for anyone, Edit only for the owner).
  *
  * Too much structure for a ListRow - that component is a single line of text
  * with a leading and a trailing slot, and this is a card with its own grid and
@@ -36,6 +37,10 @@ export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
         <View style={farmCardStyles.card}>
             <View style={farmCardStyles.identity}>
                 <Text style={farmCardStyles.name}>{farm.name}</Text>
+
+            {farm.access === 'viewer' && farm.ownerName ? (
+                <Text style={farmCardStyles.location}>Owned by {farm.ownerName}</Text>
+            ) : null}
 
             {farm.address ? (
                 <View style={farmCardStyles.locationRow}>
@@ -78,14 +83,16 @@ export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
                         onPress={onViewMap}
                     />
                 </View>
-                <View style={farmCardStyles.action}>
-                    <ActionButton
-                        label="Edit"
-                        icon="pencil-outline"
-                        shape="pill"
-                        onPress={onEdit}
-                    />
-                </View>
+                {onEdit && (
+                    <View style={farmCardStyles.action}>
+                        <ActionButton
+                            label="Edit"
+                            icon="pencil-outline"
+                            shape="pill"
+                            onPress={onEdit}
+                        />
+                    </View>
+                )}
             </View>
         </View>
     )

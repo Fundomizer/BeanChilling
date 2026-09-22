@@ -5,7 +5,8 @@ import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { UserType } from '../../types/DashboardTypes';
 import { DrawerItem } from '../../types/DrawerTypes';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
-import { clearPersistedSession, clearSession } from '../../services/auth/session';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import { signOut } from '../../services/auth/session';
 import AppDrawer from './AppDrawer';
 
 /**
@@ -63,7 +64,10 @@ const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
 export default function DrawerProvider({ children }: { children: ReactNode }) {
     const navigation = useNavigation<StackNavigationProp<RootStackParams>>()
     const [isOpen, setIsOpen] = useState(false)
-    const { data: user } = useCurrentUser()
+    const { data: user, reload: reloadUser } = useCurrentUser()
+
+    // The drawer's name and location change when Edit Information saves
+    useRefreshOnFocus(reloadUser)
 
     const open = useCallback(() => setIsOpen(true), [])
     const close = useCallback(() => setIsOpen(false), [])
@@ -78,10 +82,8 @@ export default function DrawerProvider({ children }: { children: ReactNode }) {
     }
 
     function handleLogout() {
-        clearSession()
-        clearPersistedSession()
         close()
-        navigation.reset({ index: 0, routes: [{ name: 'Auth' }] })
+        signOut()
     }
 
     return (

@@ -5,14 +5,16 @@ from marshmallow import ValidationError
 from app.middleware.auth_middleware import roles_required
 from app.models import UserType
 from app.schemas.harvest_schema import HarvestRecordWriteSchema
-from app.services.farm_service import get_farm_for_user
+from app.services.farm_service import get_owned_farm
 from app.services.harvest_service import (
     HARVEST_METHODS,
     QUALITY_GRADES,
     UNITS,
     create_harvest,
     get_harvest_for_user,
+    get_owned_harvest,
     list_harvests_for_user,
+    overview_for_user,
     update_harvest,
 )
 
@@ -31,6 +33,12 @@ def options():
     })
 
 
+@harvest_bp.route("/overview", methods=["GET"])
+@jwt_required()
+def overview():
+    return jsonify(overview_for_user(int(get_jwt_identity())))
+
+
 @harvest_bp.route("", methods=["POST"])
 @roles_required(UserType.FARM_OWNER)
 def create():
@@ -41,7 +49,7 @@ def create():
 
     # Same not-found-over-403 treatment as coffee_tree_route.create, so a
     # client can't use the response to probe which farm ids exist.
-    if get_farm_for_user(data["farm_id"], int(get_jwt_identity())) is None:
+    if get_owned_farm(data["farm_id"], int(get_jwt_identity())) is None:
         return jsonify({"error": "not_found"}), 404
 
     harvest = create_harvest(**data)
@@ -67,7 +75,7 @@ def get_harvest(harvest_id):
 @harvest_bp.route("/<int:harvest_id>", methods=["PATCH"])
 @roles_required(UserType.FARM_OWNER)
 def update(harvest_id):
-    harvest = get_harvest_for_user(harvest_id, int(get_jwt_identity()))
+    harvest = get_owned_harvest(harvest_id, int(get_jwt_identity()))
     if harvest is None:
         return jsonify({"error": "not_found"}), 404
 

@@ -1,5 +1,5 @@
-import { getJson } from '../apiClient';
-import { API_BASE, USE_MOCK_DATA } from '../../utils/loadEnv';
+import { getJson, sendJson } from '../apiClient';
+import { USE_MOCK_DATA } from '../../utils/loadEnv';
 import { NotificationSettings, NotificationSettingsDto } from '../../types/SettingsTypes';
 import settingsFixture from './__fixtures__/notificationSettings.json';
 
@@ -27,9 +27,5 @@ export async function getNotificationSettings(signal?: AbortSignal): Promise<Not
 export async function setNotificationsEnabled(enabled: boolean): Promise<void> {
     if (USE_MOCK_DATA) return;
 
-    await fetch(`${API_BASE}/api/settings/notifications`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled }),
-    });
+    await sendJson('/api/settings/notifications', 'PATCH', { enabled });
 }

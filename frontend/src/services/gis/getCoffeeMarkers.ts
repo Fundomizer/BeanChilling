@@ -1,5 +1,6 @@
 import { getJson, sendJson } from "../apiClient";
 import { CoffeeTree, CoffeeTreeJSON } from "../../types/GISTypes";
+import { toIsoDate } from "../../utils/isoDate";
 
 /**
  * Fetches the coffee trees documented under a farm.
@@ -20,6 +21,9 @@ export type NewCoffeeTree = {
     coffeeType: CoffeeTree['coffeeType']
     datePlanted: Date
     coordinates: [number, number] // [lng, lat]
+    /** Paths in Dropbox, from uploadTreePhoto(); omitted when there is no photo. */
+    treePhotoPath?: string
+    leafPhotoPath?: string
 }
 
 /**
@@ -32,9 +36,11 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
     const body = {
         name: tree.name,
         type: tree.coffeeType,
-        date_planted: tree.datePlanted.toISOString().slice(0, 10),
+        date_planted: toIsoDate(tree.datePlanted),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
+        tree_photo_path: tree.treePhotoPath,
+        leaf_photo_path: tree.leafPhotoPath,
     }
     const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${farmId}/coffee-trees`, 'POST', body)
     return toCoffeeTree(dto as CoffeeTreeJSON)

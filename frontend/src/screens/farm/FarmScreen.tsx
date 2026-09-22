@@ -6,6 +6,7 @@ import ListScreen from '../../components/common/ListScreen';
 import FarmCard from '../../components/farm/FarmCard';
 import ActionButton from '../../components/common/ActionButton';
 import { useFarms } from '../../hooks/useFarms';
+import { isFarmOwner } from '../../services/auth/session';
 import { Farm } from '../../types/FarmTypes';
 import { RootStackParams } from '../../types/navigationTypes';
 import { farmScreenStyles } from '../../styles/farm/farmScreenStyle';
@@ -15,6 +16,8 @@ type FarmNav = StackNavigationProp<RootStackParams>;
 export default function FarmScreen() {
     const navigation = useNavigation<FarmNav>()
     const { data, loading, error, reload } = useFarms()
+    // Roasters browse the farms shared with them; only owners add or edit
+    const canEdit = isFarmOwner()
 
     /**
      * The form opens on top of this screen rather than replacing it, so coming
@@ -30,7 +33,7 @@ export default function FarmScreen() {
     return (
         <View style={farmScreenStyles.root}>
             <ListScreen<Farm>
-                title="My Farms"
+                title={canEdit ? 'My Farms' : 'Farms'}
                 left="none"
                 align="left"
                 items={data}
@@ -43,19 +46,25 @@ export default function FarmScreen() {
                     <FarmCard
                         farm={item}
                         onViewMap={() => navigation.navigate('ViewMap', { farmId: item.id })}
-                        onEdit={() => navigation.navigate('FarmForm', { farmId: item.id })}
+                        onEdit={
+                            canEdit && item.access === 'owner'
+                                ? () => navigation.navigate('FarmForm', { farmId: item.id })
+                                : undefined
+                        }
                     />
                 )}
             />
 
-            <View style={farmScreenStyles.floatingAction}>
-                <ActionButton
-                    label="Add Farm"
-                    icon="plus"
-                    tone="accent"
-                    onPress={() => navigation.navigate('FarmForm', { farmId: '' })}
-                />
-            </View>
+            {canEdit && (
+                <View style={farmScreenStyles.floatingAction}>
+                    <ActionButton
+                        label="Add Farm"
+                        icon="plus"
+                        tone="accent"
+                        onPress={() => navigation.navigate('FarmForm', { farmId: '' })}
+                    />
+                </View>
+            )}
         </View>
     )
 }

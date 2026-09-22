@@ -44,6 +44,7 @@ export default function LoginScreen() {
                             placeholder="Email"
                             onChangeText={setEmail}
                             keyboardType="email-address"
+                            autoCapitalize="none"
                             leftIcon={require('../../assets/icons/mailIcon.png')}
                         ></AppTextInput>
                         <AppTextInput

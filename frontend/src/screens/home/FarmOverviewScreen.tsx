@@ -8,6 +8,7 @@ import ActionButton from '../../components/common/ActionButton';
 import YieldBar from '../../components/harvest/YieldBar';
 import HarvestSummaryRow from '../../components/harvest/HarvestSummaryRow';
 import { useFarmOverview } from '../../hooks/useFarmOverview';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
 import { farmOverviewStyles } from '../../styles/harvest/farmOverviewStyle';
@@ -26,6 +27,9 @@ type FarmOverviewNav = StackNavigationProp<RootStackParams>;
 export default function FarmOverviewScreen() {
     const navigation = useNavigation<FarmOverviewNav>()
     const { data, loading, error, reload } = useFarmOverview()
+
+    // A harvest logged from Home or the records list changes these totals
+    useRefreshOnFocus(reload)
 
     const max = Math.max(0, ...(data?.yields ?? []).map((row) => row.amount))
 

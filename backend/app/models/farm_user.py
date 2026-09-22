@@ -14,4 +14,10 @@ class FarmUser(db.Model):
     farm_user_id = db.Column(db.Integer, primary_key=True)
     farm_id = db.Column(db.Integer, db.ForeignKey("farm.farm_id", ondelete="CASCADE"))
     user_id = db.Column(db.Integer, db.ForeignKey("user.user_id", ondelete="CASCADE"))
+    # Permission level for the grant. Only "view" exists so far: roasters see a
+    # farm's map and tree profiles but change nothing.
     permissions = db.Column(db.String(255))
+
+    user = db.relationship("User", foreign_keys=[user_id])
+
+    VIEW = "view"

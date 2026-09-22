@@ -21,19 +21,27 @@ def create_app(config_class: type = Config) -> Flask:
     # SQLAlchemy's metadata before Flask-Migrate's autogenerate looks at it.
     from app import models  # noqa: F401
 
+    from app.routes.activity_log_route import activity_log_bp
     from app.routes.auth_route import auth_bp
     from app.routes.coffee_tree_route import coffee_tree_bp
     from app.routes.coffee_variety_route import coffee_variety_bp
+    from app.routes.dashboard_route import dashboard_bp
     from app.routes.farm_route import farm_bp
     from app.routes.gis_route import location_bp
     from app.routes.harvest_route import harvest_bp
+    from app.routes.photo_route import photo_bp
+    from app.routes.user_route import user_bp
 
+    app.register_blueprint(activity_log_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(coffee_tree_bp)
     app.register_blueprint(coffee_variety_bp)
+    app.register_blueprint(dashboard_bp)
     app.register_blueprint(farm_bp)
     app.register_blueprint(location_bp)
     app.register_blueprint(harvest_bp)
+    app.register_blueprint(photo_bp)
+    app.register_blueprint(user_bp)
 
     from app.middleware.error_handlers import register_error_handlers
 

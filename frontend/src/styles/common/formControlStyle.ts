@@ -15,6 +15,13 @@ export const formControlStyles = StyleSheet.create({
     grow: {
         flex: 1,
     },
+    // Small explanatory line under a control
+    hint: {
+        marginTop: 6,
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        color: COLORS.cardMeta,
+    },
     textArea: {
         minHeight: 110,
         textAlignVertical: 'top',

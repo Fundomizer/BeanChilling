@@ -19,10 +19,10 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 
     # Default matches a stock WAMP MySQL install (root user, no password,
-    # default port 3306) against the `beanchillin` database created from
+    # default port 3306) against the `beanchilling` database created from
     # BEANCHILLING.sql -- override via DATABASE_URL for anything else.
     SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL", "mysql+pymysql://root:@localhost:3306/beanchillin"
+        "DATABASE_URL", "mysql+pymysql://root:@localhost:3306/beanchilling"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
@@ -32,3 +32,9 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     JWT_TOKEN_LOCATION = ["headers"]
+
+    # Dropbox holds the tree/leaf photographs (thesis 2.4.2). Unset in dev is
+    # fine: photo upload then answers 503 and everything else works.
+    DROPBOX_APP_KEY = os.environ.get("DROPBOX_APP_KEY")
+    DROPBOX_APP_SECRET = os.environ.get("DROPBOX_APP_SECRET")
+    DROPBOX_REFRESH_TOKEN = os.environ.get("DROPBOX_REFRESH_TOKEN")

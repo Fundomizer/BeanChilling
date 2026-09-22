@@ -13,3 +13,20 @@ class ActivityLog(db.Model):
     description = db.Column(db.String(255))
     date = db.Column(db.Date)
     time = db.Column(db.Time)
+    # Drives the row icon on the Activity Logs screen (frontend/src/assets/
+    # activityCategories.ts) -- not in the original ERD dump.
+    category = db.Column(db.String(50))
+
+    def to_dict(self) -> dict:
+        # date/time are recorded in UTC (see activity_log_service.record), which
+        # is what the frontend assumes when it stitches them into one instant.
+        return {
+            "log_id": self.log_id,
+            "user_id": self.user_id,
+            "farm_id": self.farm_id,
+            "category": self.category,
+            "title": self.title,
+            "description": self.description,
+            "date": self.date.isoformat() if self.date else None,
+            "time": self.time.strftime("%H:%M:%S") if self.time else "00:00:00",
+        }

@@ -83,3 +83,8 @@ python -m flask run --host=0.0.0.0 --port=5000 --reload --debug
 ```
 
 Use flask --help to view more about flask command flags
+
+**NOTES**:
+
+- **Running on local machine:** `python run.py`, or `flask --app run:server run --reload`. Binds to localhost and turns on Flask's debugger.
+- **Testing an APK on a phone over Wi-Fi, no cable:** `python serve.py` instead. See [its](./serve.py) module docstring for why this is a separate script rather than a flag on the one above -- in short, the dev server's debugger is fine on localhost and shouldn't be reachable by anything else on the network.

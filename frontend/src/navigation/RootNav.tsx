@@ -12,7 +12,8 @@ import MapScreen from "../screens/farm/MapScreen";
 import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
 import { RootStackParams } from "../types/navigationTypes";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
-import { restoreSession } from "../services/auth/session";
+import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
+import { navigationRef } from "./navigationRef";
 
 const Stack = createStackNavigator<RootStackParams>();
 
@@ -25,6 +26,15 @@ export default function RootNav() {
 
     useEffect(() => {
         restoreSession().then((found) => setInitialRoute(found ? 'Home' : 'Auth'))
+    }, [])
+
+    // When a request finds the session can't be refreshed any more, the user
+    // has to sign in again -- send them there from wherever they are.
+    useEffect(() => {
+        setSessionExpiredHandler(() => {
+            if (navigationRef.isReady()) navigationRef.reset({ index: 0, routes: [{ name: 'Auth' }] })
+        })
+        return () => setSessionExpiredHandler(null)
     }, [])
 
     if (initialRoute === null) return null

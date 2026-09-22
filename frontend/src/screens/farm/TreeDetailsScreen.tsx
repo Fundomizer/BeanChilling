@@ -8,6 +8,7 @@ import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
+import { photoSource } from "../../services/photos/photoStorage";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
@@ -36,9 +37,12 @@ export default function TreeDetailsScreen() {
     const { tree } = route.params;
 
     const [activePhoto, setActivePhoto] = useState<'tree' | 'leaf'>('tree');
+    const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
 
     const isArabica = tree.coffeeType === 'arabica';
-    const photoUri = activePhoto === 'tree' ? tree.treePhotoUri : tree.leafPhotoUri;
+    const photo = photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
+    // A photo that won't load (offline, Dropbox down) shows the placeholder, not a blank hero
+    const showPhoto = photo && failedPhoto !== photo.uri;
     const healthColor = healthTint(tree.healthStatus);
 
     // TODO: wire up actual edit logic
@@ -79,12 +83,13 @@ export default function TreeDetailsScreen() {
 
             <ScrollView contentContainerStyle={styles.scrollContent}>
 
-                {/* Hero image for placeholders 
-                    TODO add proper logic here for the images later on
-                */}
                 <View style={styles.heroWrapper}>
-                    {photoUri ? (
-                        <Image source={{ uri: photoUri }} style={styles.heroImage} />
+                    {showPhoto ? (
+                        <Image
+                            source={photo}
+                            style={styles.heroImage}
+                            onError={() => setFailedPhoto(photo.uri)}
+                        />
                     ) : (
                         <View style={styles.heroPlaceholder} />
                     )}

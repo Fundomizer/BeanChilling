@@ -23,7 +23,7 @@ const FIELDS: ProfileField[] = [
 
 export default function EditInformationScreen() {
     const navigation = useNavigation();
-    const { data, loading, error, saving, reload, change, save } = useUserProfile();
+    const { data, loading, error, saving, saveFailure, reload, change, save } = useUserProfile();
 
     async function handleSave() {
         if (await save()) navigation.goBack();
@@ -37,6 +37,7 @@ export default function EditInformationScreen() {
             error={error}
             onRetry={reload}
             hasData={Boolean(data)}
+            saveError={saveFailure}
             actions={
                 <ActionButton
                     label="Save changes"
@@ -52,6 +53,11 @@ export default function EditInformationScreen() {
                         value={data?.[field.key] ?? ''}
                         onChangeText={(text) => change(field.key, text)}
                         keyboardType={field.keyboardType}
+                        // Stops the keyboard capitalizing the first letter of an
+                        // email as the farmer types it (harmless with the DB's
+                        // case-insensitive collation, but looks wrong if anyone
+                        // reads it back, e.g. on the admin side).
+                        autoCapitalize={field.keyboardType === 'email-address' ? 'none' : undefined}
                         mode="flat"
                     />
                 </FormField>

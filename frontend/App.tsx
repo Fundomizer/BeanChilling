@@ -6,6 +6,7 @@ import {
 	SafeAreaView,
 } from 'react-native-safe-area-context';
 import RootNav from './src/navigation/RootNav';
+import { navigationRef } from './src/navigation/navigationRef';
 import { PaperProvider } from 'react-native-paper';
 import { PAPER_THEME } from './src/styles/theme';
 
@@ -30,7 +31,7 @@ function AppContent() {
 	// background runs to the bottom of the screen, as the designs show.
 	return (
 		<SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-			<NavigationContainer>
+			<NavigationContainer ref={navigationRef}>
 				<RootNav></RootNav>
 			</NavigationContainer>
 		</SafeAreaView>

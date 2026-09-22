@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS } from '../theme';
+import { COLORS, TYPOGRAPHY } from '../theme';
 
 /** The designs inset form fields 31dp and float the buttons well below them. */
 export const formScreenStyles = StyleSheet.create({
@@ -12,6 +12,12 @@ export const formScreenStyles = StyleSheet.create({
         paddingHorizontal: 31,
         paddingTop: 16,
         paddingBottom: 32,
+    },
+    saveError: {
+        marginTop: 8,
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.dangerInk,
     },
     // Pushed to the bottom of the screen when the fields do not fill it
     actions: {

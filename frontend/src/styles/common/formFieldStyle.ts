@@ -13,4 +13,12 @@ export const formFieldStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.brandText,
     },
+    requiredMark: {
+        color: COLORS.dangerInk,
+    },
+    error: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.dangerInk,
+    },
 });

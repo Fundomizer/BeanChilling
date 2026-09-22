@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardTypeOptions, Pressable, Text, TextInput, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import IconButton from './IconButton';
 import { COLORS } from '../../styles/theme';
@@ -11,15 +11,17 @@ interface ChipInputProps {
     onAdd: (value: string) => void;
     onRemove: (value: string) => void;
     placeholder?: string;
+    /** For entries that aren't prose, e.g. "email-address" (which also stops auto-capitalising). */
+    keyboardType?: KeyboardTypeOptions;
 }
 
 /**
  * A bordered box holding removable chips and an entry field.
  *
- * The farm form uses it for permissions; anything that collects a short list of
- * names can reuse it.
+ * The farm form uses it for the roasters' emails; anything that collects a short
+ * list of entries can reuse it.
  */
-export default function ChipInput({ values, onAdd, onRemove, placeholder }: ChipInputProps) {
+export default function ChipInput({ values, onAdd, onRemove, placeholder, keyboardType }: ChipInputProps) {
     const [draft, setDraft] = useState('')
 
     function commit() {
@@ -59,6 +61,9 @@ export default function ChipInput({ values, onAdd, onRemove, placeholder }: Chip
                     placeholderTextColor={COLORS.inputPlaceholder}
                     style={chipInputStyles.input}
                     returnKeyType="done"
+                    keyboardType={keyboardType}
+                    autoCapitalize={keyboardType === 'email-address' ? 'none' : undefined}
+                    autoCorrect={keyboardType === 'email-address' ? false : undefined}
                 />
             </View>
 

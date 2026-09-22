@@ -7,6 +7,8 @@ import Avatar from '../../components/common/Avatar';
 import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import { signOut } from '../../services/auth/session';
 import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
 import { profileScreenStyles } from '../../styles/profile/profileScreenStyle';
@@ -47,13 +49,16 @@ export default function ProfileScreen() {
     const navigation = useNavigation<ProfileNavProp>();
     const { data: user, loading, error, reload } = useCurrentUser();
 
+    // Edit Information opens on top of this tab; show the saved details on return
+    useRefreshOnFocus(reload);
+
     function handleSelect(id: string) {
         const route = ROUTE_BY_ITEM[id];
         if (route) navigation.navigate(route);
     }
 
     function handleLogout() {
-        // TODO clear the session and return to the auth stack
+        signOut();
     }
 
     return (

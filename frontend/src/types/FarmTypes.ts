@@ -21,14 +21,19 @@ export type Farm = {
     ownerName: string // TODO might change this to owner id instead in order to tie it to a user
     address: string
     imageUrl?: string
-    permissions: string[] // TODO removal or change to user ids instead of names
+    /** Emails of the coffee roasters the owner has let view this farm. */
+    permissions: string[]
     farmingPractices: string
     treeCount: string
     area: string
     arabicaCount: string
     robustaCount: string
     trees?: CoffeeTree
+    /** "owner" may edit; "viewer" is a roaster the owner shared this farm with. */
+    access: FarmAccess
 }
+
+export type FarmAccess = 'owner' | 'viewer'
 
 // --- Wire format -----------------------------------------------------------
 
@@ -46,8 +51,10 @@ export type FarmDto = {
     address?: string
     /** Not on the entity yet. Needs a column on the farms table. */
     image_url?: string
-    /** Not on the entity yet. Needs a farm-permissions join table. */
+    /** Emails of the roasters with view access. Only sent to the farm's owner. */
     permissions?: string[]
+    /** What the requester may do: "owner" edits, "viewer" only looks. */
+    access?: FarmAccess
     /** Not on the entity yet. Needs a column on the farms table. */
     farming_practices?: string
     /**
@@ -68,6 +75,7 @@ export type FarmWriteDto = {
     address: string
     permissions: string[]
     farming_practices: string
+    coordinates?: [number, number]
 }
 
 /** The blank farm the Add Farm screen starts from. */
@@ -83,5 +91,40 @@ export function emptyFarm(): Farm {
         area: '',
         arabicaCount: '',
         robustaCount: '',
+        access: 'owner',
     }
+}
+
+
+/**
+ * The text fields a farm cannot be saved without, and how to name them when
+ * they are missing. The location is checked separately, being a coordinate
+ * pair rather than text.
+ *
+ * Permissions and the farming-practices note are the only optional fields: a
+ * farm nobody shares is normal, and Lantapan Plot B ships with an empty
+ * permissions list.
+ */
+const REQUIRED_TEXT_FIELDS: Record<RequiredTextField, string> = {
+    name: 'Farm name',
+    ownerName: 'Farm owner',
+    address: 'Address',
+}
+
+type RequiredTextField = 'name' | 'ownerName' | 'address'
+
+/** The message to show under each field that is missing, keyed by field. */
+export type FarmErrors = Partial<Record<RequiredTextField | 'coordinates', string>>
+
+/** Checks a farm before it is saved, for both the add and the edit screens. */
+export function validateFarm(farm: Farm): FarmErrors {
+    const errors: FarmErrors = {}
+
+    for (const field of Object.keys(REQUIRED_TEXT_FIELDS) as RequiredTextField[]) {
+        if (!farm[field].trim()) errors[field] = `${REQUIRED_TEXT_FIELDS[field]} is required`
+    }
+
+    if (!farm.coordinates) errors.coordinates = 'Location is required'
+
+    return errors
 }

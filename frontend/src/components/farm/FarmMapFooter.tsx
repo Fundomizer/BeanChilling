@@ -10,14 +10,14 @@ export interface FarmMapFooterProps {
     robustaCount: number;
     // Optional: MapScreen doesn't pass this today, so the button currently
     // no-ops there until a caller wires it up.
-    onEditTrees?: () => void;
+    onTreesPress?: () => void;
 }
 
 export default function FarmMapFooter({
     treeCount,
     arabicaCount,
     robustaCount,
-    onEditTrees,
+    onTreesPress,
 }: FarmMapFooterProps) {
     // The three headline figures, tinted the way FarmCard's STATS array
     // tints its variety counts - the total stays in the body colour.
@@ -49,12 +49,12 @@ export default function FarmMapFooter({
 
                 <Button
                     mode="contained"
-                    onPress={onEditTrees}
+                    onPress={onTreesPress}
                     style={farmMapFooterStyles.editButton}
                     contentStyle={farmMapFooterStyles.editButtonContent}
                     labelStyle={farmMapFooterStyles.editButtonLabel}
                 >
-                    Edit Trees
+                    Trees
                 </Button>
             </View>
         </View>
