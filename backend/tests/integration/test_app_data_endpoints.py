@@ -276,6 +276,66 @@ def test_profile_accepts_a_single_word_name(client):
     assert response.status_code == 200
 
 
+# --- change password (Figure 25/40) -----------------------------------------
+
+
+def test_password_can_be_changed_and_the_change_is_logged(client):
+    token = _token(client)
+
+    response = client.patch(
+        "/api/users/me/password",
+        json={"current_password": "hunter2222", "new_password": "newpassword123"},
+        headers=_headers(token),
+    )
+    assert response.status_code == 204
+
+    logs = client.get("/api/activity-logs", headers=_headers(token)).get_json()
+    assert (logs[0]["title"], logs[0]["category"]) == ("Password Changed", "password")
+
+    # The old password no longer works; the new one does.
+    old_login = client.post("/api/auth/login", json={"email": _FARM_OWNER["email"], "password": "hunter2222"})
+    new_login = client.post(
+        "/api/auth/login", json={"email": _FARM_OWNER["email"], "password": "newpassword123"}
+    )
+    assert old_login.status_code == 401
+    assert new_login.status_code == 200
+
+
+def test_password_change_rejects_the_wrong_current_password(client):
+    token = _token(client)
+
+    response = client.patch(
+        "/api/users/me/password",
+        json={"current_password": "wrongpassword", "new_password": "newpassword123"},
+        headers=_headers(token),
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "incorrect_password"
+
+
+def test_password_change_rejects_a_too_short_new_password(client):
+    token = _token(client)
+
+    response = client.patch(
+        "/api/users/me/password",
+        json={"current_password": "hunter2222", "new_password": "short"},
+        headers=_headers(token),
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "validation_error"
+
+
+def test_password_change_requires_a_token(client):
+    response = client.patch(
+        "/api/users/me/password",
+        json={"current_password": "hunter2222", "new_password": "newpassword123"},
+    )
+
+    assert response.status_code == 401
+
+
 # --- notification settings -------------------------------------------------
 
 

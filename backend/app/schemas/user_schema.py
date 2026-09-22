@@ -28,3 +28,15 @@ class NotificationSettingsSchema(Schema):
         unknown = EXCLUDE
 
     enabled = fields.Bool(required=True)
+
+
+class ChangePasswordSchema(Schema):
+    # Figure 25/40 ("Change Password"): current password for verification,
+    # then a new one -- the confirm-new-password field is a frontend-only
+    # check that the two typed values match, same as SignupScreen never
+    # sends a password confirmation to the backend either.
+    class Meta:
+        unknown = EXCLUDE
+
+    current_password = fields.Str(required=True, load_only=True)
+    new_password = fields.Str(required=True, load_only=True, validate=validate.Length(min=8, max=128))

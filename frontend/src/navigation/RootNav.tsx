@@ -5,6 +5,8 @@ import HomeBottomTabNav from "./HomeBottomNavTab";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
+import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
+import HelpSupportScreen from "../screens/home/HelpSupportScreen";
 import FarmFormScreen from "../screens/farm/FarmFormScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
@@ -49,6 +51,8 @@ export default function RootNav() {
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>
+            <Stack.Screen name="HelpSupport" component={HelpSupportScreen}></Stack.Screen>
         
             <Stack.Screen name="HarvestRecords" component={HarvestingScreen}></Stack.Screen>
             <Stack.Screen name="HarvestForm" component={HarvestFormScreen}></Stack.Screen>

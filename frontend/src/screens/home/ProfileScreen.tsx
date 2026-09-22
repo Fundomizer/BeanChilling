@@ -40,9 +40,10 @@ const MENU_ITEMS: ProfileMenuItem[] = [
 
 type ProfileNavProp = StackNavigationProp<RootStackParams, 'Home'>;
 
-/** Destinations without a screen yet simply do nothing. */
 const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
     'edit-information': 'EditInformation',
+    'change-password': 'ChangePassword',
+    'help-support': 'HelpSupport',
 };
 
 export default function ProfileScreen() {

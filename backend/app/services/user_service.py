@@ -16,6 +16,27 @@ class EmailTakenError(Exception):
     pass
 
 
+class IncorrectPasswordError(Exception):
+    pass
+
+
+def change_password(user: User, current_password: str, new_password: str) -> None:
+    if not user.check_password(current_password):
+        raise IncorrectPasswordError()
+
+    user.set_password(new_password)
+    db.session.commit()
+
+    activity_log_service.record(
+        user_id=user.user_id,
+        title="Password Changed",
+        description="Your account password was updated.",
+        # Matches the frontend's ACTIVITY_ICONS, which already reserves a
+        # dedicated "password" -> lock icon ahead of this feature existing.
+        category="password",
+    )
+
+
 def update_profile(user: User, **fields) -> User:
     new_email = fields.get("email")
     if new_email and new_email != user.email:

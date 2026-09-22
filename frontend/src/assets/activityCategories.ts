@@ -16,6 +16,7 @@ export const ACTIVITY_ICONS: Record<string, string> = {
     record: 'clipboard-text',
     export: 'file-export',
     login: 'login',
+    support: 'help-circle',
 }
 
 const FALLBACK = 'history'

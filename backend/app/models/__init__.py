@@ -7,6 +7,7 @@ from app.models.coffee_tree import CoffeeTree
 from app.models.farm import Farm
 from app.models.farm_user import FarmUser
 from app.models.harvest_record import HarvestRecord
+from app.models.support_ticket import SupportTicket
 from app.models.user import User, UserType
 
 __all__ = [
@@ -16,6 +17,7 @@ __all__ = [
     "Farm",
     "FarmUser",
     "HarvestRecord",
+    "SupportTicket",
     "User",
     "UserType",
 ]

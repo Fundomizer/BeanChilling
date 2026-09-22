@@ -41,3 +41,16 @@ export async function updateUserProfile(profile: UserProfile): Promise<void> {
         city_province: profile.cityProvince,
     });
 }
+
+/**
+ * Changes the signed-in user's password (Figure 25/40, "Change Password").
+ * Throws ApiError with body.error === "incorrect_password" when the given
+ * current password doesn't match, or "validation_error" when the new one
+ * fails the length check -- ChangePasswordScreen maps both to copy.
+ */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await sendJson('/api/users/me/password', 'PATCH', {
+        current_password: currentPassword,
+        new_password: newPassword,
+    });
+}

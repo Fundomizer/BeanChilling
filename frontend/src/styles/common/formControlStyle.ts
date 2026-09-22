@@ -49,7 +49,14 @@ export const formControlStyles = StyleSheet.create({
     locationButtonLabels: {
         color: COLORS.white,
         fontSize: TYPOGRAPHY.sizes.normal,
-    }
-
-
+    },
+    // A form's positive counterpart to formScreenStyles.saveError -- e.g.
+    // Help & Support confirming a submit went through, in place rather than
+    // navigating away (there's no record to return to).
+    confirmation: {
+        marginBottom: 12,
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.positive,
+    },
 })
