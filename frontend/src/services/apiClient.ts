@@ -1,4 +1,4 @@
-import { API_BASE } from '../utils/loadEnv';
+import { API_BASE, API_BASE_LOCAL } from '../utils/loadEnv';
 import { expireSession, getAccessToken, getSession, setAccessToken } from './auth/session';
 
 export class ApiError extends Error {
@@ -27,6 +27,79 @@ function authHeaders(): Record<string, string> {
     return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
+const REQUEST_TIMEOUT_MS = 6000
+
+/**
+ * Cloudflare's own edge error pages when a tunnel's origin (the home
+ * server's `cloudflared` process, or the Flask backend behind it) is down --
+ * distinct from a real 502/504 the app itself might return, but the app has
+ * no other 5xx routes that return these specific codes, so treating them as
+ * "server unreachable" doesn't cost us a legitimate error path.
+ */
+const TUNNEL_DOWN_STATUS_CODES = new Set([502, 504, 521, 522, 523, 525, 530])
+
+/**
+ * Whichever base last worked, tried first on the next call. Starts at
+ * API_BASE (the home-server tunnel) so that's always the first thing a fresh
+ * app launch tries; if a call has to fall back to API_BASE_LOCAL, later
+ * calls try that one first instead, so a dead tunnel doesn't add a timeout's
+ * worth of delay to every single request for the rest of the session -- it
+ * self-corrects back to API_BASE the next time that one starts responding.
+ */
+let preferredBase = API_BASE
+
+function otherBase(base: string): string {
+    return base === API_BASE ? API_BASE_LOCAL : API_BASE
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    try {
+        return await fetch(url, { ...init, signal: init.signal ?? controller.signal })
+    } finally {
+        clearTimeout(timeout)
+    }
+}
+
+/**
+ * Forces the next request to try API_BASE (the home-server tunnel) first,
+ * instead of whichever base last worked. Safe to call anytime -- if the
+ * tunnel is still down, the very next request just falls back to
+ * API_BASE_LOCAL again as usual. Exposed so a manual pull-to-refresh can
+ * double as "check whether the home server is back" instead of only
+ * recovering passively, the next time the app happens to make a request
+ * while the local fallback is still preferred.
+ */
+export function retryPreferredBase(): void {
+    preferredBase = API_BASE
+}
+
+/**
+ * Tries `preferredBase` first, falling back to the other configured base
+ * (API_BASE_LOCAL, when set) on a network failure, a timeout, or one of
+ * Cloudflare's "origin unreachable" error pages -- so the app keeps working
+ * over the home-server tunnel when it's up and drops back to the local
+ * LAN/USB backend when it isn't, without every caller needing to know which
+ * one is actually live.
+ */
+async function fetchWithFallback(path: string, init: RequestInit): Promise<Response> {
+    const first = preferredBase
+    const second = otherBase(first)
+
+    try {
+        const response = await fetchWithTimeout(`${first}${path}`, init)
+        if (!TUNNEL_DOWN_STATUS_CODES.has(response.status)) return response
+        if (!second) return response
+    } catch (err) {
+        if (!second) throw err
+    }
+
+    const response = await fetchWithTimeout(`${second}${path}`, init)
+    if (!TUNNEL_DOWN_STATUS_CODES.has(response.status)) preferredBase = second
+    return response
+}
+
 /** A refresh in flight, shared so a burst of expired requests only refreshes once. */
 let refreshInFlight: Promise<'refreshed' | 'rejected' | 'unavailable'> | null = null
 
@@ -46,7 +119,7 @@ function refreshAccessToken(): Promise<'refreshed' | 'rejected' | 'unavailable'>
 
     refreshInFlight = (async () => {
         try {
-            const response = await fetch(`${API_BASE}/api/auth/refresh`, {
+            const response = await fetchWithFallback('/api/auth/refresh', {
                 method: 'POST',
                 headers: { Accept: 'application/json', Authorization: `Bearer ${refreshToken}` },
             })
@@ -76,7 +149,7 @@ function refreshAccessToken(): Promise<'refreshed' | 'rejected' | 'unavailable'>
  */
 async function authedFetch(path: string, init: RequestInit): Promise<Response> {
     const send = () =>
-        fetch(`${API_BASE}${path}`, {
+        fetchWithFallback(path, {
             ...init,
             headers: { ...(init.headers as Record<string, string>), ...authHeaders() },
         })
@@ -166,7 +239,7 @@ export async function postForm<T>(path: string, form: FormData): Promise<T> {
  * neither of those calls has one yet.
  */
 export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await fetchWithFallback(path, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

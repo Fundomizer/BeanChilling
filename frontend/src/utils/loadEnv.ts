@@ -1,4 +1,4 @@
-import { API_BASE_URL, MAPTILER_KEY, USE_MOCK_API } from '@env';
+import { API_BASE_URL, API_BASE_URL_LOCAL, MAPTILER_KEY, USE_MOCK_API } from '@env';
 
 export const MAPTILER_VECTOR_MAP_KEY = MAPTILER_KEY;
 
@@ -10,6 +10,14 @@ export const MAPTILER_VECTOR_MAP_KEY = MAPTILER_KEY;
  * point at a deployed server or a physical device's host.
  */
 export const API_BASE = API_BASE_URL || 'http://10.0.2.2:5000';
+
+/**
+ * Optional second base URL -- a LAN/USB address for the backend, tried by
+ * apiClient.ts as a fallback whenever API_BASE (the home-server tunnel) is
+ * unreachable. Leave blank in .env to disable the fallback and only ever use
+ * API_BASE.
+ */
+export const API_BASE_LOCAL = API_BASE_URL_LOCAL || '';
 
 /**
  * When true, services return the sample responses in their __fixtures__ folder

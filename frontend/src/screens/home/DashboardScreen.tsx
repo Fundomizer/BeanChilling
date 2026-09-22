@@ -12,6 +12,7 @@ import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import { retryPreferredBase } from '../../services/apiClient';
 import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
 import { resolveActivityDot } from '../../assets/activityCategories';
 import { greetingForTime } from '../../utils/greetingForTime';
@@ -47,6 +48,11 @@ export default function DashboardScreen() {
     }
 
     function reloadAll() {
+        // Pull-to-refresh also re-checks the home server: if a previous
+        // request fell back to the local backend, this makes the next
+        // request try the tunnel again instead of staying stuck on local
+        // until some unrelated request happens to fail on its own.
+        retryPreferredBase()
         reloadDashboard()
         activity.reload()
     }
