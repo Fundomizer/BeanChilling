@@ -31,3 +31,8 @@ SQLALCHEMY_DATABASE_URI = os.environ.get(
         "DATABASE_URL", "mysql+pymysql://root:@localhost:3306/beanchilling" # <---- Modify this
     )
 ```
+
+## Running the server
+
+- **Solo dev, this machine only:** `python run.py`, or `flask --app run:server run --reload`. Binds to localhost and turns on Flask's debugger.
+- **Testing an APK on a phone over Wi-Fi, no cable:** `python serve.py` instead. See its module docstring for why this is a separate script rather than a flag on the one above -- in short, the dev server's debugger is fine on localhost and shouldn't be reachable by anything else on the network.
