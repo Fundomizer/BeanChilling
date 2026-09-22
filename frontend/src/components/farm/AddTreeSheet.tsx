@@ -149,10 +149,10 @@ export default function AddTreeSheet({
 
                     <View style={addTreeSheetStyles.divider} />
 
-                    {/* Tree Photo -- optional documentation photo of the tree itself */}
-                    <Text style={addTreeSheetStyles.label}>
-                        Tree Photo <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
-                    </Text>
+                    {/* Tree Photo -- required: thesis Figure 14 has adding a tree
+                        start with photographing the tree itself, before the leaf
+                        photo step. */}
+                    <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
                     <Pressable onPress={handleTakeTreePhoto} style={addTreeSheetStyles.photoBox}>
                         {treePhotoUri ? (
                             <Image source={{ uri: treePhotoUri }} style={addTreeSheetStyles.photoPreview} />
@@ -291,10 +291,10 @@ export default function AddTreeSheet({
                     <Button
                         mode="contained"
                         onPress={handleSave}
-                        // Leaf photo is required (thesis Figure 14/use case diagram:
-                        // "Capture leaf photo" can't be skipped when building a tree
-                        // profile) -- tree photo stays optional.
-                        disabled={!leafPhotoUri || classifying || saving}
+                        // Both photos are required: thesis Figure 14 describes
+                        // adding a tree as starting with the tree photo, then the
+                        // leaf photo (which the CNN suggestion also depends on).
+                        disabled={!treePhotoUri || !leafPhotoUri || classifying || saving}
                         loading={saving}
                         style={addTreeSheetStyles.saveButton}
                         contentStyle={addTreeSheetStyles.saveButtonContent}
