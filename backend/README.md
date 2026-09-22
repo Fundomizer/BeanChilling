@@ -1,26 +1,46 @@
-# Setup
+# Backend Setup
+
+## Environment setup
+
+Do this if you have a fresh copy, straight from the repo, of the backend source code.
+
+1. Create a Python virtual environment by running the following command inside `backend/`:
+
+```bash
+python -m venv.env
+```
+
+This will create files for a python virtual environment.
+
+2. Activiate your virtual environment
+
+```bash
+.\.env\Scripts\activate
+```
+
+3. Install requirements and python modules needed for the project.
+
+```bash
+pip install -r requirements.txt
+```
+
+This installs dependencies listed in the txt file.
 
 ## MySQL database
 
 **Prerequisites**:
 
 - MySQL installed and running
-- Have your Python virtual environemtn setup, `python -m venv .env`
-- Activiate your environment, run `.env/Scripts/activate`
+- Have your Python virtual environment setup, `python -m venv .env`
+- Activiate your virtual environment, run `.env/Scripts/activate`
 
 **Steps**:
 
 1. Create an empty database (e.g. "beanchilling").
 
-2. Install requirements
+2. Run the command below. This will install the Database from the Python files under `models/`
 
-```
-pip install -r requirements.txt
-```
-
-3. Run the command below. This will install the database information from the Python files under `models/`
-
-```
+```bash
 flask --app run:server db upgrade
 ```
 
@@ -31,3 +51,35 @@ SQLALCHEMY_DATABASE_URI = os.environ.get(
         "DATABASE_URL", "mysql+pymysql://root:@localhost:3306/beanchilling" # <---- Modify this
     )
 ```
+
+## Running the server
+
+### Method A
+
+Run the `run.py` file.
+
+```
+python run.py
+```
+
+You can specify which which port or host you want the server to listen on. e.g.
+
+```python
+server.run(
+        debug=True,
+        host="0.0.0.0",
+        port=5000
+    )
+```
+
+Setting the IP/host makes the server to listen on all available IPs
+
+### Method B
+
+Using flask command.
+
+```
+python -m flask run --host=0.0.0.0 --port=5000 --reload --debug
+```
+
+Use flask --help to view more about flask command flags
