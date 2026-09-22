@@ -65,4 +65,25 @@ export const farmMapFooterStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.body,
         fontWeight: TYPOGRAPHY.weights.large,
     },
+    // A roaster's map footer only (thesis Figure 33) -- a second, quieter
+    // row below the tree stats, same hairline treatment as statDivider.
+    harvestRow: {
+        marginTop: 10,
+        paddingTop: 10,
+        borderTopWidth: 1,
+        borderTopColor: COLORS.cardBorder,
+    },
+    harvestLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.small,
+        color: COLORS.faintInk,
+        letterSpacing: 0.2,
+    },
+    harvestValue: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        fontWeight: TYPOGRAPHY.weights.large,
+        color: COLORS.inkText,
+        marginTop: 2,
+    },
 });

@@ -35,6 +35,20 @@ export async function getHarvest(id: string, signal?: AbortSignal): Promise<Harv
 }
 
 /**
+ * The single most recent harvest for one farm, from the signed-in user's own
+ * harvest list (already sorted newest-first) -- backs the roaster's map
+ * footer (thesis Figure 33: "the farm's most recent harvest information").
+ * Not worth a dedicated endpoint for one record.
+ */
+export async function getLatestHarvestForFarm(
+    farmId: string,
+    signal?: AbortSignal,
+): Promise<HarvestRecord | null> {
+    const harvests = await getHarvests(signal)
+    return harvests.find((harvest) => harvest.farmId === farmId) ?? null
+}
+
+/**
  * The dropdown vocabularies used by the record form.
  */
 export async function getHarvestOptions(signal?: AbortSignal): Promise<HarvestOptions> {

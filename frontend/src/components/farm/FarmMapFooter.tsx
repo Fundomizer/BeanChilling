@@ -3,6 +3,15 @@ import { Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
 import { COLORS } from '../../styles/theme';
 import { farmMapFooterStyles } from '../../styles/farm/farmMapFooterStyle';
+import { formatHarvestDate } from '../../utils/formatHarvestDate';
+
+export type LatestHarvest = {
+    harvestDate: string;
+    quantity: string;
+    unit: string;
+    /** Empty when the record has none -- selling price is optional. */
+    sellingPrice: string;
+};
 
 export interface FarmMapFooterProps {
     treeCount: number;
@@ -11,6 +20,13 @@ export interface FarmMapFooterProps {
     // Optional: MapScreen doesn't pass this today, so the button currently
     // no-ops there until a caller wires it up.
     onTreesPress?: () => void;
+    /**
+     * Thesis Figure 33 ("Maps (Coffee Roaster Side)"): below the map, a
+     * roaster sees the farm's most recent harvest -- date, quantity, and
+     * selling price. Figure 13 (the farmer's own Maps screen) has no
+     * equivalent, so callers only pass this for a roaster's view.
+     */
+    latestHarvest?: LatestHarvest | null;
 }
 
 export default function FarmMapFooter({
@@ -18,6 +34,7 @@ export default function FarmMapFooter({
     arabicaCount,
     robustaCount,
     onTreesPress,
+    latestHarvest,
 }: FarmMapFooterProps) {
     // The three headline figures, tinted the way FarmCard's STATS array
     // tints its variety counts - the total stays in the body colour.
@@ -57,6 +74,24 @@ export default function FarmMapFooter({
                     Trees
                 </Button>
             </View>
+
+            {latestHarvest !== undefined && (
+                <View style={farmMapFooterStyles.harvestRow}>
+                    {latestHarvest ? (
+                        <>
+                            <Text style={farmMapFooterStyles.harvestLabel}>Latest Harvest</Text>
+                            <Text style={farmMapFooterStyles.harvestValue}>
+                                {formatHarvestDate(latestHarvest.harvestDate)}
+                                {'  ·  '}
+                                {latestHarvest.quantity} {latestHarvest.unit}
+                                {latestHarvest.sellingPrice ? `  ·  ₱${latestHarvest.sellingPrice}` : ''}
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={farmMapFooterStyles.harvestLabel}>No harvests recorded yet</Text>
+                    )}
+                </View>
+            )}
         </View>
     );
 }

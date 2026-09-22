@@ -14,10 +14,12 @@ import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useResource } from "../../hooks/useResource";
 import { ApiError } from "../../services/apiClient";
 import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { getLatestHarvestForFarm } from "../../services/harvest/getHarvests";
 import { uploadTreePhoto } from "../../services/photos/photoStorage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
+import { HarvestRecord } from "../../types/HarvestTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
 
@@ -58,6 +60,19 @@ export default function MapScreen() {
     // return so the map/footer reflect the change (same pattern as the
     // Home/Harvest/Profile tabs' useRefreshOnFocus).
     useRefreshOnFocus(reloadCoffeeMarkers)
+
+    // Thesis Figure 33: a roaster's map footer shows the farm's most recent
+    // harvest. Fetched unconditionally (cheap, one record) and only passed
+    // to FarmMapFooter for a roaster's view, below.
+    const loadLatestHarvest = useCallback(
+        (signal?: AbortSignal) => getLatestHarvestForFarm(farmId, signal),
+        [farmId],
+    )
+    const { data: latestHarvest, reload: reloadLatestHarvest } = useResource<HarvestRecord | null>(
+        loadLatestHarvest,
+        "Could not load this farm's harvest info",
+    )
+    useRefreshOnFocus(reloadLatestHarvest)
 
     const { mapStyle, cycleStyle } = useMapStyle()
 
@@ -180,6 +195,7 @@ export default function MapScreen() {
                     robustaCount={coffeeMarkers
                         ? coffeeMarkers.filter((tree) => tree.coffeeType === 'robusta').length
                         : Number(farm?.robustaCount) || 0}
+                    latestHarvest={farm?.access === 'viewer' ? latestHarvest : undefined}
                 ></FarmMapFooter>
             </View>
 
