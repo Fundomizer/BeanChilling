@@ -47,18 +47,25 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
 }
 
 /**
- * Saves an existing (already-created) CoffeeTree's edits. Not implemented
- * server-side yet -- no PATCH /api/farms/<farmId>/coffee-trees/<id> route
- * exists, since editing a documented tree isn't part of the thesis's "Build
- * tree profile" use case (creation is). Kept as a no-op rather than issuing
- * a request that would just fail.
+ * Saves an existing tree's edits (PATCH /api/farms/<farmId>/coffee-trees/<id>).
+ * Thesis Figure 15 ("Edit Coffee Plants"): a documented plant can be edited,
+ * have its photos retaken, or deleted -- not just added.
  */
-export function saveCoffeeTree(coffee: CoffeeTree) {
-    // TODO implement an edit endpoint on the backend, then call it here
+export async function saveCoffeeTree(coffee: CoffeeTree): Promise<CoffeeTree> {
+    const body = {
+        name: coffee.name,
+        type: coffee.coffeeType,
+        date_planted: toIsoDate(coffee.datePlanted),
+        lng: coffee.coordinates[0],
+        lat: coffee.coordinates[1],
+    }
+    const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${coffee.farmId}/coffee-trees/${coffee.id}`, 'PATCH', body)
+    return toCoffeeTree(dto as CoffeeTreeJSON)
 }
 
-export function deleteCoffeeTree(coffeeID: string) {
-    // TODO implement a delete endpoint on the backend, then call it here
+/** Deletes a documented tree (DELETE /api/farms/<farmId>/coffee-trees/<id>). */
+export async function deleteCoffeeTree(coffee: CoffeeTree): Promise<void> {
+    await sendJson(`/api/farms/${coffee.farmId}/coffee-trees/${coffee.id}`, 'DELETE')
 }
 
 /**

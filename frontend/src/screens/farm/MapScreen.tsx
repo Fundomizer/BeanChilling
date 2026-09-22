@@ -10,6 +10,7 @@ import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
 import { useFarm } from "../../hooks/useFarm";
 import { useMapStyle } from "../../hooks/useMapStyle";
+import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useResource } from "../../hooks/useResource";
 import { ApiError } from "../../services/apiClient";
 import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
@@ -48,10 +49,15 @@ export default function MapScreen() {
         (signal?: AbortSignal) => getCoffeeMarkers(farmId, signal),
         [farmId],
     )
-    const { data: coffeeMarkers, setData: setCoffeeMarkers } = useResource<CoffeeTree[]>(
+    const { data: coffeeMarkers, setData: setCoffeeMarkers, reload: reloadCoffeeMarkers } = useResource<CoffeeTree[]>(
         loadCoffeeMarkers,
         "Could not load this farm's coffee trees",
     )
+    // Editing or deleting a tree happens on TreeDetailsScreen, which stays on
+    // the nav stack above this one rather than remounting it -- refetch on
+    // return so the map/footer reflect the change (same pattern as the
+    // Home/Harvest/Profile tabs' useRefreshOnFocus).
+    useRefreshOnFocus(reloadCoffeeMarkers)
 
     const { mapStyle, cycleStyle } = useMapStyle()
 

@@ -100,3 +100,112 @@ def test_get_single_farm_returns_the_farm_for_its_owner(client):
 
     assert response.status_code == 200
     assert response.get_json()["farm_id"] == farm_id
+
+
+# --- edit/delete (thesis Figure 15, "Edit Coffee Plants": a documented plant
+# can be edited, have its photos retaken, or deleted) -----------------------
+
+
+def _create_tree(client, token, farm_id, **overrides):
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees",
+        json={**_TREE_PAYLOAD, **overrides},
+        headers=_auth_headers(token),
+    )
+    assert response.status_code == 201
+    return response.get_json()
+
+
+def test_farm_owner_can_edit_a_tree(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+    tree = _create_tree(client, token, farm_id)
+
+    response = client.patch(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}",
+        json={"name": "Renamed", "type": "robusta", "lat": 16.5, "lng": 121.0},
+        headers=_auth_headers(token),
+    )
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["name"] == "Renamed"
+    assert body["coffeeType"] == "robusta"
+    assert body["coordinates"] == [121.0, 16.5]
+
+    listed = client.get(f"/api/farms/{farm_id}/coffee-trees", headers=_auth_headers(token)).get_json()
+    assert listed[0]["name"] == "Renamed"
+
+
+def test_edit_tree_rejects_an_invalid_variety(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+    tree = _create_tree(client, token, farm_id)
+
+    response = client.patch(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}",
+        json={"type": "liberica"},
+        headers=_auth_headers(token),
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "validation_error"
+
+
+def test_cannot_edit_a_tree_under_someone_elses_farm(client):
+    owner_token = _register_and_get_token(client)
+    farm_id = _create_farm(client, owner_token)
+    tree = _create_tree(client, owner_token, farm_id)
+
+    other_owner = {**_FARM_OWNER, "email": "someone.else@samcis.test"}
+    other_token = _register_and_get_token(client, user=other_owner)
+
+    response = client.patch(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}",
+        json={"name": "Hijacked"},
+        headers=_auth_headers(other_token),
+    )
+
+    assert response.status_code == 404
+
+
+def test_edit_tree_returns_404_for_a_nonexistent_tree(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.patch(
+        f"/api/farms/{farm_id}/coffee-trees/999",
+        json={"name": "Ghost"},
+        headers=_auth_headers(token),
+    )
+
+    assert response.status_code == 404
+
+
+def test_farm_owner_can_delete_a_tree(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+    tree = _create_tree(client, token, farm_id)
+
+    response = client.delete(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}", headers=_auth_headers(token)
+    )
+
+    assert response.status_code == 204
+    listed = client.get(f"/api/farms/{farm_id}/coffee-trees", headers=_auth_headers(token)).get_json()
+    assert listed == []
+
+
+def test_cannot_delete_a_tree_under_someone_elses_farm(client):
+    owner_token = _register_and_get_token(client)
+    farm_id = _create_farm(client, owner_token)
+    tree = _create_tree(client, owner_token, farm_id)
+
+    other_owner = {**_FARM_OWNER, "email": "someone.else@samcis.test"}
+    other_token = _register_and_get_token(client, user=other_owner)
+
+    response = client.delete(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}", headers=_auth_headers(other_token)
+    )
+
+    assert response.status_code == 404

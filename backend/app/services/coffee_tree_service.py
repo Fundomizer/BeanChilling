@@ -50,3 +50,49 @@ def get_tree_for_user(tree_id: int, user_id: int) -> CoffeeTree | None:
         .filter(CoffeeTree.tree_id == tree_id, visible_to(user_id))
         .first()
     )
+
+
+def get_owned_tree(farm_id: int, tree_id: int, user_id: int) -> CoffeeTree | None:
+    """A tree on a farm the user owns -- for anything that edits or deletes it."""
+    return (
+        CoffeeTree.query.join(Farm, CoffeeTree.farm_id == Farm.farm_id)
+        .filter(
+            CoffeeTree.tree_id == tree_id,
+            CoffeeTree.farm_id == farm_id,
+            Farm.farm_owner_id == user_id,
+        )
+        .first()
+    )
+
+
+def update_tree(tree: CoffeeTree, lat: float | None = None, lng: float | None = None, **fields) -> CoffeeTree:
+    if lat is not None or lng is not None:
+        # Both arrive together from CoffeeTreeWriteSchema (lat/lng, not a
+        # combined pair), so an edit that moves the pin always sends both.
+        tree.coordinate = f"{lat},{lng}"
+    for key, value in fields.items():
+        setattr(tree, key, value)
+    db.session.commit()
+
+    activity_log_service.record(
+        user_id=tree.farm.farm_owner_id,
+        farm_id=tree.farm_id,
+        title=f"Plant updated - {tree.name}",
+        description=f"{tree.name}'s profile was edited.",
+        category="tree",
+    )
+    return tree
+
+
+def delete_tree(tree: CoffeeTree) -> None:
+    farm_id, name, owner_id = tree.farm_id, tree.name, tree.farm.farm_owner_id
+    db.session.delete(tree)
+    db.session.commit()
+
+    activity_log_service.record(
+        user_id=owner_id,
+        farm_id=farm_id,
+        title=f"Plant removed - {name}",
+        description=f"{name} was deleted from the farm.",
+        category="tree",
+    )

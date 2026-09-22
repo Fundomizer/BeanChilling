@@ -9,6 +9,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
+import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
@@ -38,6 +39,11 @@ export default function TreeDetailsScreen() {
 
     const [activePhoto, setActivePhoto] = useState<'tree' | 'leaf'>('tree');
     const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+    // Deleting hits the network, so a second tap while it's in flight would
+    // fire the request twice -- tracked separately from a load-style error
+    // since this screen has no form to fall back to on failure.
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     const isArabica = tree.coffeeType === 'arabica';
     const photo = photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
@@ -45,14 +51,25 @@ export default function TreeDetailsScreen() {
     const showPhoto = photo && failedPhoto !== photo.uri;
     const healthColor = healthTint(tree.healthStatus);
 
-    // TODO: wire up actual edit logic
+    // TODO: wire up actual edit logic -- the backend route exists
+    // (PATCH /api/farms/<farmId>/coffee-trees/<id>, see saveCoffeeTree()) but
+    // this screen has no edit form yet (thesis Figure 15 also has this flow
+    // supporting retaking the tree/leaf photos, which needs its own design).
     function handleEditPress() {
 
     }
 
-    // TODO: wire up actual delete logic
-    function handleDeletePress() {
-
+    async function handleDeletePress() {
+        setDeleting(true);
+        setDeleteError(null);
+        try {
+            await deleteCoffeeTree(tree);
+            navigation.goBack();
+        } catch {
+            setDeleteError('Could not delete this tree. Try again.');
+        } finally {
+            setDeleting(false);
+        }
     }
 
     // TODO: wire up actual share logic
@@ -193,15 +210,19 @@ export default function TreeDetailsScreen() {
                 {/* Delete */}
                 <Pressable
                     onPress={handleDeletePress}
-                    // Disabled for the same reason as Edit: handleDeletePress is
-                    // still empty, and a dead delete button is worse than a
-                    // visibly unavailable one.
-                    disabled
+                    disabled={deleting}
                     style={styles.deleteButton}
                 >
                     <MaterialDesignIcons name={'trash-can-outline' as never} size={16} color={COLORS.dangerInk} />
-                    <Text style={styles.deleteButtonLabel}>Delete Tree Record</Text>
+                    <Text style={styles.deleteButtonLabel}>
+                        {deleting ? 'Deleting...' : 'Delete Tree Record'}
+                    </Text>
                 </Pressable>
+                {deleteError && (
+                    <Text style={[styles.deleteButtonLabel, { textAlign: 'center', marginTop: 8 }]}>
+                        {deleteError}
+                    </Text>
+                )}
             </ScrollView>
         </View>
     )
