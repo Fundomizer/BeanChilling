@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { submitSupportTicket } from '../services/support/supportTickets';
+import { describeApiError } from '../utils/apiErrorMessage';
 
 /** Backs HelpSupportScreen: submitting/error state around the request,
  * same shape as useAuth()/useChangePassword(). */
@@ -13,8 +14,8 @@ export function useSupportTicket() {
         try {
             await submitSupportTicket(title, description)
             return true
-        } catch {
-            setError('Could not submit your request. Please try again.')
+        } catch (cause) {
+            setError(describeApiError(cause, {}, 'Could not submit your request. Please try again.'))
             return false
         } finally {
             setSubmitting(false)

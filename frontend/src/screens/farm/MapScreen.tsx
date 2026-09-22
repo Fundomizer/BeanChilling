@@ -16,6 +16,7 @@ import { ApiError } from "../../services/apiClient";
 import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
 import { getLatestHarvestForFarm } from "../../services/harvest/getHarvests";
 import { uploadTreePhoto } from "../../services/photos/photoStorage";
+import { describeApiError } from "../../utils/apiErrorMessage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
@@ -146,8 +147,8 @@ export default function MapScreen() {
             setPendingCoords(null);
             setAddTreeSheetVisible(false);
             if (notice) setSaveTreeError(notice)
-        } catch {
-            setSaveTreeError('Could not save this tree. Check your connection and try again.')
+        } catch (cause) {
+            setSaveTreeError(describeApiError(cause, {}, 'Could not save this tree. Check your connection and try again.'))
         }
     }
 

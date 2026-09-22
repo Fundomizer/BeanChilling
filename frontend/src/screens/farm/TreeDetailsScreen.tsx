@@ -10,6 +10,7 @@ import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
 import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
+import { describeApiError } from "../../utils/apiErrorMessage";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
@@ -65,8 +66,8 @@ export default function TreeDetailsScreen() {
         try {
             await deleteCoffeeTree(tree);
             navigation.goBack();
-        } catch {
-            setDeleteError('Could not delete this tree. Try again.');
+        } catch (cause) {
+            setDeleteError(describeApiError(cause, {}, 'Could not delete this tree. Try again.'));
         } finally {
             setDeleting(false);
         }

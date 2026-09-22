@@ -1,20 +1,17 @@
 import { useCallback } from 'react';
 import { Farm } from '../types/FarmTypes';
 import { deleteFarm, getFarm, saveFarm } from '../services/farms/getFarms';
-import { ApiError } from '../services/apiClient';
+import { describeApiError } from '../utils/apiErrorMessage';
 import { useEditableRecord } from './useEditableRecord';
 
 /**
- * The server checks each email in Permissions against real roaster accounts and
- * says which ones failed. Show that, since "could not save" gives the owner no
- * way to know a typo is the problem.
+ * The server checks each email in Roaster Access against real roaster
+ * accounts and says which ones failed, among other field-level checks --
+ * show the real reason, since "could not save" gives the owner no way to
+ * know a typo is the problem.
  */
 function describeSaveFailure(cause: unknown): string {
-    if (cause instanceof ApiError && cause.status === 400) {
-        const details = (cause.body as { details?: { permissions?: string[] } } | undefined)?.details
-        if (details?.permissions?.length) return details.permissions.join(' ')
-    }
-    return 'Could not save this farm'
+    return describeApiError(cause, {}, 'Could not save this farm')
 }
 
 /**

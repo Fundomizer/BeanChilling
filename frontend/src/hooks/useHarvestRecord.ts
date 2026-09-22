@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { HarvestOptions, HarvestRecord } from '../types/HarvestTypes';
 import { getHarvest, getHarvestOptions, saveHarvest } from '../services/harvest/getHarvests';
+import { describeApiError } from '../utils/apiErrorMessage';
 import { useEditableRecord } from './useEditableRecord';
+
+function describeSaveFailure(cause: unknown): string {
+    return describeApiError(cause, {}, 'Could not save this record')
+}
 
 /**
  * Backs the Add Record and Edit Record screens. A blank id starts a new record.
@@ -17,7 +22,7 @@ export function useHarvestRecord(id: string) {
         load,
         save,
         loadError: 'Could not load this record',
-        saveError: 'Could not save this record',
+        saveError: describeSaveFailure,
     })
 
     const [options, setOptions] = useState<HarvestOptions | null>(null)

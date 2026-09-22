@@ -1,20 +1,16 @@
 import { useCallback, useState } from 'react';
-import { ApiError } from '../services/apiClient';
+import { describeApiError } from '../utils/apiErrorMessage';
 import { changePassword as changePasswordRequest } from '../services/user/getUserProfile';
 
-/** Human copy for each error code /api/users/me/password can send back,
- * matching useAuth.ts's convention. */
+/** Human copy for /api/users/me/password's one non-validation error code.
+ * A too-short new password is handled generically, from the backend's own
+ * field-level detail -- see utils/apiErrorMessage.ts. */
 const ERROR_MESSAGES: Record<string, string> = {
     incorrect_password: 'Current password is incorrect.',
-    validation_error: 'New password must be at least 8 characters.',
 }
 
 function toMessage(cause: unknown): string {
-    if (cause instanceof ApiError) {
-        const body = cause.body as { error?: string } | undefined
-        if (body?.error && ERROR_MESSAGES[body.error]) return ERROR_MESSAGES[body.error]
-    }
-    return 'Something went wrong. Please try again.'
+    return describeApiError(cause, ERROR_MESSAGES)
 }
 
 /** Backs ChangePasswordScreen: submitting/error state around the request,

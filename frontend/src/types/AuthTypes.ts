@@ -42,15 +42,3 @@ export type LoginRequest = {
     email: string
     password: string
 }
-
-/** Mirrors the `error` field the backend sends on a failed request. */
-export type ApiErrorCode =
-    | 'validation_error'
-    | 'email_already_registered'
-    | 'invalid_credentials'
-    | 'account_suspended'
-
-export type ApiErrorBody = {
-    error: ApiErrorCode
-    details?: Record<string, string[]>
-}

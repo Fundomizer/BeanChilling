@@ -1,24 +1,21 @@
 import { useCallback, useState } from 'react';
-import { ApiError } from '../services/apiClient';
+import { describeApiError } from '../utils/apiErrorMessage';
 import { login as loginRequest } from '../services/auth/login';
 import { signup as signupRequest } from '../services/auth/signup';
-import { ApiErrorBody, SelfRegisterableRole } from '../types/AuthTypes';
+import { SelfRegisterableRole } from '../types/AuthTypes';
 
-/** Human copy for each error code the backend can send back. Falls back to
- * a generic message for anything else (a network failure, a 500, etc). */
+/** Human copy for each non-validation error code the backend can send back.
+ * "validation_error" is handled separately, from the backend's actual
+ * field-level details (e.g. which field was too short) -- see
+ * utils/apiErrorMessage.ts. */
 const ERROR_MESSAGES: Record<string, string> = {
     invalid_credentials: 'Incorrect email or password.',
     account_suspended: 'This account has been suspended. Contact an administrator.',
     email_already_registered: 'An account with that email already exists.',
-    validation_error: 'Please check the fields and try again.',
 }
 
 function toMessage(cause: unknown): string {
-    if (cause instanceof ApiError) {
-        const body = cause.body as ApiErrorBody | undefined
-        if (body?.error && ERROR_MESSAGES[body.error]) return ERROR_MESSAGES[body.error]
-    }
-    return 'Something went wrong. Please try again.'
+    return describeApiError(cause, ERROR_MESSAGES)
 }
 
 /**
