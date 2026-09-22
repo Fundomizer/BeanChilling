@@ -26,6 +26,11 @@ class CoffeeTree(db.Model):
     farm_id = db.Column(db.Integer, db.ForeignKey("farm.farm_id", ondelete="CASCADE"))
     name = db.Column(db.String(255))
     date_planted = db.Column(db.Date)
+    # Thesis section 2.3 treats this as distinct from date_planted: "recorded
+    # automatically at the time the tree profile is created," not something
+    # the farmer enters. Set once by coffee_tree_service.create_tree() and
+    # never touched by an edit.
+    date_documented = db.Column(db.Date)
     age = db.Column(db.Integer)
     type = db.Column(db.String(100))  # coffee variety, e.g. "arabica" / "robusta"
     coordinate = db.Column(db.String(255))  # GPS pin, "<lat>,<lng>" e.g. "16.4023,120.5960"
@@ -48,10 +53,7 @@ class CoffeeTree(db.Model):
             "coffeeType": self.type,
             "coordinates": [lng, lat],
             "datePlanted": self.date_planted.isoformat() if self.date_planted else None,
-            # No separate "documented at" column yet -- date_planted doubles
-            # as both until one exists (thesis section 2.3 treats these as
-            # distinct data points).
-            "dateDocumented": self.date_planted.isoformat() if self.date_planted else None,
+            "dateDocumented": self.date_documented.isoformat() if self.date_documented else None,
             "treeAge": _format_age(self.date_planted),
             "healthStatus": "unknown",  # no disease-detection feature yet
             "qrCode": f"TREE-{self.tree_id}",

@@ -2,6 +2,8 @@
 §3.3's "Build tree profile" use case, minus the leaf-photo/classification
 sub-step and QR/photo storage, which aren't wired into this endpoint yet).
 """
+from datetime import date
+
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -54,6 +56,22 @@ def test_farm_owner_can_create_and_list_a_tree(client):
     trees = list_response.get_json()
     assert len(trees) == 1
     assert trees[0]["id"] == body["id"]
+
+
+def test_date_documented_is_the_creation_date_not_the_planting_date(client):
+    # Thesis section 2.3: documentation date is "recorded automatically at
+    # the time the tree profile is created" -- a distinct data point from the
+    # planting date Figure 14 has the farmer type in by hand.
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees", json=_TREE_PAYLOAD, headers=_auth_headers(token)
+    )
+
+    body = response.get_json()
+    assert body["datePlanted"] == "2022-08-04"
+    assert body["dateDocumented"] == date.today().isoformat()
 
 
 def test_create_tree_rejects_an_invalid_variety(client):

@@ -21,6 +21,7 @@ def create_tree(
         name=name,
         type=type,
         date_planted=date_planted,
+        date_documented=date.today(),
         coordinate=f"{lat},{lng}",
         tree_photo_path=tree_photo_path,
         leaf_photo_path=leaf_photo_path,
