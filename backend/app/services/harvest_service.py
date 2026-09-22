@@ -1,5 +1,6 @@
-from collections import defaultdict
 from datetime import date
+
+from sqlalchemy import case, func
 
 from app.extensions import db
 from app.models import Farm, HarvestRecord
@@ -98,20 +99,40 @@ def update_harvest(harvest: HarvestRecord, **fields) -> HarvestRecord:
     return harvest
 
 
-def overview_for_user(user_id: int) -> dict:
-    """Shape of FarmOverviewDto: total yield per farm plus the latest records."""
-    harvests = list_harvests_for_user(user_id)
-
-    totals_kg: dict[int, float] = defaultdict(float)
-    for harvest in harvests:
-        totals_kg[harvest.farm_id] += float(harvest.raw_yield or 0) * KG_PER_UNIT.get(harvest.unit, 1.0)
-
-    farm_names = {harvest.farm_id: harvest.farm.name for harvest in harvests}
-    yields = [
-        {"farm_id": farm_id, "farm_name": farm_names[farm_id], "total_kg": round(total, 2)}
-        for farm_id, total in sorted(totals_kg.items(), key=lambda item: item[1], reverse=True)
+def _yields_by_farm(user_id: int) -> list[dict]:
+    """Total yield per farm, in kilograms -- summed in SQL (GROUP BY farm,
+    converting each row's unit to kg with a CASE) instead of pulling every
+    harvest row for the user into Python and adding them up by hand. Only
+    matters once a farm has accumulated many harvest rows; today's scale
+    (a handful per farm) wouldn't have shown a difference either way."""
+    unit_to_kg = case(
+        *[(HarvestRecord.unit == unit, factor) for unit, factor in KG_PER_UNIT.items()],
+        else_=1.0,
+    )
+    total_kg = func.sum(func.coalesce(HarvestRecord.raw_yield, 0) * unit_to_kg)
+    rows = (
+        db.session.query(HarvestRecord.farm_id, Farm.name, total_kg.label("total_kg"))
+        .join(Farm, HarvestRecord.farm_id == Farm.farm_id)
+        .filter(visible_to(user_id))
+        .group_by(HarvestRecord.farm_id, Farm.name)
+        .order_by(total_kg.desc())
+        .all()
+    )
+    return [
+        {"farm_id": farm_id, "farm_name": farm_name, "total_kg": round(float(total or 0), 2)}
+        for farm_id, farm_name, total in rows
     ]
 
+
+def overview_for_user(user_id: int) -> dict:
+    """Shape of FarmOverviewDto: total yield per farm plus the latest records."""
+    recent = (
+        HarvestRecord.query.join(Farm, HarvestRecord.farm_id == Farm.farm_id)
+        .filter(visible_to(user_id))
+        .order_by(HarvestRecord.harvest_date.desc(), HarvestRecord.harvest_rec_id.desc())
+        .limit(SUMMARY_LENGTH)
+        .all()
+    )
     summary = [
         {
             "summary_id": harvest.harvest_rec_id,
@@ -121,7 +142,7 @@ def overview_for_user(user_id: int) -> dict:
             "quantity": float(harvest.raw_yield or 0),
             "unit": harvest.unit,
         }
-        for harvest in harvests[:SUMMARY_LENGTH]
+        for harvest in recent
     ]
 
-    return {"yields": yields, "summary": summary}
+    return {"yields": _yields_by_farm(user_id), "summary": summary}
