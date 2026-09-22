@@ -8,6 +8,7 @@ import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
+import { PHOTO_PICKER_OPTIONS } from '../../services/photos/photoStorage';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 
@@ -85,13 +86,13 @@ export default function AddTreeSheet({
     }, [visible]);
 
     async function handleTakeTreePhoto() {
-        const response = await launchCamera({ mediaType: 'photo', quality: 0.8 });
+        const response = await launchCamera(PHOTO_PICKER_OPTIONS);
         const uri = response.assets?.[0]?.uri;
         if (uri) setTreePhotoUri(uri);
     }
 
     async function handleTakeLeafPhoto() {
-        const response = await launchCamera({ mediaType: 'photo', quality: 0.8 });
+        const response = await launchCamera(PHOTO_PICKER_OPTIONS);
         const uri = response.assets?.[0]?.uri;
         if (!uri) return;
 

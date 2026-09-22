@@ -14,6 +14,26 @@ import { API_BASE } from '../../utils/loadEnv';
 
 export type PhotoKind = 'tree' | 'leaf'
 
+/**
+ * Shared `launchCamera`/`launchImageLibrary` options for every tree/leaf
+ * photo the app takes (AddTreeSheet, ScannerScreen). A modern phone camera
+ * produces multi-MB, 3000px+ photos by default; `react-native-image-picker`
+ * downscales and re-encodes as JPEG on-device before the file ever reaches
+ * `uploadTreePhoto()`, so this is what actually bounds upload size and time
+ * -- `quality` alone (the previous setting) does nothing about the pixel
+ * dimensions. 1600px keeps plenty of detail for a leaf close-up or a tree
+ * documentation shot (and the backend's classifier resizes further to its
+ * own model input size regardless) while cutting a typical phone photo from
+ * several MB down to a few hundred KB -- the gap this is meant to close for
+ * the plantation site's likely weaker connection.
+ */
+export const PHOTO_PICKER_OPTIONS = {
+    mediaType: 'photo' as const,
+    quality: 0.8 as const,
+    maxWidth: 1600,
+    maxHeight: 1600,
+}
+
 type UploadSession = {
     access_token: string
     expires_in: number

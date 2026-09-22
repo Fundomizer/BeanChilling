@@ -4,6 +4,7 @@ import { Button } from 'react-native-paper';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ScreenHeader from '../../components/common/ScreenHeader';
+import { PHOTO_PICKER_OPTIONS } from '../../services/photos/photoStorage';
 import { COLORS } from '../../styles/theme';
 import { scannerScreenStyles } from '../../styles/home/scannerScreenStyle';
 import { useLeafScanner } from '../../hooks/useLeafScanner';
@@ -38,8 +39,8 @@ export default function ScannerScreen() {
 
     async function pickPhoto(fromCamera: boolean) {
         const response = fromCamera
-            ? await launchCamera({ mediaType: 'photo', quality: 0.8 })
-            : await launchImageLibrary({ mediaType: 'photo', quality: 0.8 });
+            ? await launchCamera(PHOTO_PICKER_OPTIONS)
+            : await launchImageLibrary(PHOTO_PICKER_OPTIONS);
 
         const uri = response.assets?.[0]?.uri;
         if (!uri) return;
