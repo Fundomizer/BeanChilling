@@ -23,6 +23,10 @@ class HarvestRecord(db.Model):
     quality_grade = db.Column(db.String(100))
     harvest_method = db.Column(db.String(100))
     notes = db.Column(db.String(1000))
+    # Thesis Figure 19 ("Harvesting Records"): the Log Harvest form lists this
+    # alongside quantity/grade/method -- optional (unlike those), since a
+    # farmer often logs a harvest before a sale price is settled.
+    selling_price = db.Column(db.Numeric(10, 2))
 
     def to_dict(self) -> dict:
         # raw_yield backs "quantity" -- it's the same real-world value (how
@@ -38,5 +42,6 @@ class HarvestRecord(db.Model):
             "unit": self.unit,
             "quality_grade": self.quality_grade,
             "harvest_method": self.harvest_method,
+            "selling_price": float(self.selling_price) if self.selling_price is not None else None,
             "notes": self.notes,
         }

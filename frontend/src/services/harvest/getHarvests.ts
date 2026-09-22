@@ -59,6 +59,7 @@ export async function saveHarvest(record: HarvestRecord): Promise<void> {
         unit: record.unit,
         quality_grade: record.qualityGrade,
         harvest_method: record.harvestMethod,
+        selling_price: record.sellingPrice ? Number(record.sellingPrice) : undefined,
         notes: record.notes,
     }
 
@@ -79,6 +80,7 @@ function toRecord(dto: HarvestRecordDto): HarvestRecord {
         unit: dto.unit,
         qualityGrade: dto.quality_grade,
         harvestMethod: dto.harvest_method,
+        sellingPrice: dto.selling_price != null ? String(dto.selling_price) : '',
         notes: dto.notes ?? '',
     }
 }

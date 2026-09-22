@@ -61,6 +61,39 @@ def test_farm_owner_can_log_and_list_a_harvest(client):
     assert [h["harvest_id"] for h in listed] == [body["harvest_id"]]
 
 
+def test_selling_price_is_optional_and_persisted_when_given(client):
+    # Thesis Figure 19: selling price is one of the Log Harvest fields, but
+    # kept optional here since a farmer often logs a harvest before a sale
+    # price is settled.
+    token = _token(client)
+    farm_id = _farm(client, token)["farm_id"]
+
+    without_price = client.post(
+        "/api/harvests", json=_harvest_body(farm_id), headers=_headers(token)
+    ).get_json()
+    assert without_price["selling_price"] is None
+
+    with_price = client.post(
+        "/api/harvests", json=_harvest_body(farm_id, selling_price=185.50), headers=_headers(token)
+    ).get_json()
+    assert with_price["selling_price"] == 185.50
+
+    viewed = client.get(f"/api/harvests/{with_price['harvest_id']}", headers=_headers(token)).get_json()
+    assert viewed["selling_price"] == 185.50
+
+
+def test_harvest_validation_rejects_a_negative_selling_price(client):
+    token = _token(client)
+    farm_id = _farm(client, token)["farm_id"]
+
+    response = client.post(
+        "/api/harvests", json=_harvest_body(farm_id, selling_price=-10), headers=_headers(token)
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "validation_error"
+
+
 def test_harvests_are_listed_newest_first(client):
     token = _token(client)
     farm_id = _farm(client, token)["farm_id"]

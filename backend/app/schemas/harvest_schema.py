@@ -11,4 +11,5 @@ class HarvestRecordWriteSchema(Schema):
     unit = fields.Str(required=True, validate=validate.Length(min=1, max=50))
     quality_grade = fields.Str(required=True, validate=validate.Length(min=1, max=100))
     harvest_method = fields.Str(required=True, validate=validate.Length(min=1, max=100))
+    selling_price = fields.Float(required=False, allow_none=True, validate=validate.Range(min=0))
     notes = fields.Str(load_default="", validate=validate.Length(max=1000))

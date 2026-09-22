@@ -40,6 +40,7 @@ def create_harvest(
     unit: str,
     quality_grade: str,
     harvest_method: str,
+    selling_price: float | None = None,
     notes: str = "",
 ) -> HarvestRecord:
     harvest = HarvestRecord(
@@ -49,6 +50,7 @@ def create_harvest(
         unit=unit,
         quality_grade=quality_grade,
         harvest_method=harvest_method,
+        selling_price=selling_price,
         notes=notes,
         date_created=date.today(),
     )

@@ -18,6 +18,13 @@ export type HarvestRecord = {
     unit: string
     qualityGrade: string
     harvestMethod: string
+    /**
+     * Kept as text, same reason as quantity. Optional -- the thesis's Log
+     * Harvest form (Figure 19) lists it, but a farmer often logs a harvest
+     * before a sale price is settled, so an empty string is a valid value
+     * here, not just an in-progress one.
+     */
+    sellingPrice: string
     notes: string
 }
 
@@ -32,6 +39,7 @@ export function emptyHarvestRecord(): HarvestRecord {
         unit: '',
         qualityGrade: '',
         harvestMethod: '',
+        sellingPrice: '',
         notes: '',
     }
 }
@@ -91,6 +99,7 @@ export type HarvestRecordDto = {
     unit: string
     quality_grade: string
     harvest_method: string
+    selling_price?: number | null
     notes?: string
 }
 
@@ -103,6 +112,7 @@ export type HarvestRecordWriteDto = {
     unit: string
     quality_grade: string
     harvest_method: string
+    selling_price?: number
     notes: string
 }
 

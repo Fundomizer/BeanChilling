@@ -152,6 +152,16 @@ export default function HarvestFormScreen() {
                 />
             </FormField>
 
+            <FormField label="Selling Price (optional)">
+                <AppTextInput
+                    value={data?.sellingPrice ?? ''}
+                    onChangeText={(text) => change('sellingPrice', text)}
+                    placeholder="Enter value"
+                    keyboardType="numeric"
+                    mode="flat"
+                />
+            </FormField>
+
             <FormField label="Notes">
                 <AppTextInput
                     value={data?.notes ?? ''}
