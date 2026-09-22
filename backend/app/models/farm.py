@@ -1,5 +1,9 @@
+from sqlalchemy import func, select
+from sqlalchemy.orm import column_property
+
 from app.extensions import db
 from app.models._table_options import MYSQL_TABLE_OPTIONS
+from app.models.coffee_tree import CoffeeTree
 
 
 class Farm(db.Model):
@@ -64,12 +68,12 @@ class Farm(db.Model):
             "altitude": self.altitude,
             "size": float(self.size) if self.size is not None else None,
             "processes": self.processes,
-            "tree_count": len(self.trees),
+            "tree_count": self.tree_count,
             "owner_name": (
                 f"{self.owner.first_name} {self.owner.last_name}" if self.owner else None
             ),
-            "arabica_count": sum(1 for t in self.trees if t.type == "arabica"),
-            "robusta_count": sum(1 for t in self.trees if t.type == "robusta"),
+            "arabica_count": self.arabica_count,
+            "robusta_count": self.robusta_count,
             "address": self.address or "",
             "farming_practices": self.farming_practices or "",
             "permissions": sorted(g.user.email for g in self.access_grants) if is_owner else [],
@@ -78,3 +82,20 @@ class Farm(db.Model):
             lat, lng = (float(v) for v in self.coordinate.split(","))
             data["coordinates"] = [lng, lat]
         return data
+
+
+def _tree_count_subquery(*filters):
+    # A correlated subquery, not a Python loop over self.trees: MySQL/SQLite
+    # compute the count directly as part of the same query that fetches the
+    # farm row(s), so listing N farms costs one query, not N.
+    return (
+        select(func.count(CoffeeTree.tree_id))
+        .where(CoffeeTree.farm_id == Farm.farm_id, *filters)
+        .correlate_except(CoffeeTree)
+        .scalar_subquery()
+    )
+
+
+Farm.tree_count = column_property(_tree_count_subquery())
+Farm.arabica_count = column_property(_tree_count_subquery(CoffeeTree.type == "arabica"))
+Farm.robusta_count = column_property(_tree_count_subquery(CoffeeTree.type == "robusta"))

@@ -1,8 +1,22 @@
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
 from app.models import Farm, FarmUser, User, UserType
 from app.services import activity_log_service
+
+# Farm.to_dict() touches self.owner, self.trees (via dashboard_service), and
+# self.access_grants[*].user for every farm it serializes. Without this, each
+# of those is a separate lazy-loaded query per farm (an N+1), invisible with
+# a couple of test farms but scaling directly with real plantation data.
+# Eager-loading them here turns listing N farms into a small constant number
+# of queries instead of roughly 4xN.
+_EAGER_LOAD = (
+    joinedload(Farm.owner),
+    selectinload(Farm.trees),
+    selectinload(Farm.harvests),
+    selectinload(Farm.access_grants).selectinload(FarmUser.user),
+)
 
 
 class UnknownRoasterError(Exception):
@@ -48,12 +62,21 @@ def visible_to(user_id: int):
 
 def list_farms_for_user(user_id: int) -> list[Farm]:
     """Farms the user owns plus farms an owner has granted them access to."""
-    return Farm.query.filter(visible_to(user_id)).order_by(Farm.farm_id).all()
+    return (
+        Farm.query.filter(visible_to(user_id))
+        .options(*_EAGER_LOAD)
+        .order_by(Farm.farm_id)
+        .all()
+    )
 
 
 def get_farm_for_user(farm_id: int, user_id: int) -> Farm | None:
     """A farm the user may look at (owned or granted) -- for read routes."""
-    return Farm.query.filter(Farm.farm_id == farm_id, visible_to(user_id)).first()
+    return (
+        Farm.query.filter(Farm.farm_id == farm_id, visible_to(user_id))
+        .options(*_EAGER_LOAD)
+        .first()
+    )
 
 
 def get_owned_farm(farm_id: int, user_id: int) -> Farm | None:
