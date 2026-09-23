@@ -34,6 +34,7 @@ export type RootStackParams = {
     HarvestForm: { harvestId: string },
     ViewMap: { farmId: string },
     TreeDetails: { tree: CoffeeTree },
+    TreeForm: { tree: CoffeeTree },
     ChooseLocation: { farmId: string, coordinates?: [number, number] }
 }
 

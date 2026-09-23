@@ -1,5 +1,6 @@
-import { ScrollView, View, Image, Pressable, Text } from "react-native";
+import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { StackNavigationProp } from "@react-navigation/stack";
 import { useState } from "react";
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import QRCode from 'react-native-qrcode-svg';
@@ -12,11 +13,17 @@ import { photoSource } from "../../services/photos/photoStorage";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
+const QR_SIZE = 168
+
+const SAVE_UNAVAILABLE = 'Saving the code as an image is not available yet. Share it instead.'
+
 /**
  * The pill has to carry the tree's real condition. Drawing every tree in the
  * healthy green makes a diseased record look fine at a glance, which is a
  * silent misreport rather than a cosmetic slip.
  */
+type TreeDetailsNav = StackNavigationProp<RootStackParams, 'TreeDetails'>;
+
 function healthTint(status: CoffeeTree['healthStatus']) {
     switch (status) {
         case 'healthy':
@@ -32,12 +39,13 @@ function healthTint(status: CoffeeTree['healthStatus']) {
 
 export default function TreeDetailsScreen() {
 
-    const navigation = useNavigation();
+    const navigation = useNavigation<TreeDetailsNav>();
     const route = useRoute<RouteProp<RootStackParams, 'TreeDetails'>>()
     const { tree } = route.params;
 
     const [activePhoto, setActivePhoto] = useState<'tree' | 'leaf'>('tree');
     const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+    const [qrNotice, setQrNotice] = useState<string | null>(null);
 
     const isArabica = tree.coffeeType === 'arabica';
     const photo = photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
@@ -45,9 +53,8 @@ export default function TreeDetailsScreen() {
     const showPhoto = photo && failedPhoto !== photo.uri;
     const healthColor = healthTint(tree.healthStatus);
 
-    // TODO: wire up actual edit logic
     function handleEditPress() {
-
+        navigation.navigate('TreeForm', { tree })
     }
 
     // TODO: wire up actual delete logic
@@ -55,9 +62,26 @@ export default function TreeDetailsScreen() {
 
     }
 
-    // TODO: wire up actual share logic
-    function handleShareQrPress() {
+    /**
+     * TODO saving the QR as an image needs a view-capture library; until one is
+     * added this says so rather than pretending to have saved a file.
+     */
+    function handleSaveQrPress() {
+        setQrNotice(SAVE_UNAVAILABLE)
+    }
 
+    /** Hands the code to whatever the phone can share with: chat, mail, notes. */
+    async function handleShareQrPress() {
+        setQrNotice(null)
+
+        try {
+            await Share.share({
+                message: `${tree.name} (${tree.qrCode}) at ${tree.farm}. `
+                    + `Scan to view its full traceability record.`,
+            })
+        } catch {
+            setQrNotice('Could not open the share sheet.')
+        }
     }
 
     return (
@@ -69,10 +93,6 @@ export default function TreeDetailsScreen() {
                 right={
                     <Pressable
                         onPress={handleEditPress}
-                        // Disabled until handleEditPress does something: a live
-                        // button that swallows the tap promises an action the
-                        // screen cannot perform.
-                        disabled
                         style={[styles.actionButton, styles.editButton]}
                     >
                         <MaterialDesignIcons name={'pencil-outline' as never} size={14} color={COLORS.inkText} />
@@ -120,28 +140,45 @@ export default function TreeDetailsScreen() {
                     </View>
                 </View>
 
-                {/* QR code row */}
+                {/* QR code card: the tree's identity, sized to be scanned */}
                 {tree.qrCode && (
                     <View style={styles.qrCard}>
-                        <View style={styles.qrIconBox}>
-                            <QRCode value={tree.qrCode} size={36} />
-                        </View>
-
-                        <View style={styles.qrTextGroup}>
+                        <View style={styles.qrBody}>
                             <Text style={styles.qrLabel}>Assigned QR Code</Text>
+
+                            <View style={styles.qrFrame}>
+                                <QRCode value={tree.qrCode} size={QR_SIZE} />
+                            </View>
+
                             <Text style={styles.qrValue}>{tree.qrCode}</Text>
+                            <Text style={styles.qrCaption}>
+                                Scan to view full tree traceability record
+                            </Text>
                         </View>
 
-                        <Pressable
-                            onPress={handleShareQrPress}
-                            // Disabled for the same reason as Edit: handleShareQrPress
-                            // is still empty.
-                            disabled
-                            style={[styles.actionButton, styles.shareButton]}
-                        >
-                            <MaterialDesignIcons name={'share-variant-outline' as never} size={13} color={COLORS.inkText} />
-                            <Text style={styles.actionButtonLabel}>Share</Text>
-                        </Pressable>
+                        <View style={styles.qrActions}>
+                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress}>
+                                <MaterialDesignIcons
+                                    name={'tray-arrow-down' as never}
+                                    size={18}
+                                    color={COLORS.arabicaGreen}
+                                />
+                                <Text style={styles.qrActionLabel}>Save QR</Text>
+                            </Pressable>
+
+                            <View style={styles.qrActionDivider} />
+
+                            <Pressable style={styles.qrAction} onPress={handleShareQrPress}>
+                                <MaterialDesignIcons
+                                    name={'share-variant-outline' as never}
+                                    size={18}
+                                    color={COLORS.arabicaGreen}
+                                />
+                                <Text style={styles.qrActionLabel}>Share</Text>
+                            </Pressable>
+                        </View>
+
+                        {qrNotice && <Text style={styles.qrNotice}>{qrNotice}</Text>}
                     </View>
                 )}
 

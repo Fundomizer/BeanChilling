@@ -34,12 +34,43 @@ export const mapScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.xSmall,
         fontWeight: TYPOGRAPHY.weights.large,
     },
-    geotagToast: {
-        // Near-opaque, so the instruction reads over any tile the user has
-        // panned to; the scrim token is too sheer to carry body text.
-        backgroundColor: 'rgba(20, 24, 20, 0.9)',
-        borderRadius: COMPONENT_STYLES.cardBorderRadius,
-        // Inset by hand to leave the Cancel action room at the right edge.
-        marginHorizontal: 60,
+    /**
+     * The geotag prompt is a banner, not a toast.
+     *
+     * A toast dismisses itself, and dismissing it cancelled geotag mode - so
+     * the mode expired while the user was still deciding where the tree goes.
+     * This stays up until they place a pin or cancel.
+     */
+    geotagBanner: {
+        position: 'absolute',
+        top: 24,
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        gap: 10,
+    },
+    geotagPrompt: {
+        backgroundColor: COLORS.amber,
+        paddingVertical: 12,
+        paddingHorizontal: 28,
+        borderRadius: 26,
+    },
+    geotagPromptLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.medium,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.onTabBar,
+    },
+    geotagCancel: {
+        backgroundColor: COLORS.inkText,
+        paddingVertical: 10,
+        paddingHorizontal: 26,
+        borderRadius: 22,
+    },
+    geotagCancelLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        fontWeight: TYPOGRAPHY.weights.large,
+        color: COLORS.onTabBar,
     },
 })

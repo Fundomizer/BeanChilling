@@ -8,6 +8,7 @@ import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
+import TreeListSheet from "../../components/farm/TreeListSheet";
 import { useFarm } from "../../hooks/useFarm";
 import { useMapStyle } from "../../hooks/useMapStyle";
 import { useResource } from "../../hooks/useResource";
@@ -60,6 +61,13 @@ export default function MapScreen() {
     const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
     const [saveTreeError, setSaveTreeError] = useState<string | null>(null)
+    const [treeListVisible, setTreeListVisible] = useState<boolean>(false)
+
+    /**
+     * Where the camera sits. Starts on the farm rather than the map's default,
+     * and moves when the user locates a tree from the list.
+     */
+    const [mapCentre, setMapCentre] = useState<[number, number] | undefined>(undefined)
 
 
 
@@ -130,6 +138,11 @@ export default function MapScreen() {
         }
     }
 
+    function handleLocateTree(tree: CoffeeTree) {
+        setMapCentre(tree.coordinates)
+        setTreeListVisible(false)
+    }
+
     function handleTreePress(tree: CoffeeTree) {
         navigation.navigate('TreeDetails', { tree });
     }
@@ -145,6 +158,7 @@ export default function MapScreen() {
 
             <Map
                 mapStyle={mapStyle}
+                centre={mapCentre ?? farm?.coordinates}
                 coffeeMarkers={coffeeMarkers ?? []}
                 onPinPress={handleTreePress}
                 onMapPress={handleGeotagMapPress}
@@ -174,22 +188,32 @@ export default function MapScreen() {
                     robustaCount={coffeeMarkers
                         ? coffeeMarkers.filter((tree) => tree.coffeeType === 'robusta').length
                         : Number(farm?.robustaCount) || 0}
+                    onTreesPress={() => setTreeListVisible(true)}
                 ></FarmMapFooter>
             </View>
 
-            <Snackbar
-                visible={geotagMode}
-                onDismiss={handleCancelManualGeotagPress}
-                duration={Snackbar.DURATION_MEDIUM}
-                style={mapScreenStyles.geotagToast}
-                action={{
-                    label: 'Cancel',
-                    onPress: handleCancelManualGeotagPress,
-                    textColor: COLORS.onTabBar,
-                }}
-            >
-                Tap on the map to place a tree marker
-            </Snackbar>
+            {geotagMode && (
+                <View style={mapScreenStyles.geotagBanner} pointerEvents="box-none">
+                    <View style={mapScreenStyles.geotagPrompt}>
+                        <Text style={mapScreenStyles.geotagPromptLabel}>Tap map to place tree</Text>
+                    </View>
+
+                    <Pressable
+                        style={mapScreenStyles.geotagCancel}
+                        onPress={handleCancelManualGeotagPress}
+                    >
+                        <Text style={mapScreenStyles.geotagCancelLabel}>Cancel</Text>
+                    </Pressable>
+                </View>
+            )}
+
+            <TreeListSheet
+                visible={treeListVisible}
+                farmName={farm?.name ?? 'Farm'}
+                trees={coffeeMarkers ?? []}
+                onLocate={handleLocateTree}
+                onClose={() => setTreeListVisible(false)}
+            />
 
             <Snackbar
                 visible={saveTreeError !== null}
