@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { actionButtonStyles } from '../../styles/common/actionButtonStyle';
 
-type ActionTone = 'primary' | 'accent' | 'outline' | 'quiet' | 'danger';
+export type ActionTone = 'primary' | 'accent' | 'outline' | 'quiet' | 'harvest' | 'danger';
 
 interface ActionButtonProps {
     label: string;
@@ -52,9 +52,10 @@ export default function ActionButton({
     const isTile = layout === 'tile'
     // These sit on light ground, so their glyph and label take the dark label
     // colour rather than the white one
-    const onLightGround = isTile || tone === 'outline' || tone === 'quiet'
+    // Tiles are filled now, so only the genuinely pale tones take dark ink
+    const onLightGround = tone === 'outline' || tone === 'quiet'
     const contentColor = onLightGround
-        ? actionButtonStyles.tileLabel.color
+        ? actionButtonStyles.quietLabel.color
         : actionButtonStyles.label.color
 
     return (
@@ -70,6 +71,7 @@ export default function ActionButton({
                 tone === 'accent' && actionButtonStyles.accent,
                 tone === 'outline' && actionButtonStyles.outline,
                 tone === 'quiet' && actionButtonStyles.quiet,
+                tone === 'harvest' && actionButtonStyles.harvest,
                 tone === 'danger' && actionButtonStyles.danger,
                 inactive && actionButtonStyles.inactive,
                 pressed && actionButtonStyles.pressed,
@@ -79,15 +81,29 @@ export default function ActionButton({
                 <ActivityIndicator color={contentColor} />
             ) : (
                 <View style={[actionButtonStyles.content, isTile && actionButtonStyles.contentTile]}>
-                    {icon && (
+                    {icon && (isTile ? (
+                        <View style={actionButtonStyles.tileGlyphChip}>
+                            <MaterialDesignIcons
+                                name={icon as never}
+                                size={24}
+                                color={actionButtonStyles.tileGlyph.color}
+                            />
+                        </View>
+                    ) : (
                         <MaterialDesignIcons
                             name={icon as never}
-                            size={isTile ? 26 : 18}
-                            color={isTile ? actionButtonStyles.tileGlyph.color : contentColor}
+                            size={18}
+                            color={contentColor}
                         />
-                    )}
+                    ))}
                     <Text
-                        style={onLightGround ? actionButtonStyles.tileLabel : actionButtonStyles.label}
+                        style={
+                            isTile
+                                ? actionButtonStyles.tileLabel
+                                : onLightGround
+                                    ? actionButtonStyles.quietLabel
+                                    : actionButtonStyles.label
+                        }
                     >
                         {label}
                     </Text>
