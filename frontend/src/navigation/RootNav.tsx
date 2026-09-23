@@ -7,6 +7,7 @@ import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
 import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
 import HelpSupportScreen from "../screens/home/HelpSupportScreen";
+import ServerConnectionScreen from "../screens/home/ServerConnectionScreen";
 import FarmFormScreen from "../screens/farm/FarmFormScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
@@ -15,6 +16,8 @@ import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
 import { RootStackParams } from "../types/navigationTypes";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
 import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
+import { restoreApiBaseOverride } from "../services/apiBaseOverride";
+import { retryPreferredBase } from "../services/apiClient";
 import { navigationRef } from "./navigationRef";
 
 const Stack = createStackNavigator<RootStackParams>();
@@ -27,7 +30,13 @@ export default function RootNav() {
     const [initialRoute, setInitialRoute] = useState<'Auth' | 'Home' | null>(null)
 
     useEffect(() => {
-        restoreSession().then((found) => setInitialRoute(found ? 'Home' : 'Auth'))
+        // The saved server-URL override (if any) needs to be in memory before
+        // restoreSession's own network calls (token refresh) or anything else
+        // has a chance to fire, so it's applied first.
+        restoreApiBaseOverride()
+            .then(() => retryPreferredBase())
+            .then(() => restoreSession())
+            .then((found) => setInitialRoute(found ? 'Home' : 'Auth'))
     }, [])
 
     // When a request finds the session can't be refreshed any more, the user
@@ -53,6 +62,7 @@ export default function RootNav() {
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>
             <Stack.Screen name="HelpSupport" component={HelpSupportScreen}></Stack.Screen>
+            <Stack.Screen name="ServerConnection" component={ServerConnectionScreen}></Stack.Screen>
         
             <Stack.Screen name="HarvestRecords" component={HarvestingScreen}></Stack.Screen>
             <Stack.Screen name="HarvestForm" component={HarvestFormScreen}></Stack.Screen>

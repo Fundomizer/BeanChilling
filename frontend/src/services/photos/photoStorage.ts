@@ -1,6 +1,6 @@
 import { sendJson } from '../apiClient';
 import { getAccessToken } from '../auth/session';
-import { API_BASE } from '../../utils/loadEnv';
+import { getEffectiveApiBase } from '../apiBaseOverride';
 
 /**
  * Tree and leaf photographs live in Dropbox (thesis 2.4.2): the phone uploads
@@ -112,5 +112,5 @@ export async function uploadTreePhoto(farmId: string | number, localUri: string,
  */
 export function photoSource(url?: string | null): { uri: string; headers: { Authorization: string } } | undefined {
     if (!url) return undefined
-    return { uri: `${API_BASE}${url}`, headers: { Authorization: `Bearer ${getAccessToken() ?? ''}` } }
+    return { uri: `${getEffectiveApiBase()}${url}`, headers: { Authorization: `Bearer ${getAccessToken() ?? ''}` } }
 }

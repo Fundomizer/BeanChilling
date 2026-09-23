@@ -47,4 +47,18 @@ export const settingsScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.settingsTopic,
     },
+    // Below here: an alpha-only section, not part of Figma 505:455/644:5768 --
+    // see ServerConnectionScreen.tsx.
+    alphaSection: {
+        marginTop: 32,
+        paddingTop: 20,
+        borderTopWidth: 1,
+        borderTopColor: COLORS.divider,
+    },
+    alphaSectionLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.settingsTopic,
+        marginBottom: 8,
+    },
 });

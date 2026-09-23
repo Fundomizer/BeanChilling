@@ -31,6 +31,7 @@ export type RootStackParams = {
     EditInformation: undefined,
     ChangePassword: undefined,
     HelpSupport: undefined,
+    ServerConnection: undefined,
     FarmForm: { farmId: string, pickedCoordinates?: [number, number] },
     HarvestRecords: undefined,
     HarvestForm: { harvestId: string },

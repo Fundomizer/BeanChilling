@@ -1,10 +1,15 @@
 import { Switch, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import AsyncState from '../../components/common/AsyncState';
+import ListRow from '../../components/common/ListRow';
 import { useNotificationSettings } from '../../hooks/useNotificationSettings';
+import { RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
 import { settingsScreenStyles } from '../../styles/settings/settingsScreenStyle';
+
+type SettingsNavProp = StackNavigationProp<RootStackParams, 'Settings'>;
 
 /**
  * Reached from the gear in the profile header.
@@ -14,7 +19,7 @@ import { settingsScreenStyles } from '../../styles/settings/settingsScreenStyle'
  * because they differ by role.
  */
 export default function SettingsScreen() {
-    const navigation = useNavigation();
+    const navigation = useNavigation<SettingsNavProp>();
     const { data, loading, error, reload, toggle } = useNotificationSettings();
 
     return (
@@ -44,6 +49,20 @@ export default function SettingsScreen() {
                                 <Text style={settingsScreenStyles.topicLabel}>{topic}</Text>
                             </View>
                         ))}
+                    </View>
+
+                    {/* Alpha-only, not part of the Figma design above -- see ServerConnectionScreen.tsx */}
+                    <View style={settingsScreenStyles.alphaSection}>
+                        <Text style={settingsScreenStyles.alphaSectionLabel}>Alpha testing</Text>
+                        <ListRow
+                            title="Server Connection"
+                            body="Change the server address if a teammate shares a new one"
+                            icon="server-network"
+                            iconColor={COLORS.accentGreen}
+                            variant="plain"
+                            trailing="chevron"
+                            onPress={() => navigation.navigate('ServerConnection')}
+                        />
                     </View>
                 </View>
             </AsyncState>

@@ -1,4 +1,5 @@
-import { API_BASE, API_BASE_LOCAL } from '../utils/loadEnv';
+import { API_BASE_LOCAL } from '../utils/loadEnv';
+import { getEffectiveApiBase } from './apiBaseOverride';
 import { expireSession, getAccessToken, getSession, setAccessToken } from './auth/session';
 
 export class ApiError extends Error {
@@ -40,16 +41,17 @@ const TUNNEL_DOWN_STATUS_CODES = new Set([502, 504, 521, 522, 523, 525, 530])
 
 /**
  * Whichever base last worked, tried first on the next call. Starts at
- * API_BASE (the home-server tunnel) so that's always the first thing a fresh
- * app launch tries; if a call has to fall back to API_BASE_LOCAL, later
- * calls try that one first instead, so a dead tunnel doesn't add a timeout's
- * worth of delay to every single request for the rest of the session -- it
- * self-corrects back to API_BASE the next time that one starts responding.
+ * getEffectiveApiBase() (the home-server tunnel, or an in-app override --
+ * see apiBaseOverride.ts) so that's always the first thing a fresh app
+ * launch tries; if a call has to fall back to API_BASE_LOCAL, later calls try
+ * that one first instead, so a dead tunnel doesn't add a timeout's worth of
+ * delay to every single request for the rest of the session -- it
+ * self-corrects back to the primary the next time that one starts responding.
  */
-let preferredBase = API_BASE
+let preferredBase = getEffectiveApiBase()
 
 function otherBase(base: string): string {
-    return base === API_BASE ? API_BASE_LOCAL : API_BASE
+    return base === getEffectiveApiBase() ? API_BASE_LOCAL : getEffectiveApiBase()
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
@@ -63,16 +65,16 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
 }
 
 /**
- * Forces the next request to try API_BASE (the home-server tunnel) first,
- * instead of whichever base last worked. Safe to call anytime -- if the
- * tunnel is still down, the very next request just falls back to
- * API_BASE_LOCAL again as usual. Exposed so a manual pull-to-refresh can
- * double as "check whether the home server is back" instead of only
- * recovering passively, the next time the app happens to make a request
- * while the local fallback is still preferred.
+ * Forces the next request to try the primary base (getEffectiveApiBase() --
+ * the home-server tunnel, or an in-app override) first, instead of whichever
+ * base last worked. Safe to call anytime -- if it's still down, the very next
+ * request just falls back to API_BASE_LOCAL again as usual. Exposed so a
+ * manual pull-to-refresh can double as "check whether the home server is
+ * back" instead of only recovering passively, and so ServerConnectionScreen
+ * can apply a freshly-saved override immediately, without an app restart.
  */
 export function retryPreferredBase(): void {
-    preferredBase = API_BASE
+    preferredBase = getEffectiveApiBase()
 }
 
 /**
