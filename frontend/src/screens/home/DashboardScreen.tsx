@@ -6,7 +6,7 @@ import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
 import SectionHeading from '../../components/common/SectionHeading';
 import StatGrid from '../../components/dashboard/StatGrid';
-import ActionButton from '../../components/common/ActionButton';
+import ActionButton, { ActionTone } from '../../components/common/ActionButton';
 import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
@@ -41,6 +41,12 @@ export default function DashboardScreen() {
      * Where each quick action goes. Ids come from the backend, routes are the
      * app's business - the same split the drawer uses for its menu items.
      */
+    /** Each action's fill. The ids come from the backend, the colour is ours. */
+    const ACTION_TONES: Partial<Record<string, ActionTone>> = {
+        'log-harvest': 'harvest',
+        'scan-leaf': 'accent',
+    }
+
     const ACTION_HANDLERS: Partial<Record<string, () => void>> = {
         'log-harvest': () => navigation.navigate('HarvestForm', { harvestId: '' }),
         'scan-leaf': () => navigation.navigate('Scanner'),
@@ -74,7 +80,7 @@ export default function DashboardScreen() {
 
                 <View style={dashboardScreenStyles.gutter}>
                     <View style={dashboardScreenStyles.section}>
-                        <SectionHeading title="Farm Summary" variant="label" />
+                        <SectionHeading title="Analytics" variant="label" />
 
                         <AsyncState
                             loading={dashboard.loading}
@@ -101,6 +107,7 @@ export default function DashboardScreen() {
                                     <ActionButton
                                         key={action.id}
                                         layout="tile"
+                                        tone={ACTION_TONES[action.id] ?? 'primary'}
                                         label={action.label}
                                         icon={resolveStatGlyph(action.iconKey)}
                                         onPress={ACTION_HANDLERS[action.id] ?? (() => {})}
