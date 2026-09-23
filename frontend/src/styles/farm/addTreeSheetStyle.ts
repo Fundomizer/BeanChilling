@@ -110,7 +110,7 @@ export const addTreeSheetStyles = StyleSheet.create({
         color: COLORS.mutedInk,
         marginBottom: 12,
     },
-    classifyErrorText: {
+    errorText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         color: COLORS.dangerInk,
@@ -148,9 +148,7 @@ export const addTreeSheetStyles = StyleSheet.create({
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
-        // Darker than COLORS.mutedInk: the unpicked variety still has to read as
-        // a choice, not as disabled text. No token carries this value
-        color: '#6B6558',
+        color: COLORS.unpickedOption,
     },
     /**
      * Paper keeps only fontSize, fontWeight, lineHeight, height, backgroundColor

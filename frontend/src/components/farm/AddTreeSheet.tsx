@@ -3,11 +3,11 @@ import { ActivityIndicator, View, Image, Modal, Pressable, Text } from 'react-na
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { launchCamera } from 'react-native-image-picker';
 import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
+import { takePhoto } from '../../services/photos/capturePhoto';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 
@@ -68,6 +68,8 @@ export default function AddTreeSheet({
     const [classifying, setClassifying] = useState(false);
     const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
     const [classifyError, setClassifyError] = useState<string | null>(null);
+    // Why the camera didn't open -- refused permission, or the picker failing
+    const [photoError, setPhotoError] = useState<string | null>(null);
     // Saving uploads the photos to Dropbox first, which takes a moment -- block a second tap
     const [saving, setSaving] = useState(false);
 
@@ -81,26 +83,37 @@ export default function AddTreeSheet({
             setLeafPhotoUri(null);
             setSuggestion(null);
             setClassifyError(null);
+            setPhotoError(null);
         }
     }, [visible]);
 
     async function handleTakeTreePhoto() {
-        const response = await launchCamera({ mediaType: 'photo', quality: 0.8 });
-        const uri = response.assets?.[0]?.uri;
-        if (uri) setTreePhotoUri(uri);
+        const photo = await takePhoto();
+        if (photo.status === 'failed') {
+            setPhotoError(photo.reason);
+            return;
+        }
+        if (photo.status !== 'taken') return;
+
+        setPhotoError(null);
+        setTreePhotoUri(photo.uri);
     }
 
     async function handleTakeLeafPhoto() {
-        const response = await launchCamera({ mediaType: 'photo', quality: 0.8 });
-        const uri = response.assets?.[0]?.uri;
-        if (!uri) return;
+        const photo = await takePhoto();
+        if (photo.status === 'failed') {
+            setPhotoError(photo.reason);
+            return;
+        }
+        if (photo.status !== 'taken') return;
 
-        setLeafPhotoUri(uri);
+        setPhotoError(null);
+        setLeafPhotoUri(photo.uri);
         setSuggestion(null);
         setClassifyError(null);
         setClassifying(true);
         try {
-            const result = await classifyLeaf(uri);
+            const result = await classifyLeaf(photo.uri);
             setSuggestion({ variety: result.variety, confidence: result.confidence });
             setCoffeeType(result.variety);
         } catch {
@@ -176,6 +189,10 @@ export default function AddTreeSheet({
                         )}
                     </Pressable>
 
+                    {photoError && (
+                        <Text style={addTreeSheetStyles.errorText}>{photoError}</Text>
+                    )}
+
                     {classifying && (
                         <View style={addTreeSheetStyles.suggestionRow}>
                             <ActivityIndicator size="small" color={COLORS.mutedInk} />
@@ -189,7 +206,7 @@ export default function AddTreeSheet({
                         </Text>
                     )}
                     {classifyError && (
-                        <Text style={addTreeSheetStyles.classifyErrorText}>{classifyError}</Text>
+                        <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
                     )}
 
                     {/* Coffee Type */}
