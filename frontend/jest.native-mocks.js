@@ -1,0 +1,27 @@
+/**
+ * Stand-ins for the native modules a rendered screen reaches for.
+ *
+ * These make a tree mount under jest; they do not make it behave. A test that
+ * passes against these has shown the components wire together, not that the
+ * map draws or the camera opens. Those need the app on a device.
+ */
+jest.mock('@maplibre/maplibre-react-native', () => ({
+    MapView: 'MapView',
+    Camera: 'Camera',
+    MarkerView: 'MarkerView',
+}));
+
+jest.mock('react-native-image-picker', () => ({
+    launchCamera: jest.fn(async () => ({ assets: [] })),
+    launchImageLibrary: jest.fn(async () => ({ assets: [] })),
+}));
+
+jest.mock('react-native-qrcode-svg', () => 'QRCode');
+
+jest.mock('@react-native-vector-icons/material-design-icons', () => 'MaterialDesignIcons');
+
+jest.mock('react-native-get-location', () => ({
+    __esModule: true,
+    default: { getCurrentPosition: jest.fn(async () => ({ latitude: 0, longitude: 0 })) },
+    isLocationError: () => false,
+}));
