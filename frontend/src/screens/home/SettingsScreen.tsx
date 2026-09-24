@@ -26,8 +26,11 @@ export default function SettingsScreen() {
         <View style={settingsScreenStyles.root}>
             <ScreenHeader title="Settings" left="back" onLeftPress={() => navigation.goBack()} />
 
-            <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
-                <View style={settingsScreenStyles.content}>
+            <View style={settingsScreenStyles.content}>
+                {/* Only the notification part needs the server. Server Connection
+                    below must stay reachable when it is down -- it is how a tester
+                    points the app at a new tunnel address. */}
+                <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
                     <View style={settingsScreenStyles.sectionRow}>
                         <Text style={settingsScreenStyles.sectionTitle}>Notification</Text>
                         <Switch
@@ -50,22 +53,22 @@ export default function SettingsScreen() {
                             </View>
                         ))}
                     </View>
+                </AsyncState>
 
-                    {/* Alpha-only, not part of the Figma design above -- see ServerConnectionScreen.tsx */}
-                    <View style={settingsScreenStyles.alphaSection}>
-                        <Text style={settingsScreenStyles.alphaSectionLabel}>Alpha testing</Text>
-                        <ListRow
-                            title="Server Connection"
-                            body="Change the server address if a teammate shares a new one"
-                            icon="server-network"
-                            iconColor={COLORS.accentGreen}
-                            variant="plain"
-                            trailing="chevron"
-                            onPress={() => navigation.navigate('ServerConnection')}
-                        />
-                    </View>
+                {/* Alpha-only, not part of the Figma design above -- see ServerConnectionScreen.tsx */}
+                <View style={settingsScreenStyles.alphaSection}>
+                    <Text style={settingsScreenStyles.alphaSectionLabel}>Alpha testing</Text>
+                    <ListRow
+                        title="Server Connection"
+                        body="Change the server address if a teammate shares a new one"
+                        icon="server-network"
+                        iconColor={COLORS.accentGreen}
+                        variant="plain"
+                        trailing="chevron"
+                        onPress={() => navigation.navigate('ServerConnection')}
+                    />
                 </View>
-            </AsyncState>
+            </View>
         </View>
     );
 }

@@ -31,6 +31,20 @@ export const profileScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.normal,
         color: COLORS.onHeaderSurfaceMuted,
     },
+    // Stands in for the avatar and name when the profile could not be fetched
+    heroError: {
+        alignItems: 'center',
+        gap: 6,
+        paddingVertical: 24,
+        paddingHorizontal: SPACING.screen.horizontal,
+    },
+    heroRetry: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        textDecorationLine: 'underline',
+        color: COLORS.onHeaderSurface,
+    },
     // A circle on the hero rather than a slot in the header, as the design draws it
     settingsButton: {
         width: 40,

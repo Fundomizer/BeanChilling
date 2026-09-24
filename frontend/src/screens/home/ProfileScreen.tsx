@@ -67,69 +67,81 @@ export default function ProfileScreen() {
             {/* A tab root: there is nothing on the stack to go back to */}
             <ScreenHeader title="Profile" left="none" align="left" />
 
-            <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(user)}>
-                <ScrollView contentContainerStyle={profileScreenStyles.content}>
-                    <View style={profileScreenStyles.hero}>
-                        <Avatar
-                            uri={user?.avatarUrl}
-                            size={116}
-                            // The design shows the first letter of the name when
-                            // there is no photo, not a generic silhouette.
-                            initials={user?.name?.trim().charAt(0).toUpperCase()}
-                            tone={COLORS.amber}
+            {/* Only the person's details come from the server. Settings, the menu and
+                Logout stay usable when it is down -- Settings holds Server Connection,
+                the way to point the app at a new server address. */}
+            <ScrollView contentContainerStyle={profileScreenStyles.content}>
+                <View style={profileScreenStyles.hero}>
+                    {error && !user ? (
+                        <View style={profileScreenStyles.heroError}>
+                            <Text style={profileScreenStyles.role}>{error}</Text>
+                            <Pressable onPress={reload} hitSlop={8} accessibilityRole="button">
+                                <Text style={profileScreenStyles.heroRetry}>Try again</Text>
+                            </Pressable>
+                        </View>
+                    ) : (
+                        <AsyncState loading={loading} hasData={Boolean(user)}>
+                            <Avatar
+                                uri={user?.avatarUrl}
+                                size={116}
+                                // The design shows the first letter of the name when
+                                // there is no photo, not a generic silhouette.
+                                initials={user?.name?.trim().charAt(0).toUpperCase()}
+                                tone={COLORS.amber}
+                            />
+
+                            <Text style={profileScreenStyles.name}>{user?.name ?? ''}</Text>
+
+                            <Text style={profileScreenStyles.role}>
+                                {[user?.roleLabel, user?.location].filter(Boolean).join(' · ')}
+                            </Text>
+                        </AsyncState>
+                    )}
+
+                    <Pressable
+                        onPress={() => navigation.navigate('Settings')}
+                        style={profileScreenStyles.settingsButton}
+                        accessibilityRole="button"
+                        accessibilityLabel="Settings"
+                    >
+                        <MaterialDesignIcons
+                            name={'cog-outline' as never}
+                            size={20}
+                            color={COLORS.onHeaderSurface}
                         />
+                    </Pressable>
+                </View>
 
-                        <Text style={profileScreenStyles.name}>{user?.name ?? ''}</Text>
+                <View style={profileScreenStyles.menu}>
+                    {MENU_ITEMS.map((item) => (
+                        <ListRow
+                            key={item.id}
+                            title={item.label}
+                            body={item.detail}
+                            icon={item.icon}
+                            iconColor={COLORS.accentGreen}
+                            variant="plain"
+                            trailing="chevron"
+                            onPress={() => handleSelect(item.id)}
+                        />
+                    ))}
 
-                        <Text style={profileScreenStyles.role}>
-                            {[user?.roleLabel, user?.location].filter(Boolean).join(' · ')}
-                        </Text>
-
-                        <Pressable
-                            onPress={() => navigation.navigate('Settings')}
-                            style={profileScreenStyles.settingsButton}
-                            accessibilityRole="button"
-                            accessibilityLabel="Settings"
-                        >
+                    <Pressable
+                        onPress={handleLogout}
+                        style={profileScreenStyles.logoutRow}
+                        accessibilityRole="button"
+                    >
+                        <View style={profileScreenStyles.logoutBadge}>
                             <MaterialDesignIcons
-                                name={'cog-outline' as never}
+                                name={'logout' as never}
                                 size={20}
-                                color={COLORS.onHeaderSurface}
+                                color={COLORS.dangerInk}
                             />
-                        </Pressable>
-                    </View>
-
-                    <View style={profileScreenStyles.menu}>
-                        {MENU_ITEMS.map((item) => (
-                            <ListRow
-                                key={item.id}
-                                title={item.label}
-                                body={item.detail}
-                                icon={item.icon}
-                                iconColor={COLORS.accentGreen}
-                                variant="plain"
-                                trailing="chevron"
-                                onPress={() => handleSelect(item.id)}
-                            />
-                        ))}
-
-                        <Pressable
-                            onPress={handleLogout}
-                            style={profileScreenStyles.logoutRow}
-                            accessibilityRole="button"
-                        >
-                            <View style={profileScreenStyles.logoutBadge}>
-                                <MaterialDesignIcons
-                                    name={'logout' as never}
-                                    size={20}
-                                    color={COLORS.dangerInk}
-                                />
-                            </View>
-                            <Text style={profileScreenStyles.logoutLabel}>Logout</Text>
-                        </Pressable>
-                    </View>
-                </ScrollView>
-            </AsyncState>
+                        </View>
+                        <Text style={profileScreenStyles.logoutLabel}>Logout</Text>
+                    </Pressable>
+                </View>
+            </ScrollView>
         </View>
     );
 }
