@@ -5,7 +5,10 @@ from app.extensions import cors, db, jwt, migrate
 
 
 def create_app(config_class: type = Config) -> Flask:
-    app = Flask(__name__, static_folder="")
+    # No static folder: `static_folder=""` used to serve this whole package
+    # (every .py file, config.py included, and the model checkpoint) to
+    # anyone at the site root.
+    app = Flask(__name__, static_folder=None)
     app.config.from_object(config_class)
 
     db.init_app(app)
@@ -16,6 +19,10 @@ def create_app(config_class: type = Config) -> Flask:
     # session to protect (auth is bearer-token JWT). Tighten to explicit
     # origins before this ever leaves a dev machine.
     cors.init_app(app, resources={r"/api/*": {"origins": "*"}})
+
+    from app.services.login_throttle import LoginThrottle
+
+    app.extensions["login_throttle"] = LoginThrottle()
 
     # Import models after db.init_app() so every table is registered on
     # SQLAlchemy's metadata before Flask-Migrate's autogenerate looks at it.
@@ -48,6 +55,10 @@ def create_app(config_class: type = Config) -> Flask:
     from app.middleware.error_handlers import register_error_handlers
 
     register_error_handlers(app)
+
+    from app.middleware.account_status import register_account_status_check
+
+    register_account_status_check(app)
 
     from app.cli import register_cli
 

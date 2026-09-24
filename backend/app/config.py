@@ -12,11 +12,18 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env.local")
+ENV_LOCAL_PATH = Path(__file__).resolve().parent.parent / ".env.local"
+load_dotenv(ENV_LOCAL_PATH)
+
+# Development-only fallbacks. They're public (this file is in the repo), so a
+# server reachable from the internet must never sign tokens with them --
+# serve.py replaces them with generated secrets on first start.
+DEV_SECRET_KEY = "dev-secret-change-me"
+DEV_JWT_SECRET_KEY = "dev-jwt-secret-change-me-please-0123456789"
 
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+    SECRET_KEY = os.environ.get("SECRET_KEY", DEV_SECRET_KEY)
 
     # Default matches a stock WAMP MySQL install (root user, no password,
     # default port 3306) against the `beanchilling` database created from
@@ -28,7 +35,7 @@ class Config:
 
     # PyJWT warns below 32 bytes for HS256; padded so the warning doesn't
     # show up on a fresh clone before anyone's set a real secret.
-    JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "dev-jwt-secret-change-me-please-0123456789")
+    JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY)
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     JWT_TOKEN_LOCATION = ["headers"]

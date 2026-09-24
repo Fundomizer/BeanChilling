@@ -171,3 +171,18 @@ def test_refresh_rejects_an_access_token(client):
     response = client.post("/api/auth/refresh", headers={"Authorization": f"Bearer {access_token}"})
 
     assert response.status_code == 422
+
+
+def test_repeated_wrong_passwords_are_slowed_down(client):
+    from app.services.login_throttle import MAX_FAILURES_PER_EMAIL
+
+    client.post("/api/auth/register", json=_VALID_REGISTRATION)
+    wrong = {"email": _VALID_REGISTRATION["email"], "password": "not-the-password"}
+    for _ in range(MAX_FAILURES_PER_EMAIL):
+        assert client.post("/api/auth/login", json=wrong).status_code == 401
+
+    blocked = client.post("/api/auth/login", json={**wrong, "password": _VALID_REGISTRATION["password"]})
+
+    assert blocked.status_code == 429
+    assert blocked.get_json()["error"] == "too_many_attempts"
+    assert int(blocked.headers["Retry-After"]) > 0

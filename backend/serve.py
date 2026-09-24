@@ -24,14 +24,48 @@ the internet. The paper's own "dedicated server" (a real host with a real
 deployment) is a separate, later step.
 """
 import os
+import secrets
 
 from waitress import serve
 
 from app import create_app
+from app.config import DEV_JWT_SECRET_KEY, DEV_SECRET_KEY, ENV_LOCAL_PATH, Config
 
-server = create_app()
+
+def ensure_real_secrets() -> None:
+    """Replaces the public development secrets with generated ones, saved to
+    .env.local so they survive restarts.
+
+    The defaults are in the repo, so a server signing tokens with them lets
+    anyone forge a login for any account -- admins included. Changing the JWT
+    secret signs every existing session out once; everyone logs in again.
+    """
+    missing = [
+        name
+        for name, dev_value in (("SECRET_KEY", DEV_SECRET_KEY), ("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY))
+        if getattr(Config, name) == dev_value
+    ]
+    if not missing:
+        return
+
+    generated = {name: secrets.token_urlsafe(48) for name in missing}
+    existing = ENV_LOCAL_PATH.read_text(encoding="utf-8-sig") if ENV_LOCAL_PATH.exists() else ""
+    if existing and not existing.endswith("\n"):
+        existing += "\n"
+    added = "".join(f"{name}={value}\n" for name, value in generated.items())
+    # Plain ASCII, no byte-order mark: python-dotenv misreads a BOM-prefixed first line
+    ENV_LOCAL_PATH.write_text(existing + added, encoding="ascii")
+
+    # Config read the environment when it was imported, so update it directly too
+    for name, value in generated.items():
+        setattr(Config, name, value)
+    print(f"Generated {', '.join(missing)} and saved them to {ENV_LOCAL_PATH.name}.")
+
 
 if __name__ == "__main__":
+    # Only when the server really starts (not when a test imports this file)
+    ensure_real_secrets()
+    server = create_app()
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "5000"))
     print(f"Serving on http://{host}:{port} (and every address this machine has) -- Ctrl+C to stop")

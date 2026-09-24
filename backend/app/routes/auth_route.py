@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import (
     create_access_token,
     get_jwt,
@@ -47,14 +47,31 @@ def login():
     except ValidationError as err:
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
+    throttle = current_app.extensions["login_throttle"]
+    client = _client_address()
+    wait = throttle.retry_after(data["email"], client)
+    if wait:
+        response = jsonify({"error": "too_many_attempts", "retry_after": wait})
+        response.headers["Retry-After"] = str(wait)
+        return response, 429
+
     try:
         user = authenticate(**data)
     except InvalidCredentialsError:
+        throttle.record_failure(data["email"], client)
         return jsonify({"error": "invalid_credentials"}), 401
     except AccountSuspendedError:
         return jsonify({"error": "account_suspended"}), 403
 
+    throttle.record_success(data["email"])
+
     return jsonify({"user": user.to_dict(), **issue_tokens(user)})
+
+
+def _client_address() -> str:
+    """Behind the Cloudflare tunnel every request comes from cloudflared on this
+    machine, so use the visitor's address Cloudflare forwards instead."""
+    return request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
 
 
 @auth_bp.route("/refresh", methods=["POST"])

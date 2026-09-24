@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify
 from flask_jwt_extended import create_access_token
 
 from app.middleware.auth_middleware import roles_required
-from app.models import UserType
+from app.models import User, UserType
 
 
 def _register_probe_route(app):
@@ -22,20 +22,28 @@ def _register_probe_route(app):
     app.register_blueprint(probe_bp)
 
 
-def test_allows_a_matching_role(app, client):
+def _token_for(db, role):
+    # A real account: tokens for users that don't exist (or are suspended)
+    # are refused before the role is even checked (middleware/account_status.py).
+    user = User(first_name="Probe", last_name="User", email=f"{role}@probe.test", type=role)
+    user.set_password("probe-password")
+    db.session.add(user)
+    db.session.commit()
+    return create_access_token(identity=str(user.user_id), additional_claims={"role": role})
+
+
+def test_allows_a_matching_role(app, client, db):
     _register_probe_route(app)
-    with app.app_context():
-        token = create_access_token(identity="1", additional_claims={"role": UserType.FARM_OWNER})
+    token = _token_for(db, UserType.FARM_OWNER)
 
     response = client.get("/api/_probe/farm-owner-only", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 200
 
 
-def test_rejects_a_non_matching_role(app, client):
+def test_rejects_a_non_matching_role(app, client, db):
     _register_probe_route(app)
-    with app.app_context():
-        token = create_access_token(identity="1", additional_claims={"role": UserType.COFFEE_ROASTER})
+    token = _token_for(db, UserType.COFFEE_ROASTER)
 
     response = client.get("/api/_probe/farm-owner-only", headers={"Authorization": f"Bearer {token}"})
 
