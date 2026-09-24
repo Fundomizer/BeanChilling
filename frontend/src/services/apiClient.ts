@@ -1,6 +1,20 @@
 import { API_BASE_LOCAL } from '../utils/loadEnv';
-import { getEffectiveApiBase } from './apiBaseOverride';
+import { getEffectiveApiBase, setApiBaseOverride } from './apiBaseOverride';
 import { expireSession, getAccessToken, getSession, setAccessToken } from './auth/session';
+import { discoverApiBase } from './discovery';
+import { checkConnectionNow, getConnectivity, reportReachable, reportUnreachable, setReachabilityProbe } from './offline/connectivity';
+import { readResponse, saveResponse } from './offline/responseCache';
+
+/**
+ * No server answered: no network, a timeout, or the tunnel's origin is down.
+ * Distinct from ApiError, where the server did answer, just not with success.
+ */
+export class ServerUnreachableError extends Error {
+    constructor(path: string) {
+        super(`Could not reach the server for ${path}`)
+        this.name = 'ServerUnreachableError'
+    }
+}
 
 export class ApiError extends Error {
     readonly status: number
@@ -55,13 +69,26 @@ function otherBase(base: string): string {
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+    // One signal for both reasons to stop: the timeout, and the caller's own
+    // (a screen unmounting). Passing only the caller's used to drop the timeout
+    // for every screen load, so a dead server hung them instead of failing.
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+    const callerSignal = init.signal
+    const forwardAbort = () => controller.abort()
+    if (callerSignal?.aborted) controller.abort()
+    callerSignal?.addEventListener('abort', forwardAbort)
     try {
-        return await fetch(url, { ...init, signal: init.signal ?? controller.signal })
+        return await fetch(url, { ...init, signal: controller.signal })
     } finally {
         clearTimeout(timeout)
+        callerSignal?.removeEventListener('abort', forwardAbort)
     }
+}
+
+/** The caller cancelled on purpose -- not a sign that the server is down. */
+function cancelledByCaller(init: RequestInit): boolean {
+    return init.signal?.aborted === true
 }
 
 /**
@@ -75,6 +102,10 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
  */
 export function retryPreferredBase(): void {
     preferredBase = getEffectiveApiBase()
+    // Offline, reads are served from the phone without touching the network,
+    // so a pull-to-refresh or a new server address would otherwise change
+    // nothing -- check the server straight away instead.
+    if (getConnectivity() === 'offline') checkConnectionNow()
 }
 
 /**
@@ -84,23 +115,56 @@ export function retryPreferredBase(): void {
  * over the home-server tunnel when it's up and drops back to the local
  * LAN/USB backend when it isn't, without every caller needing to know which
  * one is actually live.
+ *
+ * When neither answers it throws ServerUnreachableError, and either way it
+ * tells connectivity.ts, which drives the offline banner.
  */
 async function fetchWithFallback(path: string, init: RequestInit): Promise<Response> {
     const first = preferredBase
     const second = otherBase(first)
 
-    try {
-        const response = await fetchWithTimeout(`${first}${path}`, init)
-        if (!TUNNEL_DOWN_STATUS_CODES.has(response.status)) return response
-        if (!second) return response
-    } catch (err) {
-        if (!second) throw err
+    const attempt = async (base: string): Promise<Response> => {
+        const response = await fetchWithTimeout(`${base}${path}`, init)
+        if (TUNNEL_DOWN_STATUS_CODES.has(response.status)) throw new ServerUnreachableError(path)
+        return response
     }
 
-    const response = await fetchWithTimeout(`${second}${path}`, init)
-    if (!TUNNEL_DOWN_STATUS_CODES.has(response.status)) preferredBase = second
-    return response
+    for (const base of second ? [first, second] : [first]) {
+        try {
+            const response = await attempt(base)
+            preferredBase = base
+            reportReachable()
+            return response
+        } catch (err) {
+            if (cancelledByCaller(init)) throw err
+        }
+    }
+
+    // Both known addresses failed -- see if the home server has published a
+    // newer one since (services/discovery.ts). Last resort, not tried on
+    // every request: only once the usual fallback chain is already exhausted.
+    if (!cancelledByCaller(init)) {
+        const discovered = await discoverApiBase()
+        if (discovered && discovered !== first && discovered !== second) {
+            try {
+                const response = await attempt(discovered)
+                preferredBase = discovered
+                await setApiBaseOverride(discovered)
+                reportReachable()
+                return response
+            } catch (err) {
+                if (cancelledByCaller(init)) throw err
+            }
+        }
+    }
+
+    reportUnreachable()
+    throw new ServerUnreachableError(path)
 }
+
+// While offline, connectivity.ts retries with this until the server answers.
+// Any answer counts, even a 404 from a server older than /api/health.
+setReachabilityProbe(() => fetchWithFallback('/api/health', { method: 'GET' }))
 
 /** A refresh in flight, shared so a burst of expired requests only refreshes once. */
 let refreshInFlight: Promise<'refreshed' | 'rejected' | 'unavailable'> | null = null
@@ -170,19 +234,42 @@ async function authedFetch(path: string, init: RequestInit): Promise<Response> {
  *
  * Every service goes through here so the base URL, headers and error shape are
  * defined in exactly one place.
+ *
+ * Each successful answer is saved on the phone (offline/responseCache.ts), and
+ * when the server can't be reached the saved one is returned instead, so every
+ * screen still shows the user's data offline. Only an unreachable server falls
+ * back: a real error from the server (a 404, say) is still an error.
  */
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-    const response = await authedFetch(path, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal,
-    })
+    // Already known to be offline: answer from the phone at once rather than
+    // making every screen sit through a timeout first. connectivity.ts keeps
+    // probing, and screens reload by themselves once it is back.
+    if (getConnectivity() === 'offline') {
+        const saved = await readResponse(path)
+        if (saved) return saved.body as T
+    }
+
+    let response: Response
+    try {
+        response = await authedFetch(path, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            signal,
+        })
+    } catch (err) {
+        if (!(err instanceof ServerUnreachableError)) throw err
+        const saved = await readResponse(path)
+        if (!saved) throw err
+        return saved.body as T
+    }
 
     if (!response.ok) {
         throw new ApiError(`Request to ${path} failed`, response.status)
     }
 
-    return (await response.json()) as T
+    const body = (await response.json()) as T
+    saveResponse(path, body)
+    return body
 }
 
 /**

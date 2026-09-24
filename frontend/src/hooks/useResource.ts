@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ServerUnreachableError } from '../services/apiClient';
+import { subscribeConnectivity } from '../services/offline/connectivity';
+
+/** Offline, and nothing for this screen was saved on the phone before. */
+const NOT_SAVED_OFFLINE = "You're offline, and this hasn't been saved on this phone yet."
 
 /**
  * Loads one read-only resource and tracks the request around it.
@@ -27,7 +32,7 @@ export function useResource<T>(
                 .catch((cause: Error) => {
                     // An aborted request means the screen unmounted, not a failure
                     if (cause.name === 'AbortError') return
-                    setError(errorMessage)
+                    setError(cause instanceof ServerUnreachableError ? NOT_SAVED_OFFLINE : errorMessage)
                     setLoading(false)
                 })
         },
@@ -39,6 +44,15 @@ export function useResource<T>(
         load(controller.signal)
         return () => controller.abort()
     }, [load])
+
+    // Offline, the screen shows what was saved on the phone; once the server
+    // answers again, swap in the live data without the user having to act.
+    useEffect(
+        () => subscribeConnectivity((state) => {
+            if (state === 'online') load()
+        }),
+        [load],
+    )
 
     // Memoised because callers pass it to useFocusEffect, which re-fires on
     // every new closure

@@ -1,4 +1,7 @@
-import { ApiError } from '../services/apiClient';
+import { ApiError, ServerUnreachableError } from '../services/apiClient';
+
+/** For any request that never reached the server. */
+export const OFFLINE_MESSAGE = "Can't reach the server. Check your connection and try again.";
 
 /**
  * Every field name any backend schema validates, mapped to what the form
@@ -70,6 +73,7 @@ export function describeApiError(
     codeMessages: Record<string, string> = {},
     fallback = 'Something went wrong. Please try again.',
 ): string {
+    if (cause instanceof ServerUnreachableError) return OFFLINE_MESSAGE;
     if (cause instanceof ApiError) {
         const body = cause.body as { error?: string; details?: Record<string, string[]> } | undefined
         if (body?.error === 'validation_error' && body.details) {

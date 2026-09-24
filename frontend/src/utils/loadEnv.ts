@@ -1,4 +1,4 @@
-import { API_BASE_URL, API_BASE_URL_LOCAL, MAPTILER_KEY, USE_MOCK_API } from '@env';
+import { API_BASE_URL, API_BASE_URL_LOCAL, MAPTILER_KEY, TUNNEL_DISCOVERY_URL, USE_MOCK_API } from '@env';
 
 export const MAPTILER_VECTOR_MAP_KEY = MAPTILER_KEY;
 
@@ -18,6 +18,16 @@ export const API_BASE = API_BASE_URL || 'http://10.0.2.2:5000';
  * API_BASE.
  */
 export const API_BASE_LOCAL = API_BASE_URL_LOCAL || '';
+
+/**
+ * A GitHub Gist's raw-content URL the home server updates on every start
+ * (backend/scripts/publish_tunnel_url.py). When both API_BASE and
+ * API_BASE_LOCAL are unreachable, apiClient.ts reads this as a last resort
+ * to learn the current tunnel address automatically -- see services/discovery.ts.
+ * Blank disables it (falls back to Server Connection needing a manual paste,
+ * same as before this existed).
+ */
+export const TUNNEL_DISCOVERY = TUNNEL_DISCOVERY_URL || '';
 
 /**
  * When true, services return the sample responses in their __fixtures__ folder

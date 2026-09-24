@@ -87,11 +87,32 @@ export function expireSession(): void {
     sessionExpiredHandler?.()
 }
 
+/** Whether this session is saved on disk ("Remember me" was checked). */
+export function isSessionRemembered(): boolean {
+    return sessionPersisted
+}
+
+const signOutListeners = new Set<(userId: number) => void>()
+
+/**
+ * Runs `listener` with the user's id when they sign out, so data kept for
+ * them on the phone (e.g. the offline cache) can be wiped. Not run when a
+ * session merely expires: that user signs back in and still owns it.
+ */
+export function addSignOutListener(listener: (userId: number) => void): () => void {
+    signOutListeners.add(listener)
+    return () => {
+        signOutListeners.delete(listener)
+    }
+}
+
 /**
  * The user chose to sign out. Same outcome as an expired session -- forgotten
  * in memory and on disk, and back to the login screen -- so it shares the path.
  */
 export function signOut(): void {
+    const userId = currentSession?.user.user_id
+    if (userId !== undefined) signOutListeners.forEach((listener) => listener(userId))
     expireSession()
 }
 

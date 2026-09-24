@@ -7,6 +7,7 @@ import {
     setSession,
     setSessionExpiredHandler,
 } from '../src/services/auth/session';
+import { reportReachable } from '../src/services/offline/connectivity';
 
 jest.mock('../src/utils/loadEnv', () => ({ API_BASE: 'http://api.test' }));
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -36,6 +37,9 @@ beforeEach(() => {
     clearSession();
     setSessionExpiredHandler(null);
     setSession({ accessToken: 'old-access', refreshToken: 'the-refresh', user: USER });
+    // A test that can't reach the server leaves the app offline, where reads
+    // come from the phone; start each test online again.
+    reportReachable();
 });
 
 function authHeaderOf(callIndex: number): string | undefined {
@@ -121,7 +125,9 @@ test('a remembered session has its refreshed token written back to disk', async 
 
     await getJson('/api/farms');
 
-    const saved = JSON.parse((AsyncStorage.setItem as jest.Mock).mock.calls.at(-1)[1]);
+    // The session's own entry -- the response cache writes to disk as well
+    const sessionWrites = (AsyncStorage.setItem as jest.Mock).mock.calls.filter(([key]) => key === 'beanchilling.session');
+    const saved = JSON.parse(sessionWrites.at(-1)[1]);
     expect(saved.accessToken).toBe('new-access');
     expect(saved.refreshToken).toBe('the-refresh');
 });

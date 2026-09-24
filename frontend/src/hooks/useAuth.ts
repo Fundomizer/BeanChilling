@@ -12,6 +12,7 @@ const ERROR_MESSAGES: Record<string, string> = {
     invalid_credentials: 'Incorrect email or password.',
     account_suspended: 'This account has been suspended. Contact an administrator.',
     email_already_registered: 'An account with that email already exists.',
+    too_many_attempts: 'Too many failed attempts. Wait a few minutes, then try again.',
 }
 
 function toMessage(cause: unknown): string {
