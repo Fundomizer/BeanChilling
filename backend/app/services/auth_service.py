@@ -48,8 +48,22 @@ def register_user(first_name: str, last_name: str, email: str, password: str, ty
 def authenticate(email: str, password: str) -> User:
     user = User.query.filter_by(email=email).first()
     if user is None or not user.check_password(password):
+        # An event for the admin's system log (Objective 6). Tied to the account
+        # when the email is a real one, so repeated guesses at one account show.
+        activity_log_service.record(
+            user_id=user.user_id if user else None,
+            title="Failed Login Attempt",
+            description=f"Wrong password for {email}." if user else f"No account for {email}.",
+            category="failed_login",
+        )
         raise InvalidCredentialsError()
     if not user.is_active:
+        activity_log_service.record(
+            user_id=user.user_id,
+            title="Suspended Account Login Attempt",
+            description="Login refused: the account is suspended.",
+            category="failed_login",
+        )
         raise AccountSuspendedError()
 
     activity_log_service.record(

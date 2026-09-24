@@ -14,7 +14,9 @@ from app.models import ActivityLog
 
 
 def record(
-    user_id: int,
+    # None for events that belong to no account (a server error, a failed
+    # login for an email nobody registered).
+    user_id: Optional[int],
     title: str,
     description: str,
     farm_id: Optional[int] = None,
