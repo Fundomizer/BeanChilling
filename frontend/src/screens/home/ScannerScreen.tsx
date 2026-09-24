@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ScreenHeader from '../../components/common/ScreenHeader';
-import { PHOTO_PICKER_OPTIONS } from '../../services/photos/photoStorage';
 import { COLORS } from '../../styles/theme';
 import { scannerScreenStyles } from '../../styles/home/scannerScreenStyle';
 import { useLeafScanner } from '../../hooks/useLeafScanner';
+import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
 import { LeafClassification } from '../../types/ScannerTypes';
 
 const VARIETIES: LeafClassification['variety'][] = ['arabica', 'robusta'];
@@ -31,6 +30,8 @@ export default function ScannerScreen() {
     const [photoUri, setPhotoUri] = useState<string | null>(null);
     const [selectedVariety, setSelectedVariety] = useState<LeafClassification['variety'] | null>(null);
     const [confirmed, setConfirmed] = useState(false);
+    // Why the camera or gallery didn't open, shown before there is a photo to scan
+    const [photoError, setPhotoError] = useState<string | null>(null);
     const { scan, reset, submitting, error, result } = useLeafScanner();
 
     useEffect(() => {
@@ -38,24 +39,26 @@ export default function ScannerScreen() {
     }, [result]);
 
     async function pickPhoto(fromCamera: boolean) {
-        const response = fromCamera
-            ? await launchCamera(PHOTO_PICKER_OPTIONS)
-            : await launchImageLibrary(PHOTO_PICKER_OPTIONS);
+        const photo = fromCamera ? await takePhoto() : await choosePhoto();
+        if (photo.status === 'failed') {
+            setPhotoError(photo.reason);
+            return;
+        }
+        if (photo.status !== 'taken') return;
 
-        const uri = response.assets?.[0]?.uri;
-        if (!uri) return;
-
-        setPhotoUri(uri);
+        setPhotoError(null);
+        setPhotoUri(photo.uri);
         reset();
         setSelectedVariety(null);
         setConfirmed(false);
-        scan(uri);
+        scan(photo.uri);
     }
 
     function scanAnother() {
         setPhotoUri(null);
         setSelectedVariety(null);
         setConfirmed(false);
+        setPhotoError(null);
         reset();
     }
 
@@ -81,6 +84,8 @@ export default function ScannerScreen() {
                         <Button mode="outlined" onPress={() => pickPhoto(false)}>
                             Choose from Gallery
                         </Button>
+
+                        {photoError && <Text style={scannerScreenStyles.errorText}>{photoError}</Text>}
                     </>
                 )}
 

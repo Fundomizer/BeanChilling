@@ -16,13 +16,18 @@ export const actionButtonStyles = StyleSheet.create({
         justifyContent: 'center',
     },
     // Dashboard quick action: a card, not a bar, so the fixed height is unset
+    // A quick action is a filled card, not a white one: it is the brightest
+    // thing on the dashboard because it is the one thing to tap
     tile: {
         height: undefined,
         flex: 1,
-        paddingVertical: 20,
+        paddingVertical: 18,
+        paddingHorizontal: 16,
         borderRadius: COMPONENT_STYLES.cardBorderRadius,
-        backgroundColor: COLORS.surface,
         ...CARD_SHADOW_SOFT,
+    },
+    harvest: {
+        backgroundColor: COLORS.amber,
     },
     accent: {
         backgroundColor: COLORS.accentGreen,
@@ -44,7 +49,7 @@ export const actionButtonStyles = StyleSheet.create({
         backgroundColor: COLORS.negative,
     },
     inactive: {
-        opacity: 0.6,
+        opacity: COMPONENT_STYLES.disabledOpacity,
     },
     pressed: {
         opacity: 0.85,
@@ -55,8 +60,18 @@ export const actionButtonStyles = StyleSheet.create({
         gap: 8,
     },
     contentTile: {
-        flexDirection: 'column',
-        gap: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    // The glyph sits in a lifted square so it reads against the filled card
+    tileGlyphChip: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        backgroundColor: COLORS.headerControl,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     label: {
         fontFamily: TYPOGRAPHY.fontFamily,
@@ -64,14 +79,22 @@ export const actionButtonStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.onTabBar,
     },
+    // White, because a tile is a filled card
     tileLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        fontSize: TYPOGRAPHY.sizes.lead,
+        color: COLORS.onTabBar,
+    },
+    // Dark, for the tones that sit on pale ground (outline, quiet)
+    quietLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
         fontWeight: TYPOGRAPHY.weights.medium,
-        fontSize: TYPOGRAPHY.sizes.normal,
+        fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.brandText,
     },
     // Read by the component for the glyph colour only
     tileGlyph: {
-        color: COLORS.accentGreen,
+        color: COLORS.onTabBar,
     },
 })

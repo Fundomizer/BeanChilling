@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { BUTTON_STYLES, COLORS, TYPOGRAPHY } from "../theme";
+import { BUTTON_STYLES, COLORS, COMPONENT_STYLES, TYPOGRAPHY } from "../theme";
 
 export const loginscrnStyle = StyleSheet.create({
     header: {
@@ -11,6 +11,11 @@ export const loginscrnStyle = StyleSheet.create({
         ...BUTTON_STYLES.base.button,
         width: 300,
     },
+    // BUTTON_STYLES sets a backgroundColor, which overrides Paper's own
+    // disabled tint -- so dim it the way ActionButton does instead
+    loginButtonDisabled: {
+        opacity: COMPONENT_STYLES.disabledOpacity,
+    },
     loginButtonLabel: {
         ...BUTTON_STYLES.base.label,
     },
@@ -21,7 +26,13 @@ export const loginscrnStyle = StyleSheet.create({
         alignItems: 'center',
     },
     forgotPassword: {
-        textDecorationColor: 'underline',
-    }
+        // textDecorationColor takes a colour, so the underline never drew
+        textDecorationLine: 'underline',
+    },
+    notice: {
+        color: COLORS.neutral,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        textAlign: 'center',
+    },
 
 })

@@ -1,101 +1,85 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Frontend Setup
 
-# Getting Started
+## Installing dependencies
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Using a command line, go to the frontend directory and install the dependencies:
 
-## Step 1: Start Metro
+```bash
+cd .\frontend\
+npm install
+npm audit fix # Run this when necessary
+```
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Setting up your environemnt
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+Create an .env file in `/frontend`. Inside the file, make sure that you have the following:
 
-```sh
-# Using npm
+- MAPTILER_KEY - The API key needed to render maps in MapLibre
+- API_BASE_URL - Base URL used for RESTful API requests, this must match the IP address and port of your server. Make sure it starts with the proper protocol.
+
+e.g.:
+
+```
+MAPTILER_KEY=S@mp3_@P1_K3Y
+API_BASE_URL=http://192.168.0.2:5000
+```
+
+Check the `env.example` for a template
+You can also add in `USE_MOCK_API=true` to tell the app to use mock API.
+
+- **WARNING**: Not all parts of the app use MOCK DATA
+
+### Installing Android SDK
+
+Install the Android SDK, it will be downloaded along with [Android studio](https://developer.android.com/studio). Afterwards configure your environment variables:
+
+- Create a new variable in your system variables named `ANDROID_HOME`, its value will be the path to the android SDK directory, usually located in `C:\Users\USER1\AppData\Local\Android\`.
+- Add a new value in the 'path' variable, `%ANDROID_HOME%\platform-tools`.
+
+To confirm installation, try running `adb --version`. If the command `adb` runs then you're all set.
+
+## Mobile device setup
+
+Before running the app you'll need an android device to run the app in:
+
+1. In your android phone enter developer mode. (Search it up for more details)
+   - Can be done by going to settings > about phone and tapping on "build number" multiple times
+2. Go to the settings > developer options and turn on "USB debugging"
+3. Connect your device to your PC. Then run:
+   ```bash
+   adb devices
+   ```
+   If your device is listed down and has "device" as status then its all good. If there are multiple make sure there's only one android device connected.
+
+**NOTE**: You can use Android studio to emulate android devices. You can do this by:
+
+1. Go to android studio > projects > more actions > virtual device manager and create virtual device
+2. Create and Run the virtual device. Then you can check if your pc recognizes it by using `adb devices`
+
+### Running the app
+
+Make sure that your mobile device is on or connected.
+
+Run the Metro bundler
+
+```bash
+npm run start
+# or
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+Compile the android app and install it in the device by running:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+The installation process may take a while.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+If it asks you use a different port for the metro bundler and you have metro already running in a different terminal choose no.
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+If you want to run the bundler with a cleared cache, just run the custom script `start-rc`. This starts the metro bundler with a reseted cache. Useful for reinjecting environment variables.
 
-```sh
-bundle install
 ```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
+npm run start-rc
 ```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
-
-# List of NPM packages installed
-- maplibre - `npm install  @maplibre/maplibre-react-native`
-- 

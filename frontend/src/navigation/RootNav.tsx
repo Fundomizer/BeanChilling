@@ -13,6 +13,7 @@ import HarvestingScreen from "../screens/home/HarvestingScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import MapScreen from "../screens/farm/MapScreen";
 import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
+import TreeFormScreen from "../screens/farm/TreeFormScreen";
 import { RootStackParams } from "../types/navigationTypes";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
 import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
@@ -70,6 +71,7 @@ export default function RootNav() {
             <Stack.Screen name="FarmForm" component={FarmFormScreen}></Stack.Screen>
             <Stack.Screen name="ViewMap" component={MapScreen}></Stack.Screen>
             <Stack.Screen name="TreeDetails" component={TreeDetailsScreen}></Stack.Screen>
+            <Stack.Screen name="TreeForm" component={TreeFormScreen}></Stack.Screen>
             <Stack.Screen name="ChooseLocation" component={ChooseLocationScreen}></Stack.Screen>
         </Stack.Navigator>
     )

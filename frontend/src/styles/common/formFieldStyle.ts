@@ -13,6 +13,13 @@ export const formFieldStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.h5,
         color: COLORS.brandText,
     },
+    // The format the field expects, in the user's words not the database's
+    hint: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.menuLabel,
+        marginTop: -2,
+    },
     requiredMark: {
         color: COLORS.dangerInk,
     },

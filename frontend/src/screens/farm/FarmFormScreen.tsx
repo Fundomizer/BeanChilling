@@ -158,7 +158,7 @@ export default function FarmFormScreen() {
                     )
                 }
             >
-                <FormField label="Farm Name" required error={errors.name}>
+                <FormField label="Farm Name" hint="Full farm name" required error={errors.name}>
                     <AppTextInput
                         value={data?.name ?? ''}
                         onChangeText={(text) => change('name', text)}
@@ -191,7 +191,12 @@ export default function FarmFormScreen() {
                     </Text>
                 </FormField>
 
-                <FormField label="Address" required error={errors.address}>
+                <FormField
+                    label="Farm Address / Location"
+                    hint="Street, barangay, municipality, province"
+                    required
+                    error={errors.address}
+                >
                     <View style={formControlStyles.withTrailing}>
                         <AppTextInput
                             value={data?.address ?? ''}

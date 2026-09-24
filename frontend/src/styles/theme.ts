@@ -64,6 +64,9 @@ export const COLORS = {
     // Figures, tinted by what they count
     amber: '#B5751F',           // Robusta, and the second farm's yield bar
     chipMutedSurface: '#E9EDE4',
+    // An unpicked option in a pill row: darker than mutedInk, because it is a
+    // choice the user can still make, not disabled text
+    unpickedOption: '#6B6558',
 
     // Forms (add farm, add record)
     inputSurface: '#FDFBF7',    // Text inputs, dropdowns and note boxes
@@ -195,6 +198,7 @@ export const COMPONENT_STYLES = {
     pillBorderRadius: 15,
     softBorderRadius: 16,   // Cards and quiet buttons on the map screens
     mapPinSize: 30,         // A tree marker; its radius is derived, not fixed
+    disabledOpacity: 0.6,   // How far an unavailable control is dimmed
 } as const
 
 /**

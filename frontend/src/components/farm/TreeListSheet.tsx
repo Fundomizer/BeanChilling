@@ -1,0 +1,101 @@
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { treeListSheetStyles as styles } from '../../styles/farm/treeListSheetStyle';
+import { COLORS } from '../../styles/theme';
+import { CoffeeTree } from '../../types/GISTypes';
+import { formatCoordinates } from '../../utils/coordinatesFormatter';
+import { formatDate } from '../../utils/dateFormatter';
+
+const CLOSE_GLYPH_SIZE = 16
+
+interface TreeListSheetProps {
+    visible: boolean;
+    farmName: string;
+    trees: CoffeeTree[];
+    /** Sends the map to this tree and closes the sheet. */
+    onLocate: (tree: CoffeeTree) => void;
+    onClose: () => void;
+}
+
+/**
+ * The farm's documented trees as a list.
+ *
+ * The map answers "where", this answers "which": finding one tree among
+ * hundreds of identical pins by eye is not a task worth giving a farmer.
+ */
+export default function TreeListSheet({
+    visible,
+    farmName,
+    trees,
+    onLocate,
+    onClose,
+}: TreeListSheetProps) {
+
+    return (
+        <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+            <View style={styles.backdrop}>
+                <Pressable style={styles.backdropTouchable} onPress={onClose} />
+
+                <View style={styles.sheet}>
+                    <View style={styles.dragHandle} />
+
+                    <View style={styles.header}>
+                        <Text style={styles.title} numberOfLines={1}>Trees - {farmName}</Text>
+
+                        <Pressable style={styles.closeButton} onPress={onClose}>
+                            <Text style={styles.closeLabel}>Close</Text>
+                            <MaterialDesignIcons
+                                name={'chevron-down' as never}
+                                size={CLOSE_GLYPH_SIZE}
+                                color={COLORS.menuLabel}
+                            />
+                        </Pressable>
+                    </View>
+
+                    {trees.length === 0 ? (
+                        <Text style={styles.empty}>
+                            No trees documented yet. Use Manual Geotag on the map to add the first one.
+                        </Text>
+                    ) : (
+                        <ScrollView>
+                            {trees.map((tree) => {
+                                const isArabica = tree.coffeeType === 'arabica'
+
+                                return (
+                                    <Pressable
+                                        key={tree.id}
+                                        style={styles.row}
+                                        onPress={() => onLocate(tree)}
+                                    >
+                                        <View
+                                            style={[
+                                                styles.avatar,
+                                                { backgroundColor: isArabica ? COLORS.arabicaGreen : COLORS.amber },
+                                            ]}
+                                        >
+                                            <Text style={styles.avatarLabel}>
+                                                {isArabica ? 'A' : 'R'}
+                                            </Text>
+                                        </View>
+
+                                        <View style={styles.details}>
+                                            <Text style={styles.name} numberOfLines={1}>{tree.name}</Text>
+                                            <Text style={styles.coordinates}>
+                                                {formatCoordinates(tree.coordinates)}
+                                            </Text>
+                                        </View>
+
+                                        <View style={styles.trailing}>
+                                            <Text style={styles.planted}>{formatDate(tree.datePlanted)}</Text>
+                                            <Text style={styles.locate}>Locate {'→'}</Text>
+                                        </View>
+                                    </Pressable>
+                                )
+                            })}
+                        </ScrollView>
+                    )}
+                </View>
+            </View>
+        </Modal>
+    );
+}

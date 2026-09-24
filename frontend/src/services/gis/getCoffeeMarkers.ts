@@ -50,6 +50,12 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
  * Saves an existing tree's edits (PATCH /api/farms/<farmId>/coffee-trees/<id>).
  * Thesis Figure 15 ("Edit Coffee Plants"): a documented plant can be edited,
  * have its photos retaken, or deleted -- not just added.
+ *
+ * The backend's CoffeeTreeWriteSchema only accepts name/type/date_planted/
+ * lat/lng (see backend/app/schemas/coffee_tree_schema.py) -- healthStatus and
+ * notes aren't real columns on coffee_tree (to_dict() hardcodes
+ * "healthStatus": "unknown", and notes doesn't exist at all), so this only
+ * sends what the server can actually persist.
  */
 export async function saveCoffeeTree(coffee: CoffeeTree): Promise<CoffeeTree> {
     const body = {

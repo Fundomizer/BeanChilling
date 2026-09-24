@@ -10,20 +10,42 @@ import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
 import { AuthStackParams } from "../../types/navigationTypes";
 import { useAuth } from "../../hooks/useAuth";
 
+/**
+ * There is no password-reset route yet, so the link says so instead of
+ * silently doing nothing.
+ * TODO point this at a reset screen once the backend has the endpoint.
+ */
+const RESET_UNAVAILABLE = 'Password reset is not available yet. Ask an administrator.'
+
 type LoginNavProp = StackNavigationProp<AuthStackParams, 'Login'>;
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
     const { login, submitting, error } = useAuth();
-    const [rememberMe, setRememberMe] = useState(false)
+    // Ticked by default: a farmer checks their own plots on their own phone,
+    // so being signed out on every app start is the wrong default here.
+    // Unticking it still keeps the session in memory only, which is what the
+    // label promises (see services/auth/session).
+    const [rememberMe, setRememberMe] = useState(true)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [resetNotice, setResetNotice] = useState<string | null>(null)
+
+    // An empty form can only come back as a generic server error, so the
+    // button stays disabled until there is something to send.
+    const canSubmit = Boolean(email.trim() && password) && !submitting
 
     function handleGoToSingupPress() {
         navigation.navigate("Signup")
     }
 
+    function handleForgotPasswordPress() {
+        setResetNotice(RESET_UNAVAILABLE)
+    }
+
     async function handleLoginPress() {
+        if (!canSubmit) return
+
         const ok = await login(email, password, rememberMe)
         if (ok) navigation.navigate('Home')
     }
@@ -65,17 +87,21 @@ export default function LoginScreen() {
                                     position="leading"
                                 ></AppCheckbox>
                             </View>
-                            <Text style={loginscrnStyle.forgotPassword}>Forgot Password?</Text>
+                            <Text
+                                onPress={() => handleForgotPasswordPress()}
+                                style={loginscrnStyle.forgotPassword}
+                            >Forgot Password?</Text>
                         </View>
 
+                        {resetNotice && <Text style={loginscrnStyle.notice}>{resetNotice}</Text>}
                         {error && <Text style={authSharedStyles.errorText}>{error}</Text>}
                     </View>
 
                     <Button
                         onPress={() => { handleLoginPress() }}
-                        disabled={submitting}
+                        disabled={!canSubmit}
                         loading={submitting}
-                        style={loginscrnStyle.loginButton}
+                        style={[loginscrnStyle.loginButton, !canSubmit && loginscrnStyle.loginButtonDisabled]}
                         labelStyle={loginscrnStyle.loginButtonLabel}
                     >Login</Button>
                     <Text
