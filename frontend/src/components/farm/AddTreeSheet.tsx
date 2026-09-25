@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ActivityIndicator, View, Image, Modal, Pressable, Text } from 'react-native';
+import { ActivityIndicator, View, Modal, Pressable, Text } from 'react-native';
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -8,7 +8,8 @@ import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { ServerUnreachableError } from '../../services/apiClient';
-import { takePhoto } from '../../services/photos/capturePhoto';
+import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import PhotoSlot, { PhotoSource } from './PhotoSlot';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
@@ -91,8 +92,8 @@ export default function AddTreeSheet({
         }
     }, [visible]);
 
-    async function handleTakeTreePhoto() {
-        const photo = await takePhoto();
+    async function handleTreePhoto(source: PhotoSource) {
+        const photo = source === 'camera' ? await takePhoto() : await choosePhoto();
         if (photo.status === 'failed') {
             setPhotoError(photo.reason);
             return;
@@ -103,8 +104,8 @@ export default function AddTreeSheet({
         setTreePhotoUri(photo.uri);
     }
 
-    async function handleTakeLeafPhoto() {
-        const photo = await takePhoto();
+    async function handleLeafPhoto(source: PhotoSource) {
+        const photo = source === 'camera' ? await takePhoto() : await choosePhoto();
         if (photo.status === 'failed') {
             setPhotoError(photo.reason);
             return;
@@ -174,29 +175,16 @@ export default function AddTreeSheet({
                         start with photographing the tree itself, before the leaf
                         photo step. */}
                     <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
-                    <Pressable onPress={handleTakeTreePhoto} style={addTreeSheetStyles.photoBox}>
-                        {treePhotoUri ? (
-                            <Image source={{ uri: treePhotoUri }} style={addTreeSheetStyles.photoPreview} />
-                        ) : (
-                            <>
-                                <MaterialDesignIcons name={'camera-outline' as never} size={20} color={COLORS.mutedInk} />
-                                <Text style={addTreeSheetStyles.photoBoxLabel}>Take Photo</Text>
-                            </>
-                        )}
-                    </Pressable>
+                    <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} />
 
                     {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
                     <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
-                    <Pressable onPress={handleTakeLeafPhoto} style={addTreeSheetStyles.photoBox}>
-                        {leafPhotoUri ? (
-                            <Image source={{ uri: leafPhotoUri }} style={addTreeSheetStyles.photoPreview} />
-                        ) : (
-                            <>
-                                <MaterialDesignIcons name={'leaf' as never} size={20} color={COLORS.mutedInk} />
-                                <Text style={addTreeSheetStyles.photoBoxLabel}>Take Photo</Text>
-                            </>
-                        )}
-                    </Pressable>
+                    <PhotoSlot
+                        uri={leafPhotoUri}
+                        subject="leaf"
+                        onPick={handleLeafPhoto}
+                        disabled={classifying}
+                    />
 
                     {photoError && (
                         <Text style={addTreeSheetStyles.errorText}>{photoError}</Text>

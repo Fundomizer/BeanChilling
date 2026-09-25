@@ -11,7 +11,8 @@ import OptionPills, { PillOption } from '../../components/common/OptionPills';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useEditableRecord } from '../../hooks/useEditableRecord';
 import { saveTreeEdit } from '../../services/gis/getCoffeeMarkers';
-import { takePhoto } from '../../services/photos/capturePhoto';
+import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import { PhotoSource } from '../../components/farm/PhotoSlot';
 import { PhotoKind, photoSource } from '../../services/photos/photoStorage';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { ServerUnreachableError } from '../../services/apiClient';
@@ -81,8 +82,8 @@ export default function TreeFormScreen() {
 
     const nameError = data && !data.name.trim() ? NAME_REQUIRED : null
 
-    async function handleRetake(kind: PhotoKind) {
-        const photo = await takePhoto()
+    async function handleRetake(kind: PhotoKind, source: PhotoSource) {
+        const photo = source === 'camera' ? await takePhoto() : await choosePhoto()
         if (photo.status === 'failed') {
             setPhotoError(photo.reason)
             return
@@ -173,7 +174,7 @@ export default function TreeFormScreen() {
                     savedUrl={tree.treePhotoUrl}
                     newUri={retaken.tree}
                     icon="tree-outline"
-                    onRetake={() => handleRetake('tree')}
+                    onRetake={(source) => handleRetake('tree', source)}
                     onUndo={() => handleUndoRetake('tree')}
                     disabled={saving}
                 />
@@ -184,7 +185,7 @@ export default function TreeFormScreen() {
                     savedUrl={tree.leafPhotoUrl}
                     newUri={retaken.leaf}
                     icon="leaf"
-                    onRetake={() => handleRetake('leaf')}
+                    onRetake={(source) => handleRetake('leaf', source)}
                     onUndo={() => handleUndoRetake('leaf')}
                     disabled={saving || classifying}
                 />
@@ -247,7 +248,7 @@ type PhotoRetakeProps = {
     /** A photo taken on this screen that will replace it on Save. */
     newUri?: string
     icon: string
-    onRetake: () => void
+    onRetake: (source: PhotoSource) => void
     onUndo: () => void
     disabled?: boolean
 }
@@ -286,7 +287,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
 
             <View style={treeFormStyles.photoActions}>
                 <Pressable
-                    onPress={onRetake}
+                    onPress={() => onRetake('camera')}
                     disabled={disabled}
                     style={[treeFormStyles.photoButton, disabled && treeFormStyles.photoButtonDisabled]}
                     accessibilityRole="button"
@@ -296,7 +297,20 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                         {newUri ? 'Retake again' : saved ? 'Retake photo' : 'Take photo'}
                     </Text>
                 </Pressable>
-                {newUri && (
+                {/* Figure 16 offers uploading an existing picture as well as the camera */}
+                <Pressable
+                    onPress={() => onRetake('gallery')}
+                    disabled={disabled}
+                    style={[treeFormStyles.photoButton, disabled && treeFormStyles.photoButtonDisabled]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Choose a photo from the gallery"
+                >
+                    <MaterialDesignIcons name={'image-outline' as never} size={18} color={COLORS.arabicaGreenDeep} />
+                    <Text style={treeFormStyles.photoButtonLabel}>Gallery</Text>
+                </Pressable>
+            </View>
+            {newUri && (
+                <View style={treeFormStyles.photoActions}>
                     <Pressable
                         onPress={onUndo}
                         disabled={disabled}
@@ -306,8 +320,8 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                         <MaterialDesignIcons name={'undo' as never} size={18} color={COLORS.inkText} />
                         <Text style={treeFormStyles.undoLabel}>{saved ? 'Keep the old photo' : 'Remove'}</Text>
                     </Pressable>
-                )}
-            </View>
+                </View>
+            )}
         </View>
     )
 }

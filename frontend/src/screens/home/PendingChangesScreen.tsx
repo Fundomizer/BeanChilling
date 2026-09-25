@@ -13,6 +13,7 @@ import { pendingChangesStyles as styles } from '../../styles/home/pendingChanges
 import { COLORS } from '../../styles/theme';
 import { confirmDestructive } from '../../utils/confirmDestructive';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
+import { formatHarvestDate } from '../../utils/formatHarvestDate';
 
 type Variety = 'arabica' | 'robusta'
 
@@ -27,9 +28,9 @@ const VARIETY_NAMES: Record<Variety, string> = { arabica: 'Arabica', robusta: 'R
 function describe(entry: OutboxEntry): { title: string; place: string } {
     switch (entry.kind) {
         case 'harvest.create':
-            return { title: `New harvest record (${entry.body.harvest_date})`, place: entry.farmName }
+            return { title: `New harvest record (${formatHarvestDate(entry.body.harvest_date)})`, place: entry.farmName }
         case 'harvest.update':
-            return { title: `Edited harvest record (${entry.body.harvest_date})`, place: entry.farmName }
+            return { title: `Edited harvest record (${formatHarvestDate(entry.body.harvest_date)})`, place: entry.farmName }
         case 'tree.create':
             return { title: `New tree: ${entry.body.name}`, place: entry.farmName }
         case 'tree.update':
@@ -61,11 +62,13 @@ export default function PendingChangesScreen() {
             contentInset="inset"
             keyExtractor={(entry) => entry.id}
             header={
-                <Text style={styles.intro}>
-                    {connectivity === 'offline'
-                        ? "Saved on this phone. They'll upload by themselves once the server can be reached."
-                        : 'Saved on this phone and not on the server yet.'}
-                </Text>
+                entries.length > 0 ? (
+                    <Text style={styles.intro}>
+                        {connectivity === 'offline'
+                            ? "Saved on this phone. They'll upload by themselves once the server can be reached."
+                            : 'Saved on this phone and not on the server yet.'}
+                    </Text>
+                ) : undefined
             }
             footerText={entries.length === 0 ? 'Nothing is waiting to upload.' : undefined}
             renderItem={(entry) => <PendingChange entry={entry} offline={connectivity === 'offline'} />}

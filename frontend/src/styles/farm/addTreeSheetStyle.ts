@@ -79,25 +79,6 @@ export const addTreeSheetStyles = StyleSheet.create({
         // label it qualifies
         color: COLORS.faintInk,
     },
-    photoBox: {
-        height: 90,
-        borderRadius: 12,
-        backgroundColor: COLORS.tintedFill,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 12,
-        overflow: 'hidden',
-    },
-    photoPreview: {
-        width: '100%',
-        height: '100%',
-    },
-    photoBoxLabel: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.mutedInk,
-        marginTop: 4,
-    },
     suggestionRow: {
         flexDirection: 'row',
         alignItems: 'center',
