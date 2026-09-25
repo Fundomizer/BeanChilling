@@ -6,6 +6,7 @@ import { CoffeeTree } from '../../types/GISTypes';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { formatDate } from '../../utils/dateFormatter';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
+import { syncBadge } from '../../utils/syncBadge';
 
 const CLOSE_GLYPH_SIZE = 16
 
@@ -87,6 +88,9 @@ export default function TreeListSheet({
 
                                         <View style={styles.details}>
                                             <Text style={styles.name} numberOfLines={1}>{tree.name}</Text>
+                                            {tree.syncState && (
+                                                <Text style={styles.pending}>{syncBadge(tree.syncState)?.label}</Text>
+                                            )}
                                             <Text style={styles.coordinates}>
                                                 {formatCoordinates(tree.coordinates)}
                                             </Text>

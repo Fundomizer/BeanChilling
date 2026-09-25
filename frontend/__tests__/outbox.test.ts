@@ -9,6 +9,9 @@ import { confirmTreeVariety, discardChange, pendingChangeFor, retryChange, syncO
 import { classifyLeaf } from '../src/services/scanner/classifyLeaf';
 import { uploadTreePhoto } from '../src/services/photos/photoStorage';
 import { HarvestRecord } from '../src/types/HarvestTypes';
+import { CoffeeTree } from '../src/types/GISTypes';
+import { deleteCoffeeTree, getCoffeeMarkers, queueNewTree, saveTreeEdit } from '../src/services/gis/getCoffeeMarkers';
+import { copyFile } from '@dr.pogodin/react-native-fs';
 
 jest.mock('../src/utils/loadEnv', () => ({ API_BASE: 'http://api.test' }));
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -310,5 +313,87 @@ describe('whose changes', () => {
         setSession({ accessToken: 'access', refreshToken: 'refresh', user: OWNER });
 
         expect(await getOutbox()).toHaveLength(1);
+    });
+});
+
+describe('trees on the phone', () => {
+    const TREE_JSON = {
+        id: 8, farmId: 3, farm: 'Highland', name: 'Arabica 1', coffeeType: 'arabica', coordinates: [120.6, 16.4],
+        datePlanted: '2024-03-01', dateDocumented: '2026-09-25', treeAge: '2 years', qrCode: 'TREE-8',
+    };
+    const tree = (): CoffeeTree => ({
+        ...TREE_JSON, coordinates: [120.6, 16.4], coffeeType: 'arabica',
+        datePlanted: new Date(2024, 2, 1), dateDocumented: new Date(2026, 8, 25),
+    });
+
+    beforeEach(() => (copyFile as jest.Mock).mockClear());
+
+    test('deleted offline, it leaves the map at once and the deletion uploads later', async () => {
+        routes['GET /api/farms/3/coffee-trees'] = () => reply(200, [TREE_JSON]);
+        await getCoffeeMarkers('3');
+        await goOffline();
+
+        await expect(deleteCoffeeTree(tree())).resolves.toBe('queued');
+        await expect(getCoffeeMarkers('3')).resolves.toEqual([]);
+
+        routes['DELETE /api/farms/3/coffee-trees/8'] = () => reply(204);
+        reportReachable();
+        await syncOutbox();
+        expect(requests).toContain('DELETE /api/farms/3/coffee-trees/8');
+        expect(await getOutbox()).toEqual([]);
+    });
+
+    test('a deletion the server has already carried out counts as done', async () => {
+        await goOffline();
+        await deleteCoffeeTree(tree());
+        routes['DELETE /api/farms/3/coffee-trees/8'] = () => reply(404, { error: 'not_found' });
+        reportReachable();
+
+        await syncOutbox();
+
+        expect(await getOutbox()).toEqual([]);
+    });
+
+    test('edited offline, retaken photos are kept safe from the camera cache and upload with the edit', async () => {
+        await goOffline();
+
+        const result = await saveTreeEdit({ ...tree(), name: 'Renamed' }, { leaf: 'file:///cache/picker-leaf.jpg' });
+
+        expect(result.outcome).toBe('queued');
+        expect(copyFile).toHaveBeenCalledWith('file:///cache/picker-leaf.jpg', expect.stringMatching(/^\/documents\/outbox\/.+-leaf\.jpg$/));
+        const [entry] = await getOutbox();
+        expect(entry).toMatchObject({ kind: 'tree.update', treeId: '8', body: { name: 'Renamed' } });
+
+        let body: Record<string, unknown> = {};
+        fetchMock.mockImplementationOnce(async (url: string, init: { method?: string; body?: string } = {}) => {
+            body = JSON.parse(init.body ?? '{}');
+            requests.push(`${init.method} ${url}`);
+            return reply(200, TREE_JSON);
+        });
+        reportReachable();
+        await syncOutbox();
+
+        expect(body).toMatchObject({ name: 'Renamed', leaf_photo_path: '/farms/3/leaf-1.jpg' });
+        expect(body).not.toHaveProperty('tree_photo_path'); // not retaken, so not sent
+    });
+
+    test('a new tree added offline keeps both photos and waits for its variety to be confirmed', async () => {
+        await queueNewTree(
+            '3',
+            'Highland',
+            { name: 'Robusta 2', coffeeType: 'robusta', datePlanted: new Date(2025, 0, 1), coordinates: [120.6, 16.4] },
+            { tree: 'file:///cache/t.jpg', leaf: 'file:///cache/l.jpg' },
+        );
+
+        expect(copyFile).toHaveBeenCalledTimes(2);
+        const [entry] = await getOutbox();
+        expect(entry).toMatchObject({ kind: 'tree.create', varietyConfirmed: false, body: { name: 'Robusta 2', type: 'robusta' } });
+
+        const [shown] = await (async () => {
+            routes['GET /api/farms/3/coffee-trees'] = () => reply(200, []);
+            return getCoffeeMarkers('3');
+        })();
+        expect(shown).toMatchObject({ name: 'Robusta 2', syncState: 'pending' });
+        expect(shown.localLeafPhoto).toMatch(/-leaf\.jpg$/);
     });
 });

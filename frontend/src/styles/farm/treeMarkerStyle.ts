@@ -16,6 +16,10 @@ export const treeMarkerStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    pinPending: {
+        borderColor: COLORS.amber,
+        borderStyle: 'dashed',
+    },
     label: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,

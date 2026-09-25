@@ -89,6 +89,12 @@ export const treeListSheetStyles = StyleSheet.create({
         flex: 1,
         gap: 2,
     },
+    pending: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.caption,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.amber,
+    },
     name: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.lead,

@@ -13,8 +13,9 @@ import { useFarm } from "../../hooks/useFarm";
 import { useMapStyle } from "../../hooks/useMapStyle";
 import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useResource } from "../../hooks/useResource";
-import { ApiError } from "../../services/apiClient";
-import { createCoffeeTree, getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { ApiError, ServerUnreachableError } from "../../services/apiClient";
+import { getConnectivity } from "../../services/offline/connectivity";
+import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
 import { getLatestHarvestForFarm } from "../../services/harvest/getHarvests";
 import { uploadTreePhoto } from "../../services/photos/photoStorage";
 import { describeApiError } from "../../utils/apiErrorMessage";
@@ -122,6 +123,21 @@ export default function MapScreen() {
 
         const name = details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta')
 
+        // Offline -- or the server dropping out partway -- the tree waits on
+        // the phone; the map shows it at once (marked) from the outbox
+        const keepOnPhone = async () => {
+            await queueNewTree(
+                farm.id,
+                farm.name,
+                { name, coffeeType: details.coffeeType, datePlanted: details.datePlanted, coordinates: pendingCoords },
+                { tree: details.treePhotoUri, leaf: details.leafPhotoUri },
+            )
+            setPendingCoords(null)
+            setAddTreeSheetVisible(false)
+            setSaveTreeError("Saved on this phone. It will upload once you're back online and have confirmed its variety.")
+        }
+        if (getConnectivity() === 'offline') return keepOnPhone()
+
         // Photos go straight to Dropbox first; the tree then saves with their paths.
         let treePhotoPath: string | undefined
         let leafPhotoPath: string | undefined
@@ -132,6 +148,7 @@ export default function MapScreen() {
                 details.leafPhotoUri ? uploadTreePhoto(farm.id, details.leafPhotoUri, 'leaf') : undefined,
             ])
         } catch (cause) {
+            if (cause instanceof ServerUnreachableError) return keepOnPhone()
             if (cause instanceof ApiError && cause.status === 503) {
                 // The server has no Dropbox credentials yet. Don't lose the tree
                 // over that: save it without photos and say so.
@@ -156,6 +173,7 @@ export default function MapScreen() {
             setAddTreeSheetVisible(false);
             if (notice) setSaveTreeError(notice)
         } catch (cause) {
+            if (cause instanceof ServerUnreachableError) return keepOnPhone()
             setSaveTreeError(describeApiError(cause, {}, 'Could not save this tree. Check your connection and try again.'))
         }
     }

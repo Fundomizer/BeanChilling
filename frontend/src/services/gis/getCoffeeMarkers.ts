@@ -1,4 +1,9 @@
-import { getJson, sendJson } from "../apiClient";
+import { getJson, sendJson, ServerUnreachableError } from "../apiClient";
+import { getConnectivity } from "../offline/connectivity";
+import { enqueue, TreeWriteBody } from "../offline/outbox";
+import { keepPhoto } from "../offline/photoFiles";
+import { sendOrQueue, WriteOutcome } from "../offline/sendOrQueue";
+import { uploadTreePhoto } from "../photos/photoStorage";
 import { CoffeeTree, CoffeeTreeJSON } from "../../types/GISTypes";
 import { toIsoDate } from "../../utils/isoDate";
 
@@ -83,9 +88,91 @@ export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos =
     return toCoffeeTree(dto as CoffeeTreeJSON)
 }
 
-/** Deletes a documented tree (DELETE /api/farms/<farmId>/coffee-trees/<id>). */
-export async function deleteCoffeeTree(coffee: CoffeeTree): Promise<void> {
-    await sendJson(`/api/farms/${coffee.farmId}/coffee-trees/${coffee.id}`, 'DELETE')
+/**
+ * Deletes a documented tree (DELETE /api/farms/<farmId>/coffee-trees/<id>).
+ * Offline, the deletion waits in the outbox and the tree disappears from the
+ * app's lists straight away.
+ */
+export async function deleteCoffeeTree(coffee: CoffeeTree): Promise<WriteOutcome> {
+    return sendOrQueue(
+        () => sendJson(`/api/farms/${coffee.farmId}/coffee-trees/${coffee.id}`, 'DELETE'),
+        { kind: 'tree.delete', farmId: String(coffee.farmId), treeId: String(coffee.id), name: coffee.name },
+    )
+}
+
+/** The fields the API takes for a tree, from what the app holds. */
+function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates'>): TreeWriteBody {
+    return {
+        name: tree.name,
+        type: tree.coffeeType,
+        date_planted: toIsoDate(tree.datePlanted),
+        lng: tree.coordinates[0],
+        lat: tree.coordinates[1],
+    }
+}
+
+/** Photos as the camera left them (local file URIs), not uploaded yet. */
+export type LocalPhotos = { tree?: string; leaf?: string }
+
+async function keepPhotos(photos: LocalPhotos): Promise<{ treePhoto?: string; leafPhoto?: string }> {
+    const key = Date.now().toString(36)
+    return {
+        treePhoto: photos.tree ? await keepPhoto(photos.tree, `${key}-tree`) : undefined,
+        leafPhoto: photos.leaf ? await keepPhoto(photos.leaf, `${key}-leaf`) : undefined,
+    }
+}
+
+/**
+ * Keeps a tree added offline in the outbox, with its photos copied somewhere
+ * Android won't clear. Once online its leaf photo is classified, and it's
+ * only uploaded after the farmer confirms the variety (offline/sync.ts).
+ */
+export async function queueNewTree(
+    farmId: string,
+    farmName: string,
+    tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates'>,
+    photos: LocalPhotos,
+): Promise<void> {
+    await enqueue({
+        kind: 'tree.create',
+        farmId,
+        farmName,
+        body: treeBody(tree),
+        ...(await keepPhotos(photos)),
+        varietyConfirmed: false,
+    })
+}
+
+/**
+ * Saves an edit made on the Edit Tree screen, retaken photos included. Online
+ * it uploads the photos and returns the tree as saved; offline (or if the
+ * server drops out partway) the whole edit waits in the outbox instead.
+ */
+export async function saveTreeEdit(
+    coffee: CoffeeTree,
+    retaken: LocalPhotos,
+): Promise<{ outcome: 'saved'; tree: CoffeeTree } | { outcome: 'queued' }> {
+    const queue = async () => {
+        await enqueue({
+            kind: 'tree.update',
+            farmId: String(coffee.farmId),
+            treeId: String(coffee.id),
+            body: treeBody(coffee),
+            ...(await keepPhotos(retaken)),
+        })
+        return { outcome: 'queued' as const }
+    }
+
+    if (getConnectivity() === 'offline') return queue()
+    try {
+        const photos: RetakenPhotos = {}
+        if (retaken.tree) photos.treePhotoPath = await uploadTreePhoto(coffee.farmId, retaken.tree, 'tree')
+        if (retaken.leaf) photos.leafPhotoPath = await uploadTreePhoto(coffee.farmId, retaken.leaf, 'leaf')
+        return { outcome: 'saved', tree: await saveCoffeeTree(coffee, photos) }
+    } catch (cause) {
+        if (cause instanceof ServerUnreachableError) return queue()
+        throw cause
+    }
 }
 
 /**

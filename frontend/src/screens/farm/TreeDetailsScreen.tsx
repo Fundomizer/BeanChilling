@@ -7,6 +7,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import PendingNotice from "../../components/common/PendingNotice";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
@@ -16,6 +17,8 @@ import { saveQrImage } from "../../services/qr/saveQrImage";
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { describeApiError } from "../../utils/apiErrorMessage";
 import { confirmDestructive } from "../../utils/confirmDestructive";
+import { discardChange, pendingChangeFor } from "../../services/offline/sync";
+import { fileUri } from "../../services/offline/photoFiles";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
@@ -47,21 +50,43 @@ export default function TreeDetailsScreen() {
     // The off-screen, print-sized QR that Save QR captures (see QR_EXPORT_SIZE)
     const exportQrRef = useRef<{ toDataURL: (callback: (base64: string) => void) => void } | null>(null);
 
+    // Still in the outbox (added, edited or deleted offline): read-only until
+    // it has uploaded, with the waiting change discardable instead
+    const pending = tree.syncState;
+    const [discarding, setDiscarding] = useState(false);
     // Only the tree's owner edits or deletes it; a roaster it's shared with
     // just views it (the server enforces the same rule, this hides the buttons).
-    const canEdit = isFarmOwner();
+    const canEdit = isFarmOwner() && !pending;
     // Keeps Delete Tree Record clear of the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
 
     const isArabica = tree.coffeeType === 'arabica';
-    const photo = photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
+    // A photo taken offline is shown from the phone until it has uploaded
+    const localPhoto = activePhoto === 'tree' ? tree.localTreePhoto : tree.localLeafPhoto;
+    const photo = localPhoto
+        ? { uri: fileUri(localPhoto) }
+        : photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
     // A photo that won't load (offline, Dropbox down) shows the placeholder, not a blank hero
     const showPhoto = photo && failedPhoto !== photo.uri;
 
-    // TODO thesis Figure 15 also has this flow supporting retaking the tree/
-    // leaf photos from the edit screen -- TreeFormScreen doesn't do that yet.
     function handleEditPress() {
         navigation.navigate('TreeForm', { tree })
+    }
+
+    async function handleDiscardPending() {
+        const confirmed = await confirmDestructive({
+            title: 'Discard the waiting change?',
+            message: pending && String(tree.id).startsWith('local-')
+                ? `"${tree.name}" hasn't been uploaded, so discarding it loses it for good, photos included.`
+                : "Your change to this tree hasn't been uploaded, so it goes back to how it was last saved.",
+            confirmLabel: 'Discard',
+        });
+        if (!confirmed) return;
+
+        setDiscarding(true);
+        const entry = await pendingChangeFor('tree', tree.id);
+        if (entry) await discardChange(entry);
+        navigation.goBack();
     }
 
     async function handleDeletePress() {
@@ -142,6 +167,12 @@ export default function TreeDetailsScreen() {
             />
 
             <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: styles.scrollContent.paddingBottom + bottomSpace }]}>
+                {pending && isFarmOwner() && (
+                    <View style={styles.pendingNotice}>
+                        <PendingNotice state={pending} noun="tree" onDiscard={handleDiscardPending} discarding={discarding} />
+                    </View>
+                )}
+
 
                 <View style={styles.heroWrapper}>
                     {showPhoto ? (

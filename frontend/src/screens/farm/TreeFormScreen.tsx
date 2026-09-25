@@ -10,10 +10,11 @@ import FormScreen from '../../components/common/FormScreen';
 import OptionPills, { PillOption } from '../../components/common/OptionPills';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useEditableRecord } from '../../hooks/useEditableRecord';
-import { RetakenPhotos, saveCoffeeTree } from '../../services/gis/getCoffeeMarkers';
+import { saveTreeEdit } from '../../services/gis/getCoffeeMarkers';
 import { takePhoto } from '../../services/photos/capturePhoto';
-import { PhotoKind, photoSource, uploadTreePhoto } from '../../services/photos/photoStorage';
+import { PhotoKind, photoSource } from '../../services/photos/photoStorage';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
+import { ServerUnreachableError } from '../../services/apiClient';
 import { treeFormStyles } from '../../styles/farm/treeFormStyle';
 import { COLORS } from '../../styles/theme';
 import { CoffeeTree } from '../../types/GISTypes';
@@ -56,16 +57,17 @@ export default function TreeFormScreen() {
     const [classifying, setClassifying] = useState(false)
     const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
     const [classifyError, setClassifyError] = useState<string | null>(null)
-    // The tree as the server saved it -- its photo URLs change with a retake,
-    // and the details screen has to show those rather than the old ones
+    // The tree as the details screen should show it next: as the server saved
+    // it (its photo URLs change with a retake), or -- saved offline -- the
+    // edit itself, marked as waiting to upload
     const saved = useRef<CoffeeTree | null>(null)
 
     const load = useCallback(() => Promise.resolve(tree), [tree])
     const save = useCallback(async (value: CoffeeTree) => {
-        const photos: RetakenPhotos = {}
-        if (retaken.tree) photos.treePhotoPath = await uploadTreePhoto(value.farmId, retaken.tree, 'tree')
-        if (retaken.leaf) photos.leafPhotoPath = await uploadTreePhoto(value.farmId, retaken.leaf, 'leaf')
-        saved.current = await saveCoffeeTree(value, photos)
+        const result = await saveTreeEdit(value, retaken)
+        saved.current = result.outcome === 'saved'
+            ? result.tree
+            : { ...value, syncState: 'pending', localTreePhoto: retaken.tree, localLeafPhoto: retaken.leaf }
     }, [retaken])
 
     const { data, error, saving, saveFailure, change, save: commit } = useEditableRecord<CoffeeTree>({
@@ -111,8 +113,10 @@ export default function TreeFormScreen() {
                 changedFrom: current && current !== result.variety ? current : undefined,
             })
             change('coffeeType', result.variety)
-        } catch {
-            setClassifyError('Could not suggest a variety from this leaf. Check the coffee type below yourself.')
+        } catch (cause) {
+            setClassifyError(cause instanceof ServerUnreachableError
+                ? "You're offline, so there's no suggestion for this leaf. Check the coffee type below yourself."
+                : 'Could not suggest a variety from this leaf. Check the coffee type below yourself.')
         } finally {
             setClassifying(false)
         }

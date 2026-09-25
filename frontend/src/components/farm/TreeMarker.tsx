@@ -17,7 +17,9 @@ export default function TreeMarker({ coffeeTree, onPress }: TreeMarkerProps) {
         >
             <Pressable
                 onPress={onPress}
-                style={treeMarkerStyles.pin}
+                // Dashed amber while it's only saved on the phone, so a tree that
+                // isn't on the server yet can't pass for one that is
+                style={[treeMarkerStyles.pin, coffeeTree.syncState && treeMarkerStyles.pinPending]}
             >
                 <Text style={treeMarkerStyles.label}>
                     {

@@ -28,6 +28,10 @@ export const treeDetailsScreenStyles = StyleSheet.create({
     scrollContent: {
         paddingBottom: 32,
     },
+    pendingNotice: {
+        marginHorizontal: GUTTER,
+        marginTop: 16,
+    },
     // Shared by the header's Edit and the QR row's Share. Same shape; they
     // differ only in ground, because one sits on the header and the other
     // inside an already-tinted card and has to stay legible against it.

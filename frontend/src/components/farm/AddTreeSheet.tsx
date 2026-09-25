@@ -7,6 +7,7 @@ import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
+import { ServerUnreachableError } from '../../services/apiClient';
 import { takePhoto } from '../../services/photos/capturePhoto';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
@@ -119,8 +120,13 @@ export default function AddTreeSheet({
             const result = await classifyLeaf(photo.uri);
             setSuggestion({ variety: result.variety, confidence: result.confidence });
             setCoffeeType(result.variety);
-        } catch {
-            setClassifyError('Could not classify this leaf. Pick the variety manually below.');
+        } catch (cause) {
+            // Offline, the tree is kept on the phone and the suggestion comes
+            // once it's back online, for the farmer to confirm before upload
+            setClassifyError(cause instanceof ServerUnreachableError
+                ? "You're offline. The variety will be suggested from this leaf once you're back online, "
+                    + "and you'll confirm it before the tree uploads."
+                : 'Could not classify this leaf. Pick the variety manually below.');
         } finally {
             setClassifying(false);
         }
