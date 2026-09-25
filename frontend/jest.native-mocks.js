@@ -9,6 +9,7 @@ jest.mock('@maplibre/maplibre-react-native', () => ({
     MapView: 'MapView',
     Camera: 'Camera',
     MarkerView: 'MarkerView',
+    Logger: { setLogCallback: jest.fn() },
 }));
 
 jest.mock('react-native-image-picker', () => ({

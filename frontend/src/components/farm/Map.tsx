@@ -3,6 +3,10 @@ import { ReactNode } from "react";
 import { CoffeeTree, MapStyle } from "../../types/GISTypes";
 import { mapViewStyles } from "../../styles/farm/mapViewStyle";
 import TreeMarker from "./TreeMarker";
+import { installMapLogging } from "../../services/gis/mapLogging";
+
+// Once, before any map loads: keeps MapLibre's harmless noise out of LogBox
+installMapLogging();
 
 type MapComponentProps = {
     mapStyle: MapStyle,
