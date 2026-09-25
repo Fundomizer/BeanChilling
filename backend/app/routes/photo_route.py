@@ -37,6 +37,20 @@ def create_upload_session(farm_id):
     })
 
 
+@photo_bp.route("/coffee-trees/<int:tree_id>", methods=["GET"])
+@jwt_required()
+def get_tree(tree_id):
+    """A single tree by id, for the QR-scan flow (thesis 3.1: scanning a tree's
+    QR code retrieves its profile). The QR code only encodes `TREE-<id>`, not
+    which farm the tree is under, so this isn't nested under a farm's own
+    coffee-trees route -- same visibility rule as everything else here (owner,
+    or a roaster the farm was shared with)."""
+    tree = get_tree_for_user(tree_id, int(get_jwt_identity()))
+    if tree is None:
+        return jsonify({"error": "not_found"}), 404
+    return jsonify(tree.to_dict())
+
+
 @photo_bp.route("/coffee-trees/<int:tree_id>/photos/<kind>", methods=["GET"])
 @jwt_required()
 def get_photo(tree_id, kind):

@@ -3,10 +3,17 @@ import React, { useState } from 'react';
 import { FAB } from 'react-native-paper';
 import { mapFabMenuStyles } from '../../styles/farm/mapFabMenuStyle';
 import { COLORS } from '../../styles/theme';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 interface MapFabMenuProps {
-    onManualGeotag: () => void;
-    onScanLeaf: () => void;
+    onScanQr: () => void;
+    /**
+     * Roasters can't add trees, so their menu is just the QR scanner -- a single
+     * button rather than a menu with one item in it (thesis Figure 33).
+     */
+    scanQrOnly?: boolean;
+    onManualGeotag?: () => void;
+    onScanLeaf?: () => void;
 }
 
 // Paper resolves a bare string icon name (e.g. icon="plus") through a legacy
@@ -24,17 +31,38 @@ function ScanLeafIcon({ color, size }: { color: string; size: number }) {
     return <MaterialDesignIcons name={'camera-outline' as never} size={size} color={color} />;
 }
 
+function ScanQrIcon({ color, size }: { color: string; size: number }) {
+    return <MaterialDesignIcons name={'qrcode-scan' as never} size={size} color={color} />;
+}
+
 export default function MapFabMenu({
+    onScanQr,
+    scanQrOnly = false,
     onManualGeotag,
     onScanLeaf,
 }: MapFabMenuProps) {
     const [open, setOpen] = useState(false);
+    // Keeps the button the same distance above the map footer, which grows by this much
+    const bottomSpace = useBottomSafeSpace();
+
+    if (scanQrOnly) {
+        return (
+            <FAB
+                icon={ScanQrIcon}
+                label="Scan QR"
+                color={COLORS.onTabBar}
+                style={[mapFabMenuStyles.singleFab, { bottom: mapFabMenuStyles.singleFab.bottom + bottomSpace }]}
+                onPress={onScanQr}
+            />
+        );
+    }
+
     return (
         <FAB.Group
             open={open}
             visible
             icon={MainIcon}
-            fabStyle={mapFabMenuStyles.fab}
+            fabStyle={[mapFabMenuStyles.fab, { marginBottom: mapFabMenuStyles.fab.marginBottom + bottomSpace }]}
             color={COLORS.onTabBar}
             backdropColor="transparent"
             onStateChange={({ open }) => setOpen(open)}
@@ -44,14 +72,21 @@ export default function MapFabMenu({
                     label: 'Manual Geotagging',
                     style: mapFabMenuStyles.actionButton,
                     labelStyle: mapFabMenuStyles.actionLabel,
-                    onPress: onManualGeotag,
+                    onPress: () => onManualGeotag?.(),
                 },
                 {
                     icon: ScanLeafIcon,
                     label: 'Scan Leaf',
                     style: mapFabMenuStyles.actionButton,
                     labelStyle: mapFabMenuStyles.actionLabel,
-                    onPress: onScanLeaf,
+                    onPress: () => onScanLeaf?.(),
+                },
+                {
+                    icon: ScanQrIcon,
+                    label: 'Scan QR Code',
+                    style: mapFabMenuStyles.actionButton,
+                    labelStyle: mapFabMenuStyles.actionLabel,
+                    onPress: onScanQr,
                 },
             ]}
         />

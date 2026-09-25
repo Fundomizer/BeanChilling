@@ -25,3 +25,17 @@ jest.mock('react-native-get-location', () => ({
     default: { getCurrentPosition: jest.fn(async () => ({ latitude: 0, longitude: 0 })) },
     isLocationError: () => false,
 }));
+
+jest.mock('react-native-camera-kit', () => ({
+    Camera: 'Camera',
+}));
+
+jest.mock('@react-native-camera-roll/camera-roll', () => ({
+    CameraRoll: { saveAsset: jest.fn(async () => ({})) },
+}));
+
+jest.mock('@dr.pogodin/react-native-fs', () => ({
+    CachesDirectoryPath: '/cache',
+    writeFile: jest.fn(async () => undefined),
+    unlink: jest.fn(async () => undefined),
+}));

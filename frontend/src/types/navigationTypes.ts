@@ -38,7 +38,10 @@ export type RootStackParams = {
     ViewMap: { farmId: string },
     TreeDetails: { tree: CoffeeTree },
     TreeForm: { tree: CoffeeTree },
-    ChooseLocation: { farmId: string, coordinates?: [number, number] }
+    ChooseLocation: { farmId: string, coordinates?: [number, number] },
+    // Not scoped to a farm: the QR code only encodes the tree's id, and the
+    // backend looks it up directly (owner or a roaster the farm is shared with).
+    ScanQr: undefined,
 }
 
 /**

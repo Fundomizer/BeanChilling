@@ -194,6 +194,13 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.arabicaGreen,
     },
+    // Holds the print-sized QR that Save QR captures. Off-screen rather than
+    // hidden: a view that isn't laid out has nothing to capture.
+    qrExportHost: {
+        position: 'absolute',
+        left: -10000,
+        top: 0,
+    },
     qrNotice: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,

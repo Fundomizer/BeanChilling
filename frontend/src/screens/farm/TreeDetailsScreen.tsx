@@ -1,7 +1,7 @@
 import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import QRCode from 'react-native-qrcode-svg';
 import { CoffeeTree } from "../../types/GISTypes";
@@ -11,13 +11,20 @@ import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
 import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
+import { isFarmOwner } from "../../services/auth/session";
+import { saveQrImage } from "../../services/qr/saveQrImage";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { describeApiError } from "../../utils/apiErrorMessage";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
 const QR_SIZE = 168
 
-const SAVE_UNAVAILABLE = 'Saving the code as an image is not available yet. Share it instead.'
+// The saved image is drawn separately, larger than the on-screen code and with
+// a white margin around it, so it stays sharp when printed and scans reliably
+// (a QR code needs a quiet zone of blank space around it to be found).
+const QR_EXPORT_SIZE = 640
+const QR_EXPORT_MARGIN = 48
 
 /**
  * The pill has to carry the tree's real condition. Drawing every tree in the
@@ -53,6 +60,15 @@ export default function TreeDetailsScreen() {
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [qrNotice, setQrNotice] = useState<string | null>(null);
+    const [savingQr, setSavingQr] = useState(false);
+    // The off-screen, print-sized QR that Save QR captures (see QR_EXPORT_SIZE)
+    const exportQrRef = useRef<{ toDataURL: (callback: (base64: string) => void) => void } | null>(null);
+
+    // Only the tree's owner edits or deletes it; a roaster it's shared with
+    // just views it (the server enforces the same rule, this hides the buttons).
+    const canEdit = isFarmOwner();
+    // Keeps Delete Tree Record clear of the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace();
 
     const isArabica = tree.coffeeType === 'arabica';
     const photo = photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
@@ -79,12 +95,27 @@ export default function TreeDetailsScreen() {
         }
     }
 
-    /**
-     * TODO saving the QR as an image needs a view-capture library; until one is
-     * added this says so rather than pretending to have saved a file.
-     */
-    function handleSaveQrPress() {
-        setQrNotice(SAVE_UNAVAILABLE)
+    /** Saves the code into the phone's gallery as an image (Figure 34's "Download QR"). */
+    async function handleSaveQrPress() {
+        const exportQr = exportQrRef.current
+        if (savingQr || !exportQr || !tree.qrCode) return
+
+        setSavingQr(true)
+        setQrNotice(null)
+        try {
+            const png = await new Promise<string>((resolve) => exportQr.toDataURL(resolve))
+            const result = await saveQrImage(png, tree.qrCode)
+
+            if (result.status === 'saved') {
+                setQrNotice('Saved to your gallery in the BeanChilling album.')
+            } else if (result.status === 'denied') {
+                setQrNotice('Storage access is needed to save the code. You can still share it.')
+            } else {
+                setQrNotice('Could not save the code as an image. You can still share it.')
+            }
+        } finally {
+            setSavingQr(false)
+        }
     }
 
     /** Hands the code to whatever the phone can share with: chat, mail, notes. */
@@ -107,7 +138,7 @@ export default function TreeDetailsScreen() {
                 title={tree.name}
                 left="back"
                 onLeftPress={() => navigation.goBack()}
-                right={
+                right={canEdit ? (
                     <Pressable
                         onPress={handleEditPress}
                         style={[styles.actionButton, styles.editButton]}
@@ -115,10 +146,10 @@ export default function TreeDetailsScreen() {
                         <MaterialDesignIcons name={'pencil-outline' as never} size={14} color={COLORS.inkText} />
                         <Text style={styles.actionButtonLabel}>Edit</Text>
                     </Pressable>
-                }
+                ) : undefined}
             />
 
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: styles.scrollContent.paddingBottom + bottomSpace }]}>
 
                 <View style={styles.heroWrapper}>
                     {showPhoto ? (
@@ -174,13 +205,13 @@ export default function TreeDetailsScreen() {
                         </View>
 
                         <View style={styles.qrActions}>
-                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress}>
+                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress} disabled={savingQr}>
                                 <MaterialDesignIcons
                                     name={'tray-arrow-down' as never}
                                     size={18}
                                     color={COLORS.arabicaGreen}
                                 />
-                                <Text style={styles.qrActionLabel}>Save QR</Text>
+                                <Text style={styles.qrActionLabel}>{savingQr ? 'Saving...' : 'Save QR'}</Text>
                             </Pressable>
 
                             <View style={styles.qrActionDivider} />
@@ -245,22 +276,37 @@ export default function TreeDetailsScreen() {
                 </View>
 
                 {/* Delete */}
-                <Pressable
-                    onPress={handleDeletePress}
-                    disabled={deleting}
-                    style={styles.deleteButton}
-                >
-                    <MaterialDesignIcons name={'trash-can-outline' as never} size={16} color={COLORS.dangerInk} />
-                    <Text style={styles.deleteButtonLabel}>
-                        {deleting ? 'Deleting...' : 'Delete Tree Record'}
-                    </Text>
-                </Pressable>
+                {canEdit && (
+                    <Pressable
+                        onPress={handleDeletePress}
+                        disabled={deleting}
+                        style={styles.deleteButton}
+                    >
+                        <MaterialDesignIcons name={'trash-can-outline' as never} size={16} color={COLORS.dangerInk} />
+                        <Text style={styles.deleteButtonLabel}>
+                            {deleting ? 'Deleting...' : 'Delete Tree Record'}
+                        </Text>
+                    </Pressable>
+                )}
                 {deleteError && (
                     <Text style={[styles.deleteButtonLabel, { textAlign: 'center', marginTop: 8 }]}>
                         {deleteError}
                     </Text>
                 )}
             </ScrollView>
+
+            {/* What Save QR captures: never seen, parked far off-screen at print size */}
+            {tree.qrCode && (
+                <View style={styles.qrExportHost} pointerEvents="none">
+                    <QRCode
+                        value={tree.qrCode}
+                        size={QR_EXPORT_SIZE}
+                        quietZone={QR_EXPORT_MARGIN}
+                        backgroundColor="white"
+                        getRef={(svg) => { exportQrRef.current = svg }}
+                    />
+                </View>
+            )}
         </View>
     )
 }

@@ -15,6 +15,15 @@ export async function getCoffeeMarkers(farmId: string, signal?: AbortSignal): Pr
     return (dto ?? []).map(toCoffeeTree);
 }
 
+/**
+ * Looks a single tree up by id -- what scanning its QR code needs
+ * (GET /api/coffee-trees/<id>). Not scoped to a farm: the code only encodes
+ * the tree's id (`TREE-<id>`), not which farm it belongs to.
+ */
+export async function getCoffeeTreeById(treeId: string | number, signal?: AbortSignal): Promise<CoffeeTree> {
+    return toCoffeeTree(await getJson<CoffeeTreeJSON>(`/api/coffee-trees/${treeId}`, signal))
+}
+
 /** What AddTreeSheet collects, plus the GPS pin the map tap already resolved. */
 export type NewCoffeeTree = {
     name: string

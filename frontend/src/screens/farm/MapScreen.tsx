@@ -191,8 +191,12 @@ export default function MapScreen() {
                     <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
                 </Pressable>
             </View>
-            {farm?.access !== 'viewer' && !geotagMode && !addTreeSheetVisible &&
+            {!geotagMode && !addTreeSheetVisible &&
                 (<MapFabMenu
+                    onScanQr={() => navigation.navigate('ScanQr')}
+                    // A roaster the farm is shared with can only look, so all
+                    // they get is the QR scanner (Figure 33)
+                    scanQrOnly={farm?.access === 'viewer'}
                     onManualGeotag={handleManualGeotagPress}
                     // The scanner lives on its own tab, so hand off to it
                     onScanLeaf={() => navigation.navigate('Home', { screen: 'Scanner' })}

@@ -12,6 +12,14 @@ export const mapFabMenuStyles = StyleSheet.create({
         backgroundColor: COLORS.arabicaGreenDeep,
         marginBottom: 100, // Use this to control the position
     },
+    // The lone button a roaster gets: sits where the menu's FAB would (right
+    // gutter, same lift above the footer) but outside FAB.Group's own layout.
+    singleFab: {
+        position: 'absolute',
+        right: 16,
+        bottom: 100,
+        backgroundColor: COLORS.arabicaGreenDeep,
+    },
     actionButton: {
         backgroundColor: COLORS.mapCanvas,
     },
