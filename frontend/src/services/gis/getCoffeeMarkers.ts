@@ -55,24 +55,29 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
     return toCoffeeTree(dto as CoffeeTreeJSON)
 }
 
+/** Dropbox paths of photos retaken while editing, from uploadTreePhoto(). */
+export type RetakenPhotos = {
+    treePhotoPath?: string
+    leafPhotoPath?: string
+}
+
 /**
  * Saves an existing tree's edits (PATCH /api/farms/<farmId>/coffee-trees/<id>).
  * Thesis Figure 15 ("Edit Coffee Plants"): a documented plant can be edited,
  * have its photos retaken, or deleted -- not just added.
  *
- * The backend's CoffeeTreeWriteSchema only accepts name/type/date_planted/
- * lat/lng (see backend/app/schemas/coffee_tree_schema.py) -- healthStatus and
- * notes aren't real columns on coffee_tree (to_dict() hardcodes
- * "healthStatus": "unknown", and notes doesn't exist at all), so this only
- * sends what the server can actually persist.
+ * A photo that wasn't retaken isn't sent, so the one already saved stays.
+ * Returns the tree as saved, whose photo URLs change when a photo does.
  */
-export async function saveCoffeeTree(coffee: CoffeeTree): Promise<CoffeeTree> {
+export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos = {}): Promise<CoffeeTree> {
     const body = {
         name: coffee.name,
         type: coffee.coffeeType,
         date_planted: toIsoDate(coffee.datePlanted),
         lng: coffee.coordinates[0],
         lat: coffee.coordinates[1],
+        ...(photos.treePhotoPath && { tree_photo_path: photos.treePhotoPath }),
+        ...(photos.leafPhotoPath && { leaf_photo_path: photos.leafPhotoPath }),
     }
     const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${coffee.farmId}/coffee-trees/${coffee.id}`, 'PATCH', body)
     return toCoffeeTree(dto as CoffeeTreeJSON)
@@ -93,7 +98,6 @@ function toCoffeeTree(raw: CoffeeTreeJSON): CoffeeTree {
         ...raw,
         coordinates: [raw.coordinates[0], raw.coordinates[1]],
         coffeeType: raw.coffeeType as CoffeeTree['coffeeType'],
-        healthStatus: raw.healthStatus as CoffeeTree['healthStatus'],
         datePlanted: new Date(raw.datePlanted),
         dateDocumented: new Date(raw.dateDocumented),
     };

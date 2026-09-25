@@ -27,25 +27,7 @@ const QR_SIZE = 168
 const QR_EXPORT_SIZE = 640
 const QR_EXPORT_MARGIN = 48
 
-/**
- * The pill has to carry the tree's real condition. Drawing every tree in the
- * healthy green makes a diseased record look fine at a glance, which is a
- * silent misreport rather than a cosmetic slip.
- */
 type TreeDetailsNav = StackNavigationProp<RootStackParams, 'TreeDetails'>;
-
-function healthTint(status: CoffeeTree['healthStatus']) {
-    switch (status) {
-        case 'healthy':
-            return COLORS.arabicaGreen
-        case 'diseased':
-            return COLORS.dangerInk
-        case 'monitor':
-            return COLORS.amber
-        default:
-            return COLORS.mutedInk
-    }
-}
 
 export default function TreeDetailsScreen() {
 
@@ -75,7 +57,6 @@ export default function TreeDetailsScreen() {
     const photo = photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
     // A photo that won't load (offline, Dropbox down) shows the placeholder, not a blank hero
     const showPhoto = photo && failedPhoto !== photo.uri;
-    const healthColor = healthTint(tree.healthStatus);
 
     // TODO thesis Figure 15 also has this flow supporting retaking the tree/
     // leaf photos from the edit screen -- TreeFormScreen doesn't do that yet.
@@ -267,23 +248,6 @@ export default function TreeDetailsScreen() {
                         <Text style={styles.infoLabel}>Tree Age</Text>
                         <Text style={styles.infoValue}>{tree.treeAge}</Text>
                     </View>
-                </View>
-
-                {/* Health status */}
-                {tree.healthStatus && (
-                    <>
-                        <Text style={styles.sectionLabel}>Health Status</Text>
-                        <View style={styles.healthBadge}>
-                            <MaterialDesignIcons name={'circle' as never} size={8} color={healthColor} />
-                            <Text style={[styles.healthBadgeLabel, { color: healthColor }]}>{tree.healthStatus}</Text>
-                        </View>
-                    </>
-                )}
-
-                {/* Notes */}
-                <Text style={styles.sectionLabel}>Notes</Text>
-                <View style={styles.notesBox}>
-                    <Text style={styles.notesText}>{tree.notes || 'No notes recorded.'}</Text>
                 </View>
 
                 {/* Delete */}

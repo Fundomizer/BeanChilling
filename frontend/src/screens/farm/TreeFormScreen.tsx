@@ -1,16 +1,19 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { useCallback, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import ActionButton from '../../components/common/ActionButton';
 import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import OptionPills, { PillOption } from '../../components/common/OptionPills';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useEditableRecord } from '../../hooks/useEditableRecord';
-import { saveCoffeeTree } from '../../services/gis/getCoffeeMarkers';
-import { formControlStyles } from '../../styles/common/formControlStyle';
+import { RetakenPhotos, saveCoffeeTree } from '../../services/gis/getCoffeeMarkers';
+import { takePhoto } from '../../services/photos/capturePhoto';
+import { PhotoKind, photoSource, uploadTreePhoto } from '../../services/photos/photoStorage';
+import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { treeFormStyles } from '../../styles/farm/treeFormStyle';
 import { COLORS } from '../../styles/theme';
 import { CoffeeTree } from '../../types/GISTypes';
@@ -22,38 +25,48 @@ const VARIETIES: PillOption<CoffeeTree['coffeeType']>[] = [
     { value: 'robusta', label: 'Robusta', tint: COLORS.amber },
 ]
 
-/**
- * "unknown" is missing on purpose: it is what a tree starts as before anyone
- * has looked at it, not something a farmer standing in front of one chooses.
- */
-const HEALTH_STATUSES: PillOption<CoffeeTree['healthStatus']>[] = [
-    { value: 'healthy', label: 'Healthy', tint: COLORS.arabicaGreen },
-    { value: 'monitor', label: 'Monitor', tint: COLORS.amber },
-    { value: 'diseased', label: 'Diseased', tint: COLORS.dangerInk },
-]
+const VARIETY_NAMES: Record<CoffeeTree['coffeeType'], string> = { arabica: 'Arabica', robusta: 'Robusta' }
 
 const NAME_REQUIRED = 'Tree name is required'
 
 type TreeFormRoute = RouteProp<RootStackParams, 'TreeForm'>;
 type TreeFormNav = StackNavigationProp<RootStackParams, 'TreeForm'>;
 
+type Suggestion = { variety: CoffeeTree['coffeeType']; confidence: number; changedFrom?: CoffeeTree['coffeeType'] }
+
 /**
- * Edits a tree that is already documented.
+ * Edits a tree that is already documented (thesis Figure 15: "editing
+ * information, saving changes, retaking photos, and deleting the plant").
  *
  * The record arrives through navigation rather than being fetched: the map
- * and the details screen already hold it, and the API has no route for one
- * tree on its own.
+ * and the details screen already hold it.
+ *
+ * A retaken photo is a draft until Save: it's shown as the new photo with an
+ * Undo, and only uploaded to Dropbox when the edit is saved, so backing out of
+ * the form leaves the tree exactly as it was.
  */
 export default function TreeFormScreen() {
 
     const navigation = useNavigation<TreeFormNav>()
     const { tree } = useRoute<TreeFormRoute>().params
 
+    // Local photo files taken on this screen, not yet uploaded
+    const [retaken, setRetaken] = useState<Partial<Record<PhotoKind, string>>>({})
+    const [photoError, setPhotoError] = useState<string | null>(null)
+    const [classifying, setClassifying] = useState(false)
+    const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
+    const [classifyError, setClassifyError] = useState<string | null>(null)
+    // The tree as the server saved it -- its photo URLs change with a retake,
+    // and the details screen has to show those rather than the old ones
+    const saved = useRef<CoffeeTree | null>(null)
+
     const load = useCallback(() => Promise.resolve(tree), [tree])
-    // saveCoffeeTree only persists name/type/date_planted/coordinates -- the
-    // backend has no health_status or notes column (see getCoffeeMarkers.ts),
-    // so those two fields below are edited locally but not actually saved yet.
-    const save = useCallback((value: CoffeeTree) => saveCoffeeTree(value), [])
+    const save = useCallback(async (value: CoffeeTree) => {
+        const photos: RetakenPhotos = {}
+        if (retaken.tree) photos.treePhotoPath = await uploadTreePhoto(value.farmId, retaken.tree, 'tree')
+        if (retaken.leaf) photos.leafPhotoPath = await uploadTreePhoto(value.farmId, retaken.leaf, 'leaf')
+        saved.current = await saveCoffeeTree(value, photos)
+    }, [retaken])
 
     const { data, error, saving, saveFailure, change, save: commit } = useEditableRecord<CoffeeTree>({
         load,
@@ -66,12 +79,63 @@ export default function TreeFormScreen() {
 
     const nameError = data && !data.name.trim() ? NAME_REQUIRED : null
 
+    async function handleRetake(kind: PhotoKind) {
+        const photo = await takePhoto()
+        if (photo.status === 'failed') {
+            setPhotoError(photo.reason)
+            return
+        }
+        if (photo.status !== 'taken') return
+
+        setPhotoError(null)
+        setRetaken((current) => ({ ...current, [kind]: photo.uri }))
+        if (kind === 'leaf') suggestVariety(photo.uri)
+    }
+
+    /**
+     * The same confirm-or-correct step as adding a tree (Objective 3): a new
+     * leaf photo pre-selects the classifier's variety, and the pills below
+     * stay the farmer's to change. When that differs from the variety already
+     * saved it says so, rather than quietly flipping it.
+     */
+    async function suggestVariety(leafUri: string) {
+        setSuggestion(null)
+        setClassifyError(null)
+        setClassifying(true)
+        try {
+            const result = await classifyLeaf(leafUri)
+            const current = data?.coffeeType
+            setSuggestion({
+                variety: result.variety,
+                confidence: result.confidence,
+                changedFrom: current && current !== result.variety ? current : undefined,
+            })
+            change('coffeeType', result.variety)
+        } catch {
+            setClassifyError('Could not suggest a variety from this leaf. Check the coffee type below yourself.')
+        } finally {
+            setClassifying(false)
+        }
+    }
+
+    function handleUndoRetake(kind: PhotoKind) {
+        setRetaken((current) => ({ ...current, [kind]: undefined }))
+        if (kind === 'leaf') {
+            // The variety goes back to what it was before this leaf suggested one
+            if (suggestion?.changedFrom) change('coffeeType', suggestion.changedFrom)
+            setSuggestion(null)
+            setClassifyError(null)
+        }
+    }
+
     async function handleSave() {
         if (!data || nameError) return
 
         // The details screen holds the tree as a route param, so it has to be
-        // handed the edited copy - there is no refetch to pick it up.
-        if (await commit()) navigation.popTo('TreeDetails', { tree: data }, { merge: true })
+        // handed the saved copy - there is no refetch to pick it up.
+        if (await commit()) {
+            navigation.popTo('TreeDetails', { tree: saved.current ?? data }, { merge: true })
+        }
     }
 
     return (
@@ -87,7 +151,7 @@ export default function TreeFormScreen() {
                     icon="check"
                     onPress={handleSave}
                     loading={saving}
-                    disabled={Boolean(nameError)}
+                    disabled={Boolean(nameError) || classifying}
                 />
             }
         >
@@ -100,19 +164,50 @@ export default function TreeFormScreen() {
                 />
             </FormField>
 
+            <FormField label="Tree Photo">
+                <PhotoRetake
+                    savedUrl={tree.treePhotoUrl}
+                    newUri={retaken.tree}
+                    icon="tree-outline"
+                    onRetake={() => handleRetake('tree')}
+                    onUndo={() => handleUndoRetake('tree')}
+                    disabled={saving}
+                />
+            </FormField>
+
+            <FormField label="Leaf Photo">
+                <PhotoRetake
+                    savedUrl={tree.leafPhotoUrl}
+                    newUri={retaken.leaf}
+                    icon="leaf"
+                    onRetake={() => handleRetake('leaf')}
+                    onUndo={() => handleUndoRetake('leaf')}
+                    disabled={saving || classifying}
+                />
+                {classifying && (
+                    <View style={treeFormStyles.suggestionRow}>
+                        <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                        <Text style={treeFormStyles.suggestionText}>Suggesting a variety from the new leaf...</Text>
+                    </View>
+                )}
+                {suggestion && !classifying && (
+                    <Text style={treeFormStyles.suggestionText}>
+                        Suggested: {VARIETY_NAMES[suggestion.variety]} ({Math.round(suggestion.confidence * 100)}%
+                        confidence)
+                        {suggestion.changedFrom ? `, changed from ${VARIETY_NAMES[suggestion.changedFrom]}` : ''}.
+                        Confirm or correct the coffee type below.
+                    </Text>
+                )}
+                {classifyError && <Text style={treeFormStyles.errorText}>{classifyError}</Text>}
+            </FormField>
+
+            {photoError && <Text style={treeFormStyles.errorText}>{photoError}</Text>}
+
             <FormField label="Coffee Type">
                 <OptionPills
                     options={VARIETIES}
                     selected={data?.coffeeType ?? 'arabica'}
                     onSelect={(value) => change('coffeeType', value)}
-                />
-            </FormField>
-
-            <FormField label="Health Status">
-                <OptionPills
-                    options={HEALTH_STATUSES}
-                    selected={data?.healthStatus ?? 'unknown'}
-                    onSelect={(value) => change('healthStatus', value)}
                 />
             </FormField>
 
@@ -138,18 +233,77 @@ export default function TreeFormScreen() {
                     />
                 )}
             </FormField>
-
-            <FormField label="Notes">
-                <AppTextInput
-                    value={data?.notes ?? ''}
-                    onChangeText={(text) => change('notes', text)}
-                    placeholder="Anything worth recording about this tree..."
-                    mode="flat"
-                    multiline
-                    numberOfLines={4}
-                    style={formControlStyles.textArea}
-                />
-            </FormField>
         </FormScreen>
+    )
+}
+
+type PhotoRetakeProps = {
+    /** The photo already saved with the tree (relative API URL), if any. */
+    savedUrl?: string | null
+    /** A photo taken on this screen that will replace it on Save. */
+    newUri?: string
+    icon: string
+    onRetake: () => void
+    onUndo: () => void
+    disabled?: boolean
+}
+
+/**
+ * One photo slot: what's saved now (or the new one about to replace it), and
+ * a labelled button to retake it. Retaking is spelled out as a button rather
+ * than left to tapping the picture, which nothing about a photo suggests.
+ */
+function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = false }: PhotoRetakeProps) {
+    const saved = photoSource(savedUrl)
+    const [savedFailed, setSavedFailed] = useState(false)
+    const source = newUri ? { uri: newUri } : saved && !savedFailed ? saved : undefined
+
+    return (
+        <View>
+            <View style={treeFormStyles.photoBox}>
+                {source ? (
+                    <Image source={source} style={treeFormStyles.photo} onError={() => !newUri && setSavedFailed(true)} />
+                ) : (
+                    <>
+                        <MaterialDesignIcons name={icon as never} size={24} color={COLORS.mutedInk} />
+                        <Text style={treeFormStyles.photoEmptyLabel}>
+                            {saved ? 'Photo could not be loaded' : 'No photo yet'}
+                        </Text>
+                    </>
+                )}
+                {newUri && (
+                    <View style={treeFormStyles.newBadge}>
+                        <Text style={treeFormStyles.newBadgeLabel}>New photo</Text>
+                    </View>
+                )}
+            </View>
+
+            {newUri && <Text style={treeFormStyles.photoHint}>Saved when you tap Save changes.</Text>}
+
+            <View style={treeFormStyles.photoActions}>
+                <Pressable
+                    onPress={onRetake}
+                    disabled={disabled}
+                    style={[treeFormStyles.photoButton, disabled && treeFormStyles.photoButtonDisabled]}
+                    accessibilityRole="button"
+                >
+                    <MaterialDesignIcons name={'camera-outline' as never} size={18} color={COLORS.arabicaGreenDeep} />
+                    <Text style={treeFormStyles.photoButtonLabel}>
+                        {newUri ? 'Retake again' : saved ? 'Retake photo' : 'Take photo'}
+                    </Text>
+                </Pressable>
+                {newUri && (
+                    <Pressable
+                        onPress={onUndo}
+                        disabled={disabled}
+                        style={[treeFormStyles.photoButton, disabled && treeFormStyles.photoButtonDisabled]}
+                        accessibilityRole="button"
+                    >
+                        <MaterialDesignIcons name={'undo' as never} size={18} color={COLORS.inkText} />
+                        <Text style={treeFormStyles.undoLabel}>{saved ? 'Keep the old photo' : 'Remove'}</Text>
+                    </Pressable>
+                )}
+            </View>
+        </View>
     )
 }

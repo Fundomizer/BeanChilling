@@ -113,9 +113,48 @@ def test_a_tree_keeps_its_photo_paths_and_exposes_urls_not_paths(client, dropbox
         headers=_headers(owner),
     ).get_json()
 
-    assert created["treePhotoUrl"] == f"/api/coffee-trees/{created['id']}/photos/tree"
-    assert created["leafPhotoUrl"] == f"/api/coffee-trees/{created['id']}/photos/leaf"
+    assert created["treePhotoUrl"].startswith(f"/api/coffee-trees/{created['id']}/photos/tree?v=")
+    assert created["leafPhotoUrl"].startswith(f"/api/coffee-trees/{created['id']}/photos/leaf?v=")
     assert "tree_photo_path" not in created and f"/farms/{fid}" not in json.dumps(created)
+
+
+def test_retaking_a_photo_replaces_it_and_changes_its_url(client, dropbox):
+    # Thesis Figure 15: editing a documented plant includes retaking its photos
+    owner = _token(client, _OWNER)
+    fid = _farm(client, owner)["farm_id"]
+    tree = client.post(
+        f"/api/farms/{fid}/coffee-trees",
+        json=_tree_body(tree_photo_path=f"/farms/{fid}/tree-1.jpg", leaf_photo_path=f"/farms/{fid}/leaf-1.jpg"),
+        headers=_headers(owner),
+    ).get_json()
+
+    edited = client.patch(
+        f"/api/farms/{fid}/coffee-trees/{tree['id']}",
+        json={"leaf_photo_path": f"/farms/{fid}/leaf-2.jpg"},
+        headers=_headers(owner),
+    ).get_json()
+
+    # A new URL, so the phone can't keep showing the old photo from its cache
+    assert edited["leafPhotoUrl"] != tree["leafPhotoUrl"]
+    assert edited["treePhotoUrl"] == tree["treePhotoUrl"]  # the photo not retaken is untouched
+
+    client.get(edited["leafPhotoUrl"], headers=_headers(owner))
+    assert dropbox["links"][-1] == f"/farms/{fid}/leaf-2.jpg"
+
+
+def test_a_retaken_photo_must_be_in_the_farms_own_folder(client, dropbox):
+    owner = _token(client, _OWNER)
+    fid = _farm(client, owner)["farm_id"]
+    tree = client.post(f"/api/farms/{fid}/coffee-trees", json=_tree_body(), headers=_headers(owner)).get_json()
+
+    response = client.patch(
+        f"/api/farms/{fid}/coffee-trees/{tree['id']}",
+        json={"tree_photo_path": "/farms/999/tree.jpg"},
+        headers=_headers(owner),
+    )
+
+    assert response.status_code == 400
+    assert "tree_photo_path" in response.get_json()["details"]
 
 
 def test_a_tree_without_photos_has_no_photo_urls(client):

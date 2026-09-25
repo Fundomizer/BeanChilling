@@ -16,8 +16,6 @@ export type CoffeeTree = {
     datePlanted: Date,
     dateDocumented: Date,
     treeAge: string,
-    healthStatus: "healthy" | "monitor" | "diseased" | "unknown",
-    notes?: string,
     qrCode?: string,
 
     /** Relative API URLs for the photographs in Dropbox; see services/photos/photoStorage.ts. */
@@ -38,8 +36,6 @@ export type CoffeeTreeJSON = {
     datePlanted: string;
     dateDocumented: string;
     treeAge: string;
-    healthStatus: string;
-    notes?: string;
     qrCode?: string;
     treePhotoUrl?: string | null;
     leafPhotoUrl?: string | null;

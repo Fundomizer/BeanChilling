@@ -1,3 +1,4 @@
+import hashlib
 from datetime import date
 
 from app.extensions import db
@@ -55,7 +56,6 @@ class CoffeeTree(db.Model):
             "datePlanted": self.date_planted.isoformat() if self.date_planted else None,
             "dateDocumented": self.date_documented.isoformat() if self.date_documented else None,
             "treeAge": _format_age(self.date_planted),
-            "healthStatus": "unknown",  # no disease-detection feature yet
             "qrCode": f"TREE-{self.tree_id}",
             "treePhotoUrl": self._photo_url("tree", self.tree_photo_path),
             "leafPhotoUrl": self._photo_url("leaf", self.leaf_photo_path),
@@ -65,4 +65,11 @@ class CoffeeTree(db.Model):
         # A relative API URL rather than a Dropbox link: links expire after a
         # few hours and would be stale in a cached list, and this route also
         # checks the requester may see the tree.
-        return f"/api/coffee-trees/{self.tree_id}/photos/{kind}" if path else None
+        if not path:
+            return None
+        # The route is the same for every photo a tree ever has, so a retaken
+        # photo would be shown from the phone's image cache under the old one.
+        # `v` changes with the stored file (a hash, so the Dropbox path itself
+        # still never leaves the server); the route ignores it.
+        version = hashlib.sha1(path.encode()).hexdigest()[:10]
+        return f"/api/coffee-trees/{self.tree_id}/photos/{kind}?v={version}"

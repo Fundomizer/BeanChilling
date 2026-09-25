@@ -12,8 +12,6 @@
         "datePlanted": "2019-04-02",
         "dateDocumented": "2025-01-26",
         "treeAge": "7 years, 5 months",
-        "healthStatus": "healthy",
-        "notes": "",
         "qrCode": "QR-F1-ARABICA-001"
     },
     {
@@ -29,8 +27,6 @@
         "datePlanted": "2019-02-24",
         "dateDocumented": "2026-11-24",
         "treeAge": "7 years, 6 months",
-        "healthStatus": "diseased",
-        "notes": "Signs of coffee leaf rust, treatment scheduled.",
         "qrCode": "QR-F1-ARABICA-002"
     },
     {
@@ -46,8 +42,6 @@
         "datePlanted": "2022-09-25",
         "dateDocumented": "2025-02-02",
         "treeAge": "3 years, 11 months",
-        "healthStatus": "diseased",
-        "notes": "Signs of coffee leaf rust, treatment scheduled.",
         "qrCode": "QR-F1-ARABICA-003"
     },
     {
@@ -63,8 +57,6 @@
         "datePlanted": "2018-11-23",
         "dateDocumented": "2025-08-27",
         "treeAge": "7 years, 10 months",
-        "healthStatus": "monitor",
-        "notes": "Leaf discoloration observed, monitoring for rust.",
         "qrCode": "QR-F2-ARABICA-001"
     },
     {
@@ -80,8 +72,6 @@
         "datePlanted": "2022-02-03",
         "dateDocumented": "2025-06-16",
         "treeAge": "4 years, 7 months",
-        "healthStatus": "healthy",
-        "notes": "",
         "qrCode": "QR-F2-ARABICA-002"
     },
     {
@@ -97,8 +87,6 @@
         "datePlanted": "2023-09-19",
         "dateDocumented": "2026-05-21",
         "treeAge": "2 years, 12 months",
-        "healthStatus": "healthy",
-        "notes": "",
         "qrCode": "QR-F3-ARABICA-001"
     },
     {
@@ -114,8 +102,6 @@
         "datePlanted": "2019-09-19",
         "dateDocumented": "2026-10-05",
         "treeAge": "7 years, 0 months",
-        "healthStatus": "diseased",
-        "notes": "Signs of coffee leaf rust, treatment scheduled.",
         "qrCode": "QR-F3-ARABICA-002"
     },
     {
@@ -131,8 +117,6 @@
         "datePlanted": "2018-09-18",
         "dateDocumented": "2026-01-30",
         "treeAge": "8 years, 0 months",
-        "healthStatus": "diseased",
-        "notes": "Signs of coffee leaf rust, treatment scheduled.",
         "qrCode": "QR-F3-ARABICA-003"
     },
     {
@@ -148,8 +132,6 @@
         "datePlanted": "2020-10-26",
         "dateDocumented": "2026-07-21",
         "treeAge": "5 years, 10 months",
-        "healthStatus": "unknown",
-        "notes": "",
         "qrCode": "QR-F3-ARABICA-004"
     }
 ]

@@ -253,45 +253,6 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.arabicaGreen,
     },
-    sectionLabel: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.mutedInk,
-        marginHorizontal: GUTTER,
-        marginTop: 18,
-        marginBottom: 8,
-    },
-    healthBadge: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 7,
-        alignSelf: 'flex-start',
-        backgroundColor: COLORS.healthSurface,
-        borderRadius: CHIP_RADIUS,
-        marginHorizontal: GUTTER,
-        paddingVertical: 7,
-        paddingHorizontal: 14,
-    },
-    // No colour here: the screen tints the dot and the label from the tree's
-    // actual health, so a diseased tree cannot be drawn in the healthy green.
-    healthBadgeLabel: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        textTransform: 'capitalize',
-    },
-    notesBox: {
-        backgroundColor: COLORS.tintedFill,
-        borderRadius: CHIP_RADIUS,
-        marginHorizontal: GUTTER,
-        padding: 14,
-    },
-    notesText: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
-    },
     // Destructive, and tinted rather than solid so it does not shout from the
     // foot of the page.
     deleteButton: {
