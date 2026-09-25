@@ -9,6 +9,7 @@ import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useFarm } from '../../hooks/useFarm';
+import { confirmDestructive } from '../../utils/confirmDestructive';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { formControlStyles } from '../../styles/common/formControlStyle';
 import { Farm, FarmErrors, validateFarm } from '../../types/FarmTypes';
@@ -91,6 +92,17 @@ export default function FarmFormScreen() {
     }
 
     async function handleDelete() {
+        // Takes every tree and harvest record on the farm with it, so the count
+        // is spelled out rather than left to the word "farm"
+        const trees = Number(data?.treeCount) || 0
+        const confirmed = await confirmDestructive({
+            title: `Delete "${data?.name || 'this farm'}"?`,
+            message: `This also deletes its ${trees === 1 ? '1 tree' : `${trees} trees`} and all of its `
+                + `harvest records, and roasters you shared it with lose access. This can't be undone.`,
+            confirmLabel: 'Delete farm',
+        })
+        if (!confirmed) return
+
         if (await remove()) navigation.goBack()
     }
 

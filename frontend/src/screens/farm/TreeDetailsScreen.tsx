@@ -15,6 +15,7 @@ import { isFarmOwner } from "../../services/auth/session";
 import { saveQrImage } from "../../services/qr/saveQrImage";
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { describeApiError } from "../../utils/apiErrorMessage";
+import { confirmDestructive } from "../../utils/confirmDestructive";
 import { COLORS } from "../../styles/theme";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
@@ -83,6 +84,16 @@ export default function TreeDetailsScreen() {
     }
 
     async function handleDeletePress() {
+        // One tap used to delete the record outright. It can't be undone, and a
+        // printed copy of its QR code stops working, so both are said up front.
+        const confirmed = await confirmDestructive({
+            title: `Delete "${tree.name}"?`,
+            message: `Its record will be removed from ${tree.farm}, and its QR code (${tree.qrCode}) `
+                + `will no longer open anything, including any printed copy. This can't be undone.`,
+            confirmLabel: 'Delete tree',
+        });
+        if (!confirmed) return;
+
         setDeleting(true);
         setDeleteError(null);
         try {
