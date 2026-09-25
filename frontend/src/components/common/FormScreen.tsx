@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import ScreenHeader from './ScreenHeader';
 import AsyncState from './AsyncState';
 import { formScreenStyles } from '../../styles/common/formScreenStyle';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 interface FormScreenProps {
     title: string;
@@ -37,13 +38,19 @@ export default function FormScreen({
     children,
     actions,
 }: FormScreenProps) {
+    // Keeps the Save button clear of the phone's navigation bar once scrolled to the end
+    const bottomSpace = useBottomSafeSpace()
+    
     return (
         <View style={formScreenStyles.root}>
             <ScreenHeader title={title} left="back" onLeftPress={onBack} />
 
             <AsyncState loading={loading} error={error} onRetry={onRetry} hasData={hasData}>
                 <ScrollView
-                    contentContainerStyle={formScreenStyles.content}
+                    contentContainerStyle={[
+                        formScreenStyles.content,
+                        { paddingBottom: formScreenStyles.content.paddingBottom + bottomSpace },
+                    ]}
                     keyboardShouldPersistTaps="handled"
                 >
                     {children}

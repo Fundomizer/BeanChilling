@@ -3,6 +3,7 @@ import { FlatList, Text, View } from 'react-native';
 import ScreenHeader from './ScreenHeader';
 import AsyncState from './AsyncState';
 import { listScreenStyles } from '../../styles/common/listScreenStyle';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 type ListScreenProps<T> = {
     title: string
@@ -53,6 +54,9 @@ export default function ListScreen<T>({
     renderItem,
     footerText,
 }: ListScreenProps<T>) {
+    // So the last row can scroll clear of the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace()
+    
     return (
         <View style={listScreenStyles.root}>
             <ScreenHeader
@@ -72,9 +76,13 @@ export default function ListScreen<T>({
                     ListFooterComponent={
                         footerText ? <Text style={listScreenStyles.footer}>{footerText}</Text> : undefined
                     }
-                    contentContainerStyle={
-                        contentInset === 'inset' ? listScreenStyles.listInset : listScreenStyles.list
-                    }
+                    contentContainerStyle={[
+                        contentInset === 'inset' ? listScreenStyles.listInset : listScreenStyles.list,
+                        {
+                            paddingBottom:
+                                (contentInset === 'inset' ? listScreenStyles.listInset.paddingBottom : 0) + bottomSpace,
+                        },
+                    ]}
                 />
             </AsyncState>
         </View>

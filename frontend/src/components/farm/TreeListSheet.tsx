@@ -5,6 +5,7 @@ import { COLORS } from '../../styles/theme';
 import { CoffeeTree } from '../../types/GISTypes';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { formatDate } from '../../utils/dateFormatter';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 const CLOSE_GLYPH_SIZE = 16
 
@@ -23,6 +24,10 @@ interface TreeListSheetProps {
  * The map answers "where", this answers "which": finding one tree among
  * hundreds of identical pins by eye is not a task worth giving a farmer.
  */
+// A little room under the last tree, so it and the phone's own navigation
+// buttons aren't two targets touching edge to edge
+const LAST_ROW_GAP = 12;
+
 export default function TreeListSheet({
     visible,
     farmName,
@@ -30,6 +35,8 @@ export default function TreeListSheet({
     onLocate,
     onClose,
 }: TreeListSheetProps) {
+    // The last tree in a long list can scroll clear of the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace();
 
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -57,7 +64,7 @@ export default function TreeListSheet({
                             No trees documented yet. Use Manual Geotag on the map to add the first one.
                         </Text>
                     ) : (
-                        <ScrollView>
+                        <ScrollView contentContainerStyle={{ paddingBottom: LAST_ROW_GAP + bottomSpace }}>
                             {trees.map((tree) => {
                                 const isArabica = tree.coffeeType === 'arabica'
 

@@ -10,6 +10,7 @@ import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { takePhoto } from '../../services/photos/capturePhoto';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 export interface AddTreeSheetProps {
     visible: boolean;
@@ -51,6 +52,8 @@ export default function AddTreeSheet({
     onSave,
     onCancel,
 }: AddTreeSheetProps) {
+    // Keeps Save Tree above the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace();
     const [coffeeType, setCoffeeType] = useState<CoffeeTree["coffeeType"]>("arabica");
     const [name, setName] = useState('');
     const [datePlanted, setDatePlanted] = useState(new Date());
@@ -148,7 +151,7 @@ export default function AddTreeSheet({
             <View style={addTreeSheetStyles.backdrop}>
                 <Pressable style={addTreeSheetStyles.backdropTouchable} onPress={onCancel} />
 
-                <View style={addTreeSheetStyles.sheet}>
+                <View style={[addTreeSheetStyles.sheet, { paddingBottom: addTreeSheetStyles.sheet.paddingBottom + bottomSpace }]}>
                     <View style={addTreeSheetStyles.dragHandle} />
 
                     {/* Header */}

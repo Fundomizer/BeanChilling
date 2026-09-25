@@ -11,6 +11,7 @@ import Map, { MAX_ZOOM, MIN_ZOOM } from "../../components/farm/Map";
 import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
 import { useMapStyle } from "../../hooks/useMapStyle";
 import { useResource } from "../../hooks/useResource";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { CoffeeTree } from "../../types/GISTypes";
 import { Place, searchPlaces } from "../../services/gis/geocoding";
 import { chooseLocationStyles, SCALE_BAR_MAX_WIDTH } from "../../styles/farm/chooseLocationStyle";
@@ -48,6 +49,9 @@ type ChooseLocationNav = StackNavigationProp<RootStackParams, 'ChooseLocation'>;
  * form that opened it.
  */
 export default function ChooseLocationScreen() {
+    // Cancel and Confirm Location sit above the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace()
+    
 
     const navigation = useNavigation<ChooseLocationNav>()
     const { farmId, coordinates } = useRoute<ChooseLocationRoute>().params
@@ -239,7 +243,7 @@ export default function ChooseLocationScreen() {
                 </View>
             </View>
 
-            <View style={chooseLocationStyles.panel}>
+            <View style={[chooseLocationStyles.panel, { paddingBottom: chooseLocationStyles.panel.paddingBottom + bottomSpace }]}>
                 <Text style={chooseLocationStyles.panelReading}>
                     {formatCoordinates(picked)}
                 </Text>

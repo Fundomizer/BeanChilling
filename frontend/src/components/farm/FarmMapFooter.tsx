@@ -4,6 +4,7 @@ import { Button } from 'react-native-paper';
 import { COLORS } from '../../styles/theme';
 import { farmMapFooterStyles } from '../../styles/farm/farmMapFooterStyle';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 export type LatestHarvest = {
     harvestDate: string;
@@ -36,6 +37,8 @@ export default function FarmMapFooter({
     onTreesPress,
     latestHarvest,
 }: FarmMapFooterProps) {
+    // The bar runs to the screen's edge; its Trees button sits above the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace();
     // The three headline figures, tinted the way FarmCard's STATS array
     // tints its variety counts - the total stays in the body colour.
     const stats: { value: string; label: string; tint?: string }[] = [
@@ -45,7 +48,7 @@ export default function FarmMapFooter({
     ];
 
     return (
-        <View style={farmMapFooterStyles.footer}>
+        <View style={[farmMapFooterStyles.footer, { paddingBottom: farmMapFooterStyles.footer.paddingVertical + bottomSpace }]}>
             <View style={farmMapFooterStyles.statsRow}>
                 {stats.map((stat, index) => (
                     <React.Fragment key={stat.label}>
