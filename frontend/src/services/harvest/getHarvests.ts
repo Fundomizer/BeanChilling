@@ -1,4 +1,7 @@
 import { getJson, sendJson } from '../apiClient';
+import { getOutbox, isLocalId } from '../offline/outbox';
+import { applyPending } from '../offline/pendingOverlay';
+import { sendOrQueue, WriteOutcome } from '../offline/sendOrQueue';
 import { USE_MOCK_DATA } from '../../utils/loadEnv';
 import {
     emptyHarvestRecord,
@@ -31,6 +34,14 @@ export async function getHarvests(signal?: AbortSignal): Promise<HarvestRecord[]
 export async function getHarvest(id: string, signal?: AbortSignal): Promise<HarvestRecord> {
     if (!id) return emptyHarvestRecord()
 
+    // Made offline and not uploaded yet: it only exists in the outbox
+    if (isLocalId(id)) {
+        const pending = applyPending('/api/harvests', [], await getOutbox()) as HarvestRecordDto[]
+        const record = pending.find((dto) => String(dto.harvest_id) === id)
+        if (!record) throw new Error('This record is no longer waiting to upload')
+        return toRecord(record)
+    }
+
     return toRecord(await getJson<HarvestRecordDto>(`/api/harvests/${id}`, signal))
 }
 
@@ -62,9 +73,10 @@ export async function getHarvestOptions(signal?: AbortSignal): Promise<HarvestOp
 }
 
 /**
- * Creates or updates a record.
+ * Creates or updates a record. Offline, it's kept on the phone and uploaded
+ * once the server can be reached (offline/sendOrQueue.ts).
  */
-export async function saveHarvest(record: HarvestRecord): Promise<void> {
+export async function saveHarvest(record: HarvestRecord): Promise<WriteOutcome> {
     const body: HarvestRecordWriteDto = {
         farm_id: Number(record.farmId),
         harvest_date: record.harvestDate,
@@ -78,10 +90,15 @@ export async function saveHarvest(record: HarvestRecord): Promise<void> {
     }
 
     if (record.id) {
-        await sendJson(`/api/harvests/${record.id}`, 'PATCH', body)
-    } else {
-        await sendJson('/api/harvests', 'POST', body)
+        return sendOrQueue(
+            () => sendJson(`/api/harvests/${record.id}`, 'PATCH', body),
+            { kind: 'harvest.update', harvestId: record.id, body, farmName: record.farmName },
+        )
     }
+    return sendOrQueue(
+        () => sendJson('/api/harvests', 'POST', body),
+        { kind: 'harvest.create', body, farmName: record.farmName },
+    )
 }
 
 function toRecord(dto: HarvestRecordDto): HarvestRecord {
@@ -96,6 +113,7 @@ function toRecord(dto: HarvestRecordDto): HarvestRecord {
         harvestMethod: dto.harvest_method,
         sellingPrice: dto.selling_price != null ? String(dto.selling_price) : '',
         notes: dto.notes ?? '',
+        syncState: dto.sync_state,
     }
 }
 

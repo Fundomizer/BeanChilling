@@ -37,6 +37,10 @@ jest.mock('@react-native-camera-roll/camera-roll', () => ({
 
 jest.mock('@dr.pogodin/react-native-fs', () => ({
     CachesDirectoryPath: '/cache',
+    DocumentDirectoryPath: '/documents',
     writeFile: jest.fn(async () => undefined),
+    copyFile: jest.fn(async () => undefined),
+    exists: jest.fn(async () => true),
+    mkdir: jest.fn(async () => undefined),
     unlink: jest.fn(async () => undefined),
 }));

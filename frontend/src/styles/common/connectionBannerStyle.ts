@@ -17,6 +17,10 @@ export const connectionBannerStyles = StyleSheet.create({
     online: {
         backgroundColor: COLORS.accentGreen,
     },
+    // Something waits on the user: amber, the same warning tone as the offline dot
+    attention: {
+        backgroundColor: COLORS.amber,
+    },
     dot: {
         width: 8,
         height: 8,

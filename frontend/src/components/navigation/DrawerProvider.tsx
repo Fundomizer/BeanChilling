@@ -6,7 +6,7 @@ import { UserType } from '../../types/DashboardTypes';
 import { DrawerItem } from '../../types/DrawerTypes';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
-import { signOut } from '../../services/auth/session';
+import { signOutChecked } from '../../services/auth/signOutChecked';
 import AppDrawer from './AppDrawer';
 
 /**
@@ -83,7 +83,7 @@ export default function DrawerProvider({ children }: { children: ReactNode }) {
 
     function handleLogout() {
         close()
-        signOut()
+        signOutChecked()
     }
 
     return (

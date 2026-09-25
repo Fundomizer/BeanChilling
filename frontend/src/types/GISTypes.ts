@@ -1,4 +1,5 @@
 import { Image } from "react-native"
+import type { OutboxStatus } from "../services/offline/outbox"
 
 export type MapStyle = {
     name: string,
@@ -16,6 +17,11 @@ export type CoffeeTree = {
     datePlanted: Date,
     dateDocumented: Date,
     treeAge: string,
+    /** Set while it's saved on the phone but not on the server yet. */
+    syncState?: OutboxStatus,
+    /** Photos taken offline, shown from the phone until they're uploaded. */
+    localTreePhoto?: string,
+    localLeafPhoto?: string,
     qrCode?: string,
 
     /** Relative API URLs for the photographs in Dropbox; see services/photos/photoStorage.ts. */
@@ -28,7 +34,8 @@ export type CoffeeTree = {
  */
 export type CoffeeTreeJSON = {
     coordinates: number[];
-    id: number;
+    /** A string ("local-...") for a tree added offline and not uploaded yet. */
+    id: number | string;
     name: string;
     coffeeType: string;
     farm: string;
@@ -39,4 +46,7 @@ export type CoffeeTreeJSON = {
     qrCode?: string;
     treePhotoUrl?: string | null;
     leafPhotoUrl?: string | null;
+    syncState?: OutboxStatus;
+    localTreePhoto?: string;
+    localLeafPhoto?: string;
 }

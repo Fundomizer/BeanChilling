@@ -1,3 +1,5 @@
+import type { OutboxStatus } from '../services/offline/outbox'
+
 /**
  * Harvesting record contracts.
  *
@@ -26,6 +28,8 @@ export type HarvestRecord = {
      */
     sellingPrice: string
     notes: string
+    /** Set while it's saved on the phone but not on the server yet. */
+    syncState?: OutboxStatus
 }
 
 /** The blank record the Add Record screen starts from. */
@@ -89,7 +93,8 @@ export type FarmOverview = {
 // --- Wire format -----------------------------------------------------------
 
 export type HarvestRecordDto = {
-    harvest_id: number
+    /** A string ("local-...") for a record made offline and not uploaded yet. */
+    harvest_id: number | string
     farm_id: number
     /** Join on the farm so the list can show a name without a second call. */
     farm_name?: string
@@ -101,6 +106,8 @@ export type HarvestRecordDto = {
     harvest_method: string
     selling_price?: number | null
     notes?: string
+    /** Added on the phone for a record still in the outbox; never from the server. */
+    sync_state?: OutboxStatus
 }
 
 /** Sent when saving. The id is absent when the record is new. */

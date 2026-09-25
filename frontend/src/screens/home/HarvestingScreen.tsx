@@ -10,6 +10,7 @@ import { isFarmOwner } from '../../services/auth/session';
 import { HarvestRecord } from '../../types/HarvestTypes';
 import { RootStackParams } from '../../types/navigationTypes';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
+import { syncBadge } from '../../utils/syncBadge';
 import { COLORS } from '../../styles/theme';
 
 type HarvestingNav = StackNavigationProp<RootStackParams>;
@@ -47,6 +48,7 @@ export default function HarvestingScreen() {
             }
             renderItem={(item) => (
                 <DetailCard
+                    badge={syncBadge(item.syncState)}
                     fields={[
                         { label: 'Farm', value: item.farmName },
                         { label: 'Harvest Date', value: formatHarvestDate(item.harvestDate) },

@@ -14,12 +14,14 @@ import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import MapScreen from "../screens/farm/MapScreen";
 import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
 import ScanQrScreen from "../screens/farm/ScanQrScreen";
+import PendingChangesScreen from "../screens/home/PendingChangesScreen";
 import TreeFormScreen from "../screens/farm/TreeFormScreen";
 import { RootStackParams } from "../types/navigationTypes";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
 import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
 import { restoreApiBaseOverride } from "../services/apiBaseOverride";
 import { retryPreferredBase } from "../services/apiClient";
+import { startOutboxSync } from "../services/offline/sync";
 import { navigationRef } from "./navigationRef";
 
 const Stack = createStackNavigator<RootStackParams>();
@@ -38,7 +40,11 @@ export default function RootNav() {
         restoreApiBaseOverride()
             .then(() => retryPreferredBase())
             .then(() => restoreSession())
-            .then((found) => setInitialRoute(found ? 'Home' : 'Auth'))
+            .then((found) => {
+                // Changes saved offline in an earlier run upload as soon as they can
+                if (found) startOutboxSync()
+                setInitialRoute(found ? 'Home' : 'Auth')
+            })
     }, [])
 
     // When a request finds the session can't be refreshed any more, the user
@@ -73,6 +79,7 @@ export default function RootNav() {
             <Stack.Screen name="ViewMap" component={MapScreen}></Stack.Screen>
             <Stack.Screen name="TreeDetails" component={TreeDetailsScreen}></Stack.Screen>
             <Stack.Screen name="ScanQr" component={ScanQrScreen}></Stack.Screen>
+            <Stack.Screen name="PendingChanges" component={PendingChangesScreen}></Stack.Screen>
             <Stack.Screen name="TreeForm" component={TreeFormScreen}></Stack.Screen>
             <Stack.Screen name="ChooseLocation" component={ChooseLocationScreen}></Stack.Screen>
         </Stack.Navigator>

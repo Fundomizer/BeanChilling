@@ -42,6 +42,8 @@ export type RootStackParams = {
     // Not scoped to a farm: the QR code only encodes the tree's id, and the
     // backend looks it up directly (owner or a roaster the farm is shared with).
     ScanQr: undefined,
+    // Changes saved on the phone that haven't reached the server yet
+    PendingChanges: undefined,
 }
 
 /**

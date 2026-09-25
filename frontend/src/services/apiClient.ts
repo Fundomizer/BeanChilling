@@ -4,6 +4,8 @@ import { expireSession, getAccessToken, getSession, setAccessToken } from './aut
 import { discoverApiBase } from './discovery';
 import { checkConnectionNow, getConnectivity, reportReachable, reportUnreachable, setReachabilityProbe } from './offline/connectivity';
 import { readResponse, saveResponse } from './offline/responseCache';
+import { getOutbox } from './offline/outbox';
+import { applyPending } from './offline/pendingOverlay';
 
 /**
  * No server answered: no network, a timeout, or the tunnel's origin is down.
@@ -241,6 +243,16 @@ async function authedFetch(path: string, init: RequestInit): Promise<Response> {
  * back: a real error from the server (a 404, say) is still an error.
  */
 export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+    // Changes saved offline but not uploaded yet are laid over every answer,
+    // live or saved, so they show up wherever the record would (pendingOverlay.ts)
+    return withPending(path, await fetchJson<T>(path, signal))
+}
+
+async function withPending<T>(path: string, body: T): Promise<T> {
+    return applyPending(path, body, await getOutbox()) as T
+}
+
+async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
     // Already known to be offline: answer from the phone at once rather than
     // making every screen sit through a timeout first. connectivity.ts keeps
     // probing, and screens reload by themselves once it is back.

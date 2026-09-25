@@ -27,6 +27,23 @@ export const detailCardStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.xSmall,
         color: COLORS.brandText,
     },
+    badge: {
+        alignSelf: 'flex-start',
+        paddingVertical: 3,
+        paddingHorizontal: 10,
+        marginBottom: 4,
+        borderRadius: COMPONENT_STYLES.pillBorderRadius,
+        backgroundColor: COLORS.amber,
+    },
+    badgeProblem: {
+        backgroundColor: COLORS.dangerInk,
+    },
+    badgeLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.caption,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.onTabBar,
+    },
     value: {
         flex: 1,
         fontFamily: TYPOGRAPHY.fontFamily,

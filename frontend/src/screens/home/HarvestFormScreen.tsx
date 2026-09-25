@@ -7,6 +7,7 @@ import FormScreen from '../../components/common/FormScreen';
 import FormField from '../../components/common/FormField';
 import ActionButton from '../../components/common/ActionButton';
 import IconButton from '../../components/common/IconButton';
+import PendingNotice from '../../components/common/PendingNotice';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import AppDropdown from '../../components/wrappers/AppDropdown';
 import { useHarvestRecord } from '../../hooks/useHarvestRecord';
@@ -15,6 +16,8 @@ import { RootStackParams } from '../../types/navigationTypes';
 import { formControlStyles } from '../../styles/common/formControlStyle';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
 import { fromIsoDate, toIsoDate } from '../../utils/isoDate';
+import { discardChange, pendingChangeFor } from '../../services/offline/sync';
+import { confirmDestructive } from '../../utils/confirmDestructive';
 
 type HarvestFormRoute = RouteProp<RootStackParams, 'HarvestForm'>;
 type HarvestFormNav = StackNavigationProp<RootStackParams, 'HarvestForm'>;
@@ -37,9 +40,28 @@ export default function HarvestFormScreen() {
     const [showDatePicker, setShowDatePicker] = useState(false)
 
     const isNew = !harvestId
+    const [discarding, setDiscarding] = useState(false)
+    // Still in the outbox: shown read-only, with the waiting change discardable
+    const pending = data?.syncState
 
     async function handleSave() {
         if (await save()) navigation.goBack()
+    }
+
+    async function handleDiscard() {
+        const confirmed = await confirmDestructive({
+            title: 'Discard the waiting change?',
+            message: isNew || harvestId.startsWith('local-')
+                ? "This record hasn't been uploaded, so discarding it loses it for good."
+                : "Your edit hasn't been uploaded, so the record goes back to how it was last saved.",
+            confirmLabel: 'Discard',
+        })
+        if (!confirmed) return
+
+        setDiscarding(true)
+        const entry = await pendingChangeFor('harvest', harvestId)
+        if (entry) await discardChange(entry)
+        navigation.goBack()
     }
 
     return (
@@ -57,9 +79,14 @@ export default function HarvestFormScreen() {
                     icon={isNew ? undefined : 'check'}
                     onPress={handleSave}
                     loading={saving}
+                    disabled={Boolean(pending)}
                 />
             }
         >
+            {pending && (
+                <PendingNotice state={pending} noun="record" onDiscard={handleDiscard} discarding={discarding} />
+            )}
+
             <FormField label="Farm">
                 <AppDropdown
                     data={(farms ?? []).map((farm) => ({ label: farm.name, value: farm.id }))}

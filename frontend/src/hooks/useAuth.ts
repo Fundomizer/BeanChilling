@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { describeApiError } from '../utils/apiErrorMessage';
 import { login as loginRequest } from '../services/auth/login';
+import { startOutboxSync } from '../services/offline/sync';
 import { signup as signupRequest } from '../services/auth/signup';
 import { SelfRegisterableRole } from '../types/AuthTypes';
 
@@ -33,6 +34,8 @@ export function useAuth() {
         setError(null)
         try {
             await loginRequest(email, password, rememberMe)
+            // Anything this account saved offline before signing out uploads now
+            startOutboxSync()
             return true
         } catch (cause) {
             setError(toMessage(cause))

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ServerUnreachableError } from '../services/apiClient';
 import { subscribeConnectivity } from '../services/offline/connectivity';
+import { subscribeOutbox } from '../services/offline/outbox';
 
 /** Offline, and nothing for this screen was saved on the phone before. */
 const NOT_SAVED_OFFLINE = "You're offline, and this hasn't been saved on this phone yet."
@@ -21,8 +22,10 @@ export function useResource<T>(
     const [error, setError] = useState<string | null>(null)
 
     const load = useCallback(
-        (signal?: AbortSignal) => {
-            setLoading(true)
+        // quiet: refresh in place, without the loading state that swaps the
+        // screen for a spinner -- for updates the user didn't ask for
+        (signal?: AbortSignal, quiet = false) => {
+            if (!quiet) setLoading(true)
             setError(null)
             return fetch(signal)
                 .then((result) => {
@@ -53,6 +56,10 @@ export function useResource<T>(
         }),
         [load],
     )
+
+    // A change saved offline, uploaded, or discarded changes what this screen
+    // should show (offline/pendingOverlay.ts) -- reload so it does, quietly
+    useEffect(() => subscribeOutbox(() => load(undefined, true)), [load])
 
     // Memoised because callers pass it to useFocusEffect, which re-fires on
     // every new closure

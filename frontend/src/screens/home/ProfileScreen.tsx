@@ -8,7 +8,7 @@ import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
-import { signOut } from '../../services/auth/session';
+import { signOutChecked } from '../../services/auth/signOutChecked';
 import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
 import { profileScreenStyles } from '../../styles/profile/profileScreenStyle';
@@ -59,7 +59,7 @@ export default function ProfileScreen() {
     }
 
     function handleLogout() {
-        signOut();
+        signOutChecked();
     }
 
     return (
