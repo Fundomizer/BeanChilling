@@ -35,6 +35,11 @@ export const loginscrnStyle = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.body,
         textDecorationLine: 'underline',
     },
+    // For bug reports: which build is this
+    versionText: {
+        color: COLORS.neutral,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+    },
     notice: {
         color: COLORS.neutral,
         fontSize: TYPOGRAPHY.sizes.normal,

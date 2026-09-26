@@ -9,6 +9,7 @@ import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
 import { AuthStackParams, RootStackParams } from "../../types/navigationTypes";
 import { useAuth } from "../../hooks/useAuth";
+import { getAppVersionLabel } from "../../services/appVersion";
 
 /**
  * There is no password-reset route yet, so the link says so instead of
@@ -127,6 +128,9 @@ export default function LoginScreen() {
                         onPress={handleServerConnectionPress}
                         style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.serverLink]}
                     >Server connection</Text>
+                    <Text style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.versionText]}>
+                        {getAppVersionLabel()}
+                    </Text>
                 </View>
             </ImageBackground>
         </View>

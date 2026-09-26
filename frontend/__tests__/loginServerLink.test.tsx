@@ -12,6 +12,10 @@ const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
     useNavigation: () => ({ navigate: mockNavigate }),
 }));
+jest.mock('react-native-device-info', () => ({
+    __esModule: true,
+    default: { getVersion: () => '0.2.2-alpha', getBuildNumber: () => '6' },
+}));
 jest.mock('../src/hooks/useAuth', () => ({
     useAuth: () => ({ login: jest.fn(), submitting: false, error: null }),
 }));
@@ -28,4 +32,14 @@ test('the sign-in screen has a Server connection link that opens Server Connecti
     ReactTestRenderer.act(() => { link.props.onPress() })
 
     expect(mockNavigate).toHaveBeenCalledWith('ServerConnection')
+});
+
+test('the sign-in screen shows which version is installed', () => {
+    let tree!: ReactTestRenderer.ReactTestRenderer
+    ReactTestRenderer.act(() => {
+        tree = ReactTestRenderer.create(<LoginScreen />)
+    })
+
+    const shown = tree.root.findAll((node) => node.props.children === 'Version 0.2.2-alpha (build 6)')
+    expect(shown.length).toBeGreaterThan(0)
 });

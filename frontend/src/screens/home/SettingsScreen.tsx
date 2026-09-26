@@ -4,6 +4,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import AsyncState from '../../components/common/AsyncState';
 import ListRow from '../../components/common/ListRow';
+import { getAppVersionLabel } from '../../services/appVersion';
 import { useNotificationSettings } from '../../hooks/useNotificationSettings';
 import { RootStackParams } from '../../types/navigationTypes';
 import { COLORS } from '../../styles/theme';
@@ -66,6 +67,13 @@ export default function SettingsScreen() {
                         variant="plain"
                         trailing="chevron"
                         onPress={() => navigation.navigate('ServerConnection')}
+                    />
+                    <ListRow
+                        title="App Version"
+                        body={getAppVersionLabel()}
+                        icon="information-outline"
+                        iconColor={COLORS.accentGreen}
+                        variant="plain"
                     />
                 </View>
             </View>
