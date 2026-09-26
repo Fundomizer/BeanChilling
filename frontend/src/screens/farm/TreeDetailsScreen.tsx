@@ -8,6 +8,7 @@ import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import PendingNotice from "../../components/common/PendingNotice";
+import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
@@ -44,6 +45,8 @@ export default function TreeDetailsScreen() {
     // The tree and leaf photos sit side by side and swipe; one page is as wide as the hero
     const photoPagerRef = useRef<ScrollViewInstance>(null);
     const [heroWidth, setHeroWidth] = useState(0);
+    // Tapping a photo opens it full size
+    const [viewerOpen, setViewerOpen] = useState(false);
     // Deleting hits the network, so a second tap while it's in flight would
     // fire the request twice -- tracked separately from a load-style error
     // since this screen has no form to fall back to on failure.
@@ -80,6 +83,13 @@ export default function TreeDetailsScreen() {
     function showPhoto(which: 'tree' | 'leaf') {
         setActivePhoto(which);
         photoPagerRef.current?.scrollTo({ x: which === 'tree' ? 0 : heroWidth, animated: true });
+    }
+
+    // Swiping inside the full-size viewer moves this pager too, so closing it
+    // leaves the same photo showing
+    function handleViewerIndexChange(index: number) {
+        setActivePhoto(index === 0 ? 'tree' : 'leaf');
+        photoPagerRef.current?.scrollTo({ x: index * heroWidth, animated: false });
     }
 
     // A swipe settles on a page; the Tree / Leaf pills follow it
@@ -210,11 +220,18 @@ export default function TreeDetailsScreen() {
                             {photoPages.map(({ which, source }) => (
                                 <View key={which} style={{ width: heroWidth, height: '100%' }}>
                                     {source && !failedPhotos.includes(source.uri) ? (
-                                        <Image
-                                            source={source}
+                                        <Pressable
+                                            onPress={() => setViewerOpen(true)}
                                             style={styles.heroImage}
-                                            onError={() => setFailedPhotos((failed) => [...failed, source.uri])}
-                                        />
+                                            accessibilityRole="imagebutton"
+                                            accessibilityLabel={`View the ${which} photo full size`}
+                                        >
+                                            <Image
+                                                source={source}
+                                                style={styles.heroImage}
+                                                onError={() => setFailedPhotos((failed) => [...failed, source.uri])}
+                                            />
+                                        </Pressable>
                                     ) : (
                                         <View style={styles.heroPlaceholder} />
                                     )}
@@ -250,6 +267,14 @@ export default function TreeDetailsScreen() {
                         </Pressable>
                     </View>
                 </View>
+
+                <TreePhotoViewer
+                    visible={viewerOpen}
+                    photos={photoPages}
+                    initialIndex={activePhoto === 'tree' ? 0 : 1}
+                    onClose={() => setViewerOpen(false)}
+                    onIndexChange={handleViewerIndexChange}
+                />
 
                 {/* QR code card: the tree's identity, sized to be scanned */}
                 {tree.qrCode && (
