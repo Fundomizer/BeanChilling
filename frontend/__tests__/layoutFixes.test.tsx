@@ -1,7 +1,9 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { FAB } from 'react-native-paper';
 import AddTreeSheet from '../src/components/farm/AddTreeSheet';
+import MapFabMenu from '../src/components/farm/MapFabMenu';
 import ListScreen from '../src/components/common/ListScreen';
 import { formControlStyles } from '../src/styles/common/formControlStyle';
 import { listScreenStyles } from '../src/styles/common/listScreenStyle';
@@ -10,7 +12,8 @@ import { listScreenStyles } from '../src/styles/common/listScreenStyle';
  * Layout problems found by testers on small phones: the Harvesting "Records" /
  * "Filter" heading pressed against the screen edges, the Quantity row pushing
  * its Unit dropdown off the screen, and the Add Coffee Tree sheet reaching up
- * under the status bar.
+ * under the status bar -- and the map menu's labels, which had no backing and
+ * blended into the map.
  */
 
 let mockStatusBarHeight = 24;
@@ -104,5 +107,24 @@ describe('a list heading over full-bleed rows gets the screen gutter', () => {
 
     test('inset rows already pad the list, so the heading is not padded twice', () => {
         expect(headerWrapperStyle(renderList('inset')).paddingHorizontal).toBeUndefined()
+    })
+})
+
+describe('the map menu labels have a fill of their own', () => {
+    // Paper's label card is transparent in this theme, so a label without a
+    // fill is bare text on the map's roads and buildings.
+    test('every action gives its label container a solid background', () => {
+        let tree!: ReactTestRenderer.ReactTestRenderer
+        ReactTestRenderer.act(() => {
+            tree = ReactTestRenderer.create(
+                <MapFabMenu onScanQr={jest.fn()} onManualGeotag={jest.fn()} onScanLeaf={jest.fn()} />,
+            )
+        })
+        const actions = tree.root.findByType(FAB.Group).props.actions as { label: string; containerStyle?: unknown }[]
+
+        expect(actions.map((action) => action.label)).toEqual(['Manual Geotagging', 'Scan Leaf', 'Scan QR Code'])
+        for (const action of actions) {
+            expect(flat(action.containerStyle).backgroundColor).toBeTruthy()
+        }
     })
 })

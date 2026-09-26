@@ -23,6 +23,16 @@ export const mapFabMenuStyles = StyleSheet.create({
     actionButton: {
         backgroundColor: COLORS.mapCanvas,
     },
+    // Paper's label card is transparent in this theme, so without a fill the
+    // words sit straight on the map and get lost among its road names and
+    // buildings. Same cream as the round button beside it.
+    actionLabelContainer: {
+        backgroundColor: COLORS.mapCanvas,
+        borderWidth: 1,
+        borderColor: COLORS.cardBorder,
+        borderRadius: 12,
+        elevation: 3,
+    },
     actionLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
         color: COLORS.inkText,
