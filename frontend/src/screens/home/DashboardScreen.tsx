@@ -17,6 +17,7 @@ import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
 import { resolveActivityDot } from '../../assets/activityCategories';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
+import { activityPreviewLines } from '../../utils/activityPreview';
 import { COLORS } from '../../styles/theme';
 import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle';
 
@@ -135,13 +136,16 @@ export default function DashboardScreen() {
                             <View style={dashboardScreenStyles.activityCard}>
                                 {(activity.data ?? [])
                                     .slice(0, ACTIVITY_PREVIEW_COUNT)
-                                    .map((log) => (
+                                    .map((log) => {
+                                        const { headline, detail } = activityPreviewLines(log)
+                                        return (
                                         <ListRow
                                             key={log.id}
                                             variant="compact"
                                             leadingShape="dot"
                                             badgeColor={resolveActivityDot(log.category)}
-                                            title={log.title}
+                                            title={headline}
+                                            body={detail}
                                             trailing={
                                                 <Text style={dashboardScreenStyles.activityTime}>
                                                     {formatRelativeTime(
@@ -152,7 +156,8 @@ export default function DashboardScreen() {
                                                 </Text>
                                             }
                                         />
-                                    ))}
+                                        )
+                                    })}
                             </View>
                         </AsyncState>
                     </View>

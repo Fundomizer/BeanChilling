@@ -111,8 +111,12 @@ export default function ListRow({
                 </Text>
                 {body ? (
                     <Text
-                        style={[listRowStyles.body, variant === 'plain' && listRowStyles.bodyPlain]}
-                        numberOfLines={2}
+                        style={[
+                            listRowStyles.body,
+                            variant === 'plain' && listRowStyles.bodyPlain,
+                            variant === 'compact' && listRowStyles.bodyCompact,
+                        ]}
+                        numberOfLines={variant === 'compact' ? 1 : 2}
                     >
                         {body}
                     </Text>
