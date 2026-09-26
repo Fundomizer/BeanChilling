@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { COLORS } from '../../styles/theme';
@@ -8,6 +10,7 @@ import { scannerScreenStyles } from '../../styles/home/scannerScreenStyle';
 import { useLeafScanner } from '../../hooks/useLeafScanner';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
 import { LeafClassification } from '../../types/ScannerTypes';
+import { HomeTabParams } from '../../types/navigationTypes';
 
 const VARIETIES: LeafClassification['variety'][] = ['arabica', 'robusta'];
 
@@ -20,13 +23,22 @@ const VARIETIES: LeafClassification['variety'][] = ['arabica', 'robusta'];
  * so this screen always leaves the variety selectable, defaulted to the
  * model's guess, rather than only displaying it.
  *
- * "Confirming" only records the corrected variety locally for now -- there
- * is no tree profile yet to save it to (Farm/Tree CRUD isn't built), so
- * this intentionally stops short of the full "Build tree profile" flow the
- * thesis describes (GPS pin + tree photo + leaf photo together) rather than
- * silently pretending that flow exists.
+ * "Confirming" doesn't save anything: this tab is a quick way to check a
+ * leaf, and a tree's variety is recorded by adding the tree from a farm's map
+ * (Figure 14: tree photo, then leaf photo, then confirm). After confirming the
+ * screen says so and offers the two obvious next steps -- scan another leaf,
+ * or leave -- instead of ending on a message with nothing to press.
+ *
+ * The content scrolls: on a shorter phone the result card is taller than the
+ * screen, and with a fixed layout the buttons under it were pushed off the
+ * bottom where nobody could reach them.
  */
 export default function ScannerScreen() {
+    const navigation = useNavigation<BottomTabNavigationProp<HomeTabParams, 'Scanner'>>();
+    // The model's technical notes are for the adviser, not the farmer, so they
+    // sit behind a toggle instead of filling the result card
+    const [showModelDetails, setShowModelDetails] = useState(false);
+    const scrollRef = useRef<ScrollViewInstance>(null);
     const [photoUri, setPhotoUri] = useState<string | null>(null);
     const [selectedVariety, setSelectedVariety] = useState<LeafClassification['variety'] | null>(null);
     const [confirmed, setConfirmed] = useState(false);
@@ -59,14 +71,30 @@ export default function ScannerScreen() {
         setSelectedVariety(null);
         setConfirmed(false);
         setPhotoError(null);
+        setShowModelDetails(false);
         reset();
+    }
+
+    function done() {
+        scanAnother();
+        navigation.navigate('Home');
     }
 
     return (
         <View style={scannerScreenStyles.root}>
             <ScreenHeader title="Scanner" left="none" />
 
-            <View style={scannerScreenStyles.body}>
+            <ScrollView
+                ref={scrollRef}
+                contentContainerStyle={scannerScreenStyles.body}
+                keyboardShouldPersistTaps="handled"
+                // Confirming swaps a button for a message and adds the two next-step
+                // buttons; on a short screen those land below the fold, so bring
+                // them into view rather than leaving the user to find them
+                onContentSizeChange={() => {
+                    if (confirmed) scrollRef.current?.scrollToEnd({ animated: true });
+                }}
+            >
                 {!photoUri && (
                     <>
                         <MaterialDesignIcons
@@ -123,16 +151,29 @@ export default function ScannerScreen() {
                                 </View>
 
                                 {!result.validated && (
-                                    <Text style={scannerScreenStyles.disclaimerText}>
-                                        This model is an early pilot and is not yet validated for
-                                        reliable real-world use.{result.notes ? ` ${result.notes}` : ''}
-                                    </Text>
+                                    <>
+                                        <Text style={scannerScreenStyles.disclaimerText}>
+                                            This is an early pilot model and can be wrong. Please check
+                                            the suggestion yourself.
+                                        </Text>
+                                        {result.notes ? (
+                                            <>
+                                                <Button mode="text" compact onPress={() => setShowModelDetails((shown) => !shown)}>
+                                                    {showModelDetails ? 'Hide model details' : 'About this model'}
+                                                </Button>
+                                                {showModelDetails && (
+                                                    <Text style={scannerScreenStyles.modelDetails}>{result.notes}</Text>
+                                                )}
+                                            </>
+                                        ) : null}
+                                    </>
                                 )}
 
                                 {confirmed ? (
                                     <Text style={scannerScreenStyles.caption}>
-                                        Recorded as {selectedVariety === 'arabica' ? 'Arabica' : 'Robusta'}.
-                                        Not yet saved to a tree profile -- that flow isn't built yet.
+                                        Confirmed as {selectedVariety === 'arabica' ? 'Arabica' : 'Robusta'}.
+                                        This check isn't saved anywhere -- to record a tree's variety, add the
+                                        tree from a farm's map.
                                     </Text>
                                 ) : (
                                     <Button mode="contained" onPress={() => setConfirmed(true)}>
@@ -142,12 +183,25 @@ export default function ScannerScreen() {
                             </View>
                         )}
 
-                        <Button mode="text" onPress={scanAnother}>
-                            Scan another leaf
-                        </Button>
+                        {/* After confirming there are two clear ways forward; before it,
+                            starting over stays a quiet option */}
+                        {confirmed ? (
+                            <View style={scannerScreenStyles.nextSteps}>
+                                <Button mode="contained" onPress={scanAnother}>
+                                    Scan another leaf
+                                </Button>
+                                <Button mode="outlined" onPress={done}>
+                                    Done
+                                </Button>
+                            </View>
+                        ) : (
+                            <Button mode="text" onPress={scanAnother}>
+                                Scan another leaf
+                            </Button>
+                        )}
                     </>
                 )}
-            </View>
+            </ScrollView>
         </View>
     );
 }

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ActivityIndicator, View, Modal, Pressable, Text } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { ActivityIndicator, View, Modal, Pressable, ScrollView, ScrollViewInstance, Text } from 'react-native';
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -77,6 +77,10 @@ export default function AddTreeSheet({
     const [photoError, setPhotoError] = useState<string | null>(null);
     // Saving uploads the photos to Dropbox first, which takes a moment -- block a second tap
     const [saving, setSaving] = useState(false);
+    // Set once Save is pressed with a photo missing, so the reason is spelled out
+    // instead of the button just not responding
+    const [showMissing, setShowMissing] = useState(false);
+    const scrollRef = useRef<ScrollViewInstance>(null);
 
     // Reset the form each time the sheet is opened for a new coordinate
     useEffect(() => {
@@ -89,6 +93,7 @@ export default function AddTreeSheet({
             setSuggestion(null);
             setClassifyError(null);
             setPhotoError(null);
+            setShowMissing(false);
         }
     }, [visible]);
 
@@ -134,6 +139,15 @@ export default function AddTreeSheet({
     }
 
     async function handleSave() {
+        // Both photos are required (Figure 14). The button stays pressable so
+        // that pressing it can say what's missing -- a greyed-out button gives
+        // no reason, and this one used to look active while doing nothing.
+        if (!treePhotoUri || !leafPhotoUri) {
+            setShowMissing(true);
+            scrollRef.current?.scrollTo({ y: 0, animated: true });
+            return;
+        }
+
         setSaving(true);
         try {
             await onSave({
@@ -171,150 +185,173 @@ export default function AddTreeSheet({
 
                     <View style={addTreeSheetStyles.divider} />
 
-                    {/* Tree Photo -- required: thesis Figure 14 has adding a tree
-                        start with photographing the tree itself, before the leaf
-                        photo step. */}
-                    <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
-                    <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} />
-
-                    {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
-                    <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
-                    <PhotoSlot
-                        uri={leafPhotoUri}
-                        subject="leaf"
-                        onPick={handleLeafPhoto}
-                        disabled={classifying}
-                    />
-
-                    {photoError && (
-                        <Text style={addTreeSheetStyles.errorText}>{photoError}</Text>
-                    )}
-
-                    {classifying && (
-                        <View style={addTreeSheetStyles.suggestionRow}>
-                            <ActivityIndicator size="small" color={COLORS.mutedInk} />
-                            <Text style={addTreeSheetStyles.suggestionText}>Classifying leaf...</Text>
-                        </View>
-                    )}
-                    {suggestion && !classifying && (
-                        <Text style={addTreeSheetStyles.suggestionText}>
-                            Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
-                            {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
-                        </Text>
-                    )}
-                    {classifyError && (
-                        <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
-                    )}
-
-                    {/* Coffee Type */}
-                    <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
-                    <View style={addTreeSheetStyles.typeRow}>
-                        <Pressable
-                            onPress={() => setCoffeeType('arabica')}
-                            style={[
-                                addTreeSheetStyles.typeButton,
-                                coffeeType === 'arabica'
-                                    ? addTreeSheetStyles.typeButtonArabicaSelected
-                                    : addTreeSheetStyles.typeButtonUnselected,
-                            ]}
-                        >
-                            <Text
-                                style={
-                                    coffeeType === 'arabica'
-                                        ? addTreeSheetStyles.typeLabelSelected
-                                        : addTreeSheetStyles.typeLabelUnselected
-                                }
-                            >
-                                Arabica
-                            </Text>
-                        </Pressable>
-
-                        <Pressable
-                            onPress={() => setCoffeeType('robusta')}
-                            style={[
-                                addTreeSheetStyles.typeButton,
-                                coffeeType === 'robusta'
-                                    ? addTreeSheetStyles.typeButtonRobustaSelected
-                                    : addTreeSheetStyles.typeButtonUnselected,
-                            ]}
-                        >
-                            <Text
-                                style={
-                                    coffeeType === 'robusta'
-                                        ? addTreeSheetStyles.typeLabelSelected
-                                        : addTreeSheetStyles.typeLabelUnselected
-                                }
-                            >
-                                Robusta
-                            </Text>
-                        </Pressable>
-                    </View>
-
-                    {/*
-                        Tree Name. Left hand-rolled rather than moved onto FormField:
-                        that component's label is a plain string and cannot carry the
-                        two-tone "Tree Name (optional)" treatment, and its input has
-                        no slot for the leading leaf glyph.
-                    */}
-                    <Text style={addTreeSheetStyles.label}>
-                        Tree Name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
-                    </Text>
-                    <TextInput
-                        mode="outlined"
-                        value={name}
-                        onChangeText={setName}
-                        placeholder={coffeeType === 'arabica' ? 'Arabica 1' : 'Robusta 1'}
-                        left={<TextInput.Icon icon={LeafIcon} />}
-                        style={addTreeSheetStyles.input}
-                        outlineStyle={addTreeSheetStyles.inputOutline}
-                    />
-
-                    {/* Coordinates */}
-                    <Text style={addTreeSheetStyles.label}>Coordinates</Text>
-                    <View style={addTreeSheetStyles.coordBox}>
-                        <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
-                    </View>
-
-                    {/* Date Planted */}
-                    <Text style={addTreeSheetStyles.label}>Date Planted</Text>
-                    <Pressable
-                        onPress={() => setShowDatePicker(true)}
-                        style={addTreeSheetStyles.dateBox}
+                    {/* The fields scroll; the header above and Save below stay put, so on a
+                        shorter phone the sheet never grows past the screen and Save is
+                        always reachable */}
+                    <ScrollView
+                        ref={scrollRef}
+                        style={addTreeSheetStyles.scroll}
+                        contentContainerStyle={addTreeSheetStyles.scrollContent}
+                        keyboardShouldPersistTaps="handled"
                     >
-                        <Text style={addTreeSheetStyles.dateText}>{formatDate(datePlanted)}</Text>
-                        <CalendarIcon />
-                    </Pressable>
+                        {/* Tree Photo -- required: thesis Figure 14 has adding a tree
+                            start with photographing the tree itself, before the leaf
+                            photo step. */}
+                        <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
+                        <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} invalid={showMissing && !treePhotoUri} />
 
-                    {showDatePicker && (
-                        <DateTimePicker
-                            value={datePlanted}
-                            mode="date"
-                            display="default"
-                            maximumDate={new Date()}
-                            onValueChange={(_event, selectedDate) => {
-                                setShowDatePicker(false);
-                                setDatePlanted(selectedDate);
-                            }}
-                            onDismiss={() => setShowDatePicker(false)}
+                        {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
+                        <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
+                        <PhotoSlot
+                            uri={leafPhotoUri}
+                            subject="leaf"
+                            onPick={handleLeafPhoto}
+                            disabled={classifying}
+                            invalid={showMissing && !leafPhotoUri}
                         />
-                    )}
 
-                    {/* Paper's Button carries the contained fill, ripple and label
-                        styling this needs; react-native's Button has none of them */}
-                    <Button
-                        mode="contained"
-                        onPress={handleSave}
-                        // Both photos are required: thesis Figure 14 describes
-                        // adding a tree as starting with the tree photo, then the
-                        // leaf photo (which the CNN suggestion also depends on).
-                        disabled={!treePhotoUri || !leafPhotoUri || classifying || saving}
-                        loading={saving}
-                        style={addTreeSheetStyles.saveButton}
-                        contentStyle={addTreeSheetStyles.saveButtonContent}
-                        labelStyle={addTreeSheetStyles.saveButtonLabel}
-                    >
-                        Save Tree
-                    </Button>
+                        {photoError && (
+                            <Text style={addTreeSheetStyles.errorText}>{photoError}</Text>
+                        )}
+
+                        {classifying && (
+                            <View style={addTreeSheetStyles.suggestionRow}>
+                                <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                                <Text style={addTreeSheetStyles.suggestionText}>Classifying leaf...</Text>
+                            </View>
+                        )}
+                        {suggestion && !classifying && (
+                            <Text style={addTreeSheetStyles.suggestionText}>
+                                Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
+                                {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
+                            </Text>
+                        )}
+                        {classifyError && (
+                            <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
+                        )}
+
+                        {/* Coffee Type */}
+                        <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
+                        <View style={addTreeSheetStyles.typeRow}>
+                            <Pressable
+                                onPress={() => setCoffeeType('arabica')}
+                                style={[
+                                    addTreeSheetStyles.typeButton,
+                                    coffeeType === 'arabica'
+                                        ? addTreeSheetStyles.typeButtonArabicaSelected
+                                        : addTreeSheetStyles.typeButtonUnselected,
+                                ]}
+                            >
+                                <Text
+                                    style={
+                                        coffeeType === 'arabica'
+                                            ? addTreeSheetStyles.typeLabelSelected
+                                            : addTreeSheetStyles.typeLabelUnselected
+                                    }
+                                >
+                                    Arabica
+                                </Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={() => setCoffeeType('robusta')}
+                                style={[
+                                    addTreeSheetStyles.typeButton,
+                                    coffeeType === 'robusta'
+                                        ? addTreeSheetStyles.typeButtonRobustaSelected
+                                        : addTreeSheetStyles.typeButtonUnselected,
+                                ]}
+                            >
+                                <Text
+                                    style={
+                                        coffeeType === 'robusta'
+                                            ? addTreeSheetStyles.typeLabelSelected
+                                            : addTreeSheetStyles.typeLabelUnselected
+                                    }
+                                >
+                                    Robusta
+                                </Text>
+                            </Pressable>
+                        </View>
+
+                        {/*
+                            Tree Name. Left hand-rolled rather than moved onto FormField:
+                            that component's label is a plain string and cannot carry the
+                            two-tone "Tree Name (optional)" treatment, and its input has
+                            no slot for the leading leaf glyph.
+                        */}
+                        <Text style={addTreeSheetStyles.label}>
+                            Tree Name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
+                        </Text>
+                        <TextInput
+                            mode="outlined"
+                            value={name}
+                            onChangeText={setName}
+                            placeholder={coffeeType === 'arabica' ? 'Arabica 1' : 'Robusta 1'}
+                            left={<TextInput.Icon icon={LeafIcon} />}
+                            style={addTreeSheetStyles.input}
+                            outlineStyle={addTreeSheetStyles.inputOutline}
+                        />
+
+                        {/* Coordinates */}
+                        <Text style={addTreeSheetStyles.label}>Coordinates</Text>
+                        <View style={addTreeSheetStyles.coordBox}>
+                            <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
+                        </View>
+
+                        {/* Date Planted */}
+                        <Text style={addTreeSheetStyles.label}>Date Planted</Text>
+                        <Pressable
+                            onPress={() => setShowDatePicker(true)}
+                            style={addTreeSheetStyles.dateBox}
+                        >
+                            <Text style={addTreeSheetStyles.dateText}>{formatDate(datePlanted)}</Text>
+                            <CalendarIcon />
+                        </Pressable>
+
+                        {showDatePicker && (
+                            <DateTimePicker
+                                value={datePlanted}
+                                mode="date"
+                                display="default"
+                                maximumDate={new Date()}
+                                onValueChange={(_event, selectedDate) => {
+                                    setShowDatePicker(false);
+                                    setDatePlanted(selectedDate);
+                                }}
+                                onDismiss={() => setShowDatePicker(false)}
+                            />
+                        )}
+                    </ScrollView>
+
+                    <View style={addTreeSheetStyles.footer}>
+                        {classifying && (
+                            <Text style={addTreeSheetStyles.waitingText}>
+                                Checking the leaf photo -- Save is ready in a moment.
+                            </Text>
+                        )}
+                        {showMissing && (!treePhotoUri || !leafPhotoUri) && !classifying && (
+                            <Text style={addTreeSheetStyles.errorText}>
+                                {`Add the ${[!treePhotoUri && 'tree photo', !leafPhotoUri && 'leaf photo'].filter(Boolean).join(' and the ')} before saving.`}
+                            </Text>
+                        )}
+
+                        {/* Paper's Button carries the contained fill, ripple and label
+                            styling this needs; react-native's Button has none of them */}
+                        <Button
+                            mode="contained"
+                            onPress={handleSave}
+                            // Only while something is in flight. Missing photos don't
+                            // disable it: pressing says what's missing instead.
+                            disabled={classifying || saving}
+                            loading={saving}
+                            style={[addTreeSheetStyles.saveButton, (classifying || saving) && addTreeSheetStyles.saveButtonDisabled]}
+                            contentStyle={addTreeSheetStyles.saveButtonContent}
+                            labelStyle={addTreeSheetStyles.saveButtonLabel}
+                        >
+                            Save Tree
+                        </Button>
+                    </View>
                 </View>
             </View>
         </Modal>

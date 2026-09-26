@@ -12,6 +12,8 @@ interface PhotoSlotProps {
     subject: string;
     onPick: (source: PhotoSource) => void;
     disabled?: boolean;
+    /** Outlines the slot in red: it's required and still empty. */
+    invalid?: boolean;
 }
 
 /**
@@ -21,10 +23,10 @@ interface PhotoSlotProps {
  * and as small chips over the preview once it isn't, so the sheet doesn't
  * grow taller and push Save Tree off a small screen.
  */
-export default function PhotoSlot({ uri, subject, onPick, disabled = false }: PhotoSlotProps) {
+export default function PhotoSlot({ uri, subject, onPick, disabled = false, invalid = false }: PhotoSlotProps) {
     if (!uri) {
         return (
-            <View style={styles.box}>
+            <View style={[styles.box, invalid && styles.invalid]}>
                 <View style={styles.emptyActions}>
                     <SourceButton label="Take photo" icon="camera-outline" a11y={`Take the ${subject} photo`} onPress={() => onPick('camera')} disabled={disabled} />
                     <SourceButton label="Gallery" icon="image-outline" a11y={`Choose the ${subject} photo from the gallery`} onPress={() => onPick('gallery')} disabled={disabled} />

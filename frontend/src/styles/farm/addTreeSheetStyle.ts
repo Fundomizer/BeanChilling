@@ -30,6 +30,26 @@ export const addTreeSheetStyles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingTop: 10,
         paddingBottom: 28,
+        // Never taller than the screen: past this the fields scroll (see
+        // `scroll`) while the header and Save stay put
+        maxHeight: '92%',
+    },
+    scroll: {
+        flexGrow: 0,
+        flexShrink: 1,
+    },
+    scrollContent: {
+        paddingBottom: 8,
+    },
+    footer: {
+        paddingTop: 10,
+        gap: 8,
+    },
+    waitingText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.mutedInk,
+        textAlign: 'center',
     },
     dragHandle: {
         alignSelf: 'center',
@@ -182,6 +202,10 @@ export const addTreeSheetStyles = StyleSheet.create({
         // Deeper than anything else in the map palette, so the commit action
         // carries more weight than the chips around it
         backgroundColor: COLORS.commitSurface,
+    },
+    // The fill above would otherwise look identical while it can't be pressed
+    saveButtonDisabled: {
+        opacity: COMPONENT_STYLES.disabledOpacity,
     },
     saveButtonContent: {
         paddingVertical: 6,
