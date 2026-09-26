@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { dashboardHeaderStyles } from '../../styles/dashboard/dashboardHeaderStyle';
 
@@ -9,6 +10,8 @@ interface DashboardHeaderProps {
     userName: string;
     /** The line under the name, e.g. which farm and how many are active. */
     contextLine: string;
+    /** Sits at the right end of the wordmark strip -- the notification bell. */
+    right?: ReactNode;
 }
 
 /**
@@ -25,11 +28,13 @@ export default function DashboardHeader({
     greeting,
     userName,
     contextLine,
+    right,
 }: DashboardHeaderProps) {
     return (
         <View>
             <View style={dashboardHeaderStyles.strip}>
                 <Text style={dashboardHeaderStyles.wordmark}>{wordmark}</Text>
+                {right}
             </View>
 
             <View style={dashboardHeaderStyles.block}>

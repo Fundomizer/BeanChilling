@@ -17,6 +17,8 @@ export const ACTIVITY_ICONS: Record<string, string> = {
     export: 'file-export',
     login: 'login',
     support: 'help-circle',
+    access: 'share-variant',
+    failed_login: 'shield-alert-outline',
 }
 
 const FALLBACK = 'history'

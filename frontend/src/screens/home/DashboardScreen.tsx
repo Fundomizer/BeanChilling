@@ -4,6 +4,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
+import NotificationBell from '../../components/dashboard/NotificationBell';
 import SectionHeading from '../../components/common/SectionHeading';
 import StatGrid from '../../components/dashboard/StatGrid';
 import ActionButton, { ActionTone } from '../../components/common/ActionButton';
@@ -11,6 +12,7 @@ import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
+import { useNotifications } from '../../hooks/useNotifications';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { retryPreferredBase } from '../../services/apiClient';
 import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
@@ -33,11 +35,14 @@ export default function DashboardScreen() {
     const navigation = useNavigation<DashboardNavProp>()
     const { dashboard, reloadDashboard } = useDashboard()
     const activity = useActivityLogs()
+    const notifications = useNotifications()
 
     // The tiles and the activity preview change whenever a farm, tree or
     // harvest is added elsewhere, and this tab stays mounted underneath.
     useRefreshOnFocus(reloadDashboard)
+    // Coming back from the notifications page puts the bell's count right
     useRefreshOnFocus(activity.reload)
+    useRefreshOnFocus(notifications.reload)
 
     /**
      * Where each quick action goes. Ids come from the backend, routes are the
@@ -62,6 +67,7 @@ export default function DashboardScreen() {
         retryPreferredBase()
         reloadDashboard()
         activity.reload()
+        notifications.reload()
     }
 
     return (
@@ -83,6 +89,12 @@ export default function DashboardScreen() {
                     greeting={greetingForTime()}
                     userName={dashboard.data?.userName ?? ''}
                     contextLine={dashboard.data?.contextLine ?? ''}
+                    right={
+                        <NotificationBell
+                            unread={notifications.unreadCount}
+                            onPress={() => navigation.navigate('Notifications')}
+                        />
+                    }
                 />
 
                 <View style={dashboardScreenStyles.gutter}>

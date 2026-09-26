@@ -3,6 +3,7 @@ import { createStackNavigator } from "@react-navigation/stack";
 import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
+import NotificationsScreen from "../screens/home/NotificationsScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
 import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
@@ -71,6 +72,7 @@ export default function RootNav() {
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
         
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
+            <Stack.Screen name="Notifications" component={NotificationsScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>
