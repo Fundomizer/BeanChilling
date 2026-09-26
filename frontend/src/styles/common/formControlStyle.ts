@@ -12,8 +12,12 @@ export const formControlStyles = StyleSheet.create({
         borderRadius: COMPONENT_STYLES.textInputBorderRadius,
         backgroundColor: COLORS.inputSurface,
     },
+    // The base input and dropdown styles claim minWidth 100% so they fill a
+    // column; inside a row that pushes the neighbour off the screen, so the
+    // members of a row drop it
     grow: {
         flex: 1,
+        minWidth: 0,
     },
     // Small explanatory line under a control
     hint: {
@@ -34,9 +38,11 @@ export const formControlStyles = StyleSheet.create({
     },
     splitMain: {
         flex: 2,
+        minWidth: 0,
     },
     splitUnit: {
         flex: 1,
+        minWidth: 0,
     },
     locationButtons: {
         flex: 1,

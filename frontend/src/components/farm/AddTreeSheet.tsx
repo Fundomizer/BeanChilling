@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ActivityIndicator, View, Modal, Pressable, ScrollView, ScrollViewInstance, Text } from 'react-native';
+import { ActivityIndicator, View, Modal, Pressable, ScrollView, ScrollViewInstance, Text, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -56,6 +57,13 @@ export default function AddTreeSheet({
 }: AddTreeSheetProps) {
     // Keeps Save Tree above the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
+    // The sheet's window runs under the status bar, so a sheet allowed to grow
+    // taller than the screen minus the bar puts its title on top of the clock
+    // and battery. The style's 92% cap covers most phones; this covers the
+    // ones whose status bar or cutout is taller than the 8% it leaves.
+    const { top: statusBarHeight } = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
+    const sheetMaxHeight = Math.min(windowHeight * 0.92, windowHeight - statusBarHeight - 24);
     const [coffeeType, setCoffeeType] = useState<CoffeeTree["coffeeType"]>("arabica");
     const [name, setName] = useState('');
     const [datePlanted, setDatePlanted] = useState(new Date());
@@ -172,7 +180,7 @@ export default function AddTreeSheet({
             <View style={addTreeSheetStyles.backdrop}>
                 <Pressable style={addTreeSheetStyles.backdropTouchable} onPress={onCancel} />
 
-                <View style={[addTreeSheetStyles.sheet, { paddingBottom: addTreeSheetStyles.sheet.paddingBottom + bottomSpace }]}>
+                <View style={[addTreeSheetStyles.sheet, { paddingBottom: addTreeSheetStyles.sheet.paddingBottom + bottomSpace, maxHeight: sheetMaxHeight }]}>
                     <View style={addTreeSheetStyles.dragHandle} />
 
                     {/* Header */}

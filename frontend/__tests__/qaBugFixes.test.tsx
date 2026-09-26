@@ -16,6 +16,9 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 jest.mock('../src/hooks/useBottomSafeSpace', () => ({ useBottomSafeSpace: () => 0 }));
+jest.mock('react-native-safe-area-context', () => ({
+    useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
+}));
 jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker');
 
 jest.mock('../src/services/photos/capturePhoto', () => ({
