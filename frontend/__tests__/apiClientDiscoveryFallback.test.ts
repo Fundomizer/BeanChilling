@@ -7,7 +7,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getJson, retryPreferredBase } from '../src/services/apiClient';
-import { getApiBaseOverride, setApiBaseOverride } from '../src/services/apiBaseOverride';
+import { getApiBaseOverride, restoreApiBaseOverride, setApiBaseOverride } from '../src/services/apiBaseOverride';
 import { clearSession, setSession } from '../src/services/auth/session';
 import { reportReachable } from '../src/services/offline/connectivity';
 import { setKnownServerId } from '../src/services/serverIdentity';
@@ -134,6 +134,49 @@ describe('a discovered address is only followed when it is the same server', () 
 
         await expect(getJson('/api/farms')).rejects.toMatchObject({ name: 'ServerUnreachableError' })
         expect(getApiBaseOverride()).toBeNull()
+    })
+
+    // The phone that could not get back online after the server's tunnel moved:
+    // its saved address had been written by an earlier discovery, and it had
+    // never learned an id because the old server reported none.
+    test('with no id learned yet, an address saved by an earlier discovery is still replaced', async () => {
+        await setApiBaseOverride('http://old-tunnel.test', 'discovery')
+        retryPreferredBase()
+        fetchMock
+            .mockRejectedValueOnce(down()) // old-tunnel.test
+            .mockRejectedValueOnce(down()) // lan.test
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://new.trycloudflare.com' })) // the Gist
+            .mockResolvedValueOnce(reply(200, [{ farm_id: 1 }]))
+
+        await expect(getJson('/api/farms')).resolves.toEqual([{ farm_id: 1 }])
+        expect(getApiBaseOverride()).toBe('https://new.trycloudflare.com')
+    })
+
+    test('an address saved by an older version, with no source recorded, counts as discovered', async () => {
+        await AsyncStorage.setItem('beanchilling.apiBaseOverride', 'http://old-tunnel.test')
+        await restoreApiBaseOverride()
+        retryPreferredBase()
+        fetchMock
+            .mockRejectedValueOnce(down())
+            .mockRejectedValueOnce(down())
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://new.trycloudflare.com' }))
+            .mockResolvedValueOnce(reply(200, []))
+
+        await expect(getJson('/api/farms')).resolves.toEqual([])
+        expect(getApiBaseOverride()).toBe('https://new.trycloudflare.com')
+    })
+
+    test('an address the user typed is remembered as theirs across a restart', async () => {
+        await setApiBaseOverride('http://typed.test')
+        await restoreApiBaseOverride()
+        retryPreferredBase()
+        fetchMock
+            .mockRejectedValueOnce(down())
+            .mockRejectedValueOnce(down())
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://home.trycloudflare.com' }))
+
+        await expect(getJson('/api/farms')).rejects.toMatchObject({ name: 'ServerUnreachableError' })
+        expect(getApiBaseOverride()).toBe('http://typed.test')
     })
 
     test('with no id learned yet, an address the user typed is not replaced', async () => {

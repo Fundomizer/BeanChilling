@@ -1,5 +1,5 @@
 import { API_BASE_LOCAL } from '../utils/loadEnv';
-import { getApiBaseOverride, getEffectiveApiBase, setApiBaseOverride } from './apiBaseOverride';
+import { getEffectiveApiBase, isUserChosenOverride, setApiBaseOverride } from './apiBaseOverride';
 import { fetchServerId, getKnownServerId } from './serverIdentity';
 import { expireSession, getAccessToken, getSession, setAccessToken } from './auth/session';
 import { discoverApiBase } from './discovery';
@@ -114,15 +114,19 @@ export function retryPreferredBase(): void {
 /**
  * Whether a newly discovered address may replace the one in use. It must be
  * the same server at a new address: adopting a different backend would swap
- * accounts and data under the user and overwrite an address they typed on
- * purpose. When the app has never learned its server's id (first launch
- * offline, or an older server that reports none), it can't tell, so it only
- * follows if the user never typed an address of their own.
+ * accounts and data under the user.
+ *
+ * When the app has never learned its server's id (a first launch while the
+ * server is down, or a server that reports none yet) it can't tell, so it
+ * follows only if the current address wasn't typed by the user. An address
+ * the app saved itself from an earlier discovery must stay replaceable --
+ * otherwise a phone whose server moved before it learned an id could never
+ * find it again, and Server Connection is only reachable once signed in.
  */
 async function isSameServer(discovered: string): Promise<boolean> {
     const known = getKnownServerId()
     if (known) return (await fetchServerId(discovered)) === known
-    return getApiBaseOverride() === null
+    return !isUserChosenOverride()
 }
 
 /**
@@ -166,7 +170,7 @@ async function fetchWithFallback(path: string, init: RequestInit): Promise<Respo
             try {
                 const response = await attempt(discovered)
                 preferredBase = discovered
-                await setApiBaseOverride(discovered)
+                await setApiBaseOverride(discovered, 'discovery')
                 reportReachable()
                 return response
             } catch (err) {
