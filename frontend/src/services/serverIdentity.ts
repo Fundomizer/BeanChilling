@@ -53,14 +53,21 @@ export async function fetchServerId(base: string): Promise<string | null> {
 }
 
 /**
- * Remembers the id of the server the app is currently pointed at. Called at
- * startup (only when nothing is remembered yet) and again, with `replace`,
- * whenever the user picks a new address on purpose -- that is a decision to
- * use a different server, so the old id no longer applies.
+ * Remembers the id of the server the app is currently pointed at.
+ *
+ * Called at startup and again, with `replace`, whenever the user picks a new
+ * address on purpose -- that is a decision to use a different server, so the
+ * old id no longer applies.
+ *
+ * At startup it re-reads the id even when one is remembered: the address in
+ * use is the ground truth, and the id only exists to vouch for a *different*
+ * address later. If the server's secrets change (a rebuilt machine, a lost
+ * .env.local) its id changes with them, and an old id would make the app
+ * refuse to follow it to a new address -- at the very moment everyone has been
+ * signed out. When the server doesn't answer, what was remembered is kept.
  */
 export async function learnServerId(options: { replace?: boolean } = {}): Promise<void> {
     if (options.replace) await setKnownServerId(null)
-    else if (knownServerId) return
     const id = await fetchServerId(getEffectiveApiBase())
     if (id) await setKnownServerId(id)
 }
