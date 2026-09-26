@@ -10,6 +10,7 @@ import { getJson, retryPreferredBase } from '../src/services/apiClient';
 import { getApiBaseOverride, setApiBaseOverride } from '../src/services/apiBaseOverride';
 import { clearSession, setSession } from '../src/services/auth/session';
 import { reportReachable } from '../src/services/offline/connectivity';
+import { setKnownServerId } from '../src/services/serverIdentity';
 
 jest.mock('../src/utils/loadEnv', () => ({
     API_BASE: 'http://tunnel.test',
@@ -47,6 +48,7 @@ beforeEach(async () => {
     // API_BASE, mark reachable so retryPreferredBase() doesn't fire a stray
     // background probe, then reset preferredBase itself.
     await setApiBaseOverride(null);
+    await setKnownServerId(null);
     reportReachable();
     retryPreferredBase();
 });
@@ -87,4 +89,63 @@ test('the session is not disturbed by a discovered address -- still sent on the 
 
     const finalCallHeaders = fetchMock.mock.calls[3][1].headers as Record<string, string>
     expect(finalCallHeaders.Authorization).toBe('Bearer tok')
+})
+
+describe('a discovered address is only followed when it is the same server', () => {
+    const down = () => new Error('Network request failed')
+
+    test('same server id at the new address -> adopted', async () => {
+        await setKnownServerId('home-server-id')
+        fetchMock
+            .mockRejectedValueOnce(down()) // tunnel.test
+            .mockRejectedValueOnce(down()) // lan.test
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://new.trycloudflare.com' })) // the Gist
+            .mockResolvedValueOnce(reply(200, { status: 'ok', server_id: 'home-server-id' })) // its /api/health
+            .mockResolvedValueOnce(reply(200, [{ farm_id: 1 }]))
+
+        await expect(getJson('/api/farms')).resolves.toEqual([{ farm_id: 1 }])
+        expect(fetchMock.mock.calls[3][0]).toBe('https://new.trycloudflare.com/api/health')
+        expect(getApiBaseOverride()).toBe('https://new.trycloudflare.com')
+    })
+
+    test('a different server at the new address is never asked for data, and the saved address is kept', async () => {
+        await setApiBaseOverride('http://typed.test')
+        await setKnownServerId('laptop-server-id')
+        retryPreferredBase()
+        fetchMock
+            .mockRejectedValueOnce(down()) // typed.test
+            .mockRejectedValueOnce(down()) // lan.test
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://home.trycloudflare.com' })) // the Gist
+            .mockResolvedValueOnce(reply(200, { status: 'ok', server_id: 'home-server-id' })) // its /api/health
+
+        await expect(getJson('/api/farms')).rejects.toMatchObject({ name: 'ServerUnreachableError' })
+        expect(fetchMock).toHaveBeenCalledTimes(4)
+        expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/farms') && String(url).startsWith('https://home'))).toBe(false)
+        expect(getApiBaseOverride()).toBe('http://typed.test')
+    })
+
+    test('an address whose id cannot be read is not followed once an id is known', async () => {
+        await setKnownServerId('home-server-id')
+        fetchMock
+            .mockRejectedValueOnce(down())
+            .mockRejectedValueOnce(down())
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://old.trycloudflare.com' }))
+            .mockResolvedValueOnce(reply(200, { status: 'ok' })) // older server: no server_id
+
+        await expect(getJson('/api/farms')).rejects.toMatchObject({ name: 'ServerUnreachableError' })
+        expect(getApiBaseOverride()).toBeNull()
+    })
+
+    test('with no id learned yet, an address the user typed is not replaced', async () => {
+        await setApiBaseOverride('http://typed.test')
+        retryPreferredBase()
+        fetchMock
+            .mockRejectedValueOnce(down())
+            .mockRejectedValueOnce(down())
+            .mockResolvedValueOnce(reply(200, { api_base: 'https://home.trycloudflare.com' }))
+
+        await expect(getJson('/api/farms')).rejects.toMatchObject({ name: 'ServerUnreachableError' })
+        expect(fetchMock).toHaveBeenCalledTimes(3)
+        expect(getApiBaseOverride()).toBe('http://typed.test')
+    })
 })

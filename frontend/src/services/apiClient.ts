@@ -1,5 +1,6 @@
 import { API_BASE_LOCAL } from '../utils/loadEnv';
-import { getEffectiveApiBase, setApiBaseOverride } from './apiBaseOverride';
+import { getApiBaseOverride, getEffectiveApiBase, setApiBaseOverride } from './apiBaseOverride';
+import { fetchServerId, getKnownServerId } from './serverIdentity';
 import { expireSession, getAccessToken, getSession, setAccessToken } from './auth/session';
 import { discoverApiBase } from './discovery';
 import { checkConnectionNow, getConnectivity, reportReachable, reportUnreachable, setReachabilityProbe } from './offline/connectivity';
@@ -111,6 +112,20 @@ export function retryPreferredBase(): void {
 }
 
 /**
+ * Whether a newly discovered address may replace the one in use. It must be
+ * the same server at a new address: adopting a different backend would swap
+ * accounts and data under the user and overwrite an address they typed on
+ * purpose. When the app has never learned its server's id (first launch
+ * offline, or an older server that reports none), it can't tell, so it only
+ * follows if the user never typed an address of their own.
+ */
+async function isSameServer(discovered: string): Promise<boolean> {
+    const known = getKnownServerId()
+    if (known) return (await fetchServerId(discovered)) === known
+    return getApiBaseOverride() === null
+}
+
+/**
  * Tries `preferredBase` first, falling back to the other configured base
  * (API_BASE_LOCAL, when set) on a network failure, a timeout, or one of
  * Cloudflare's "origin unreachable" error pages -- so the app keeps working
@@ -147,7 +162,7 @@ async function fetchWithFallback(path: string, init: RequestInit): Promise<Respo
     // every request: only once the usual fallback chain is already exhausted.
     if (!cancelledByCaller(init)) {
         const discovered = await discoverApiBase()
-        if (discovered && discovered !== first && discovered !== second) {
+        if (discovered && discovered !== first && discovered !== second && (await isSameServer(discovered))) {
             try {
                 const response = await attempt(discovered)
                 preferredBase = discovered

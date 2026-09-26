@@ -20,6 +20,7 @@ import { RootStackParams } from "../types/navigationTypes";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
 import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
 import { restoreApiBaseOverride } from "../services/apiBaseOverride";
+import { learnServerId, restoreKnownServerId } from "../services/serverIdentity";
 import { retryPreferredBase } from "../services/apiClient";
 import { startOutboxSync } from "../services/offline/sync";
 import { navigationRef } from "./navigationRef";
@@ -38,7 +39,11 @@ export default function RootNav() {
         // restoreSession's own network calls (token refresh) or anything else
         // has a chance to fire, so it's applied first.
         restoreApiBaseOverride()
+            .then(() => restoreKnownServerId())
             .then(() => retryPreferredBase())
+            // Remember which server this is, in the background, so a later
+            // address change can be checked against it
+            .then(() => { learnServerId() })
             .then(() => restoreSession())
             .then((found) => {
                 // Changes saved offline in an earlier run upload as soon as they can
