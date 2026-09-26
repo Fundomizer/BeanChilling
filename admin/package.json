@@ -11,8 +11,9 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "@untitledui/icons": "^0.0.23",
+    "@untitledui/icons": "^0.0.22",
     "react": "^19.2.8",
+    "react-aria": "^3.52.1",
     "react-aria-components": "^1.21.1",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",
