@@ -1,19 +1,20 @@
 import { UntitledLogo } from "@/components/untitled-ui/foundations/logo/untitledui-logo";
 import { MobileNavigationHeader } from "../base-components/mobile-header";
-import { NavAccountCard } from "../base-components/nav-account-card";
 import { NavItemBase } from "../base-components/nav-item";
 import type { NavItemType } from "../config";
- 
+
 interface SidebarNavigationSectionsSubheadingsProps {
     /** URL of the currently active item. */
     activeUrl?: string;
     /** List of items to display. */
     items: Array<{ label: string; items: NavItemType[] }>;
+    /** False by default. Pass in a React component for it to display at the bottom side of the sidebar */
+    accountCard?: React.ReactNode | false;
 }
- 
-export const SidebarNavigationSectionsSubheadings = ({ activeUrl = "/", items }: SidebarNavigationSectionsSubheadingsProps) => {
+
+export const SidebarNavigationSectionsSubheadings = ({ activeUrl = "/", items, accountCard = false }: SidebarNavigationSectionsSubheadingsProps) => {
     const MAIN_SIDEBAR_WIDTH = 292;
- 
+
     const content = (
         <aside
             style={
@@ -26,7 +27,7 @@ export const SidebarNavigationSectionsSubheadings = ({ activeUrl = "/", items }:
             <div className="flex flex-col gap-5 px-4 lg:px-5">
                 <UntitledLogo className="h-8" />
             </div>
- 
+
             <ul className="mt-8">
                 {items.map((group) => (
                     <li key={group.label}>
@@ -45,21 +46,23 @@ export const SidebarNavigationSectionsSubheadings = ({ activeUrl = "/", items }:
                     </li>
                 ))}
             </ul>
- 
-            <div className="mt-auto flex flex-col gap-5 px-2 py-4 lg:gap-6 lg:px-4 lg:py-4">
-                <NavAccountCard />
-            </div>
-        </aside>
+
+            {accountCard !== false &&
+                (< div className="mt-auto flex flex-col gap-5 px-2 py-4 lg:gap-6 lg:px-4 lg:py-4">
+                    {accountCard}
+                </div>)
+            }
+        </aside >
     );
- 
+
     return (
         <>
             {/* Mobile header navigation */}
             <MobileNavigationHeader>{content}</MobileNavigationHeader>
- 
+
             {/* Desktop sidebar navigation */}
             <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:py-1 lg:pl-1">{content}</div>
- 
+
             {/* Placeholder to take up physical space because the real sidebar has `fixed` position. */}
             <div
                 style={{
