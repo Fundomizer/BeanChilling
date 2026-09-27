@@ -1,5 +1,6 @@
-import './App.css'
-import AppLayout from './layouts/AppLayout'
+
+import { RouterProvider } from 'react-router-dom'
+import { router } from './routes/Router'
 
 function App() {
 
