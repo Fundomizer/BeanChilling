@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ScreenHeader from '../../components/common/ScreenHeader';
@@ -10,11 +10,18 @@ import HarvestSummaryRow from '../../components/harvest/HarvestSummaryRow';
 import { useFarmOverview } from '../../hooks/useFarmOverview';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { RootStackParams } from '../../types/navigationTypes';
+import { FarmYield } from '../../types/HarvestTypes';
 import { COLORS } from '../../styles/theme';
 import { farmOverviewStyles } from '../../styles/harvest/farmOverviewStyle';
 
 /** Bar colours, cycled so each farm reads distinctly against the others. */
 const YIELD_COLORS = [COLORS.accentGreen, COLORS.amber];
+/** The benchmark bars share one muted colour, set apart from the user's own farms. */
+const BENCHMARK_COLOR = COLORS.mutedInk
+
+function formatKg(amount: number): string {
+    return `${Math.round(amount).toLocaleString()} kg`
+}
 
 type FarmOverviewNav = StackNavigationProp<RootStackParams>;
 
@@ -31,7 +38,29 @@ export default function FarmOverviewScreen() {
     // A harvest logged from Home or the records list changes these totals
     useRefreshOnFocus(reload)
 
-    const max = Math.max(0, ...(data?.yields ?? []).map((row) => row.amount))
+    // "Average Farm" and "Nearby Farms" (thesis Figure 18) drawn as two more
+    // bars in the same chart, rather than a separate section -- they only
+    // mean anything next to the user's own farms. Either is left out when
+    // there's nothing to compare against yet (see FarmOverviewBenchmark).
+    const benchmarkRows: FarmYield[] = []
+    if (data?.benchmark.averageFarmKg !== null && data?.benchmark.averageFarmKg !== undefined) {
+        benchmarkRows.push({
+            farmId: 'benchmark-average',
+            farmName: 'Average Farm',
+            total: formatKg(data.benchmark.averageFarmKg),
+            amount: data.benchmark.averageFarmKg,
+        })
+    }
+    if (data?.benchmark.nearbyFarmsKg !== null && data?.benchmark.nearbyFarmsKg !== undefined) {
+        benchmarkRows.push({
+            farmId: 'benchmark-nearby',
+            farmName: `Nearby Farms (${data.benchmark.nearbyFarmsCount})`,
+            total: formatKg(data.benchmark.nearbyFarmsKg),
+            amount: data.benchmark.nearbyFarmsKg,
+        })
+    }
+    const yieldRows = [...(data?.yields ?? []), ...benchmarkRows]
+    const max = Math.max(0, ...yieldRows.map((row) => row.amount))
 
     return (
         <View style={farmOverviewStyles.root}>
@@ -58,15 +87,22 @@ export default function FarmOverviewScreen() {
                         <SectionHeading title="Yield Comparison" variant="label" />
 
                         <View style={farmOverviewStyles.card}>
-                            {(data?.yields ?? []).map((row, index) => (
+                            {yieldRows.map((row, index) => (
                                 <YieldBar
                                     key={row.farmId}
                                     item={row}
                                     max={max}
-                                    color={YIELD_COLORS[index % YIELD_COLORS.length]}
+                                    color={row.farmId.startsWith('benchmark-') ? BENCHMARK_COLOR : YIELD_COLORS[index % YIELD_COLORS.length]}
                                 />
                             ))}
                         </View>
+
+                        {benchmarkRows.length > 0 && (
+                            <Text style={farmOverviewStyles.benchmarkCaption}>
+                                Average Farm and Nearby Farms are a proof of concept, computed from other farms
+                                recorded in the system.
+                            </Text>
+                        )}
                     </View>
 
                     <View style={farmOverviewStyles.section}>

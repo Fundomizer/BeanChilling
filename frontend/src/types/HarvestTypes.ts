@@ -82,12 +82,27 @@ export type HarvestSummary = {
 }
 
 /**
+ * How this user's farms compare (thesis Figure 18): against the average of
+ * every other farm on the server, and against farms nearby theirs. Either
+ * figure is null when there's nothing to compare against yet (no other farm
+ * at all, no farm of the user's own with a pinned location, or nothing else
+ * within range) -- a proof of concept, not a tuned benchmark; see the
+ * backend's harvest_service.py for the assumptions behind it.
+ */
+export type FarmOverviewBenchmark = {
+    averageFarmKg: number | null
+    nearbyFarmsKg: number | null
+    nearbyFarmsCount: number
+}
+
+/**
  * The Harvest tab: totals per farm and recent periods, rather than the full
  * record list, which sits behind "View All Harvest Records".
  */
 export type FarmOverview = {
     yields: FarmYield[]
     summary: HarvestSummary[]
+    benchmark: FarmOverviewBenchmark
 }
 
 // --- Wire format -----------------------------------------------------------
@@ -138,10 +153,16 @@ export type HarvestSummaryDto = {
     unit: string
 }
 
-/** There is no harvest table yet, so this whole endpoint is still to be built. */
+export type FarmOverviewBenchmarkDto = {
+    average_farm_kg: number | null
+    nearby_farms_kg: number | null
+    nearby_farms_count: number
+}
+
 export type FarmOverviewDto = {
     yields?: FarmYieldDto[]
     summary?: HarvestSummaryDto[]
+    benchmark?: FarmOverviewBenchmarkDto | null
 }
 
 export type HarvestOptionsDto = {

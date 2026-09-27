@@ -1,4 +1,5 @@
 from datetime import date
+from math import atan2, cos, radians, sin, sqrt
 
 from sqlalchemy import case, func
 
@@ -101,6 +102,23 @@ def update_harvest(harvest: HarvestRecord, **fields) -> HarvestRecord:
     return harvest
 
 
+def total_yield_kg(user_id: int) -> float:
+    """Grand total across every farm visible to the user, in kilograms -- the
+    Dashboard's "Total Yield" tile (thesis Figure 8). Same unit-conversion
+    approach as `_yields_by_farm`, just without the GROUP BY."""
+    unit_to_kg = case(
+        *[(HarvestRecord.unit == unit, factor) for unit, factor in KG_PER_UNIT.items()],
+        else_=1.0,
+    )
+    total = (
+        db.session.query(func.sum(func.coalesce(HarvestRecord.raw_yield, 0) * unit_to_kg))
+        .join(Farm, HarvestRecord.farm_id == Farm.farm_id)
+        .filter(visible_to(user_id))
+        .scalar()
+    )
+    return round(float(total or 0), 2)
+
+
 def _yields_by_farm(user_id: int) -> list[dict]:
     """Total yield per farm, in kilograms -- summed in SQL (GROUP BY farm,
     converting each row's unit to kg with a CASE) instead of pulling every
@@ -126,6 +144,97 @@ def _yields_by_farm(user_id: int) -> list[dict]:
     ]
 
 
+_EARTH_RADIUS_KM = 6371.0
+# How close another farm has to be to count as "nearby" (thesis Figure 18).
+# Not specified anywhere -- a proof-of-concept radius, picked to plausibly
+# cover other farms in the same part of the Cordillera. Revisit with the
+# adviser once there's real multi-farm data to tune it against.
+_NEARBY_RADIUS_KM = 25.0
+
+
+def _haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    lat1, lng1, lat2, lng2 = radians(a[0]), radians(a[1]), radians(b[0]), radians(b[1])
+    h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lng2 - lng1) / 2) ** 2
+    return 2 * _EARTH_RADIUS_KM * atan2(sqrt(h), sqrt(1 - h))
+
+
+def _parse_coordinate(coordinate: str | None) -> tuple[float, float] | None:
+    if not coordinate:
+        return None
+    lat, lng = coordinate.split(",")
+    return float(lat), float(lng)
+
+
+def _total_kg_by_farm_id(farm_ids: list[int]) -> dict[int, float]:
+    """Each farm's total yield in kg, for exactly the ids asked for. A farm
+    with no harvest rows is simply absent here -- callers that need it counted
+    as zero (an honest average across farms that haven't logged anything yet)
+    do that themselves rather than this defaulting it for every caller."""
+    if not farm_ids:
+        return {}
+    unit_to_kg = case(
+        *[(HarvestRecord.unit == unit, factor) for unit, factor in KG_PER_UNIT.items()],
+        else_=1.0,
+    )
+    rows = (
+        db.session.query(HarvestRecord.farm_id, func.sum(func.coalesce(HarvestRecord.raw_yield, 0) * unit_to_kg))
+        .filter(HarvestRecord.farm_id.in_(farm_ids))
+        .group_by(HarvestRecord.farm_id)
+        .all()
+    )
+    return {farm_id: float(total or 0) for farm_id, total in rows}
+
+
+def _average_other_farm_yield_kg(user_id: int) -> float | None:
+    """Mean total yield (kg) across every farm this user does not own -- the
+    "average farm" benchmark (thesis Figure 18). None when no other farm
+    exists yet, rather than a zero that would misleadingly read as "this
+    plantation produces nothing.\""""
+    other_farm_ids = [
+        farm_id for (farm_id,) in db.session.query(Farm.farm_id).filter(Farm.farm_owner_id != user_id).all()
+    ]
+    if not other_farm_ids:
+        return None
+    totals = _total_kg_by_farm_id(other_farm_ids)
+    # A farm absent from `totals` has logged no harvests yet -- that is a real
+    # zero for this average, not a farm to leave out of it.
+    average = sum(totals.get(farm_id, 0.0) for farm_id in other_farm_ids) / len(other_farm_ids)
+    return round(average, 2)
+
+
+def _nearby_farms_average_yield_kg(user_id: int) -> tuple[float | None, int]:
+    """Mean total yield (kg) across other owners' farms within
+    _NEARBY_RADIUS_KM of any farm this user owns -- the "nearby farms"
+    benchmark (thesis Figure 18). A coffee roaster owns no farm to measure
+    from, and a farm with no coordinate pinned can't be placed either, so both
+    return (None, 0) rather than a benchmark with nothing behind it -- a real
+    limitation of this proof of concept, not a bug."""
+    own_points = [
+        point
+        for point in (
+            _parse_coordinate(coordinate)
+            for (coordinate,) in db.session.query(Farm.coordinate).filter(Farm.farm_owner_id == user_id).all()
+        )
+        if point
+    ]
+    if not own_points:
+        return None, 0
+
+    others = db.session.query(Farm.farm_id, Farm.coordinate).filter(Farm.farm_owner_id != user_id).all()
+    nearby_ids = [
+        farm_id
+        for farm_id, coordinate in others
+        if (point := _parse_coordinate(coordinate))
+        and any(_haversine_km(mine, point) <= _NEARBY_RADIUS_KM for mine in own_points)
+    ]
+    if not nearby_ids:
+        return None, 0
+
+    totals = _total_kg_by_farm_id(nearby_ids)
+    average = sum(totals.get(farm_id, 0.0) for farm_id in nearby_ids) / len(nearby_ids)
+    return round(average, 2), len(nearby_ids)
+
+
 def overview_for_user(user_id: int) -> dict:
     """Shape of FarmOverviewDto: total yield per farm plus the latest records."""
     recent = (
@@ -147,4 +256,13 @@ def overview_for_user(user_id: int) -> dict:
         for harvest in recent
     ]
 
-    return {"yields": _yields_by_farm(user_id), "summary": summary}
+    nearby_kg, nearby_count = _nearby_farms_average_yield_kg(user_id)
+    return {
+        "yields": _yields_by_farm(user_id),
+        "summary": summary,
+        "benchmark": {
+            "average_farm_kg": _average_other_farm_yield_kg(user_id),
+            "nearby_farms_kg": nearby_kg,
+            "nearby_farms_count": nearby_count,
+        },
+    }

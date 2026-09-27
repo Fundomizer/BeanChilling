@@ -2,6 +2,18 @@ from datetime import date
 
 from app.models import User, UserType
 from app.services.farm_service import list_farms_for_user
+from app.services.harvest_service import total_yield_kg
+
+# The Cordillera harvest season (thesis Figure 8's "remaining days until
+# harvest") -- the paper names the stat but gives no formula anywhere, and no
+# per-tree ripening/maturity model exists. This is a fixed placeholder window,
+# not a real prediction: it matches the paper's own SAMCIS record, where both
+# actual harvests happened in January (2025, then 2026), and covers neither
+# Arabica nor Robusta specifically since no reliable per-variety window for
+# this plantation's elevation is available. Revisit once real season data
+# (or a ripening model) exists; disclose as an assumption, not a fact.
+_HARVEST_WINDOW_START_MONTH_DAY = (11, 1)  # Nov 1
+_HARVEST_WINDOW_END_MONTH_DAY = (2, 28)  # Feb 28
 
 _QUICK_ACTIONS = [
     {"id": "log-harvest", "label": "Log Harvest", "icon_key": "logHarvest"},
@@ -18,6 +30,22 @@ def _measure(stat_id: str, label: str, icon_key: str, value: int, trend: dict | 
 
 def _share(count: int, total: int) -> dict:
     return {"value": f"{round(100 * count / total) if total else 0}%", "direction": "neutral"}
+
+
+def _days_until_harvest(today: date) -> str:
+    """"0" during the window itself (shown as "Now"), else the day count until
+    the window's next Nov 1 start. See the module comment on the window
+    constants for what this is standing in for and why."""
+    year = today.year
+    windows = (
+        (date(year - 1, *_HARVEST_WINDOW_START_MONTH_DAY), date(year, *_HARVEST_WINDOW_END_MONTH_DAY)),
+        (date(year, *_HARVEST_WINDOW_START_MONTH_DAY), date(year + 1, *_HARVEST_WINDOW_END_MONTH_DAY)),
+    )
+    for start, end in windows:
+        if start <= today <= end:
+            return "Now"
+    upcoming_start = windows[1][0] if today < windows[1][0] else date(year + 1, *_HARVEST_WINDOW_START_MONTH_DAY)
+    return str((upcoming_start - today).days)
 
 
 def build_dashboard(user: User) -> dict:
@@ -67,6 +95,18 @@ def build_dashboard(user: User) -> dict:
             },
         ),
         _measure("farms", "Farms", "farms", len(farms)),
+        {
+            "id": "total-yield",
+            "label": "Total Yield",
+            "icon_key": "totalYield",
+            "body": {"kind": "measure", "value": f"{round(total_yield_kg(user.user_id)):,} kg"},
+        },
+        {
+            "id": "days-until-harvest",
+            "label": "Days Until Harvest",
+            "icon_key": "daysTillHarvest",
+            "body": {"kind": "measure", "value": _days_until_harvest(today)},
+        },
         _measure("arabica", "Arabica", "arabica", arabica, _share(arabica, len(trees))),
         _measure("robusta", "Robusta", "robusta", robusta, _share(robusta, len(trees))),
     ]

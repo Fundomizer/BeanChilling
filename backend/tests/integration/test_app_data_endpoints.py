@@ -93,6 +93,32 @@ def test_dashboard_for_a_new_owner_is_empty_but_well_formed(client):
     assert dashboard["context_line"] == "No farms yet"
     assert stats["total-plants"]["value"] == "0"
     assert stats["arabica"]["trend"]["value"] == "0%"
+    assert stats["total-yield"]["value"] == "0 kg"
+
+
+def test_dashboard_total_yield_sums_every_farm_converted_to_kilograms(client):
+    token = _token(client)
+    first_farm = _farm(client, token)
+    second_farm = _farm(client, token, name="Second Farm")
+    _harvest(client, token, first_farm, 10, unit="kg")
+    _harvest(client, token, first_farm, 1, unit="sacks")  # 60 kg
+    _harvest(client, token, second_farm, 2, unit="lbs")  # ~0.91 kg
+
+    stats = _stats(client.get("/api/dashboard", headers=_headers(token)).get_json())
+
+    assert stats["total-yield"]["value"] == "71 kg"
+
+
+def test_dashboard_has_a_days_until_harvest_tile(client):
+    token = _token(client)
+
+    stats = _stats(client.get("/api/dashboard", headers=_headers(token)).get_json())
+
+    # Not asserting a specific number here -- that's covered, deterministically,
+    # by tests/unit/test_dashboard_service.py -- just that the tile exists and
+    # is one of the two shapes _days_until_harvest can return.
+    value = stats["days-until-harvest"]["value"]
+    assert value == "Now" or value.isdigit()
 
 
 def test_dashboard_counts_trees_planted_this_month(client):
@@ -202,7 +228,98 @@ def test_harvest_overview_is_empty_for_someone_with_no_harvests(client):
     assert client.get("/api/harvests/overview", headers=_headers(token)).get_json() == {
         "yields": [],
         "summary": [],
+        "benchmark": {"average_farm_kg": None, "nearby_farms_kg": None, "nearby_farms_count": 0},
     }
+
+
+# --- overview benchmark (thesis Figure 18: "average farm" / "nearby farms") --
+
+
+def test_average_farm_is_none_when_no_other_farm_exists_yet(client):
+    token = _token(client)
+    farm_id = _farm(client, token)
+    _harvest(client, token, farm_id, 100)
+
+    benchmark = client.get("/api/harvests/overview", headers=_headers(token)).get_json()["benchmark"]
+
+    assert benchmark["average_farm_kg"] is None
+
+
+def test_average_farm_counts_another_owners_farm_with_no_harvests_as_zero(client):
+    token = _token(client)
+    _farm(client, token)
+    other_token = _token(client, user={**_FARM_OWNER, "email": "other.owner@samcis.test"})
+    _farm(client, other_token, name="Other Farm")  # no harvest logged on it
+
+    benchmark = client.get("/api/harvests/overview", headers=_headers(token)).get_json()["benchmark"]
+
+    assert benchmark["average_farm_kg"] == 0
+
+
+def test_average_farm_averages_across_every_other_owner(client):
+    token = _token(client)
+    _farm(client, token)
+    a = _token(client, user={**_FARM_OWNER, "email": "a@samcis.test"})
+    b = _token(client, user={**_FARM_OWNER, "email": "b@samcis.test"})
+    _harvest(client, a, _farm(client, a, name="A's Farm"), 100)
+    _harvest(client, b, _farm(client, b, name="B's Farm"), 300)
+
+    benchmark = client.get("/api/harvests/overview", headers=_headers(token)).get_json()["benchmark"]
+
+    assert benchmark["average_farm_kg"] == 200
+
+
+def test_nearby_farms_is_none_when_the_users_own_farm_has_no_coordinates(client):
+    token = _token(client)
+    _farm(client, token)  # no coordinates
+    other_token = _token(client, user={**_FARM_OWNER, "email": "other.owner@samcis.test"})
+    other_farm = _farm(client, other_token, name="Other Farm")
+    client.patch(
+        f"/api/farms/{other_farm}",
+        json={"coordinates": [120.59, 16.40]},
+        headers=_headers(other_token),
+    )
+
+    benchmark = client.get("/api/harvests/overview", headers=_headers(token)).get_json()["benchmark"]
+
+    assert benchmark == {"average_farm_kg": 0, "nearby_farms_kg": None, "nearby_farms_count": 0}
+
+
+def test_nearby_farms_only_counts_farms_within_the_radius(client):
+    token = _token(client)
+    my_farm = _farm(client, token)
+    client.patch(f"/api/farms/{my_farm}", json={"coordinates": [120.59, 16.40]}, headers=_headers(token))
+
+    close_owner = _token(client, user={**_FARM_OWNER, "email": "close@samcis.test"})
+    close_farm = _farm(client, close_owner, name="Close Farm")
+    client.patch(
+        f"/api/farms/{close_farm}", json={"coordinates": [120.60, 16.41]}, headers=_headers(close_owner)
+    )  # ~1.5 km away
+    _harvest(client, close_owner, close_farm, 60)
+
+    far_owner = _token(client, user={**_FARM_OWNER, "email": "far@samcis.test"})
+    far_farm = _farm(client, far_owner, name="Far Farm")
+    client.patch(
+        f"/api/farms/{far_farm}", json={"coordinates": [121.5, 17.0]}, headers=_headers(far_owner)
+    )  # well over 25 km away
+    _harvest(client, far_owner, far_farm, 1000)
+
+    benchmark = client.get("/api/harvests/overview", headers=_headers(token)).get_json()["benchmark"]
+
+    assert benchmark["nearby_farms_count"] == 1
+    assert benchmark["nearby_farms_kg"] == 60
+
+
+def test_a_roaster_with_no_farm_of_their_own_gets_no_nearby_benchmark(client):
+    owner = _token(client)
+    farm_id = _farm(client, owner)
+    client.patch(f"/api/farms/{farm_id}", json={"coordinates": [120.59, 16.40], "permissions": [_ROASTER["email"]]}, headers=_headers(owner))
+    roaster = _token(client, user=_ROASTER)
+
+    benchmark = client.get("/api/harvests/overview", headers=_headers(roaster)).get_json()["benchmark"]
+
+    assert benchmark["nearby_farms_kg"] is None
+    assert benchmark["nearby_farms_count"] == 0
 
 
 # --- profile ---------------------------------------------------------------
