@@ -9,10 +9,12 @@ the .pt file" (or point COFFEE_CLASSIFIER_MODEL_PATH at a new one) --
 nothing in this module or its caller needs to change.
 
 Current checkpoint status: validated=False. See its "notes" field (surfaced
-in every classify_leaf() response) for why -- in short, it scores 100% on
-its own validation split but 0/144 on real leaves from a photography setup
-it wasn't trained on, meaning predictions should not be treated as reliable
-variety identification yet.
+in every classify_leaf() response) for why -- in short, its published
+accuracy (68%) was measured on photos from the single phone it was trained
+on; tested against three other phones it had never seen, it scored at
+chance (51%) and defaulted to guessing Arabica on them, meaning predictions
+should not be treated as reliable variety identification on a phone other
+than the one it trained on.
 """
 import io
 import os
