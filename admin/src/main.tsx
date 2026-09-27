@@ -6,12 +6,8 @@ import App from './App';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-        <BrowserRouter>
-            <RouteProvider>
-                <ThemeProvider>
-                    <App />
-                </ThemeProvider>
-            </RouteProvider>
-        </BrowserRouter>
+        <ThemeProvider>
+            <App></App>
+        </ThemeProvider>
     </React.StrictMode>
 );

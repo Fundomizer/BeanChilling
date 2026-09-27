@@ -6,33 +6,33 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
         label: "Overview",
         items: [
-            { label: "Dashboard" },
-            { label: "Notifications" },
+            { label: "Dashboard", href: "/" },
+            { label: "Notifications", href: "/notifications" },
         ],
     },
     {
         label: "Monitoring",
         items: [
-            { label: "User Activity Logs" },
-            { label: "Failed Login Attempts" },
-            { label: "Inactive Accounts" },
-            { label: "Server Errors" },
-            { label: "Suspended Accounts" },
+            { label: "User Activity Logs", href: "/user-activity-logs" },
+            { label: "Failed Login Attempts", href: "/failed-login-attempts" },
+            { label: "Inactive Accounts", href: "/inactive-accounts" },
+            { label: "Server Errors", href: "/server-errors" },
+            { label: "Suspended Accounts", href: "/suspended-accounts" },
         ]
     },
     {
         label: "Management",
         items: [
-            { label: "Manage Users" },
-            { label: "Farms" },
+            { label: "Manage Users", href: "/farms" },
+            { label: "Farms", href: "/manage-users" },
         ]
     },
     {
         label: "System",
         items: [
-            { label: "Server" },
-            { label: "Settings" },
-            { label: "Backup & Restoration" },
+            { label: "Server", href: "/server" },
+            { label: "Settings", href: "/settings" },
+            { label: "Backup & Restoration", href: "/backup-and-restoration" },
         ]
     },
 ]

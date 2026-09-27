@@ -3,9 +3,8 @@ import { RouterProvider } from 'react-router-dom'
 import { router } from './routes/Router'
 
 function App() {
-
   return (
-    <AppLayout></AppLayout>
+    <RouterProvider router={router}></RouterProvider>
   )
 }
 
