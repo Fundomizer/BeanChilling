@@ -34,6 +34,10 @@
   flex-direction: column;
   overflow-y: auto;
   padding: 20px 0 0;
+  gap: 5px;
+  hr {
+    color: #ffffff13;
+  }
 }
 
 /* Logo */
@@ -119,4 +123,24 @@
   padding: 12px;
   border-top: 1px solid var(--divider-color);
   color: var(--text-inactive-color);
+}
+
+.image-logo-container {
+  display: flex;
+  gap: 5px;
+}
+
+.image-logo {
+  display: inline-block;
+  width: auto;
+  height: 3em;
+}
+
+.image-logo-container p {
+  font-size: 2em;
+  font-weight: bold;
+  color: #ffffff;
+  span {
+    color: #d6ad88;
+  }
 }

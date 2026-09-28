@@ -1,6 +1,7 @@
 import { SidebarNavigationSectionsSubheadings } from "./untitled-ui/application/app-navigation/base-components/sidebar-section-divider";
 import type { NavItemType } from "./untitled-ui/application/app-navigation/config";
 import "@/styles/sidebar.css"
+import logo from "@/assets/logo.svg"
 
 const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
@@ -40,7 +41,11 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
 
 
 export default function AppSidebar() {
+    const imageLogo = <div className="image-logo-container">
+        <img src={logo} alt="BeanChilling logo" className="image-logo"></img>
+        <p>Bean<span>Chilling</span></p>
+    </div>
     return (
-        <SidebarNavigationSectionsSubheadings items={sideNavItems} accountCard={true}></SidebarNavigationSectionsSubheadings>
+        <SidebarNavigationSectionsSubheadings items={sideNavItems} accountCard={true} logo={imageLogo}></SidebarNavigationSectionsSubheadings>
     )
 }

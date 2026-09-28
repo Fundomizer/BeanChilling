@@ -7,7 +7,7 @@ interface SidebarNavigationSectionsSubheadingsProps {
     /** URL of the currently active item. */
     activeUrl?: string;
     /** List of items to display. */
-    items: Array<{ label: string; items: NavItemType[] }>;
+    items: Array<{ label: string; items: NavItemType[]; icon?: ReactNode }>;
     /** False by default. Pass in a React component for it to display at the bottom side of the sidebar */
     accountCard?: ReactNode | false;
     logo?: ReactNode
@@ -22,7 +22,7 @@ export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", it
                     {logo}
                 </div>
             }
-
+            <hr></hr>
             <ul className="group-wrapper">
                 {items.map((group) => (
                     <li key={group.label}>
@@ -41,7 +41,7 @@ export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", it
                     </li>
                 ))}
             </ul>
-
+            <hr></hr>
             {accountCard !== false &&
                 (< div className="sidebar-account-card">
                     {accountCard}
