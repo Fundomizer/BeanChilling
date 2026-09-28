@@ -2,6 +2,7 @@ import { SidebarNavigationSectionsSubheadings } from "./untitled-ui/application/
 import type { NavItemType } from "./untitled-ui/application/app-navigation/config";
 import "@/styles/sidebar.css"
 import logo from "@/assets/logo.svg"
+import { useLocation } from "react-router-dom";
 
 const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
@@ -39,13 +40,13 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
 ]
 
 
-
 export default function AppSidebar() {
+    const { pathname } = useLocation()
     const imageLogo = <div className="image-logo-container">
         <img src={logo} alt="BeanChilling logo" className="image-logo"></img>
         <p>Bean<span>Chilling</span></p>
     </div>
     return (
-        <SidebarNavigationSectionsSubheadings items={sideNavItems} accountCard={true} logo={imageLogo}></SidebarNavigationSectionsSubheadings>
+        <SidebarNavigationSectionsSubheadings items={sideNavItems} accountCard={true} logo={imageLogo} activeUrl={pathname}></SidebarNavigationSectionsSubheadings>
     )
 }
