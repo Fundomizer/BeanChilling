@@ -2,7 +2,7 @@ import AppLayout from "@/layouts/AppLayout";
 import FarmsPage from "@/pages/management/FarmsPage";
 import ManageUsersPage from "@/pages/management/ManageUsers";
 import FailedLoginAttemptsPage from "@/pages/monitoring/FailedLoginAttemptsPage";
-import InActiveAccountsPage from "@/pages/monitoring/InactiveAccountsPage";
+import InactiveAccountsPage from "@/pages/monitoring/InactiveAccountsPage";
 import ServerErrosPage from "@/pages/monitoring/ServerErrorsPage";
 import SuspendedUsersPage from "@/pages/monitoring/SuspendedAccountsPage";
 import UserActivityLogsPage from "@/pages/monitoring/UserActivityLogsPage";
