@@ -22,7 +22,6 @@
   --item-hover-bg: rgba(255, 255, 255, 0.05);
   --item-active-bg: rgba(255, 255, 255, 0.09);
   --item-active-bar: #d9a066;
-  --divider-color: rgba(255, 255, 255, 0.08);
   --item-radius: 10px;
 
   background-color: var(--main-accent-color);
@@ -35,14 +34,20 @@
   overflow-y: auto;
   padding: 20px 0 0;
   gap: 5px;
+  transition: width 0.3s ease-in-out;
+  color: var(--text-inactive-color);
+  overflow-x: hidden;
+  
   hr {
     color: #ffffff13;
   }
 }
 
-/* Logo */
 .sidebar-logo-wrapper {
-  padding: 0 20px;
+  padding: 0 10px;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
 }
 
 /* Groups */
@@ -95,6 +100,7 @@
 
 .group-item a svg {
   color: var(--text-inactive-color);
+  flex-shrink: 0;
 }
 
 .group-item a:hover {
@@ -107,6 +113,15 @@
 .group-item a span {
   color: var(--text-inactive-color);
   text-align: left;
+  opacity: 1;
+  max-width: 200px;
+  transform: translateX(0);
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    opacity 0.2s ease,
+    max-width 0.3s ease,
+    transform 0.3s ease;
 }
 
 /* Active item. Verify which attribute your DOM uses (see below) */
@@ -122,9 +137,6 @@
 
 /* Footer slot: collapse button, account card, etc. */
 .sidebar-account-card {
-  margin-top: auto;
-  padding: 12px;
-  border-top: 1px solid var(--divider-color);
   color: var(--text-inactive-color);
 }
 
@@ -135,8 +147,10 @@
 
 .image-logo {
   display: inline-block;
+  aspect-ratio: 1 / 1;
   width: auto;
-  height: 3em;
+  min-height: 3em;
+  width: 3em;
 }
 
 .image-logo-container p {
@@ -146,4 +160,88 @@
   span {
     color: #d6ad88;
   }
+  /* For transition */
+  opacity: 1;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: translateX(0);
+  transition:
+    opacity 0.2s ease,
+    max-width 0.3s ease,
+    transform 0.3s ease;
+}
+
+.side-bar-footer-container {
+  display: flex;
+  justify-content: center;
+}
+
+.side-bar-footer-container button {
+  margin-top: auto;
+  padding: 12px;
+  display: flex;
+  width: fit-content;
+  transition: 0.15s;
+}
+
+.side-bar-footer-container button:hover {
+  color: var(--text-active-color);
+  cursor: pointer;
+}
+
+.sidebar-collapsed {
+  width: 72px;
+  overflow: hidden;
+  transition: width 0.3s ease-in-out;
+}
+
+.sidebar-collapsed .group-label-container {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  transition:
+    opacity 0.2s ease,
+    max-height 0.3s ease;
+}
+
+.sidebar-collapsed .group-item a span {
+  opacity: 0;
+  max-width: 0;
+  transform: translateX(-8px);
+}
+
+.sidebar-collapsed .group-item a svg {
+  display: flex;
+  visibility: visible;
+  flex-shrink: 0;
+}
+
+.sidebar-collapsed .group-item a {
+  justify-content: center;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* Hide logo text */
+.sidebar-collapsed .image-logo-container p {
+  opacity: 0;
+  max-width: 0;
+  transform: translateX(-8px);
+}
+
+/* Center logo */
+.sidebar-collapsed .sidebar-logo-wrapper {
+  padding: 0;
+}
+
+.sidebar-collapsed .image-logo-container {
+  justify-content: center;
+}
+
+/* Footer */
+.sidebar-collapsed .side-bar-footer-container button span {
+  display: none;
 }

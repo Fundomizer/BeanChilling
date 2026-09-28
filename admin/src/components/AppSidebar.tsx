@@ -17,6 +17,9 @@ import farmsIcon from "@/assets/sidebar-icons/farms.svg?react"
 import serverIcon from "@/assets/sidebar-icons/server.svg?react"
 import settingsIcon from "@/assets/sidebar-icons/settings.svg?react"
 import backupRestorationIcon from "@/assets/sidebar-icons/backup-restoration.svg?react"
+import { ArrowLeft, ArrowRight } from "@untitledui/icons";
+import { Button } from "react-aria-components";
+import { useState } from "react";
 
 const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
@@ -56,11 +59,28 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
 
 export default function AppSidebar() {
     const { pathname } = useLocation()
+    const [isCollapsed, setIsCollapsed] = useState(false)
+
     const imageLogo = <div className="image-logo-container">
         <img src={logo} alt="BeanChilling logo" className="image-logo"></img>
         <p>Bean<span>Chilling</span></p>
     </div>
+    const sidebarFooter = <div className="side-bar-footer-container">
+        <Button onPress={() => {
+            setIsCollapsed(!isCollapsed)
+        }}>
+            {isCollapsed ? <ArrowRight /> : <ArrowLeft />}
+            <span>Collapse sidebar</span>
+        </Button>
+    </div>
+
     return (
-        <SidebarNavigationSectionsSubheadings items={sideNavItems} accountCard={true} logo={imageLogo} activeUrl={pathname}></SidebarNavigationSectionsSubheadings>
+        <SidebarNavigationSectionsSubheadings
+            items={sideNavItems}
+            footer={sidebarFooter}
+            logo={imageLogo}
+            activeUrl={pathname}
+            collapsed={isCollapsed}
+        />
     )
 }

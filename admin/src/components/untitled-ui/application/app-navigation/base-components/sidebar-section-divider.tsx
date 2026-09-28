@@ -9,14 +9,15 @@ interface SidebarNavigationSectionsSubheadingsProps {
     /** List of items to display. */
     items: Array<{ label: string; items: NavItemType[]; icon?: ReactNode }>;
     /** False by default. Pass in a React component for it to display at the bottom side of the sidebar */
-    accountCard?: ReactNode | false;
-    logo?: ReactNode
+    footer?: ReactNode;
+    logo?: ReactNode;
+    collapsed?: boolean;
 }
 
-export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", items, accountCard = false }: SidebarNavigationSectionsSubheadingsProps) => {
+export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", items, footer, collapsed = false }: SidebarNavigationSectionsSubheadingsProps) => {
 
     const content = (
-        <aside className="app-sidebar">
+        <aside className={`app-sidebar ${collapsed ? "sidebar-collapsed" : ""}`}>
             {logo &&
                 <div className="sidebar-logo-wrapper">
                     {logo}
@@ -26,7 +27,7 @@ export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", it
             <ul className="group-wrapper">
                 {items.map((group) => (
                     <li key={group.label}>
-                        <div className="group-label-container">
+                        <div className={`group-label-container ${collapsed ? "side-bar-text-collapsed" : ""}`}>
                             <p>{group.label}</p>
                         </div>
                         <ul className="group-container">
@@ -42,9 +43,9 @@ export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", it
                 ))}
             </ul>
             <hr></hr>
-            {accountCard !== false &&
-                (< div className="sidebar-account-card">
-                    {accountCard}
+            {footer &&
+                (< div className="sidebar-footer-wrapper">
+                    {footer}
                 </div>)
             }
         </aside >
