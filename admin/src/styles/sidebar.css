@@ -1,0 +1,122 @@
+/* Desktop wrapper: hidden on mobile, pinned on large screens */
+.sidebar-desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-desktop {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+  }
+}
+
+.app-sidebar {
+  /* Constant variables */
+  --sidebar-width: 280px;
+  --group-label-text-color: #90796a;
+  --text-inactive-color: #c3b4a8;
+  --text-active-color: #ffffff;
+  --item-hover-bg: rgba(255, 255, 255, 0.05);
+  --item-active-bg: rgba(255, 255, 255, 0.09);
+  --item-active-bar: #d9a066;
+  --divider-color: rgba(255, 255, 255, 0.08);
+  --item-radius: 10px;
+
+  background-color: var(--main-accent-color);
+  width: var(--sidebar-width);
+  /* position: absolute; */
+  max-width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 20px 0 0;
+}
+
+/* Logo */
+.sidebar-logo-wrapper {
+  padding: 0 20px;
+}
+
+/* Groups */
+.group-wrapper {
+  flex: 1;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-label-container {
+  padding: 0 20px 6px;
+}
+
+.group-label-container p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--group-label-text-color);
+  text-align: left;
+}
+
+.group-container {
+  margin: 0;
+  padding: 0 12px 18px;
+  list-style: none;
+}
+
+.group-item {
+  padding: 2px 0;
+  background-color: transparent;
+}
+
+/* NavItemBase returns an 'a' */
+.group-item a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--item-radius);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+
+  background-color: transparent;
+  transition: 0.15s;
+}
+
+.group-item a svg {
+  color: currentColor; /* icons follow the text color */
+}
+
+.group-item a:hover {
+  background-color: var(--item-hover-bg);
+  span {
+    color: var(--text-active-color);
+  }
+}
+
+.group-item a span {
+  color: var(--text-inactive-color);
+  text-align: left;
+}
+
+/* Active item. Verify which attribute your DOM uses (see below) */
+.group-item a[aria-current="page"],
+.group-item a[data-current="true"] {
+  background-color: var(--item-active-bg);
+  color: var(--text-active-color);
+  box-shadow: inset 3px 0 0 var(--item-active-bar);
+}
+
+/* Footer slot: collapse button, account card, etc. */
+.sidebar-account-card {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--divider-color);
+  color: var(--text-inactive-color);
+}

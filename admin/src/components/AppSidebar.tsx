@@ -1,6 +1,6 @@
 import { SidebarNavigationSectionsSubheadings } from "./untitled-ui/application/app-navigation/base-components/sidebar-section-divider";
 import type { NavItemType } from "./untitled-ui/application/app-navigation/config";
-
+import "@/styles/sidebar.css"
 
 const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
