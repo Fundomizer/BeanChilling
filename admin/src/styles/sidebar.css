@@ -94,13 +94,13 @@
 }
 
 .group-item a svg {
-  color: currentColor; /* icons follow the text color */
+  color: var(--text-inactive-color);
 }
 
 .group-item a:hover {
   background-color: var(--item-hover-bg);
   span {
-    color: var(--text-active-color);
+    stroke: var(--text-active-color);
   }
 }
 
@@ -115,6 +115,9 @@
   background-color: var(--item-active-bg);
   color: var(--text-active-color);
   box-shadow: inset 3px 0 0 var(--item-active-bar);
+  svg {
+    color: var(--text-active-color);
+  }
 }
 
 /* Footer slot: collapse button, account card, etc. */

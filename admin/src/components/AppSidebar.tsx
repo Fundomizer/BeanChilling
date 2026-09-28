@@ -4,37 +4,51 @@ import "@/styles/sidebar.css"
 import logo from "@/assets/logo.svg"
 import { useLocation } from "react-router-dom";
 
+// TODO there's probably a better way to import all these lmao...
+import dashboardIcon from "@/assets/sidebar-icons/dashboard.svg?react"
+import notificationsIcon from "@/assets/sidebar-icons/notifications.svg?react"
+import userActivityIcon from "@/assets/sidebar-icons/user-activity.svg?react"
+import failedLoginIcon from "@/assets/sidebar-icons/failed-login.svg?react"
+import inactiveAccountsIcon from "@/assets/sidebar-icons/inactive-accounts.svg?react"
+import serverErrorsIcon from "@/assets/sidebar-icons/server-errors.svg?react"
+import suspendedAccountsIcon from "@/assets/sidebar-icons/suspended-accounts.svg?react"
+import manageUsersIcon from "@/assets/sidebar-icons/manage-users.svg?react"
+import farmsIcon from "@/assets/sidebar-icons/farms.svg?react"
+import serverIcon from "@/assets/sidebar-icons/server.svg?react"
+import settingsIcon from "@/assets/sidebar-icons/settings.svg?react"
+import backupRestorationIcon from "@/assets/sidebar-icons/backup-restoration.svg?react"
+
 const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
         label: "Overview",
         items: [
-            { label: "Dashboard", href: "/" },
-            { label: "Notifications", href: "/notifications" },
+            { label: "Dashboard", href: "/", icon: dashboardIcon },
+            { label: "Notifications", href: "/notifications", icon: notificationsIcon },
         ],
     },
     {
         label: "Monitoring",
         items: [
-            { label: "User Activity Logs", href: "/user-activity-logs" },
-            { label: "Failed Login Attempts", href: "/failed-login-attempts" },
-            { label: "Inactive Accounts", href: "/inactive-accounts" },
-            { label: "Server Errors", href: "/server-errors" },
-            { label: "Suspended Accounts", href: "/suspended-accounts" },
+            { label: "User Activity Logs", href: "/user-activity-logs", icon: userActivityIcon },
+            { label: "Failed Login Attempts", href: "/failed-login-attempts", icon: failedLoginIcon },
+            { label: "Inactive Accounts", href: "/inactive-accounts", icon: inactiveAccountsIcon },
+            { label: "Server Errors", href: "/server-errors", icon: serverErrorsIcon },
+            { label: "Suspended Accounts", href: "/suspended-accounts", icon: suspendedAccountsIcon },
         ]
     },
     {
         label: "Management",
         items: [
-            { label: "Manage Users", href: "/farms" },
-            { label: "Farms", href: "/manage-users" },
+            { label: "Manage Users", href: "/farms", icon: farmsIcon },
+            { label: "Farms", href: "/manage-users", icon: manageUsersIcon },
         ]
     },
     {
         label: "System",
         items: [
-            { label: "Server", href: "/server" },
-            { label: "Settings", href: "/settings" },
-            { label: "Backup & Restoration", href: "/backup-and-restoration" },
+            { label: "Server", href: "/server", icon: serverIcon },
+            { label: "Settings", href: "/settings", icon: settingsIcon },
+            { label: "Backup & Restoration", href: "/backup-and-restoration", icon: backupRestorationIcon },
         ]
     },
 ]
