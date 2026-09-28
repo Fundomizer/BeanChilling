@@ -19,24 +19,24 @@ export const router = createBrowserRouter([
         path: '/',
         children: [
             // Overview
-            { index: true, Component: DashboardPage },
-            { path: 'notifications', Component: NotificationsPage },
+            { index: true, Component: DashboardPage, handle: { crumb: "Dashboard" } },
+            { path: 'notifications', Component: NotificationsPage, handle: { crumb: "Notifications" } },
 
             // Monitoring
-            { path: 'user-activity-logs', Component: UserActivityLogsPage },
-            { path: 'failed-login-attempts', Component: FailedLoginAttemptsPage },
-            { path: 'inactive-accounts', Component: InActiveAccountsPage },
-            { path: 'server-errors', Component: ServerErrosPage },
-            { path: 'suspended-accounts', Component: SuspendedUsersPage },
+            { path: 'user-activity-logs', Component: UserActivityLogsPage, handle: { crumb: "User Activity Logs" } },
+            { path: 'failed-login-attempts', Component: FailedLoginAttemptsPage, handle: { crumb: "Failed Login Attempts" } },
+            { path: 'inactive-accounts', Component: InactiveAccountsPage, handle: { crumb: "Inactive Accounts" } },
+            { path: 'server-errors', Component: ServerErrosPage, handle: { crumb: "Server Errors" } },
+            { path: 'suspended-accounts', Component: SuspendedUsersPage, handle: { crumb: "Suspended Accounts" } },
 
             // Management
-            { path: 'farms', Component: FarmsPage },
-            { path: 'manage-users', Component: ManageUsersPage },
+            { path: 'farms', Component: FarmsPage, handle: { crumb: "Farms" } },
+            { path: 'manage-users', Component: ManageUsersPage, handle: { crumb: "Manage Users" } },
 
             // System
-            { path: 'backup-and-restoration', Component: BackupAndResotrationPage },
-            { path: 'server', Component: ServerPage },
-            { path: 'settings', Component: SettingsPage }
+            { path: 'backup-and-restoration', Component: BackupAndResotrationPage, handle: { crumb: "Backup & Restoration" } },
+            { path: 'server', Component: ServerPage, handle: { crumb: "Server" } },
+            { path: 'settings', Component: SettingsPage, handle: { crumb: "Settings" } }
         ]
     },
 ])
