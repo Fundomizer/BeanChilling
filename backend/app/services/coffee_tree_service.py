@@ -13,6 +13,7 @@ def create_tree(
     date_planted: date,
     lat: float,
     lng: float,
+    address: str | None = None,
     tree_photo_path: str | None = None,
     leaf_photo_path: str | None = None,
 ) -> CoffeeTree:
@@ -23,6 +24,7 @@ def create_tree(
         date_planted=date_planted,
         date_documented=date.today(),
         coordinate=f"{lat},{lng}",
+        address=address,
         tree_photo_path=tree_photo_path,
         leaf_photo_path=leaf_photo_path,
     )

@@ -35,6 +35,8 @@ export type NewCoffeeTree = {
     coffeeType: CoffeeTree['coffeeType']
     datePlanted: Date
     coordinates: [number, number] // [lng, lat]
+    /** Reverse-geocoded from `coordinates`; omitted wherever the geocoder found nothing. */
+    address?: string
     /** Paths in Dropbox, from uploadTreePhoto(); omitted when there is no photo. */
     treePhotoPath?: string
     leafPhotoPath?: string
@@ -53,6 +55,7 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
         date_planted: toIsoDate(tree.datePlanted),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
+        address: tree.address,
         tree_photo_path: tree.treePhotoPath,
         leaf_photo_path: tree.leafPhotoPath,
     }
@@ -81,6 +84,7 @@ export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos =
         date_planted: toIsoDate(coffee.datePlanted),
         lng: coffee.coordinates[0],
         lat: coffee.coordinates[1],
+        address: coffee.address,
         ...(photos.treePhotoPath && { tree_photo_path: photos.treePhotoPath }),
         ...(photos.leafPhotoPath && { leaf_photo_path: photos.leafPhotoPath }),
     }
@@ -101,13 +105,14 @@ export async function deleteCoffeeTree(coffee: CoffeeTree): Promise<WriteOutcome
 }
 
 /** The fields the API takes for a tree, from what the app holds. */
-function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates'>): TreeWriteBody {
+function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address'>): TreeWriteBody {
     return {
         name: tree.name,
         type: tree.coffeeType,
         date_planted: toIsoDate(tree.datePlanted),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
+        ...(tree.address && { address: tree.address }),
     }
 }
 
@@ -130,7 +135,7 @@ async function keepPhotos(photos: LocalPhotos): Promise<{ treePhoto?: string; le
 export async function queueNewTree(
     farmId: string,
     farmName: string,
-    tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates'>,
+    tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address'>,
     photos: LocalPhotos,
 ): Promise<void> {
     await enqueue({

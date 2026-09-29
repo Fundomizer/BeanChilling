@@ -36,7 +36,7 @@ describe('the Add Coffee Tree sheet stays below the status bar', () => {
         let tree!: ReactTestRenderer.ReactTestRenderer
         ReactTestRenderer.act(() => {
             tree = ReactTestRenderer.create(
-                <AddTreeSheet visible coordinates={[120.6, 16.4]} onSave={jest.fn()} onCancel={jest.fn()} />,
+                <AddTreeSheet visible sessionKey={1} manualPin={null} onRequestManualPin={jest.fn()} onSave={jest.fn()} onCancel={jest.fn()} />,
             )
         })
         const modal = tree.root.findByType(Modal)
@@ -122,7 +122,7 @@ describe('the map menu labels have a fill of their own', () => {
         })
         const actions = tree.root.findByType(FAB.Group).props.actions as { label: string; containerStyle?: unknown }[]
 
-        expect(actions.map((action) => action.label)).toEqual(['Manual Geotagging', 'Scan Leaf', 'Scan QR Code'])
+        expect(actions.map((action) => action.label)).toEqual(['Add Coffee Tree', 'Scan Leaf', 'Scan QR Code'])
         for (const action of actions) {
             expect(flat(action.containerStyle).backgroundColor).toBeTruthy()
         }

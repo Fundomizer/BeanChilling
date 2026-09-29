@@ -102,13 +102,18 @@ describe('Scanner after a result', () => {
 });
 
 describe('Save Tree', () => {
-    const coordinates: [number, number] = [120.6, 16.4];
-
     async function sheet(onSave = jest.fn()) {
         let tree!: ReactTestRenderer.ReactTestRenderer;
         await act(async () => {
             tree = ReactTestRenderer.create(
-                <AddTreeSheet visible coordinates={coordinates} onSave={onSave} onCancel={jest.fn()} />,
+                <AddTreeSheet
+                    visible
+                    sessionKey={1}
+                    manualPin={null}
+                    onRequestManualPin={jest.fn()}
+                    onSave={onSave}
+                    onCancel={jest.fn()}
+                />,
             );
         });
         return { tree, onSave };
@@ -120,7 +125,8 @@ describe('Save Tree', () => {
 
         await press(tree, 'Save Tree');
 
-        expect(textOf(tree)).toContain('Add the tree photo and the leaf photo before saving.');
+        // No photo has been taken, so its automatic location lookup never ran either
+        expect(textOf(tree)).toContain('Add the tree photo and the leaf photo and the location before saving.');
         expect(onSave).not.toHaveBeenCalled();
     });
 

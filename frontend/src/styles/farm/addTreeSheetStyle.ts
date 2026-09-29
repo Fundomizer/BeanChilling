@@ -172,9 +172,34 @@ export const addTreeSheetStyles = StyleSheet.create({
         paddingHorizontal: 14,
         marginBottom: 16,
     },
+    // Matches PhotoSlot's own invalid treatment, for the same "missing before
+    // saving" moment
+    coordBoxInvalid: {
+        borderWidth: 2,
+        borderColor: COLORS.dangerInk,
+    },
+    coordRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+    },
     // Monospaced so the two coordinate figures line up under each other
     coordText: {
         fontFamily: TYPOGRAPHY.monoFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        fontWeight: TYPOGRAPHY.weights.large,
+        color: COLORS.arabicaGreen,
+    },
+    // The place name under the raw coordinate figure, once reverse-geocoded
+    coordAddressText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.mutedInk,
+        marginTop: 2,
+    },
+    linkText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
         color: COLORS.arabicaGreen,

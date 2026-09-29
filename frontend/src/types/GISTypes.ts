@@ -9,6 +9,8 @@ export type MapStyle = {
 
 export type CoffeeTree = {
     coordinates: [number, number],
+    /** Reverse-geocoded from `coordinates`; null wherever the geocoder has nothing to say about it. */
+    address?: string | null,
     id: string | number, // TODO change this to its proper variable type later on
     name: string,
     coffeeType: "arabica" | "robusta",
@@ -34,6 +36,7 @@ export type CoffeeTree = {
  */
 export type CoffeeTreeJSON = {
     coordinates: number[];
+    address?: string | null;
     /** A string ("local-...") for a tree added offline and not uploaded yet. */
     id: number | string;
     name: string;

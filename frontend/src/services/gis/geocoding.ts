@@ -7,8 +7,14 @@ const GEOCODING_URL = "https://api.maptiler.com/geocoding";
  * first. A Philippine address reads "Municipality, Province", and the province
  * comes back as a county - except in cities that sit outside one, where the
  * region is the next step up.
+ *
+ * SETTLEMENT_TYPES is itself ordered most specific first: a rural farm
+ * coordinate usually only has a municipality indexed, but wherever MapTiler
+ * does have a street/neighbourhood-level hit for a coordinate (a real
+ * concern the adviser raised -- "the exact address, not a vague one"), that
+ * gets used instead of falling straight to the municipality.
  */
-const SETTLEMENT_TYPES = ["municipality", "place"];
+const SETTLEMENT_TYPES = ["address", "street", "neighbourhood", "locality", "municipality", "place"];
 const PROVINCE_TYPES = ["county", "region"];
 
 // Farms are all in the Philippines, and the search is far more useful for it

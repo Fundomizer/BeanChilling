@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View, Modal, Pressable, ScrollView, ScrollViewInstance, Text, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import GetLocation, { isLocationError, LocationErrorCode } from 'react-native-get-location';
 import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
+import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { ServerUnreachableError } from '../../services/apiClient';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
@@ -17,7 +19,22 @@ import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 export interface AddTreeSheetProps {
     visible: boolean;
-    coordinates: [number, number] | null; // [lng, lat]
+    /**
+     * Bumped by MapScreen only when the "Add Coffee Tree" FAB starts a
+     * genuinely new tree -- the sheet resets its fields when this changes,
+     * not on every `visible` flip. That matters because `visible` toggles
+     * false/true again for the manual-pin round trip below, and that trip
+     * must not wipe out photos/fields the farmer already entered.
+     */
+    sessionKey: number;
+    /**
+     * A coordinate the farmer just placed by tapping the map (the fallback
+     * path -- see onRequestManualPin). A new array arrives each time the map
+     * is tapped, which is what re-triggers the effect that adopts it below.
+     */
+    manualPin: [number, number] | null;
+    /** The farmer wants to place (or adjust) the pin on the map by hand. */
+    onRequestManualPin: () => void;
     onSave: (details: OtherTreeDetails) => void | Promise<void>;
     onCancel: () => void;
 }
@@ -33,6 +50,21 @@ function formatDate(date: Date): string {
         year: 'numeric',
     });
 }
+
+// A live GPS fix can take a while, especially the first one after the phone's
+// been asleep -- the same timeout FarmFormScreen's "Use Current Location"
+// uses, so a farmer standing in an open field isn't cut off before a real fix
+// lands. It runs in the background (see handleTreePhoto below); the farmer
+// isn't stuck waiting on it -- "Place pin on map" works at any time.
+const LOCATION_TIMEOUT_MS = 60000;
+
+const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
+    UNAUTHORIZED: "Could not get your location automatically -- permission is off in Settings.",
+    UNAVAILABLE: "Could not get your location automatically -- it is turned off on this device.",
+    TIMEOUT: "Could not get a GPS fix in time -- try again in the open, or place the pin on the map.",
+    CANCELLED: 'Location request was cancelled.',
+};
+const UNKNOWN_LOCATION_ERROR = "Could not get your location automatically.";
 
 // Paper takes a component for its input adornment, not an element
 function LeafIcon() {
@@ -51,7 +83,9 @@ function CalendarIcon() {
 
 export default function AddTreeSheet({
     visible,
-    coordinates,
+    sessionKey,
+    manualPin,
+    onRequestManualPin,
     onSave,
     onCancel,
 }: AddTreeSheetProps) {
@@ -72,10 +106,9 @@ export default function AddTreeSheet({
     // Thesis Figure 14: adding a tree starts with a tree photo, then a leaf
     // photo the classifier suggests a variety from, which the farmer confirms
     // or corrects (the Arabica/Robusta buttons above still do the confirming
-    // -- classifying a leaf just changes which one starts selected). Tree
-    // photo is optional for now (pure documentation, no processing depends on
-    // it); leaf photo is required, since it's what the variety suggestion --
-    // the actual "Classify variety (CNN)" use case -- depends on.
+    // -- classifying a leaf just changes which one starts selected). Both
+    // photos are required (Figure 14 has the tree photo starting the flow,
+    // and the leaf photo is what the variety suggestion depends on).
     const [treePhotoUri, setTreePhotoUri] = useState<string | null>(null);
     const [leafPhotoUri, setLeafPhotoUri] = useState<string | null>(null);
     const [classifying, setClassifying] = useState(false);
@@ -83,27 +116,88 @@ export default function AddTreeSheet({
     const [classifyError, setClassifyError] = useState<string | null>(null);
     // Why the camera didn't open -- refused permission, or the picker failing
     const [photoError, setPhotoError] = useState<string | null>(null);
+
+    // Where this tree actually is. The adviser's guidance (2026-09-29): don't
+    // make the farmer plot an approximate pin from memory -- read the real GPS
+    // fix at the moment the tree photo is taken, which works offline (it's
+    // the phone's own GPS chip, not a network lookup) and is far more precise
+    // than an eyeballed tap on the map. The map tap becomes the fallback, for
+    // wherever a live fix genuinely can't be had (weak signal, permission
+    // off), reached via onRequestManualPin.
+    const [coordinates, setCoordinates] = useState<[number, number] | null>(null);
+    const [address, setAddress] = useState<string | null>(null);
+    const [locatingGps, setLocatingGps] = useState(false);
+    const [locationError, setLocationError] = useState<string | null>(null);
+    // A manual pin (from the map) is the farmer's own correction -- a GPS fix
+    // that was already in flight when they placed it must not overwrite it
+    // once that fix comes back late.
+    const manualOverride = useRef(false);
     // Saving uploads the photos to Dropbox first, which takes a moment -- block a second tap
     const [saving, setSaving] = useState(false);
-    // Set once Save is pressed with a photo missing, so the reason is spelled out
+    // Set once Save is pressed with something missing, so the reason is spelled out
     // instead of the button just not responding
     const [showMissing, setShowMissing] = useState(false);
     const scrollRef = useRef<ScrollViewInstance>(null);
 
-    // Reset the form each time the sheet is opened for a new coordinate
+    // Resets the whole form for a genuinely new tree -- see sessionKey's doc above
     useEffect(() => {
-        if (visible) {
-            setCoffeeType('arabica');
-            setName('');
-            setDatePlanted(new Date());
-            setTreePhotoUri(null);
-            setLeafPhotoUri(null);
-            setSuggestion(null);
-            setClassifyError(null);
-            setPhotoError(null);
-            setShowMissing(false);
+        setCoffeeType('arabica');
+        setName('');
+        setDatePlanted(new Date());
+        setTreePhotoUri(null);
+        setLeafPhotoUri(null);
+        setSuggestion(null);
+        setClassifyError(null);
+        setPhotoError(null);
+        setShowMissing(false);
+        setCoordinates(null);
+        setAddress(null);
+        setLocatingGps(false);
+        setLocationError(null);
+        manualOverride.current = false;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sessionKey]);
+
+    // Adopts a pin the farmer placed by hand on the map (onRequestManualPin's
+    // round trip). A fresh array arrives on every tap, so this only fires when
+    // a new pin is actually placed, not on every render.
+    useEffect(() => {
+        if (!manualPin) return;
+        manualOverride.current = true;
+        // A GPS attempt still in flight is moot now -- the farmer has taken over
+        setLocatingGps(false);
+        applyCoordinates(manualPin);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [manualPin]);
+
+    function applyCoordinates(coords: [number, number]) {
+        setCoordinates(coords);
+        setLocationError(null);
+        setAddress(null);
+        getAddressForCoordinates(coords)
+            .then((found) => setAddress(found))
+            .catch(() => { /* the raw coordinate alone is still useful */ });
+    }
+
+    async function locateAutomatically() {
+        setLocationError(null);
+        setLocatingGps(true);
+        try {
+            const location = await GetLocation.getCurrentPosition({
+                enableHighAccuracy: true,
+                timeout: LOCATION_TIMEOUT_MS,
+            });
+            // The farmer may have placed a manual pin while this fix was still
+            // in flight -- their correction wins.
+            if (manualOverride.current) return;
+            applyCoordinates([location.longitude, location.latitude]);
+        } catch (reason) {
+            if (manualOverride.current) return;
+            setLocationError(isLocationError(reason) ? LOCATION_ERRORS[reason.code] : UNKNOWN_LOCATION_ERROR);
+        } finally {
+            setLocatingGps(false);
         }
-    }, [visible]);
+    }
 
     async function handleTreePhoto(source: PhotoSource) {
         const photo = source === 'camera' ? await takePhoto() : await choosePhoto();
@@ -115,6 +209,10 @@ export default function AddTreeSheet({
 
         setPhotoError(null);
         setTreePhotoUri(photo.uri);
+        // A retake means the farmer may be standing somewhere new -- read the
+        // location again, unless they've since corrected it by hand.
+        manualOverride.current = false;
+        locateAutomatically();
     }
 
     async function handleLeafPhoto(source: PhotoSource) {
@@ -147,10 +245,11 @@ export default function AddTreeSheet({
     }
 
     async function handleSave() {
-        // Both photos are required (Figure 14). The button stays pressable so
-        // that pressing it can say what's missing -- a greyed-out button gives
-        // no reason, and this one used to look active while doing nothing.
-        if (!treePhotoUri || !leafPhotoUri) {
+        // Photos and a location are all required (Figure 14, and the
+        // adviser's guidance that a tree's coordinate should not be vague).
+        // The button stays pressable so pressing it can say what's missing --
+        // a greyed-out button gives no reason.
+        if (!treePhotoUri || !leafPhotoUri || !coordinates) {
             setShowMissing(true);
             scrollRef.current?.scrollTo({ y: 0, animated: true });
             return;
@@ -162,6 +261,8 @@ export default function AddTreeSheet({
                 coffeeType,
                 name: name.trim(),
                 datePlanted,
+                coordinates,
+                address: address ?? undefined,
                 treePhotoUri: treePhotoUri ?? undefined,
                 leafPhotoUri: leafPhotoUri ?? undefined,
             });
@@ -169,6 +270,12 @@ export default function AddTreeSheet({
             setSaving(false);
         }
     }
+
+    const missingList = [
+        !treePhotoUri && 'tree photo',
+        !leafPhotoUri && 'leaf photo',
+        !coordinates && 'location',
+    ].filter(Boolean) as string[];
 
     return (
         <Modal
@@ -204,9 +311,45 @@ export default function AddTreeSheet({
                     >
                         {/* Tree Photo -- required: thesis Figure 14 has adding a tree
                             start with photographing the tree itself, before the leaf
-                            photo step. */}
+                            photo step. Taking it is also what reads this tree's GPS
+                            location, below. */}
                         <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
                         <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} invalid={showMissing && !treePhotoUri} />
+
+                        {/* Location -- read automatically from the phone's GPS the
+                            moment the tree photo is taken, so the farmer doesn't have
+                            to plot an approximate pin by eye. "Adjust on map" is always
+                            available: for whenever a fix can't be had, or to nudge it. */}
+                        <Text style={addTreeSheetStyles.label}>Location</Text>
+                        <View style={[addTreeSheetStyles.coordBox, showMissing && !coordinates && addTreeSheetStyles.coordBoxInvalid]}>
+                            {locatingGps && (
+                                <View style={addTreeSheetStyles.suggestionRow}>
+                                    <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                                    <Text style={addTreeSheetStyles.suggestionText}>Getting your location...</Text>
+                                </View>
+                            )}
+                            {!locatingGps && coordinates && (
+                                <View style={addTreeSheetStyles.coordRow}>
+                                    <View>
+                                        <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
+                                        {address && <Text style={addTreeSheetStyles.coordAddressText}>{address}</Text>}
+                                    </View>
+                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Adjust the tree's location on the map">
+                                        <Text style={addTreeSheetStyles.linkText}>Adjust</Text>
+                                    </Pressable>
+                                </View>
+                            )}
+                            {!locatingGps && !coordinates && (
+                                <View style={addTreeSheetStyles.coordRow}>
+                                    <Text style={addTreeSheetStyles.coordAddressText}>
+                                        {locationError ?? 'Take the tree photo to record its location.'}
+                                    </Text>
+                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand">
+                                        <Text style={addTreeSheetStyles.linkText}>Place pin on map</Text>
+                                    </Pressable>
+                                </View>
+                            )}
+                        </View>
 
                         {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
                         <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
@@ -301,12 +444,6 @@ export default function AddTreeSheet({
                             outlineStyle={addTreeSheetStyles.inputOutline}
                         />
 
-                        {/* Coordinates */}
-                        <Text style={addTreeSheetStyles.label}>Coordinates</Text>
-                        <View style={addTreeSheetStyles.coordBox}>
-                            <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
-                        </View>
-
                         {/* Date Planted */}
                         <Text style={addTreeSheetStyles.label}>Date Planted</Text>
                         <Pressable
@@ -338,9 +475,9 @@ export default function AddTreeSheet({
                                 Checking the leaf photo -- Save is ready in a moment.
                             </Text>
                         )}
-                        {showMissing && (!treePhotoUri || !leafPhotoUri) && !classifying && (
+                        {showMissing && missingList.length > 0 && !classifying && (
                             <Text style={addTreeSheetStyles.errorText}>
-                                {`Add the ${[!treePhotoUri && 'tree photo', !leafPhotoUri && 'leaf photo'].filter(Boolean).join(' and the ')} before saving.`}
+                                {`Add the ${missingList.join(' and the ')} before saving.`}
                             </Text>
                         )}
 
@@ -349,7 +486,7 @@ export default function AddTreeSheet({
                         <Button
                             mode="contained"
                             onPress={handleSave}
-                            // Only while something is in flight. Missing photos don't
+                            // Only while something is in flight. Missing fields don't
                             // disable it: pressing says what's missing instead.
                             disabled={classifying || saving}
                             loading={saving}

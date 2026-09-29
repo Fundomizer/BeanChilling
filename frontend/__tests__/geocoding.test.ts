@@ -36,6 +36,18 @@ test('names a rural coordinate the way the farms fixture writes addresses', () =
     return expect(getAddressForCoordinates([125.0631, 8.1241])).resolves.toBe('Malaybalay, Bukidnon');
 });
 
+test('prefers a street-level hit over the municipality, where MapTiler has one', () => {
+    respondWith({
+        features: [
+            { id: 'g', text: 'Kennon Road', place_name: 'Kennon Road, Baguio', place_type: ['street'], center: [120.6, 16.4] },
+            { id: 'h', text: 'Baguio', place_name: 'Baguio, Philippines', place_type: ['municipality'], center: [120.593, 16.412] },
+            { id: 'i', text: 'Benguet', place_name: 'Benguet, Philippines', place_type: ['county'], center: [120.6, 16.4] },
+        ],
+    });
+
+    return expect(getAddressForCoordinates([120.6, 16.4])).resolves.toBe('Kennon Road, Benguet');
+});
+
 test('falls back to the region for a city that sits outside a province', () => {
     respondWith(BAGUIO);
 

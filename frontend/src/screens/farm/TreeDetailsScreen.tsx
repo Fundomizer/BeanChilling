@@ -325,6 +325,13 @@ export default function TreeDetailsScreen() {
                         <Text style={styles.infoValueMonospace}>{formatCoordinates(tree.coordinates)}</Text>
                     </View>
 
+                    {tree.address && (
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Address</Text>
+                            <Text style={styles.infoValue}>{tree.address}</Text>
+                        </View>
+                    )}
+
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Farm</Text>
                         <Text style={styles.infoValue}>{tree.farm}</Text>

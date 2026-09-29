@@ -25,6 +25,9 @@ export type TreeWriteBody = {
     date_planted: string
     lat: number
     lng: number
+    /** Best-effort -- the reverse-geocode lookup needs network, so a tree
+     * added while offline simply has none. */
+    address?: string
 }
 
 export type VarietySuggestion = { variety: 'arabica' | 'robusta'; confidence: number }

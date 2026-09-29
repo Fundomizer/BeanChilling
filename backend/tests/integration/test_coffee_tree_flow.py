@@ -58,6 +58,51 @@ def test_farm_owner_can_create_and_list_a_tree(client):
     assert trees[0]["id"] == body["id"]
 
 
+def test_create_tree_persists_the_reverse_geocoded_address(client):
+    # The address is looked up client-side (services/gis/geocoding.ts, same as
+    # Farm's) and sent along with lat/lng -- the server just stores it.
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees",
+        json={**_TREE_PAYLOAD, "address": "La Trinidad, Benguet"},
+        headers=_auth_headers(token),
+    )
+
+    assert response.status_code == 201
+    assert response.get_json()["address"] == "La Trinidad, Benguet"
+
+
+def test_create_tree_without_an_address_leaves_it_null(client):
+    # Offline, or wherever the geocoder has nothing to say about a coordinate,
+    # no address is sent at all -- the tree still saves, just without one.
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees", json=_TREE_PAYLOAD, headers=_auth_headers(token)
+    )
+
+    assert response.status_code == 201
+    assert response.get_json()["address"] is None
+
+
+def test_edit_tree_can_update_its_address(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+    tree = _create_tree(client, token, farm_id, address="Old Address")
+
+    response = client.patch(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}",
+        json={"lat": 16.5, "lng": 121.0, "address": "New Address"},
+        headers=_auth_headers(token),
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["address"] == "New Address"
+
+
 def test_date_documented_is_the_creation_date_not_the_planting_date(client):
     # Thesis section 2.3: documentation date is "recorded automatically at
     # the time the tree profile is created" -- a distinct data point from the
