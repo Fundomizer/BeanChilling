@@ -1,5 +1,5 @@
 import { MarkerView } from '@maplibre/maplibre-react-native';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { HALO_CENTRE_ANCHOR, locationMarkerStyles } from '../../styles/farm/locationMarkerStyle';
 
 type LocationMarkerProps = {
@@ -18,7 +18,9 @@ export default function LocationMarker({ coordinate }: LocationMarkerProps) {
             anchor={{ x: 0.5, y: HALO_CENTRE_ANCHOR }}
             allowOverlap
         >
-            <Pressable style={locationMarkerStyles.marker}>
+            {/* Not a touch target: a tap on or near the pin should reach the
+                map and move the pin there, not be swallowed by its halo */}
+            <View style={locationMarkerStyles.marker} pointerEvents="none">
                 <View style={locationMarkerStyles.halo}>
                     <View style={locationMarkerStyles.disc}>
                         <Text style={locationMarkerStyles.glyph}>+</Text>
@@ -26,7 +28,7 @@ export default function LocationMarker({ coordinate }: LocationMarkerProps) {
                 </View>
 
                 <View style={locationMarkerStyles.dropLine} />
-            </Pressable>
+            </View>
         </MarkerView>
     );
 }

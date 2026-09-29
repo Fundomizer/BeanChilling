@@ -1,5 +1,5 @@
-import { Camera, MapView } from "@maplibre/maplibre-react-native";
-import { ReactNode } from "react";
+import { Camera, MapView, type CameraRef } from "@maplibre/maplibre-react-native";
+import { ReactNode, forwardRef, useRef } from "react";
 import { CoffeeTree, MapStyle } from "../../types/GISTypes";
 import { mapViewStyles } from "../../styles/farm/mapViewStyle";
 import TreeMarker from "./TreeMarker";
@@ -20,6 +20,21 @@ type MapComponentProps = {
     showCompass?: boolean,
     /** Fires after a pan or a pinch settles, with where the map ended up. */
     onRegionChange?: (centre: [number, number], zoom: number) => void,
+    /**
+     * When true, `centre`/`zoom` only seed the camera's starting position
+     * and are never reasserted afterwards -- free pan/pinch gestures then
+     * fully own the camera, the normal way a "let the user look around"
+     * map should behave. Use the forwarded ref's imperative moveTo/zoomTo/
+     * flyTo for any later deliberate jump (a search result, a zoom button).
+     *
+     * Without this, MapLibre treats `centre`/`zoom` as continuously
+     * enforced: passing them as ordinary props is fine for a screen that
+     * only ever moves the camera through this prop (MapScreen, jumping to
+     * a tree from the list), but on a screen that also lets the user
+     * freely pan/pinch (ChooseLocationScreen) it fights their gesture --
+     * see the bug note in ChooseLocationScreen for the full story.
+     */
+    uncontrolledCamera?: boolean,
     children?: ReactNode,
 }
 
@@ -51,7 +66,7 @@ const COMPASS_MARGINS = { x: 16, y: 90 }
  * - onRegionChange: where the map ended up after the user moved it
  * - children: extra annotations the calling screen draws itself
  */
-export default function Map({
+const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
     mapStyle,
     coffeeMarkers,
     onMapPress,
@@ -61,13 +76,26 @@ export default function Map({
     minZoom = MIN_ZOOM,
     showCompass = false,
     onRegionChange,
+    uncontrolledCamera = false,
     children,
-}: MapComponentProps) {
+}, cameraRef) {
 
     function handleRegionDidChange(feature: any) {
         const { geometry, properties } = feature
         onRegionChange?.([geometry.coordinates[0], geometry.coordinates[1]], properties.zoomLevel)
     }
+
+    // See uncontrolledCamera's own doc above. The seed is captured once and
+    // kept as the same object: the Camera is memoised, so stable props mean
+    // it never re-renders after mount. That matters because MapLibre keeps
+    // the last imperative move (a zoom button, a search jump) as a native
+    // prop, and a Camera re-render re-sends it -- which is what snapped the
+    // map back to the last commanded zoom/position whenever a tap re-rendered
+    // the screen.
+    const initialSettings = useRef({ centerCoordinate: centre, zoomLevel: zoom }).current
+    const cameraPositionProps = uncontrolledCamera
+        ? { defaultSettings: initialSettings }
+        : { centerCoordinate: centre, zoomLevel: zoom }
 
     return (
         <MapView
@@ -86,19 +114,19 @@ export default function Map({
             onRegionDidChange={onRegionChange && handleRegionDidChange}
         >
             <Camera
-                centerCoordinate={centre}
-                zoomLevel={zoom}
+                ref={cameraRef}
+                {...cameraPositionProps}
                 minZoomLevel={minZoom}
                 maxZoomLevel={MAX_ZOOM}
             ></Camera>
 
             {coffeeMarkers && coffeeMarkers.map((tree) => {
-                
+
                 return (
                     <TreeMarker
                         key={tree.id}
                         coffeeTree={tree}
-                        onPress={() => onPinPress?.(tree)}
+                        onPress={onPinPress && (() => onPinPress(tree))}
                     ></TreeMarker>
                 )
             })}
@@ -107,4 +135,6 @@ export default function Map({
 
         </MapView>
     )
-}
+})
+
+export default Map

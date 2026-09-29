@@ -1,8 +1,10 @@
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useCallback, useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Keyboard, Pressable, Text, View } from "react-native";
+import type { CameraRef, CameraStop } from "@maplibre/maplibre-react-native";
+import GetLocation from "react-native-get-location";
 import ActionButton from "../../components/common/ActionButton";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import AppTextInput from "../../components/wrappers/AppTextInput";
@@ -40,6 +42,14 @@ const NO_RESULTS = 'No places found'
 
 const PLACE_PROMPT = 'Tap the map to place your pin.'
 const PLACED_PROMPT = 'Pin placed. Move it or confirm below.'
+const LOCATING_PROMPT = 'Finding your current location...'
+
+// A live fix can take a while, especially a cold first one -- same as every
+// other GetLocation call in the app (AddTreeSheet, FarmFormScreen). This one
+// runs in the background on open; the map is already usable while it waits.
+const LOCATION_TIMEOUT_MS = 60000
+
+const CAMERA_MOVE_MS = 300
 
 type ChooseLocationRoute = RouteProp<RootStackParams, 'ChooseLocation'>;
 type ChooseLocationNav = StackNavigationProp<RootStackParams, 'ChooseLocation'>;
@@ -59,13 +69,59 @@ export default function ChooseLocationScreen() {
     const { mapStyle, cycleStyle } = useMapStyle(OPENING_STYLE)
 
     const [picked, setPicked] = useState<[number, number] | null>(coordinates ?? null)
-    const [zoom, setZoom] = useState<number>(MIN_ZOOM)
+    // Seeds the camera's starting position/zoom only (Map's uncontrolledCamera
+    // below) -- never touched again after mount. An earlier version kept
+    // these as live state re-passed to the Camera as controlled props on
+    // every render, which meant free pan/pinch gestures were fighting a
+    // continuously-reasserted centre and zoom: MapLibre treats a controlled
+    // centerCoordinate/zoomLevel as "the camera must always be here," so any
+    // unrelated re-render (even one that didn't touch either value) could
+    // still re-send the stale original position over whatever the user had
+    // just panned or pinched to. uncontrolledCamera avoids the whole
+    // category instead of chasing each render that could trigger it -- a
+    // deliberate jump (the +/- buttons, picking a search result) now moves
+    // the camera through cameraRef's imperative API instead.
+    const [zoom] = useState<number>(MIN_ZOOM)
     const [cameraTarget, setCameraTarget] = useState<[number, number] | undefined>(coordinates)
+    const cameraRef = useRef<CameraRef>(null)
 
     const [query, setQuery] = useState<string>('')
     const [results, setResults] = useState<Place[]>([])
     const [searched, setSearched] = useState<boolean>(false)
     const [visibleCentre, setVisibleCentre] = useState<[number, number] | null>(coordinates ?? null)
+    // Where the map actually settled after a free pan/pinch -- display only
+    // (the scale bar). Kept apart from `zoom` for the same reason
+    // visibleCentre is kept apart from cameraTarget: feeding it back into the
+    // Camera's controlled prop is what caused the map to snap back mid-pan.
+    const [visibleZoom, setVisibleZoom] = useState<number>(MIN_ZOOM)
+    // The picker always opens on the phone's current position (per the
+    // user, 2026-09-29) -- even editing a farm that already has a saved
+    // location elsewhere, on the assumption a farmer picking a location is
+    // usually standing on the plot. The map isn't mounted until this
+    // settles, so the fix becomes the camera's starting position directly
+    // -- no camera command, which MapLibre would otherwise keep around and
+    // re-apply later.
+    const [locatingCurrent, setLocatingCurrent] = useState(true)
+
+    useEffect(() => {
+        let cancelled = false
+
+        GetLocation.getCurrentPosition({ enableHighAccuracy: true, timeout: LOCATION_TIMEOUT_MS })
+            .then((location) => {
+                if (cancelled) return
+                const here: [number, number] = [location.longitude, location.latitude]
+                setPicked(here)
+                setVisibleCentre(here)
+                setCameraTarget(here)
+            })
+            // No live fix -- leave whatever the screen already opened with
+            // (the farm's saved location, or the map's own fallback centre)
+            .catch(() => {})
+            .finally(() => { if (!cancelled) setLocatingCurrent(false) })
+
+        return () => { cancelled = true }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     // The farm's existing trees, so the pin can be placed in relation to them.
     // A farm being added has no id yet, and so no trees to ask the server for.
@@ -78,10 +134,25 @@ export default function ChooseLocationScreen() {
         "Could not load this farm's trees",
     )
 
-    const scaleBar = scaleBarFor(visibleCentre?.[1] ?? 0, zoom, SCALE_BAR_MAX_WIDTH)
+    const scaleBar = scaleBarFor(visibleCentre?.[1] ?? 0, visibleZoom, SCALE_BAR_MAX_WIDTH)
+
+    /**
+     * A deliberate camera move (zoom button, search result). MapLibre's
+     * Android camera keeps the last move it was given and re-runs it whenever
+     * that native prop is re-sent -- which is what kept snapping the map back
+     * to the last zoom/position after the user pinched and tapped. Once the
+     * move has played, it's replaced with an empty one, which re-runs as
+     * "stay where you are".
+     */
+    function moveCamera(stop: CameraStop) {
+        cameraRef.current?.setCamera({ ...stop, animationMode: 'easeTo', animationDuration: CAMERA_MOVE_MS })
+        setTimeout(() => cameraRef.current?.setCamera({}), CAMERA_MOVE_MS + 50)
+    }
 
     function handleZoom(step: number) {
-        setZoom(Math.min(MAX_ZOOM, Math.max(PICKER_MIN_ZOOM, zoom + step)))
+        // Steps from wherever the user actually is (visibleZoom, kept live by
+        // free pinch-zooming), not a stale controlled value.
+        moveCamera({ zoomLevel: Math.min(MAX_ZOOM, Math.max(PICKER_MIN_ZOOM, visibleZoom + step)) })
     }
 
     async function handleSearch() {
@@ -103,9 +174,8 @@ export default function ChooseLocationScreen() {
      * where Confirm would save a point they cannot see.
      */
     function handleSelectPlace(place: Place) {
-        setCameraTarget(place.coordinates)
         setPicked(place.coordinates)
-        setZoom(TOWN_ZOOM)
+        moveCamera({ centerCoordinate: place.coordinates, zoomLevel: TOWN_ZOOM })
         setQuery(place.name)
         setResults([])
         setSearched(false)
@@ -121,7 +191,7 @@ export default function ChooseLocationScreen() {
 
     function handleRegionChange(movedTo: [number, number], settledZoom: number) {
         setVisibleCentre(movedTo)
-        setZoom(settledZoom)
+        setVisibleZoom(settledZoom)
     }
 
     function handleConfirm() {
@@ -165,18 +235,20 @@ export default function ChooseLocationScreen() {
             </View>
 
             <View style={chooseLocationStyles.mapArea}>
-                <Map
+                {!locatingCurrent && <Map
+                    ref={cameraRef}
                     mapStyle={mapStyle}
                     coffeeMarkers={treeMarkers ?? []}
                     centre={cameraTarget}
                     zoom={zoom}
+                    uncontrolledCamera
                     minZoom={PICKER_MIN_ZOOM}
                     showCompass
                     onMapPress={handleMapPress}
                     onRegionChange={handleRegionChange}
                 >
                     {picked && <LocationMarker coordinate={picked} />}
-                </Map>
+                </Map>}
 
                 {searched &&
                     <View style={chooseLocationStyles.results}>
@@ -241,6 +313,17 @@ export default function ChooseLocationScreen() {
                     <View style={[chooseLocationStyles.scaleBarRule, { width: scaleBar.width }]} />
                     <Text style={chooseLocationStyles.scaleBarLabel}>{scaleBar.label}</Text>
                 </View>
+
+                {/* Covers the farm's old location (or the map's fallback centre)
+                    while the real fix is still in flight, rather than showing it
+                    and then jumping -- the camera is already at the right place
+                    by the time this lifts. */}
+                {locatingCurrent && (
+                    <View style={chooseLocationStyles.locatingOverlay}>
+                        <ActivityIndicator size="large" color={COLORS.onTabBar} />
+                        <Text style={chooseLocationStyles.locatingOverlayText}>{LOCATING_PROMPT}</Text>
+                    </View>
+                )}
             </View>
 
             <View style={[chooseLocationStyles.panel, { paddingBottom: chooseLocationStyles.panel.paddingBottom + bottomSpace }]}>

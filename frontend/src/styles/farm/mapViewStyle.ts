@@ -7,5 +7,11 @@ import { StyleSheet } from 'react-native';
 export const mapViewStyles = StyleSheet.create({
     mapView: {
         flex: 1,
+        // Without this, content near the edge (tile labels, our own pin
+        // markers) can render past the MapView's own box into whatever
+        // sibling view sits above/below it (e.g. a search bar) instead of
+        // being clipped -- RN's default is visible overflow, unlike a plain
+        // Android View.
+        overflow: 'hidden',
     },
 })

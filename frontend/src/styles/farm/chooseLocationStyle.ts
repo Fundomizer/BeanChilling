@@ -69,6 +69,7 @@ export const chooseLocationStyles = StyleSheet.create({
     // control below is positioned against this box rather than the screen.
     mapArea: {
         flex: 1,
+        overflow: 'hidden',
     },
     readingChip: {
         position: 'absolute',
@@ -78,6 +79,11 @@ export const chooseLocationStyles = StyleSheet.create({
         paddingHorizontal: 14,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
         backgroundColor: COLORS.mapControlSurface,
+        // Android draws the native map's own labels above plain sibling
+        // Views regardless of JSX order unless they're given a real
+        // stacking layer -- same fix already used for the map FAB menu's
+        // labels (mapFabMenuStyle.ts), needed here for the same reason.
+        elevation: 3,
     },
     readingChipLabel: {
         fontFamily: TYPOGRAPHY.monoFamily,
@@ -95,6 +101,7 @@ export const chooseLocationStyles = StyleSheet.create({
         paddingHorizontal: 14,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
         backgroundColor: COLORS.mapControlSurface,
+        elevation: 3,
     },
     styleChipLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
@@ -116,17 +123,38 @@ export const chooseLocationStyles = StyleSheet.create({
         backgroundColor: COLORS.mapControlSurface,
         alignItems: 'center',
         justifyContent: 'center',
+        elevation: 3,
     },
     scaleBar: {
         position: 'absolute',
         left: 16,
         bottom: 16,
         gap: 4,
+        elevation: 3,
     },
     scaleBarRule: {
         height: 2,
         borderRadius: 1,
         backgroundColor: COLORS.amber,
+    },
+    // Covers the map (old/fallback location) while a live GPS fix is in
+    // flight on open -- same elevation reasoning as the other overlays.
+    locatingOverlay: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        backgroundColor: COLORS.mapCanvas,
+        elevation: 3,
+    },
+    locatingOverlayText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.mutedInk,
     },
     scaleBarLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
