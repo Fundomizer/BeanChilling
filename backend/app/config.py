@@ -1,7 +1,7 @@
 """App config, loaded from environment variables.
 
 `backend/.env` is already taken -- it's the Python virtual environment
-created via `python -m venv .env` (see backend/README or CLAUDE.md), not a
+created via `python -m venv .env` (see backend/README), not a
 dotenv secrets file. So local secrets go in `backend/.env.local` instead
 (covered by the root .gitignore's `.env.*` rule same as `.env` would be).
 Copy `.env.example` to `.env.local` to get started.
