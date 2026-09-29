@@ -10,17 +10,20 @@ export function getMapStyles(): MapStyle[] {
     // TODO the API key should be put in the server side
     const base: MapStyle = {
         name: "Base Map",
-        URL: `https://api.maptiler.com/maps/base-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`
+        URL: `https://api.maptiler.com/maps/base-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`,
+        icon: "map-outline",
     }
 
     const topo: MapStyle = {
         name: "Topo Map",
-        URL: `https://api.maptiler.com/maps/topo-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`
+        URL: `https://api.maptiler.com/maps/topo-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`,
+        icon: "terrain",
     }
 
     const satellite: MapStyle = {
         name: "Satellite Map",
-        URL: `https://api.maptiler.com/maps/hybrid-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`
+        URL: `https://api.maptiler.com/maps/hybrid-v4/style.json?key=${MAPTILER_VECTOR_MAP_KEY}`,
+        icon: "satellite-variant",
     }
 
     return [base, topo, satellite]

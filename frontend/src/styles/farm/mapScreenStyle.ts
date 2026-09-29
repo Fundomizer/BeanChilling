@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
-import { STYLE_BUTTON_LIFT } from './mapFabMenuStyle';
+import { STYLE_BUTTON_LIFT, STYLE_BUTTON_RIGHT, STYLE_BUTTON_SIZE } from './mapFabMenuStyle';
 
 /**
  * A full-bleed map with two things floating over it: the style switcher in the
@@ -15,20 +15,36 @@ export const mapScreenStyles = StyleSheet.create({
         // flashes against the app's cream.
         backgroundColor: COLORS.background,
     },
-    // Under the + button, right edges lined up with it (mapFabMenuStyle.ts
-    // lifts the + to make room)
+    // Centred under the + button (mapFabMenuStyle.ts lifts the + to make
+    // room); the name chip, when shown, grows out to its left
     styleButtonSlot: {
         position: "absolute",
-        right: 16,
+        right: STYLE_BUTTON_RIGHT,
         bottom: STYLE_BUTTON_LIFT,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
     },
+    // Same cream round button and outline as the + menu's action buttons
     styleButton: {
+        width: STYLE_BUTTON_SIZE,
+        height: STYLE_BUTTON_SIZE,
+        borderRadius: STYLE_BUTTON_SIZE / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: COLORS.mapCanvas,
+        borderWidth: 1,
+        borderColor: COLORS.cardBorder,
+        elevation: 3,
+    },
+    // Names the style for a moment after a tap, since an icon alone can be ambiguous
+    styleNameChip: {
         backgroundColor: COLORS.mapControlSurface,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
-        paddingVertical: 8,
-        paddingHorizontal: 14,
+        paddingVertical: 6,
+        paddingHorizontal: 12,
     },
-    styleButtonLabel: {
+    styleNameLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
         color: COLORS.onTabBar,
         fontSize: TYPOGRAPHY.sizes.xSmall,

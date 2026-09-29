@@ -1,10 +1,10 @@
-import { Image } from "react-native"
 import type { OutboxStatus } from "../services/offline/outbox"
 
 export type MapStyle = {
     name: string,
     URL: string,
-    Icon?: Image
+    /** Material Design icon shown on the map's style button */
+    icon: string,
 }
 
 export type CoffeeTree = {

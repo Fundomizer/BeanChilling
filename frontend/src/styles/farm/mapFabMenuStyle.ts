@@ -11,7 +11,11 @@ import { COLORS, TYPOGRAPHY } from '../theme';
 // (mapScreenStyles.styleButtonSlot); the FAB stacks above it, one button's
 // height plus a gap higher.
 export const STYLE_BUTTON_LIFT = 100;
-const FAB_LIFT = STYLE_BUTTON_LIFT + 44;
+export const STYLE_BUTTON_SIZE = 44;
+const FAB_SIZE = 56;
+const FAB_LIFT = STYLE_BUTTON_LIFT + STYLE_BUTTON_SIZE + 12;
+// Right offset that centres the style button under the FAB (16dp gutter)
+export const STYLE_BUTTON_RIGHT = 16 + (FAB_SIZE - STYLE_BUTTON_SIZE) / 2;
 
 export const mapFabMenuStyles = StyleSheet.create({
     fab: {

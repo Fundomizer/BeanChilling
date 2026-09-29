@@ -1,7 +1,8 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Pressable, Text, View } from "react-native";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Snackbar } from "react-native-paper";
 import type { CameraRef } from "@maplibre/maplibre-react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
@@ -92,6 +93,15 @@ export default function MapScreen() {
     const { mapStyle, cycleStyle } = useMapStyle()
     // The style button sits just above the footer, which grows by this much
     const bottomSpace = useBottomSafeSpace()
+    // The button only shows an icon, so a tap names the new style briefly
+    const styleNameOpacity = useRef(new Animated.Value(0)).current
+
+    function handleCycleStyle() {
+        cycleStyle()
+        styleNameOpacity.stopAnimation()
+        styleNameOpacity.setValue(1)
+        Animated.timing(styleNameOpacity, { toValue: 0, delay: 1200, duration: 300, useNativeDriver: true }).start()
+    }
 
     // Add Coffee Tree flow. The sheet reads its own location from the phone's
     // GPS the moment the tree photo is taken (see AddTreeSheet); geotagMode
@@ -250,14 +260,25 @@ export default function MapScreen() {
                 </View>
             )}
 
-            <View style={[mapScreenStyles.styleButtonSlot, { bottom: mapScreenStyles.styleButtonSlot.bottom + bottomSpace }]}>
+            <View
+                style={[mapScreenStyles.styleButtonSlot, { bottom: mapScreenStyles.styleButtonSlot.bottom + bottomSpace }]}
+                pointerEvents="box-none"
+            >
+                <Animated.View
+                    style={[mapScreenStyles.styleNameChip, { opacity: styleNameOpacity }]}
+                    pointerEvents="none"
+                    importantForAccessibility="no-hide-descendants"
+                >
+                    <Text style={mapScreenStyles.styleNameLabel}>{mapStyle.name}</Text>
+                </Animated.View>
                 <Pressable
-                    onPress={cycleStyle}
+                    onPress={handleCycleStyle}
                     style={mapScreenStyles.styleButton}
+                    hitSlop={4}
                     accessibilityRole="button"
                     accessibilityLabel={`Map style: ${mapStyle.name}. Tap to change it`}
                 >
-                    <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
+                    <MaterialDesignIcons name={mapStyle.icon as never} size={22} color={COLORS.arabicaGreenDeep} />
                 </Pressable>
             </View>
             {!geotagMode && !addTreeSheetVisible &&
