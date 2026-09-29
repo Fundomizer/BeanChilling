@@ -13,7 +13,13 @@ export const treeListSheetStyles = StyleSheet.create({
     backdrop: {
         flex: 1,
         justifyContent: 'flex-end',
-        backgroundColor: COLORS.imageScrim,
+        // No scrim: the Modal's own "slide" animation moves this whole view
+        // (scrim included) up from off-screen as one piece, so a dark tint
+        // here visibly slides into place rather than the map just dimming --
+        // that was the "awkward" part. A smooth version would need the scrim
+        // and the sheet animated separately (a custom transition, not
+        // Modal's own), which isn't worth it for what's otherwise a quick
+        // reference popup.
     },
     backdropTouchable: {
         flex: 1,
