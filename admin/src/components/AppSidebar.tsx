@@ -5,18 +5,18 @@ import logo from "@/assets/logo.svg"
 import { useLocation } from "react-router-dom";
 
 // TODO there's probably a better way to import all these lmao...
-import dashboardIcon from "@/assets/sidebar-icons/dashboard.svg?react"
-import notificationsIcon from "@/assets/sidebar-icons/notifications.svg?react"
-import userActivityIcon from "@/assets/sidebar-icons/user-activity.svg?react"
-import failedLoginIcon from "@/assets/sidebar-icons/failed-login.svg?react"
-import inactiveAccountsIcon from "@/assets/sidebar-icons/inactive-accounts.svg?react"
-import serverErrorsIcon from "@/assets/sidebar-icons/server-errors.svg?react"
-import suspendedAccountsIcon from "@/assets/sidebar-icons/suspended-accounts.svg?react"
-import manageUsersIcon from "@/assets/sidebar-icons/manage-users.svg?react"
-import farmsIcon from "@/assets/sidebar-icons/farms.svg?react"
-import serverIcon from "@/assets/sidebar-icons/server.svg?react"
-import settingsIcon from "@/assets/sidebar-icons/settings.svg?react"
-import backupRestorationIcon from "@/assets/sidebar-icons/backup-restoration.svg?react"
+import dashboardIcon from "@/assets/icons/dashboard-icon.svg?react"
+import notificationsIcon from "@/assets/icons/bell-icon.svg?react"
+import userActivityIcon from "@/assets/icons/activity-icon.svg?react"
+import failedLoginIcon from "@/assets/icons/lock-icon.svg?react"
+import inactiveAccountsIcon from "@/assets/icons/clock-icon.svg?react"
+import serverErrorsIcon from "@/assets/icons/errors-icon.svg?react"
+import suspendedAccountsIcon from "@/assets/icons/suspend-icon.svg?react"
+import manageUsersIcon from "@/assets/icons/users-icon.svg?react"
+import farmsIcon from "@/assets/icons/farms-icon.svg?react"
+import serverIcon from "@/assets/icons/server-icon.svg?react"
+import settingsIcon from "@/assets/icons/gear-icon.svg?react"
+import backupRestorationIcon from "@/assets/icons/backup-restoration-icon.svg?react"
 import { ArrowLeft, ArrowRight } from "@untitledui/icons";
 import { Button } from "react-aria-components";
 import { useState } from "react";
