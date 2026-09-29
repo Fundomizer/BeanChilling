@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { STYLE_BUTTON_LIFT } from './mapFabMenuStyle';
 
 /**
- * A full-bleed map with two things floating over it: the style switcher pinned
- * under the header, and the geotag prompt that rises from the footer.
+ * A full-bleed map with two things floating over it: the style switcher in the
+ * right gutter under the + button, and the geotag prompt that rises from the
+ * footer.
  */
 export const mapScreenStyles = StyleSheet.create({
     parentView: {
@@ -13,14 +15,12 @@ export const mapScreenStyles = StyleSheet.create({
         // flashes against the app's cream.
         backgroundColor: COLORS.background,
     },
-    // Hand-tuned to sit clear of the header and of the Cancel action, so these
-    // two offsets are a design decision rather than steps on the spacing scale.
-    menu: {
-        flexDirection: "row",
-        gap: SPACING.container.elementSpacing,
+    // Under the + button, right edges lined up with it (mapFabMenuStyle.ts
+    // lifts the + to make room)
+    styleButtonSlot: {
         position: "absolute",
-        top: 80,
-        right: 60,
+        right: 16,
+        bottom: STYLE_BUTTON_LIFT,
     },
     styleButton: {
         backgroundColor: COLORS.mapControlSurface,

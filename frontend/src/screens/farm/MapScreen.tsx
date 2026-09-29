@@ -10,6 +10,7 @@ import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
 import TreeListSheet from "../../components/farm/TreeListSheet";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { useFarm } from "../../hooks/useFarm";
 import { useMapStyle } from "../../hooks/useMapStyle";
 import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
@@ -89,6 +90,8 @@ export default function MapScreen() {
     useRefreshOnFocus(reloadLatestHarvest)
 
     const { mapStyle, cycleStyle } = useMapStyle()
+    // The style button sits just above the footer, which grows by this much
+    const bottomSpace = useBottomSafeSpace()
 
     // Add Coffee Tree flow. The sheet reads its own location from the phone's
     // GPS the moment the tree photo is taken (see AddTreeSheet); geotagMode
@@ -247,8 +250,13 @@ export default function MapScreen() {
                 </View>
             )}
 
-            <View style={mapScreenStyles.menu}>
-                <Pressable onPress={cycleStyle} style={mapScreenStyles.styleButton}>
+            <View style={[mapScreenStyles.styleButtonSlot, { bottom: mapScreenStyles.styleButtonSlot.bottom + bottomSpace }]}>
+                <Pressable
+                    onPress={cycleStyle}
+                    style={mapScreenStyles.styleButton}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Map style: ${mapStyle.name}. Tap to change it`}
+                >
                     <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
                 </Pressable>
             </View>
