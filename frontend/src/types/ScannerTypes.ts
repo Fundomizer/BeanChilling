@@ -6,4 +6,8 @@ export type LeafClassification = {
     confidence: number
     validated: boolean
     notes: string
+    /** The server's quick "does this look like foliage at all" check. Absent
+     * from servers older than v0.3.0, so treat missing as "no answer". */
+    plausible_leaf?: boolean
+    vegetation_fraction?: number | null
 }

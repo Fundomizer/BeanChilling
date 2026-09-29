@@ -12,6 +12,7 @@ import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { ServerUnreachableError } from '../../services/apiClient';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import { checkPhotoFoliage, NOT_A_LEAF_WARNING, NOT_A_TREE_WARNING } from '../../services/photos/foliageCheck';
 import PhotoSlot, { PhotoSource } from './PhotoSlot';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
@@ -65,6 +66,11 @@ const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
     CANCELLED: 'Location request was cancelled.',
 };
 const UNKNOWN_LOCATION_ERROR = "Could not get your location automatically.";
+// Android's photo picker removes a gallery photo's GPS data before the app
+// sees it, and reading the phone's location now would record where the farmer
+// is standing today, not where the photo was taken.
+const GALLERY_LOCATION_NOTE =
+    "A photo from the gallery doesn't carry its location. Place the pin where the tree is.";
 
 // Paper takes a component for its input adornment, not an element
 function LeafIcon() {
@@ -100,7 +106,10 @@ export default function AddTreeSheet({
     const sheetMaxHeight = Math.min(windowHeight * 0.92, windowHeight - statusBarHeight - 24);
     const [coffeeType, setCoffeeType] = useState<CoffeeTree["coffeeType"]>("arabica");
     const [name, setName] = useState('');
-    const [datePlanted, setDatePlanted] = useState(new Date());
+    // No default: the tree's age is worked out from this, and only the farmer
+    // knows it -- starting at today would quietly record every skipped one as
+    // a new seedling. (No model estimates a tree's age from its photos.)
+    const [datePlanted, setDatePlanted] = useState<Date | null>(null);
     const [showDatePicker, setShowDatePicker] = useState(false);
 
     // Thesis Figure 14: adding a tree starts with a tree photo, then a leaf
@@ -113,6 +122,9 @@ export default function AddTreeSheet({
     const [leafPhotoUri, setLeafPhotoUri] = useState<string | null>(null);
     const [classifying, setClassifying] = useState(false);
     const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
+    // Soft warnings only: the farmer can still save (Objective 3 -- they have the final say)
+    const [leafLooksWrong, setLeafLooksWrong] = useState(false);
+    const [treeLooksWrong, setTreeLooksWrong] = useState(false);
     const [classifyError, setClassifyError] = useState<string | null>(null);
     // Why the camera didn't open -- refused permission, or the picker failing
     const [photoError, setPhotoError] = useState<string | null>(null);
@@ -132,6 +144,9 @@ export default function AddTreeSheet({
     // that was already in flight when they placed it must not overwrite it
     // once that fix comes back late.
     const manualOverride = useRef(false);
+    // Bumped by every new tree photo, so a GPS fix or photo check that finishes
+    // after the photo was replaced doesn't apply to the new one
+    const treePhotoRound = useRef(0);
     // Saving uploads the photos to Dropbox first, which takes a moment -- block a second tap
     const [saving, setSaving] = useState(false);
     // Set once Save is pressed with something missing, so the reason is spelled out
@@ -143,10 +158,12 @@ export default function AddTreeSheet({
     useEffect(() => {
         setCoffeeType('arabica');
         setName('');
-        setDatePlanted(new Date());
+        setDatePlanted(null);
         setTreePhotoUri(null);
         setLeafPhotoUri(null);
         setSuggestion(null);
+        setLeafLooksWrong(false);
+        setTreeLooksWrong(false);
         setClassifyError(null);
         setPhotoError(null);
         setShowMissing(false);
@@ -179,7 +196,7 @@ export default function AddTreeSheet({
             .catch(() => { /* the raw coordinate alone is still useful */ });
     }
 
-    async function locateAutomatically() {
+    async function locateAutomatically(round: number) {
         setLocationError(null);
         setLocatingGps(true);
         try {
@@ -187,16 +204,22 @@ export default function AddTreeSheet({
                 enableHighAccuracy: true,
                 timeout: LOCATION_TIMEOUT_MS,
             });
-            // The farmer may have placed a manual pin while this fix was still
-            // in flight -- their correction wins.
-            if (manualOverride.current) return;
+            // The farmer may have placed a manual pin, or swapped the photo,
+            // while this fix was still in flight -- either way it's stale.
+            if (manualOverride.current || round !== treePhotoRound.current) return;
             applyCoordinates([location.longitude, location.latitude]);
         } catch (reason) {
-            if (manualOverride.current) return;
+            if (manualOverride.current || round !== treePhotoRound.current) return;
             setLocationError(isLocationError(reason) ? LOCATION_ERRORS[reason.code] : UNKNOWN_LOCATION_ERROR);
         } finally {
-            setLocatingGps(false);
+            if (round === treePhotoRound.current) setLocatingGps(false);
         }
+    }
+
+    async function checkTreePhoto(uri: string, round: number) {
+        const result = await checkPhotoFoliage(uri);
+        if (round !== treePhotoRound.current) return;
+        setTreeLooksWrong(result?.looksLikeFoliage === false);
     }
 
     async function handleTreePhoto(source: PhotoSource) {
@@ -207,12 +230,28 @@ export default function AddTreeSheet({
         }
         if (photo.status !== 'taken') return;
 
+        const round = ++treePhotoRound.current;
         setPhotoError(null);
         setTreePhotoUri(photo.uri);
+        setTreeLooksWrong(false);
+        checkTreePhoto(photo.uri, round);
+
+        if (source === 'gallery') {
+            // A pin the farmer already placed by hand still stands; a GPS fix
+            // belonged to the previous camera photo, so it goes.
+            setLocatingGps(false);
+            if (!manualOverride.current) {
+                setCoordinates(null);
+                setAddress(null);
+                setLocationError(GALLERY_LOCATION_NOTE);
+            }
+            return;
+        }
+
         // A retake means the farmer may be standing somewhere new -- read the
         // location again, unless they've since corrected it by hand.
         manualOverride.current = false;
-        locateAutomatically();
+        locateAutomatically(round);
     }
 
     async function handleLeafPhoto(source: PhotoSource) {
@@ -226,11 +265,13 @@ export default function AddTreeSheet({
         setPhotoError(null);
         setLeafPhotoUri(photo.uri);
         setSuggestion(null);
+        setLeafLooksWrong(false);
         setClassifyError(null);
         setClassifying(true);
         try {
             const result = await classifyLeaf(photo.uri);
             setSuggestion({ variety: result.variety, confidence: result.confidence });
+            setLeafLooksWrong(result.plausible_leaf === false);
             setCoffeeType(result.variety);
         } catch (cause) {
             // Offline, the tree is kept on the phone and the suggestion comes
@@ -249,7 +290,7 @@ export default function AddTreeSheet({
         // adviser's guidance that a tree's coordinate should not be vague).
         // The button stays pressable so pressing it can say what's missing --
         // a greyed-out button gives no reason.
-        if (!treePhotoUri || !leafPhotoUri || !coordinates) {
+        if (!treePhotoUri || !leafPhotoUri || !coordinates || !datePlanted) {
             setShowMissing(true);
             scrollRef.current?.scrollTo({ y: 0, animated: true });
             return;
@@ -275,6 +316,7 @@ export default function AddTreeSheet({
         !treePhotoUri && 'tree photo',
         !leafPhotoUri && 'leaf photo',
         !coordinates && 'location',
+        !datePlanted && 'date planted',
     ].filter(Boolean) as string[];
 
     return (
@@ -315,6 +357,9 @@ export default function AddTreeSheet({
                             location, below. */}
                         <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
                         <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} invalid={showMissing && !treePhotoUri} />
+                        {treeLooksWrong && (
+                            <Text style={addTreeSheetStyles.errorText}>{NOT_A_TREE_WARNING}</Text>
+                        )}
 
                         {/* Location -- read automatically from the phone's GPS the
                             moment the tree photo is taken, so the farmer doesn't have
@@ -376,6 +421,9 @@ export default function AddTreeSheet({
                                 Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
                                 {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
                             </Text>
+                        )}
+                        {leafLooksWrong && !classifying && (
+                            <Text style={addTreeSheetStyles.errorText}>{NOT_A_LEAF_WARNING}</Text>
                         )}
                         {classifyError && (
                             <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
@@ -448,15 +496,20 @@ export default function AddTreeSheet({
                         <Text style={addTreeSheetStyles.label}>Date Planted</Text>
                         <Pressable
                             onPress={() => setShowDatePicker(true)}
-                            style={addTreeSheetStyles.dateBox}
+                            style={[addTreeSheetStyles.dateBox, showMissing && !datePlanted && addTreeSheetStyles.coordBoxInvalid]}
+                            accessibilityRole="button"
+                            accessibilityLabel="Choose the date the tree was planted"
                         >
-                            <Text style={addTreeSheetStyles.dateText}>{formatDate(datePlanted)}</Text>
+                            <Text style={datePlanted ? addTreeSheetStyles.dateText : addTreeSheetStyles.datePlaceholder}>
+                                {datePlanted ? formatDate(datePlanted) : 'When was it planted?'}
+                            </Text>
                             <CalendarIcon />
                         </Pressable>
+                        <Text style={addTreeSheetStyles.hintText}>The tree's age is worked out from this date.</Text>
 
                         {showDatePicker && (
                             <DateTimePicker
-                                value={datePlanted}
+                                value={datePlanted ?? new Date()}
                                 mode="date"
                                 display="default"
                                 maximumDate={new Date()}

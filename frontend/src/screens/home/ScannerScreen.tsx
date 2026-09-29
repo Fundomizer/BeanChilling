@@ -9,6 +9,7 @@ import { COLORS } from '../../styles/theme';
 import { scannerScreenStyles } from '../../styles/home/scannerScreenStyle';
 import { useLeafScanner } from '../../hooks/useLeafScanner';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import { NOT_A_LEAF_WARNING } from '../../services/photos/foliageCheck';
 import { LeafClassification } from '../../types/ScannerTypes';
 import { HomeTabParams } from '../../types/navigationTypes';
 
@@ -136,6 +137,9 @@ export default function ScannerScreen() {
                                     Suggested: {result.variety === 'arabica' ? 'Arabica' : 'Robusta'}
                                     {' '}({Math.round(result.confidence * 100)}% confidence)
                                 </Text>
+                                {result.plausible_leaf === false && (
+                                    <Text style={scannerScreenStyles.errorText}>{NOT_A_LEAF_WARNING}</Text>
+                                )}
 
                                 <View style={scannerScreenStyles.varietyChoiceRow}>
                                     {VARIETIES.map((variety) => (
