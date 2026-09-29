@@ -9,7 +9,7 @@ export default function AppLayout() {
 
     return (
         <AriaRouterProvider navigate={navigate} useHref={useHref}>
-            <div className="app-root-container h-screen">
+            <div className="app-layout">
                 <AppSidebar />
                 <div className="app-content">
                     <div className="app-topbar">

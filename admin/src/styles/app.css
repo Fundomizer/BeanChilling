@@ -6,4 +6,16 @@
   font-family: var(--font-body);
   font-weight: 400;
 }
+
+/* Styling for layouts */
+
+.app-layout {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  background-color: #F8F7F5;
+}
+
+.app-content {
+  flex: 1;
 }
