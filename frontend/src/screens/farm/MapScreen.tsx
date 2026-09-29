@@ -1,8 +1,9 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Snackbar } from "react-native-paper";
+import type { CameraRef } from "@maplibre/maplibre-react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
@@ -28,10 +29,20 @@ import { RootStackParams } from "../../types/navigationTypes";
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
 
+// Wide enough to see the farm's whole neighbourhood, not just the plot itself
+// -- MapLibre otherwise defaults this to the same value as the opening zoom,
+// which is a floor equal to the start, i.e. no zooming out at all.
+const FARM_MIN_ZOOM = 12
+const FARM_ZOOM = 16
+
 export type OtherTreeDetails = {
     coffeeType: CoffeeTree['coffeeType'],
     name: string,
     datePlanted: Date,
+    // Read from the phone's own GPS the moment the tree photo was taken (or
+    // placed by hand on the map as a fallback) -- see AddTreeSheet.
+    coordinates: [number, number],
+    address?: string,
     // Local files from the camera/gallery. Saving uploads them to Dropbox
     // (services/photos/photoStorage.ts); only the resulting paths go to the API.
     treePhotoUri?: string,
@@ -79,47 +90,56 @@ export default function MapScreen() {
 
     const { mapStyle, cycleStyle } = useMapStyle()
 
-    // Manual geotagging flow
+    // Add Coffee Tree flow. The sheet reads its own location from the phone's
+    // GPS the moment the tree photo is taken (see AddTreeSheet); geotagMode
+    // here is only the fallback for when that can't be had -- tapping the map
+    // by hand -- reached via AddTreeSheet's onRequestManualPin.
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
-    const [pendingCoords, setPendingCoords] = useState<[number, number] | null>(null)
+    const [manualPin, setManualPin] = useState<[number, number] | null>(null)
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
+    // Bumped only when a genuinely new tree starts (the FAB press below), so
+    // AddTreeSheet resets its fields then and only then -- see its own doc.
+    const [treeSessionKey, setTreeSessionKey] = useState(0)
     const [saveTreeError, setSaveTreeError] = useState<string | null>(null)
     const [treeListVisible, setTreeListVisible] = useState<boolean>(false)
 
-    /**
-     * Where the camera sits. Starts on the farm rather than the map's default,
-     * and moves when the user locates a tree from the list.
-     */
-    const [mapCentre, setMapCentre] = useState<[number, number] | undefined>(undefined)
+    const cameraRef = useRef<CameraRef>(null)
 
+    /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
+    function handleAddTreePress() {
+        setManualPin(null)
+        setTreeSessionKey((key) => key + 1)
+        setAddTreeSheetVisible(true)
+    }
 
-
-    function handleManualGeotagPress() {
+    /** The sheet couldn't get a GPS fix (or the farmer wants to nudge the pin) -- fall back to tapping the map. */
+    function handleRequestManualPin() {
+        setAddTreeSheetVisible(false)
         setGeotagMode(true)
     }
 
     function handleCancelManualGeotagPress() {
         setGeotagMode(false)
+        // Resume the sheet exactly as the farmer left it -- no new pin, no reset
+        setAddTreeSheetVisible(true)
     }
 
     function handleGeotagMapPress(event: any) {
         if (!geotagMode) return;
 
         const { geometry } = event
-        setPendingCoords([geometry.coordinates[0], geometry.coordinates[1]])
+        setManualPin([geometry.coordinates[0], geometry.coordinates[1]])
         setGeotagMode(false)
         setAddTreeSheetVisible(true)
     }
 
     function handleCancelAddTree() {
-
-
-        setPendingCoords(null);
+        setManualPin(null);
         setAddTreeSheetVisible(false);
     }
 
     async function handleSaveTree(details: OtherTreeDetails) {
-        if (!pendingCoords || !farm) return;
+        if (!farm) return;
 
         const name = details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta')
 
@@ -129,10 +149,15 @@ export default function MapScreen() {
             await queueNewTree(
                 farm.id,
                 farm.name,
-                { name, coffeeType: details.coffeeType, datePlanted: details.datePlanted, coordinates: pendingCoords },
+                {
+                    name,
+                    coffeeType: details.coffeeType,
+                    datePlanted: details.datePlanted,
+                    coordinates: details.coordinates,
+                    address: details.address,
+                },
                 { tree: details.treePhotoUri, leaf: details.leafPhotoUri },
             )
-            setPendingCoords(null)
             setAddTreeSheetVisible(false)
             setSaveTreeError("Saved on this phone. It will upload once you're back online and have confirmed its variety.")
         }
@@ -164,12 +189,12 @@ export default function MapScreen() {
                 name,
                 coffeeType: details.coffeeType,
                 datePlanted: details.datePlanted,
-                coordinates: pendingCoords,
+                coordinates: details.coordinates,
+                address: details.address,
                 treePhotoPath,
                 leafPhotoPath,
             })
             setCoffeeMarkers([...(coffeeMarkers ?? []), savedTree]);
-            setPendingCoords(null);
             setAddTreeSheetVisible(false);
             if (notice) setSaveTreeError(notice)
         } catch (cause) {
@@ -179,7 +204,7 @@ export default function MapScreen() {
     }
 
     function handleLocateTree(tree: CoffeeTree) {
-        setMapCentre(tree.coordinates)
+        cameraRef.current?.flyTo(tree.coordinates)
         setTreeListVisible(false)
     }
 
@@ -196,13 +221,31 @@ export default function MapScreen() {
                 onLeftPress={() => navigation.goBack()}
             />
 
-            <Map
-                mapStyle={mapStyle}
-                centre={mapCentre ?? farm?.coordinates}
-                coffeeMarkers={coffeeMarkers ?? []}
-                onPinPress={handleTreePress}
-                onMapPress={handleGeotagMapPress}
-            />
+            {farm ? (
+                <Map
+                    ref={cameraRef}
+                    mapStyle={mapStyle}
+                    centre={farm.coordinates}
+                    zoom={FARM_ZOOM}
+                    minZoom={FARM_MIN_ZOOM}
+                    uncontrolledCamera
+                    coffeeMarkers={coffeeMarkers ?? []}
+                    onPinPress={handleTreePress}
+                    onMapPress={handleGeotagMapPress}
+                />
+            ) : (
+                // Not just cosmetic: mounting the map before the farm's real
+                // coordinates are known would open it on the map's own
+                // placeholder centre, which used to need a forced jump once
+                // the real one arrived. Interacting with the map right as
+                // that jump landed could leave the gesture recognizer
+                // desynced -- the map looked "stuck" until the screen was
+                // reopened. Waiting here means the camera is never moved out
+                // from under a gesture in progress.
+                <View style={mapScreenStyles.mapLoading}>
+                    <ActivityIndicator size="large" color={COLORS.arabicaGreen} />
+                </View>
+            )}
 
             <View style={mapScreenStyles.menu}>
                 <Pressable onPress={cycleStyle} style={mapScreenStyles.styleButton}>
@@ -215,7 +258,7 @@ export default function MapScreen() {
                     // A roaster the farm is shared with can only look, so all
                     // they get is the QR scanner (Figure 33)
                     scanQrOnly={farm?.access === 'viewer'}
-                    onManualGeotag={handleManualGeotagPress}
+                    onManualGeotag={handleAddTreePress}
                     // The scanner lives on its own tab, so hand off to it
                     onScanLeaf={() => navigation.navigate('Home', { screen: 'Scanner' })}
                 />)}
@@ -270,7 +313,9 @@ export default function MapScreen() {
 
             <AddTreeSheet
                 visible={addTreeSheetVisible}
-                coordinates={pendingCoords}
+                sessionKey={treeSessionKey}
+                manualPin={manualPin}
+                onRequestManualPin={handleRequestManualPin}
                 onSave={handleSaveTree}
                 onCancel={handleCancelAddTree}
             />

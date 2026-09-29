@@ -73,4 +73,12 @@ export const mapScreenStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.large,
         color: COLORS.onTabBar,
     },
+    // Stands in for the map until the farm's real coordinates are known --
+    // see the note by FARM_MIN_ZOOM in MapScreen.tsx for why this matters
+    // beyond just looking nicer than a map that opens somewhere wrong.
+    mapLoading: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 })
