@@ -9,6 +9,7 @@ import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import PendingNotice from "../../components/common/PendingNotice";
 import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
+import SwipeHintArrow from "../../components/farm/SwipeHintArrow";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
@@ -266,6 +267,11 @@ export default function TreeDetailsScreen() {
                             </Text>
                         </Pressable>
                     </View>
+
+                    {/* The photos swipe, which nothing else hints at */}
+                    {heroWidth > 0 && (activePhoto === 'tree'
+                        ? <SwipeHintArrow side="right" target="leaf" onPress={() => showPhoto('leaf')} />
+                        : <SwipeHintArrow side="left" target="tree" onPress={() => showPhoto('tree')} />)}
                 </View>
 
                 <TreePhotoViewer

@@ -4,6 +4,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../../styles/theme';
 import { treePhotoViewerStyles as styles } from '../../styles/farm/treePhotoViewerStyle';
+import SwipeHintArrow from './SwipeHintArrow';
 
 export type ViewerPhoto = {
     which: 'tree' | 'leaf'
@@ -34,6 +35,13 @@ export default function TreePhotoViewer({ visible, photos, initialIndex, onClose
 
     function handleSwipeEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
         const next = Math.round(event.nativeEvent.contentOffset.x / width);
+        setIndex(next);
+        onIndexChange?.(next);
+    }
+
+    // The arrow's tap does what a swipe would
+    function goTo(next: number) {
+        pagerRef.current?.scrollTo({ x: next * width, animated: true });
         setIndex(next);
         onIndexChange?.(next);
     }
@@ -82,6 +90,10 @@ export default function TreePhotoViewer({ visible, photos, initialIndex, onClose
                         </View>
                     ))}
                 </ScrollView>
+
+                {photos.length > 1 && (index === 0
+                    ? <SwipeHintArrow side="right" target={photos[1].which} onPress={() => goTo(1)} />
+                    : <SwipeHintArrow side="left" target={photos[0].which} onPress={() => goTo(0)} />)}
 
                 <Pressable
                     onPress={onClose}
