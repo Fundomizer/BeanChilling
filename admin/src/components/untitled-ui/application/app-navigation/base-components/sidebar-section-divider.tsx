@@ -53,8 +53,8 @@ export const SidebarNavigationSectionsSubheadings = ({ logo, activeUrl = "/", it
 
     return (
         <>
-            {/* Mobile header navigation. For mobile compatibility */}
-            <MobileNavigationHeader>{content}</MobileNavigationHeader>
+            {/* Mobile header navigation. For mobile compatibility disabled for now given we're limiting to pc usage only*/}
+            {/* <MobileNavigationHeader>{content}</MobileNavigationHeader> */}
 
             {/* Desktop sidebar navigation */}
             <div>{content}</div>
