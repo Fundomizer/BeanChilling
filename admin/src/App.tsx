@@ -1,6 +1,7 @@
 
 import { RouterProvider } from 'react-router-dom'
 import { router } from './routes/Router'
+import "@/styles/app.css"
 
 function App() {
   return (
