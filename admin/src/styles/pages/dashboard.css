@@ -1,0 +1,81 @@
+/* Card metrics */
+
+.summary-cards-wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+}
+
+.metric-card-container {
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Icon box */
+.metric-card-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.metric-card-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Color variants: background + icon color, one pair per variant */
+.metric-card-icon--amber {
+    background-color: #fef3e2;
+    color: #b45309;
+}
+
+.metric-card-icon--green {
+    background-color: #ecfdf3;
+    color: #15803d;
+}
+
+.metric-card-icon--blue {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+.metric-card-icon--red {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Text block */
+.metric-card-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.metric-card-label {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.metric-card-data {
+    margin: 4px 0 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+
+.metric-card-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+}
