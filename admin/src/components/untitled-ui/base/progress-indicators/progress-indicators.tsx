@@ -28,6 +28,7 @@ export interface ProgressBarProps {
      * It receives the raw value and the calculated percentage.
      */
     valueFormatter?: (value: number, valueInPercentage: number) => string | number;
+
 }
 
 /**
@@ -53,7 +54,7 @@ export const ProgressBarBase = ({ value, min = 0, max = 100, className, progress
     );
 };
 
-type ProgressBarLabelPosition = "right" | "bottom" | "top-floating" | "bottom-floating";
+type ProgressBarLabelPosition = "right" | "bottom" | "top-floating" | "bottom-floating" | "top-right";
 
 export interface ProgressIndicatorWithTextProps extends ProgressBarProps {
     /**
@@ -64,58 +65,99 @@ export interface ProgressIndicatorWithTextProps extends ProgressBarProps {
      * - `bottom-floating`: Text is displayed in a floating tooltip below the progress indicator.
      */
     labelPosition?: ProgressBarLabelPosition;
+    /**
+     * Optional label that is displayed at the top left of the progress bar
+     */
+    topLeftLabel?: string
 }
 
 /**
  * A progress bar component that displays the value text in various configurable layouts.
  */
-export const ProgressBar = ({ value, min = 0, max = 100, valueFormatter, labelPosition, className, progressClassName }: ProgressIndicatorWithTextProps) => {
+export const ProgressBar = ({
+    value,
+    min = 0,
+    max = 100,
+    valueFormatter,
+    labelPosition,
+    topLeftLabel,
+    className,
+    progressClassName,
+}: ProgressIndicatorWithTextProps) => {
     const percentage = ((value - min) * 100) / (max - min);
-    const formattedValue = valueFormatter ? valueFormatter(value, percentage) : `${percentage.toFixed(0)}%`; // Default to rounded percentage
+    const formattedValue = valueFormatter ? valueFormatter(value, percentage) : `${percentage.toFixed(0)}%`;
 
     const baseProgressBar = <ProgressBarBase min={min} max={max} value={value} className={className} progressClassName={progressClassName} />;
 
+    const topLeftLabelEl = topLeftLabel && <span className="text-sm font-medium text-secondary">{topLeftLabel}</span>;
+
     switch (labelPosition) {
+        case "top-right":
+            return (
+                <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                        {topLeftLabelEl}
+                        <span className="shrink-0 text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
+                    </div>
+                    {baseProgressBar}
+                </div>
+            );
         case "right":
             return (
-                <div className="flex items-center gap-3">
-                    {baseProgressBar}
-                    <span className="shrink-0 text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
+                <div className="flex flex-col gap-2">
+                    {topLeftLabelEl}
+                    <div className="flex items-center gap-3">
+                        {baseProgressBar}
+                        <span className="shrink-0 text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
+                    </div>
                 </div>
             );
         case "bottom":
             return (
-                <div className="flex flex-col items-end gap-2">
-                    {baseProgressBar}
-                    <span className="text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
+                <div className="flex flex-col gap-2">
+                    {topLeftLabelEl}
+                    <div className="flex flex-col items-end gap-2">
+                        {baseProgressBar}
+                        <span className="text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
+                    </div>
                 </div>
             );
         case "top-floating":
             return (
-                <div className="relative flex flex-col items-end gap-2">
-                    {baseProgressBar}
-                    <div
-                        style={{ left: `${percentage}%` }}
-                        className="absolute -top-2 -translate-x-1/2 -translate-y-full rounded-lg bg-primary_alt px-3 py-2 shadow-lg ring-1 ring-secondary_alt"
-                    >
-                        <div className="text-xs font-semibold text-secondary tabular-nums">{formattedValue}</div>
+                <div className="flex flex-col gap-2">
+                    {topLeftLabelEl}
+                    <div className="relative flex flex-col items-end gap-2">
+                        {baseProgressBar}
+                        <div
+                            style={{ left: `${percentage}%` }}
+                            className="absolute -top-2 -translate-x-1/2 -translate-y-full rounded-lg bg-primary_alt px-3 py-2 shadow-lg ring-1 ring-secondary_alt"
+                        >
+                            <div className="text-xs font-semibold text-secondary tabular-nums">{formattedValue}</div>
+                        </div>
                     </div>
                 </div>
             );
         case "bottom-floating":
             return (
-                <div className="relative flex flex-col items-end gap-2">
-                    {baseProgressBar}
-                    <div
-                        style={{ left: `${percentage}%` }}
-                        className="absolute -bottom-2 -translate-x-1/2 translate-y-full rounded-lg bg-primary_alt px-3 py-2 shadow-lg ring-1 ring-secondary_alt"
-                    >
-                        <div className="text-xs font-semibold text-secondary">{formattedValue}</div>
+                <div className="flex flex-col gap-2">
+                    {topLeftLabelEl}
+                    <div className="relative flex flex-col items-end gap-2">
+                        {baseProgressBar}
+                        <div
+                            style={{ left: `${percentage}%` }}
+                            className="absolute -bottom-2 -translate-x-1/2 translate-y-full rounded-lg bg-primary_alt px-3 py-2 shadow-lg ring-1 ring-secondary_alt"
+                        >
+                            <div className="text-xs font-semibold text-secondary">{formattedValue}</div>
+                        </div>
                     </div>
                 </div>
             );
         default:
-            // Fallback or default case, could render the basic progress bar or throw an error
-            return baseProgressBar;
+            return (
+                <div className="flex flex-col gap-2">
+                    {topLeftLabelEl}
+                    {baseProgressBar}
+                </div>
+            );
     }
 };
