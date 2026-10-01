@@ -1,6 +1,8 @@
 .top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  flex: 1;
   justify-content: space-between;
   align-items: center;
   background-color: white;
