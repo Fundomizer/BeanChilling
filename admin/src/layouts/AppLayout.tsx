@@ -12,9 +12,7 @@ export default function AppLayout() {
             <div className="app-layout">
                 <AppSidebar />
                 <div className="app-content">
-                    <div className="app-topbar">
-                        <AppTopBar></AppTopBar>
-                    </div>
+                    <AppTopBar></AppTopBar>
                     <main className="content">
                         <Outlet />
                     </main>

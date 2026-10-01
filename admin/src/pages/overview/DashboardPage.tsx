@@ -4,17 +4,97 @@ import userIcon from "@/assets/icons/users-icon.svg?react"
 import activityIcon from "@/assets/icons/activity-icon.svg?react"
 import farmsIcon from "@/assets/icons/farms-icon.svg?react"
 import suspendedIcon from "@/assets/icons/suspend-icon.svg?react"
-import { createElement } from "react";
+import { createElement, useState } from "react";
+import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
+import { AppList, AppListItem } from "@/components/AppListItems";
+import type { activityLogs } from "@/types/logs";
+import DefaultUserIcon from "@/components/DefaultUserIcon";
+import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
 
 export default function DashboardPage() {
 
+    const activityLogs: activityLogs[] = [
+        {
+            action: "Updated boundary",
+            username: "Amara Okafor",
+            userRole: "Farmer",
+            resource: "Kivu Highlands",
+            timestamp: "2026-10-01T15:28:00Z",
+        },
+        {
+            action: "Added tree records",
+            username: "Mateo Silva",
+            userRole: "Roaster",
+            resource: "Finca La Esperanza",
+            timestamp: "2026-10-01T15:12:00Z",
+        },
+        {
+            action: "Exported report",
+            username: "Hannah Lee",
+            userRole: "Farmer",
+            resource: "North Peak Estate",
+            timestamp: "2026-10-01T14:30:00Z",
+        },
+        {
+            action: "Updated user role",
+            username: "Maya Chen",
+            userRole: "Admin",
+            resource: "Mateo Silva",
+            timestamp: "2026-10-01T13:30:00Z",
+        },
+        {
+            action: "Created farm profile",
+            username: "Samuel Torres",
+            userRole: "Farmer",
+            resource: "Emerald Valley Farm",
+            timestamp: "2026-10-01T12:45:00Z",
+        },
+        {
+            action: "Approved certification",
+            username: "Olivia Wright",
+            userRole: "Admin",
+            resource: "Rainforest Alliance Certificate",
+            timestamp: "2026-10-01T11:20:00Z",
+        },
+        {
+            action: "Uploaded harvest report",
+            username: "Carlos Mendoza",
+            userRole: "Farmer",
+            resource: "September Harvest Report",
+            timestamp: "2026-10-01T10:55:00Z",
+        },
+        {
+            action: "Added quality assessment",
+            username: "Keiko Tanaka",
+            userRole: "Roaster",
+            resource: "Lot #BC-2401",
+            timestamp: "2026-10-01T09:40:00Z",
+        },
+        {
+            action: "Archived farm record",
+            username: "Daniel Kim",
+            userRole: "Admin",
+            resource: "Sunrise Plantation",
+            timestamp: "2026-10-01T08:15:00Z",
+        },
+        {
+            action: "Updated crop data",
+            username: "Grace Njeri",
+            userRole: "Farmer",
+            resource: "Mountain View Estate",
+            timestamp: "2026-10-01T07:50:00Z",
+        },
+    ];
+
+    const [recentActivities, setRecentActivities] = useState<activityLogs[]>(activityLogs);
+
     return (
-        <div>
+        <>
             <header>
                 <h1>Greetings!</h1>
                 <p>Here’s what’s happening across your network today.</p>
             </header>
-            <div className="summary-cards-wrapper">
+            <div id="summary-cards-wrapper" className="card-container">
                 <AppMetricsCard
                     label="total farmers"
                     data={1248}
@@ -44,13 +124,44 @@ export default function DashboardPage() {
                     color="red"
                 />
             </div>
-            <div id="system-activities-card">
 
+            <div id="system-activities-card" className="card-container">
+                <AppCardWrapper
+                    className="activity-card"
+                    header={{
+                        title: "Recent activity",
+                        description: "Latest activity accorss all users"
+                    }}>
+                    <AppList>
+                        {
+                            recentActivities && recentActivities
+                                .slice(0, 3) // Limit to only 3
+                                .map((activity) => {
+                                    return <AppListItem
+                                        label={activity.username}
+                                        icon={DefaultUserIcon({ name: activity.username })}
+                                        description={activity.action}
+                                        right={activity.timestamp} />
+                                })
+                        }
+                    </AppList>
+                </AppCardWrapper>
+                <AppCardWrapper
+                    className="overview-card"
+                    header={{
+                        title: "System overview",
+                        description: "Live infrastructure status"
+                    }}
+                >
+                    <div className="progress-stack">
+                        <ProgressBar min={0} max={100} value={67} labelPosition="top-right" topLeftLabel="CPU usage"></ProgressBar>
+                        <ProgressBar min={0} max={100} value={69} labelPosition="top-right" topLeftLabel="Memory"></ProgressBar>
+                        <ProgressBar min={0} max={100} value={67} labelPosition="top-right" topLeftLabel="Storage"></ProgressBar>
+                    </div>
+                </AppCardWrapper>
             </div>
-            <div id="quick-monitoring-card">
-
+            <div id="quick-monitoring-card" className="card-container">
             </div>
-            <p> Welcome to the dashboard page</p>
-        </div >
+        </>
     )
 }

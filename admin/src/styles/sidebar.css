@@ -26,7 +26,6 @@
 
   background-color: var(--main-accent-color);
   width: var(--sidebar-width);
-  /* position: absolute; */
   max-width: 100%;
   height: 100vh;
   display: flex;
@@ -37,7 +36,6 @@
   transition: width 0.3s ease-in-out;
   color: var(--text-inactive-color);
   overflow-x: hidden;
-  
   hr {
     color: #ffffff13;
   }
