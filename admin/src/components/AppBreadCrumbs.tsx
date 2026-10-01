@@ -1,4 +1,3 @@
-// components/ui/breadcrumbs.tsx
 import { Breadcrumbs as AriaBreadcrumbs, Breadcrumb, Link } from "react-aria-components";
 
 interface Crumb {
@@ -16,7 +15,7 @@ export default function AppBreadCrumbs({ items }: { items: Crumb[] }) {
                     <Link
                         href={item.href}
                     >
-                        {item.label}
+                        {`Admin / ${item.label}`}
                     </Link>
                 </Breadcrumb>
             ))}
