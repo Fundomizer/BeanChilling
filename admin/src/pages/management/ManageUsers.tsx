@@ -9,13 +9,13 @@ import { useState } from "react";
 export default function ManageUsersPage() {
 
     const userColumns: AppTableColumn<user>[] = [
-        { key: "name", label: "User", render: (u) => `${u.fname} ${u.lname}` },
-        { key: "role", label: "Role", render: (u) => u.role },
+        { key: "name", label: "User", render: (user) => `${user.fname} ${user.lname}` },
+        { key: "role", label: "Role", render: (user) => user.role },
         {
-            key: "status", label: "Status", render: (u) => {
+            key: "status", label: "Status", render: (user) => {
                 let color: BadgeColors = "brand"
 
-                switch (u.status) {
+                switch (user.status) {
                     case "Active":
                         color = "success"
                         break;
@@ -27,10 +27,10 @@ export default function ManageUsersPage() {
                         break;
                 }
 
-                return <Badge type="pill-color" color={color} size="lg">{u.status}</Badge>
+                return <Badge type="pill-color" color={color} size="lg">{user.status}</Badge>
             }
         },
-        { key: "lastActive", label: "Last active", render: (u) => u.lastActive },
+        { key: "lastActive", label: "Last active", render: (user) => user.lastActive },
     ];
 
     const [users, setUsers] = useState(sampleUsers);
@@ -45,7 +45,7 @@ export default function ManageUsersPage() {
                 <button>Add user</button>
             </header>
             <div>
-                <AppTable tableLabel="Manage users" columns={userColumns} items={users} getRowKey={(u) => u.id} />
+                <AppTable tableLabel="manageUsersTable" columns={userColumns} items={users} getRowKey={(user) => user.id} />
             </div>
         </div>
     )
