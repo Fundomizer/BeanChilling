@@ -1,0 +1,11 @@
+appId: com.frontend
+name: Log out from the Profile tab
+---
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Logout"
+- tapOn: "Logout"
+# Only shown when offline changes are waiting to upload
+- tapOn:
+    text: "Sign out"
+    optional: true
