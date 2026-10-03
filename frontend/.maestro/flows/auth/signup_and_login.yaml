@@ -3,11 +3,17 @@ name: Sign up a new account, log out, then log back in
 tags:
   - auth
   - smoke
-env:
-  PASSWORD: Maestro123!
 ---
-# A fresh email each run so sign up never hits "already registered"
-- evalScript: ${output.email = 'maestro+' + Date.now() + '@test.local'}
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.firstName}"
+      CASE_LAST: "${output.lastName}"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "${output.password}"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "Signs up, logs out, logs back in"
 - launchApp:
     clearState: true
 
@@ -20,15 +26,15 @@ env:
     visible: "Create an Account"
     timeout: 10000
 - tapOn: "First Name"
-- inputText: "Maestro"
+- inputText: ${output.firstName}
 - tapOn: "Last Name"
-- inputText: "Tester"
+- inputText: ${output.lastName}
 - tapOn: "Email"
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: ${PASSWORD}
+- inputText: ${output.password}
 - tapOn: "Confirm Password"
-- inputText: ${PASSWORD}
+- inputText: ${output.password}
 - hideKeyboard
 - tapOn: "Choose Role"
 - tapOn: "Coffee Farmer"
@@ -55,7 +61,7 @@ env:
 - tapOn: "Email"
 - inputText: ${output.email}
 - tapOn: "Password"
-- inputText: ${PASSWORD}
+- inputText: ${output.password}
 - hideKeyboard
 - tapOn:
     text: "Login"

@@ -1,0 +1,30 @@
+appId: com.frontend
+name: "Account extremes - longest allowed names, email and password"
+tags:
+  - auth
+  - edge
+---
+# 255-character names and email, 128-character password are the backend maximums.
+- evalScript: ${output.first = 'F'.repeat(255)}
+- evalScript: ${output.last = 'L'.repeat(255)}
+- runScript: ../../scripts/test_data.js
+- evalScript: ${output.email = (output.emailPrefix + '+' + Date.now()).padEnd(254 - output.emailDomain.length, 'x') + '@' + output.emailDomain}
+- evalScript: ${output.password = ('Pw1!').repeat(32)}
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.first}"
+      CASE_LAST: "${output.last}"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "${output.password}"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "Accepted: 255-character names and email, 128-character password; logs out and back in"
+- runFlow:
+    file: ../../subflows/signup_logout_login.yaml
+    env:
+      FIRST: ${output.first}
+      LAST: ${output.last}
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
+      ROLE: "Coffee Farmer"
+- takeScreenshot: screenshots/max_values_profile

@@ -1,0 +1,25 @@
+appId: com.frontend
+name: "Account extremes - punctuation in names, plus-address email, symbol-heavy password, roaster role"
+tags:
+  - auth
+  - edge
+---
+- runScript: ../../scripts/test_data.js
+- evalScript: ${output.email = 'qa.' + output.emailPrefix + '+' + Date.now() + '@' + output.emailDomain}
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "Ma. Jose-Anne"
+      CASE_LAST: "O'Brien Dela Cruz Jr."
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "p@$$ w0rd #%&*()"
+      CASE_ROLE: "Coffee Roaster"
+      CASE_EXPECTED: "Accepted: punctuation in names, dotted plus-address email, symbol password; logs out and back in"
+- runFlow:
+    file: ../../subflows/signup_logout_login.yaml
+    env:
+      FIRST: "Ma. Jose-Anne"
+      LAST: "O'Brien Dela Cruz Jr."
+      EMAIL: ${output.email}
+      PASSWORD: "p@$$ w0rd #%&*()"
+      ROLE: "Coffee Roaster"

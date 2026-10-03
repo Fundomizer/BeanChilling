@@ -12,6 +12,10 @@ $env:MAESTRO_CLI_NO_ANALYTICS = "1"
 Push-Location $PSScriptRoot
 try {
     maestro test $Target --format junit --output reports\report.xml --test-output-dir reports
+    $testExitCode = $LASTEXITCODE
+    # Adds this run's accounts and pass/fail to results\test_results.csv
+    & "$PSScriptRoot\make_results.ps1"
+    exit $testExitCode
 } finally {
     Pop-Location
 }
