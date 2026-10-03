@@ -7,6 +7,10 @@
   text-align: left;
 }
 
+button:hover {
+  cursor: pointer;
+}
+
 /* Styling for layouts */
 
 .app-layout {
