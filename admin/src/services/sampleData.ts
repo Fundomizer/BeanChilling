@@ -5,17 +5,21 @@ import type { user } from "@/types/user";
 export const sampleFarms: farm[] = [
     {
         id: "farm_1",
-        ownerId: "usr_1", // Amara Okafor
-        coords: [-1.6778, 29.2638], // Rubavu, Rwanda
+        ownerId: "usr_1",
+        ownderName: "Amara Okafor",
+        treeCount: 12840,
+        coords: [-1.6777, 29.2499],
         name: "Kivu Highlands",
-        altitude: "1,850m",
+        altitude: "1,650m",
         processes: "Washed",
         size: "18.4 ha",
     },
     {
         id: "farm_2",
-        ownerId: "usr_3", // Hannah Lee
-        coords: [19.9105, 99.8406], // Chiang Rai, Thailand
+        ownerId: "usr_3",
+        ownderName: "Hannah Lee",
+        treeCount: 18120,
+        coords: [19.9071, 99.8305],
         name: "North Peak Estate",
         altitude: "1,420m",
         processes: "Natural",
@@ -23,19 +27,23 @@ export const sampleFarms: farm[] = [
     },
     {
         id: "farm_3",
-        ownerId: "usr_2", // Mateo Silva
-        coords: [10.6025, -75.9890], // Huila, Colombia
+        ownerId: "usr_2",
+        ownderName: "Mateo Silva",
+        treeCount: 9440,
+        coords: [10.9639, -75.9336],
         name: "Finca La Esperanza",
-        altitude: "1,700m",
+        altitude: "1,780m",
         processes: "Honey",
         size: "12.8 ha",
     },
     {
         id: "farm_4",
-        ownerId: "usr_4", // David Kamau
-        coords: [-0.4246, 36.9476], // Nyeri, Kenya
+        ownerId: "usr_4",
+        ownderName: "David Kamau",
+        treeCount: 25300,
+        coords: [-0.4246, 36.9517],
         name: "Green Plot Co-op",
-        altitude: "1,950m",
+        altitude: "1,900m",
         processes: "Washed",
         size: "31.6 ha",
     },
