@@ -13,8 +13,10 @@ import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/p
 
 export default function DashboardPage() {
 
+    // Activity logs
     const activityLogs: activityLogs[] = [
         {
+            id: "1",
             action: "Updated boundary",
             username: "Amara Okafor",
             userRole: "Farmer",
@@ -22,6 +24,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T15:28:00Z",
         },
         {
+            id: "2",
             action: "Added tree records",
             username: "Mateo Silva",
             userRole: "Roaster",
@@ -29,6 +32,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T15:12:00Z",
         },
         {
+            id: "3",
             action: "Exported report",
             username: "Hannah Lee",
             userRole: "Farmer",
@@ -36,6 +40,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T14:30:00Z",
         },
         {
+            id: "4",
             action: "Updated user role",
             username: "Maya Chen",
             userRole: "Admin",
@@ -43,6 +48,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T13:30:00Z",
         },
         {
+            id: '5',
             action: "Created farm profile",
             username: "Samuel Torres",
             userRole: "Farmer",
@@ -50,6 +56,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T12:45:00Z",
         },
         {
+            id: '6',
             action: "Approved certification",
             username: "Olivia Wright",
             userRole: "Admin",
@@ -57,6 +64,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T11:20:00Z",
         },
         {
+            id: '7',
             action: "Uploaded harvest report",
             username: "Carlos Mendoza",
             userRole: "Farmer",
@@ -64,6 +72,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T10:55:00Z",
         },
         {
+            id: '8',
             action: "Added quality assessment",
             username: "Keiko Tanaka",
             userRole: "Roaster",
@@ -71,6 +80,7 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T09:40:00Z",
         },
         {
+            id: '9',
             action: "Archived farm record",
             username: "Daniel Kim",
             userRole: "Admin",
@@ -78,13 +88,14 @@ export default function DashboardPage() {
             timestamp: "2026-10-01T08:15:00Z",
         },
         {
+            id: '10',
             action: "Updated crop data",
             username: "Grace Njeri",
             userRole: "Farmer",
             resource: "Mountain View Estate",
             timestamp: "2026-10-01T07:50:00Z",
         },
-    ];
+    ]; // TODO this is a sample data as of the moment
 
     const [recentActivities, setRecentActivities] = useState<activityLogs[]>(activityLogs);
 

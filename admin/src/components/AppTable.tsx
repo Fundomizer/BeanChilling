@@ -1,47 +1,42 @@
-import type { activityLogs } from "@/types/logs";
-import { Table } from "./untitled-ui/application/table/table";
 import { useMemo } from "react";
+import type { ReactNode } from "react";
+import { Table } from "./untitled-ui/application/table/table";
 import AppCardWrapper from "./wrappers/AppCardWrapper";
 
-type AppTableProps = {
-    tableLabel: string;
-    headers: string[];
-    items: activityLogs[]
+export interface AppTableColumn<T> {
+    key: string;
+    label: string;
+    render: (item: T) => ReactNode;
 }
 
-export default function AppTable({ tableLabel, headers, items }: AppTableProps) {
+interface AppTableProps<T> {
+    tableLabel: string;
+    columns: AppTableColumn<T>[];
+    items: T[];
+    getRowKey: (item: T) => string;
+}
 
-    const sortedItems = useMemo(() => {
-
-    }, [items]);
+export function AppTable<T>({ tableLabel, columns, items, getRowKey }: AppTableProps<T>) {
+    const sortedItems = useMemo(() => items, [items]); // TODO add default sorting later on. This is a placeholder for now 
 
     return (
         <AppCardWrapper>
             <Table aria-label={tableLabel}>
                 <Table.Header>
-                    {
-                        headers &&
-                        headers.map((head) => {
-                            return (
-                                <Table.Head id={head} label={head} isRowHeader={true} />
-                            )
-                        })
-                    }
+                    {columns.map((column) => (
+                        <Table.Head key={column.key} id={column.key} label={column.label} isRowHeader />
+                    ))}
                 </Table.Header>
                 <Table.Body>
-                    {items && items.map((item, index) =>
-                        <Table.Row key={index}>
-                            {
-                                Object.keys(item).map((key, index) =>
-                                    <Table.Cell key={index}>{item[key as keyof activityLogs]}</Table.Cell>
-                                )
-                            }
+                    {sortedItems.map((item) => (
+                        <Table.Row key={getRowKey(item)}>
+                            {columns.map((column) => (
+                                <Table.Cell key={column.key}>{column.render(item)}</Table.Cell>
+                            ))}
                         </Table.Row>
-                    )
-                    }
+                    ))}
                 </Table.Body>
             </Table>
         </AppCardWrapper>
-    )
-
+    );
 }
