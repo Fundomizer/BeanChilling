@@ -7,97 +7,15 @@ import suspendedIcon from "@/assets/icons/suspend-icon.svg?react"
 import { createElement, useState } from "react";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { AppList, AppListItem } from "@/components/AppListItems";
-import type { activityLogs } from "@/types/logs";
+import type { activityLog } from "@/types/logs";
 import DefaultUserIcon from "@/components/DefaultUserIcon";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
+import { activityLogs } from "@/services/sampleData";
 
 export default function DashboardPage() {
 
-    // Activity logs
-    const activityLogs: activityLogs[] = [
-        {
-            id: "1",
-            action: "Updated boundary",
-            username: "Amara Okafor",
-            userRole: "Farmer",
-            resource: "Kivu Highlands",
-            timestamp: "2026-10-01T15:28:00Z",
-        },
-        {
-            id: "2",
-            action: "Added tree records",
-            username: "Mateo Silva",
-            userRole: "Roaster",
-            resource: "Finca La Esperanza",
-            timestamp: "2026-10-01T15:12:00Z",
-        },
-        {
-            id: "3",
-            action: "Exported report",
-            username: "Hannah Lee",
-            userRole: "Farmer",
-            resource: "North Peak Estate",
-            timestamp: "2026-10-01T14:30:00Z",
-        },
-        {
-            id: "4",
-            action: "Updated user role",
-            username: "Maya Chen",
-            userRole: "Admin",
-            resource: "Mateo Silva",
-            timestamp: "2026-10-01T13:30:00Z",
-        },
-        {
-            id: '5',
-            action: "Created farm profile",
-            username: "Samuel Torres",
-            userRole: "Farmer",
-            resource: "Emerald Valley Farm",
-            timestamp: "2026-10-01T12:45:00Z",
-        },
-        {
-            id: '6',
-            action: "Approved certification",
-            username: "Olivia Wright",
-            userRole: "Admin",
-            resource: "Rainforest Alliance Certificate",
-            timestamp: "2026-10-01T11:20:00Z",
-        },
-        {
-            id: '7',
-            action: "Uploaded harvest report",
-            username: "Carlos Mendoza",
-            userRole: "Farmer",
-            resource: "September Harvest Report",
-            timestamp: "2026-10-01T10:55:00Z",
-        },
-        {
-            id: '8',
-            action: "Added quality assessment",
-            username: "Keiko Tanaka",
-            userRole: "Roaster",
-            resource: "Lot #BC-2401",
-            timestamp: "2026-10-01T09:40:00Z",
-        },
-        {
-            id: '9',
-            action: "Archived farm record",
-            username: "Daniel Kim",
-            userRole: "Admin",
-            resource: "Sunrise Plantation",
-            timestamp: "2026-10-01T08:15:00Z",
-        },
-        {
-            id: '10',
-            action: "Updated crop data",
-            username: "Grace Njeri",
-            userRole: "Farmer",
-            resource: "Mountain View Estate",
-            timestamp: "2026-10-01T07:50:00Z",
-        },
-    ]; // TODO this is a sample data as of the moment
 
-    const [recentActivities, setRecentActivities] = useState<activityLogs[]>(activityLogs);
+    const [recentActivities, setRecentActivities] = useState<activityLog[]>(activityLogs);
 
     return (
         <>

@@ -1,54 +1,12 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
+import { sampleUsers } from "@/services/sampleData";
 import type { user } from "@/types/user";
 
 import { useState } from "react";
 
 export default function ManageUsersPage() {
-
-    const sampleUsers: user[] = [
-        {
-            id: "usr_1",
-            fname: "Amara",
-            lname: "Okafor",
-            role: "Farmer",
-            status: "Active",
-            lastActive: "2 min ago",
-        },
-        {
-            id: "usr_2",
-            fname: "Mateo",
-            lname: "Silva",
-            role: "Roaster",
-            status: "Active",
-            lastActive: "18 min ago",
-        },
-        {
-            id: "usr_3",
-            fname: "Hannah",
-            lname: "Lee",
-            role: "Farmer",
-            status: "Active",
-            lastActive: "1 hr ago",
-        },
-        {
-            id: "usr_4",
-            fname: "David",
-            lname: "Kamau",
-            role: "Farmer",
-            status: "Suspended",
-            lastActive: "12 days ago",
-        },
-        {
-            id: "usr_5",
-            fname: "Sofia",
-            lname: "Reyes",
-            role: "Roaster",
-            status: "Inactive",
-            lastActive: "34 days ago",
-        },
-    ];
 
     const userColumns: AppTableColumn<user>[] = [
         { key: "name", label: "User", render: (u) => `${u.fname} ${u.lname}` },

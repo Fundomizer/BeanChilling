@@ -1,4 +1,4 @@
-export interface activityLogs {
+export interface activityLog {
     id: string;
     action: string,
     username: string,
