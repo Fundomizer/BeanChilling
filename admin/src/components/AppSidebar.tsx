@@ -42,8 +42,8 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
         label: "Management",
         items: [
-            { label: "Manage Users", href: "/farms", icon: farmsIcon },
-            { label: "Farms", href: "/manage-users", icon: manageUsersIcon },
+            { label: "Farms", href: "/farms", icon: farmsIcon },
+            { label: "Manage Users", href: "/manage-users", icon: manageUsersIcon },
         ]
     },
     {
