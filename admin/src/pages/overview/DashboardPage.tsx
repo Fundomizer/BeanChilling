@@ -1,21 +1,21 @@
-import AppMetricsCard from "@/components/AppMetricsCard";
-import "@/styles/pages/dashboard.css"
-import userIcon from "@/assets/icons/users-icon.svg?react"
-import activityIcon from "@/assets/icons/activity-icon.svg?react"
-import farmsIcon from "@/assets/icons/farms-icon.svg?react"
-import suspendedIcon from "@/assets/icons/suspend-icon.svg?react"
-import { createElement, useState } from "react";
-import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
+import activityIcon from "@/assets/icons/activity-icon.svg?react";
+import farmsIcon from "@/assets/icons/farms-icon.svg?react";
+import suspendedIcon from "@/assets/icons/suspend-icon.svg?react";
+import userIcon from "@/assets/icons/users-icon.svg?react";
 import { AppList, AppListItem } from "@/components/AppListItems";
-import type { activityLog } from "@/types/logs";
+import AppMetricsCard from "@/components/AppMetricsCard";
 import DefaultUserIcon from "@/components/DefaultUserIcon";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
-import { activityLogs } from "@/services/sampleData";
+import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
+import { sampleActivityLogs } from "@/services/sampleData";
+import "@/styles/pages/dashboard.css";
+import type { activityLog } from "@/types/logs";
+import { createElement, useState } from "react";
 
 export default function DashboardPage() {
 
 
-    const [recentActivities, setRecentActivities] = useState<activityLog[]>(activityLogs);
+    const [recentActivities, setRecentActivities] = useState<activityLog[]>(sampleActivityLogs);
 
     return (
         <>
