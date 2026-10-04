@@ -1,5 +1,5 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
-import { activityLogs } from "@/services/sampleData";
+import { sampleActivityLogs } from "@/services/sampleData";
 import type { activityLog } from "@/types/logs";
 
 export default function UserActivityLogsPage() {
@@ -15,7 +15,7 @@ export default function UserActivityLogsPage() {
     return (
         <div>
             <p>Welcome to the user activity page</p>
-            <AppTable tableLabel="activityLogs" columns={logColumns} items={activityLogs} getRowKey={(log) => log.id} />
+            <AppTable tableLabel="activityLogs" columns={logColumns} items={sampleActivityLogs} getRowKey={(log) => log.id} />
         </div>
     )
 }

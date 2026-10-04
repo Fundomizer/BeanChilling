@@ -92,7 +92,7 @@ export const sampleUsers: user[] = [
     },
 ];
 
-export const activityLogs: activityLog[] = [
+export const sampleActivityLogs: activityLog[] = [
     {
         id: "1",
         action: "Updated boundary",
