@@ -1,5 +1,6 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
+import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleFarms } from "@/services/sampleData";
 import type { farm } from "@/types/farms";
 import { Map01 } from "@untitledui/icons";
@@ -28,7 +29,16 @@ export default function FarmsPage() {
     return (
         <div>
             <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button>Add User</Button>}></PageHeader>
-            <AppTable tableLabel="farmsTable" columns={farmColumns} getRowKey={(farm) => farm.id} items={farms} />
+            <AppCardWrapper>
+                <AppTable
+                    tableLabel="Farms"
+                    columns={farmColumns}
+                    items={sampleFarms}
+                    getRowKey={(f) => f.id}
+                    searchKeys={["name", "ownderName"]}
+                    searchPlaceholder="Search farms..."
+                />
+            </AppCardWrapper>
         </div>
     )
 }

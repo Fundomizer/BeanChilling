@@ -6,3 +6,5 @@ export interface activityLog {
     resource: string,
     timestamp: string
 }
+
+export type roleDropDownOptions = "All" | "Farmer" | "Roaster" | "Admin";
