@@ -1,5 +1,6 @@
 import type { farm } from "@/types/farms";
 import type { activityLog } from "@/types/logs";
+import type { apiStatus, logLine, systemHealth } from "@/types/system";
 import type { user } from "@/types/user";
 
 export const sampleFarms: farm[] = [
@@ -173,4 +174,92 @@ export const sampleActivityLogs: activityLog[] = [
         resource: "Mountain View Estate",
         timestamp: "2026-10-01T07:50:00Z",
     },
-]; 
+];
+
+export const sampleApiStatuses: apiStatus[] = [
+    {
+        id: 1,
+        name: "Core API",
+        status: "Operational",
+        speed: "82ms",
+    },
+    {
+        id: 2,
+        name: "Authentication",
+        status: "Operational",
+        speed: "61ms",
+    },
+    {
+        id: 3,
+        name: "GIS & Mapping",
+        status: "Offline",
+        speed: "--",
+    },
+    {
+        id: 4,
+        name: "Notification Service",
+        status: "Operational",
+        speed: "94ms",
+    },
+];
+
+export const sampleServerHealth: systemHealth = {
+    cpuLoad: 34,
+    memoryUsage: 5.1,
+    maxMemory: 8,
+    storageUsed: 148,
+    maxStorage: 320,
+    uptime: "42d 8h",
+};
+
+export const sampleLogs: logLine[] = [
+    {
+        id: "log_1",
+        time: "10:42:18",
+        level: "INFO",
+        message: "GET /api/farms",
+        detail: "200  84ms",
+    },
+    {
+        id: "log_2",
+        time: "10:42:16",
+        level: "INFO",
+        message: "Background sync completed",
+        detail: "1,248 records",
+    },
+    {
+        id: "log_3",
+        time: "10:41:52",
+        level: "WARN",
+        message: "Request latency exceeded",
+        detail: "/api/gis/tiles",
+    },
+    {
+        id: "log_4",
+        time: "10:41:31",
+        level: "INFO",
+        message: "User session refreshed",
+        detail: "usr_8421",
+    },
+    {
+        id: "log_5",
+        time: "10:40:58",
+        level: "INFO",
+        message: "Database health check",
+        detail: "healthy",
+    },
+    {
+        id: "log_6",
+        time: "10:40:22",
+        level: "ERROR",
+        message: "Failed to connect to cache layer",
+        detail: "timeout after 3000ms",
+    },
+    {
+        id: "log_7",
+        time: "10:39:47",
+        level: "INFO",
+        message: "POST /api/users/login",
+        detail: "200  112ms",
+    },
+];
