@@ -1,7 +1,7 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import { sampleActivityLogs } from "@/services/sampleData";
-import type { activityLog } from "@/types/logs";
+import type { activityLog } from "@/types/monitoring";
 import { Button } from "react-aria-components";
 
 export default function UserActivityLogsPage() {

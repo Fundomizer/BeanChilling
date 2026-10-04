@@ -1,5 +1,5 @@
 import type { farm } from "@/types/farms";
-import type { activityLog } from "@/types/logs";
+import type { activityLog } from "@/types/monitoring";
 import type { apiStatus, logLine, systemHealth } from "@/types/system";
 import type { user } from "@/types/user";
 
