@@ -2,6 +2,7 @@ import AppSidebar from "@/components/AppSidebar";
 import AppTopBar from "@/components/AppTopbar";
 import { RouterProvider as AriaRouterProvider } from "react-aria-components";
 import { Outlet, useHref, useNavigate } from "react-router-dom";
+import "@/styles/layouts.css"
 
 export default function AppLayout() {
 
