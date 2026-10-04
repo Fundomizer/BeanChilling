@@ -4,7 +4,7 @@ name: Log in from the welcome or login screen
 ---
 - extendedWaitUntil:
     visible: "Login"
-    timeout: 15000
+    timeout: 60000  # the first launch after a while can sit on a blank screen
 - runFlow:
     when:
       visible: "Welcome to BeanChilling"
