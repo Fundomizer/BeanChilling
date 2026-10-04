@@ -196,7 +196,6 @@ export default function HarvestFormScreen() {
                     placeholder="Add additional notes..."
                     mode="flat"
                     multiline
-                    numberOfLines={5}
                     style={formControlStyles.textArea}
                 />
             </FormField>

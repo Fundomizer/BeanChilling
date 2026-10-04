@@ -266,7 +266,6 @@ export default function FarmFormScreen() {
                         placeholder="Describe your farming practices (e.g., irrigation, fertilization, pest control, harvesting methods)..."
                         mode="flat"
                         multiline
-                        numberOfLines={5}
                         style={formControlStyles.textArea}
                     />
                 </FormField>
