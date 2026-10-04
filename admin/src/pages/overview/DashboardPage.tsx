@@ -5,6 +5,7 @@ import userIcon from "@/assets/icons/users-icon.svg?react";
 import { AppList, AppListItem } from "@/components/AppListItems";
 import AppMetricsCard from "@/components/AppMetricsCard";
 import DefaultUserIcon from "@/components/DefaultUserIcon";
+import PageHeader from "@/components/PageHeader";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleActivityLogs } from "@/services/sampleData";
@@ -19,10 +20,8 @@ export default function DashboardPage() {
 
     return (
         <>
-            <header>
-                <h1>Greetings!</h1>
-                <p>Here’s what’s happening across your network today.</p>
-            </header>
+            <PageHeader header="Greetings!" description="Here’s what’s happening across your network today."></PageHeader>
+
             <div id="summary-cards-wrapper" className="card-container">
                 <AppMetricsCard
                     label="total farmers"

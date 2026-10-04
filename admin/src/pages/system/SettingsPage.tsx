@@ -1,7 +1,9 @@
+import PageHeader from "@/components/PageHeader";
+
 export default function SettingsPage() {
     return (
-        <div>
-            <p>Welcome to the settings page</p>
-        </div>
+        <>
+            <PageHeader header="Settings" description="Configure system controls, security, and notifications."></PageHeader>
+        </>
     )
 }

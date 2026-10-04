@@ -1,7 +1,10 @@
+import PageHeader from "@/components/PageHeader";
+import { Button } from "react-aria-components";
+
 export default function InactiveAccountsPage() {
     return (
-        <div>
-            <p>Welcome to the inactive accounts page</p>
-        </div>
+        <>
+            <PageHeader header="Inactive Accounts" description="Re-engage or suspend accounts with extended inactivity." right={<Button>Refresh</Button>}></PageHeader>
+        </>
     )
 }

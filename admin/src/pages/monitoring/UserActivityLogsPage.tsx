@@ -1,6 +1,8 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
+import PageHeader from "@/components/PageHeader";
 import { sampleActivityLogs } from "@/services/sampleData";
 import type { activityLog } from "@/types/logs";
+import { Button } from "react-aria-components";
 
 export default function UserActivityLogsPage() {
 
@@ -13,9 +15,9 @@ export default function UserActivityLogsPage() {
     ];
 
     return (
-        <div>
-            <p>Welcome to the user activity page</p>
+        <>
+            <PageHeader header="User Activity Logs" description="Track actions and changes made by every user." right={<Button>Refresh</Button>}></PageHeader>
             <AppTable tableLabel="activityLogs" columns={logColumns} items={sampleActivityLogs} getRowKey={(log) => log.id} />
-        </div>
+        </>
     )
 }

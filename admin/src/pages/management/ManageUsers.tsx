@@ -1,4 +1,5 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
+import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { sampleUsers } from "@/services/sampleData";
@@ -37,13 +38,7 @@ export default function ManageUsersPage() {
 
     return (
         <div>
-            <header>
-                <div>
-                    <h1>Manage users</h1>
-                    <p>Add, edit, and manage access across your organization.</p>
-                </div>
-                <button>Add user</button>
-            </header>
+            <PageHeader header="Farms" description="Browse registered farms and open a record for full details."></PageHeader>
             <div>
                 <AppTable tableLabel="manageUsersTable" columns={userColumns} items={users} getRowKey={(user) => user.id} />
             </div>

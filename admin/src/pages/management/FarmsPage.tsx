@@ -1,4 +1,5 @@
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
+import PageHeader from "@/components/PageHeader";
 import { sampleFarms } from "@/services/sampleData";
 import type { farm } from "@/types/farms";
 import { Map01 } from "@untitledui/icons";
@@ -26,9 +27,8 @@ export default function FarmsPage() {
 
     return (
         <div>
-            <AppTable tableLabel="farmsTable" columns={farmColumns} getRowKey={(farm) => farm.id} items={farms}>
-
-            </AppTable>
+            <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button>Add User</Button>}></PageHeader>
+            <AppTable tableLabel="farmsTable" columns={farmColumns} getRowKey={(farm) => farm.id} items={farms} />
         </div>
     )
 }

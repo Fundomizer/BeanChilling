@@ -5,6 +5,7 @@ import databaseIcon from "@/assets/icons/database-icon.svg?react";
 import { AppList, AppListItem } from "@/components/AppListItems";
 import AppMetricsCard from "@/components/AppMetricsCard";
 import { LiveServerLogs } from "@/components/LiveServerLogs";
+import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
@@ -26,6 +27,7 @@ export default function ServerPage() {
 
     return (
         <>
+            <PageHeader header="Server health" description="Live infrastructure performance and diagnostic logs."></PageHeader>
             <div className="card-container">
                 <AppMetricsCard
                     label="CPU load" data={`${cpuLoad}%`}

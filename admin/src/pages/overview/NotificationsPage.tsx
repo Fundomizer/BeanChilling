@@ -1,8 +1,10 @@
+import PageHeader from "@/components/PageHeader";
+import { Button } from "react-aria-components";
 
 export default function NotificationsPage() {
     return (
-        <div>
-            <p>Welcome to the notification page</p>
-        </div>
+        <>
+            <PageHeader header="Notifications" description="Stay on top of security, user, farm, and server updates." right={<Button>Mark All As Read</Button>}></PageHeader>
+        </>
     )
 }
