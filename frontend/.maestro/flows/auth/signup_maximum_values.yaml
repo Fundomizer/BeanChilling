@@ -26,5 +26,4 @@ tags:
       LAST: ${output.last}
       EMAIL: ${output.email}
       PASSWORD: ${output.password}
-      ROLE: "Coffee Farmer"
 - takeScreenshot: screenshots/max_values_profile

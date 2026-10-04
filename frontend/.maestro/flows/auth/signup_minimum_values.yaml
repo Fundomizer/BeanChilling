@@ -22,4 +22,3 @@ tags:
       LAST: "B"
       EMAIL: ${output.email}
       PASSWORD: "Abcdef1!"
-      ROLE: "Coffee Farmer"

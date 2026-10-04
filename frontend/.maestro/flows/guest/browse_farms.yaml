@@ -1,0 +1,27 @@
+appId: com.frontend
+name: "Browse farms without an account, then go back to the welcome screen"
+tags:
+  - guest
+---
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: ""
+      CASE_LAST: ""
+      CASE_EMAIL: "(no account)"
+      CASE_PASSWORD: ""
+      CASE_ROLE: "Guest"
+      CASE_EXPECTED: "Farm list opens without signing in; back returns to the welcome screen"
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to BeanChilling"
+    timeout: 60000
+- tapOn: "Browse farms without an account"
+- extendedWaitUntil:
+    visible: "Farms"
+    timeout: 10000
+# Guests can't add farms
+- assertNotVisible: "Add Farm"
+- tapOn: "Go back"
+- assertVisible: "Welcome to BeanChilling"

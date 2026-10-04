@@ -22,7 +22,6 @@ tags:
       EMAIL: "not-an-email"
       PASSWORD: ${output.password}
       CONFIRM: ${output.password}
-      ROLE: "Coffee Farmer"
 - runFlow: ../../subflows/submit_signup.yaml
 - extendedWaitUntil:
     visible: "Email: Not a valid email address.*"

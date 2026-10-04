@@ -1,6 +1,6 @@
 appId: com.frontend
 name: Open the sign up form and fill it in
-# Env: FIRST, LAST, EMAIL, PASSWORD, CONFIRM, ROLE ("Coffee Farmer" or "Coffee Roaster")
+# Env: FIRST, LAST, EMAIL, PASSWORD, CONFIRM (every account signs up as a Coffee Farmer)
 ---
 - launchApp:
     clearState: true
@@ -22,5 +22,3 @@ name: Open the sign up form and fill it in
 - tapOn: "Confirm Password"
 - inputText: ${CONFIRM}
 - hideKeyboard
-- tapOn: "Choose Role"
-- tapOn: ${ROLE}

@@ -1,6 +1,6 @@
 appId: com.frontend
 name: Sign up, log out, then log back in with the same account
-# Env: FIRST, LAST, EMAIL, PASSWORD, ROLE
+# Env: FIRST, LAST, EMAIL, PASSWORD
 ---
 - runFlow:
     file: fill_signup_form.yaml

@@ -12,7 +12,7 @@ tags:
       CASE_EMAIL: "(empty)"
       CASE_PASSWORD: ""
       CASE_ROLE: ""
-      CASE_EXPECTED: "Rejected: 'Please fill in every field and choose a role.'"
+      CASE_EXPECTED: "Rejected: 'Please fill in every field.'"
 - launchApp:
     clearState: true
 - extendedWaitUntil:
@@ -22,5 +22,5 @@ tags:
 - tapOn: "I agree to all Terms and Policies"
 - tapOn:
     text: " ?Sign up"
-- assertVisible: "Please fill in every field and choose a role."
+- assertVisible: "Please fill in every field."
 - assertVisible: "Create an Account"

@@ -36,8 +36,6 @@ tags:
 - tapOn: "Confirm Password"
 - inputText: ${output.password}
 - hideKeyboard
-- tapOn: "Choose Role"
-- tapOn: "Coffee Farmer"
 - tapOn: "I agree to all Terms and Policies"
 - tapOn:
     text: " ?Sign up"  # button label has a leading space

@@ -22,7 +22,6 @@ tags:
       EMAIL: ${output.email}
       PASSWORD: ${output.password}
       CONFIRM: ${output.password}
-      ROLE: "Coffee Farmer"
 - tapOn:
     text: " ?Sign up"
 - assertVisible: "Please agree to the Terms and Privacy Policy."

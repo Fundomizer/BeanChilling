@@ -28,7 +28,6 @@ env:
       EMAIL: ${output.email}
       PASSWORD: ${output.password}
       CONFIRM: ${output.password}
-      ROLE: "Coffee Farmer"
 - runFlow: ../../subflows/submit_signup.yaml
 - extendedWaitUntil:
     visible: "An account with that email already exists."
