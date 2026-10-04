@@ -5,6 +5,20 @@ from app.extensions import db
 from app.models._table_options import MYSQL_TABLE_OPTIONS
 
 
+# What a farmer can tick about the leaf they photographed: the visible traits
+# that tell Arabica and Robusta apart, plus whether the leaf looks unhealthy.
+# frontend/src/constants/leafAttributes.ts carries the matching labels.
+LEAF_ATTRIBUTES = (
+    "glossy_surface",
+    "wavy_edges",
+    "pointed_tip",
+    "prominent_veins",
+    "dark_green",
+    "large_leaf",
+    "spots_or_discoloration",
+)
+
+
 def _pluralize(count: int, unit: str) -> str:
     return f"{count} {unit}" if count == 1 else f"{count} {unit}s"
 
@@ -45,6 +59,8 @@ class CoffeeTree(db.Model):
     # fetched through GET /api/coffee-trees/<id>/photos/<kind>.
     tree_photo_path = db.Column(db.String(500))
     leaf_photo_path = db.Column(db.String(500))
+    # The LEAF_ATTRIBUTES ticked for this tree's leaf, e.g. ["glossy_surface"]
+    leaf_attributes = db.Column(db.JSON)
 
     def to_dict(self) -> dict:
         # Matches frontend/src/types/GISTypes.ts's CoffeeTreeJSON field-for-
@@ -65,6 +81,7 @@ class CoffeeTree(db.Model):
             "qrCode": f"TREE-{self.tree_id}",
             "treePhotoUrl": self._photo_url("tree", self.tree_photo_path),
             "leafPhotoUrl": self._photo_url("leaf", self.leaf_photo_path),
+            "leafAttributes": self.leaf_attributes or [],
         }
 
     def to_guest_dict(self) -> dict:

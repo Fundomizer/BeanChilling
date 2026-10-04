@@ -9,6 +9,7 @@ import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import OptionPills, { PillOption } from '../../components/common/OptionPills';
 import AppTextInput from '../../components/wrappers/AppTextInput';
+import LeafAttributeChecklist from '../../components/farm/LeafAttributeChecklist';
 import { useEditableRecord } from '../../hooks/useEditableRecord';
 import { saveTreeEdit } from '../../services/gis/getCoffeeMarkers';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
@@ -235,6 +236,14 @@ export default function TreeFormScreen() {
             </FormField>
 
             {photoError && <Text style={treeFormStyles.errorText}>{photoError}</Text>}
+
+            <FormField label="Leaf Attributes">
+                <LeafAttributeChecklist
+                    selected={data?.leafAttributes ?? []}
+                    onChange={(value) => change('leafAttributes', value)}
+                    disabled={saving}
+                />
+            </FormField>
 
             <FormField label="Coffee Type">
                 <OptionPills

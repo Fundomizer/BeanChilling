@@ -232,6 +232,13 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.inkText,
     },
+    // A value that can run long (the leaf attributes) wraps beside its label
+    // instead of pushing past the card's edge
+    infoValueWrapping: {
+        flexShrink: 1,
+        marginLeft: 16,
+        textAlign: 'right',
+    },
     // Coordinates are set in the mono face so the two figures stay in column.
     infoValueMonospace: {
         fontFamily: TYPOGRAPHY.monoFamily,

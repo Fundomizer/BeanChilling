@@ -16,6 +16,8 @@ import { HarvestRecordWriteDto } from '../../types/HarvestTypes';
  * person is signed in.
  */
 
+import type { LeafAttribute } from '../../constants/leafAttributes'
+
 const PREFIX = 'beanchilling.outbox'
 
 /** The tree fields the API takes (CoffeeTreeWriteSchema), minus photo paths. */
@@ -28,6 +30,7 @@ export type TreeWriteBody = {
     /** Best-effort -- the reverse-geocode lookup needs network, so a tree
      * added while offline has none until sync.ts looks it up on upload. */
     address?: string
+    leaf_attributes?: LeafAttribute[]
 }
 
 export type VarietySuggestion = {

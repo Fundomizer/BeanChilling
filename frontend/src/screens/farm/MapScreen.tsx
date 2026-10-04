@@ -26,6 +26,7 @@ import { describeApiError } from "../../utils/apiErrorMessage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
+import { LeafAttribute } from "../../constants/leafAttributes";
 import { HarvestRecord } from "../../types/HarvestTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
@@ -50,6 +51,7 @@ export type OtherTreeDetails = {
     // (services/photos/photoStorage.ts); only the resulting paths go to the API.
     treePhotoUri?: string,
     leafPhotoUri?: string,
+    leafAttributes: LeafAttribute[],
 }
 
 /**
@@ -172,6 +174,7 @@ export default function MapScreen() {
                     datePlanted: details.datePlanted,
                     coordinates: details.coordinates,
                     address: details.address,
+                    leafAttributes: details.leafAttributes,
                 },
                 { tree: details.treePhotoUri, leaf: details.leafPhotoUri },
             )
@@ -208,6 +211,7 @@ export default function MapScreen() {
                 datePlanted: details.datePlanted,
                 coordinates: details.coordinates,
                 address: details.address,
+                leafAttributes: details.leafAttributes,
                 treePhotoPath,
                 leafPhotoPath,
             })

@@ -1,5 +1,7 @@
 from marshmallow import EXCLUDE, Schema, fields, validate
 
+from app.models.coffee_tree import LEAF_ATTRIBUTES
+
 
 class CoffeeTreeWriteSchema(Schema):
     class Meta:
@@ -18,3 +20,7 @@ class CoffeeTreeWriteSchema(Schema):
     # route checks they sit inside the farm's own Dropbox folder.
     tree_photo_path = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))
     leaf_photo_path = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))
+    # Checkboxes ticked about the leaf; optional, and only the known ones
+    leaf_attributes = fields.List(
+        fields.Str(validate=validate.OneOf(LEAF_ATTRIBUTES)), required=False, allow_none=True
+    )
