@@ -39,6 +39,13 @@ export const landingscrnStyles = StyleSheet.create({
     signupButtonLabel: {
         ...BUTTON_STYLES.outlinedOnly.label
     },
+    guestLink: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: 'white',
+        textAlign: 'center',
+        textDecorationLine: 'underline',
+    },
     butWrapper: {
         gap: SPACING.container.elementSpacing + 10,
         padding: 10,

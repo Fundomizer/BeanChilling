@@ -67,6 +67,11 @@ class CoffeeTree(db.Model):
             "leafPhotoUrl": self._photo_url("leaf", self.leaf_photo_path),
         }
 
+    def to_guest_dict(self) -> dict:
+        """A tree as someone browsing without an account sees it. The photos
+        stay behind sign-in: their route checks who is asking."""
+        return {**self.to_dict(), "treePhotoUrl": None, "leafPhotoUrl": None}
+
     def _photo_url(self, kind: str, path: str | None) -> str | None:
         # A relative API URL rather than a Dropbox link: links expire after a
         # few hours and would be stale in a cached list, and this route also

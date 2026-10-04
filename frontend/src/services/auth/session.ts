@@ -44,6 +44,15 @@ export function isFarmOwner(): boolean {
     return currentSession?.user.type === 'farm_owner'
 }
 
+/**
+ * Whether nobody is signed in -- someone browsing farms without an account.
+ * They get the farm list, maps and tree details read-only; everything else
+ * needs an account (the server enforces the same rule).
+ */
+export function isGuest(): boolean {
+    return currentSession === null
+}
+
 export function getAccessToken(): string | null {
     return currentSession?.accessToken ?? null
 }
