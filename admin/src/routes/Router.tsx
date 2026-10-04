@@ -1,6 +1,6 @@
 import AppLayout from "@/layouts/AppLayout";
 import FarmsPage from "@/pages/management/FarmsPage";
-import ManageUsersPage from "@/pages/management/ManageUsers";
+import ManageUsersPage from "@/pages/management/ManageUsersPage";
 import FailedLoginAttemptsPage from "@/pages/monitoring/FailedLoginAttemptsPage";
 import InactiveAccountsPage from "@/pages/monitoring/InactiveAccountsPage";
 import ServerErrosPage from "@/pages/monitoring/ServerErrorsPage";
