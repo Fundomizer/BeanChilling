@@ -65,7 +65,7 @@ interface AppTableProps<T> {
     /** 
      * Enables the built-in search box, matched against these fields (keys).
      * Omit to hide search entirely. 
-     * The keys are the keys defined in `AppTableColumn`.
+     * The keys are the keys defined in the type or interface `T`.
      */
     searchKeys?: (keyof T)[];
     /** Placeholder text for the search input. Defaults to `"Search..."`. Only shown when `searchKeys` is provided. */
