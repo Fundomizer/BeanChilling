@@ -1,9 +1,9 @@
-import { createElement, type Key, type ReactNode } from "react";
+import chevronDown from "@/assets/icons/chevorn-arrow-down.svg?react";
+import { type Key } from "react";
 import { Button } from "./untitled-ui/base/buttons/button";
 import { Dropdown } from "./untitled-ui/base/dropdown/dropdown";
-import chevronDown from "@/assets/icons/chevorn-arrow-down.svg?react"
 
-interface AppDropDownProps<T> {
+interface AppDropDownPropsFilter<T> {
 
     label: string;
     items: T[];
@@ -23,7 +23,7 @@ interface AppDropDownProps<T> {
     showSelectedLabel?: boolean;
 }
 
-export default function AppDropDown<T>({
+export default function AppDropDownFilters<T>({
     label,
     items,
     getItemLabel,
@@ -31,7 +31,7 @@ export default function AppDropDown<T>({
     selected,
     onChange,
     showSelectedLabel = true,
-}: AppDropDownProps<T>) {
+}: AppDropDownPropsFilter<T>) {
     const keyOf = getItemKey ?? getItemLabel;
     const buttonLabel = selected && showSelectedLabel ? getItemLabel(selected) : label;
     function handleAction(key: Key) {

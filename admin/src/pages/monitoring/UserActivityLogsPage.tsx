@@ -1,4 +1,4 @@
-import AppDropDown from "@/components/AppDropDown";
+import AppDropDownFilters from "@/components/AppDropDownFilter";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
@@ -37,7 +37,7 @@ export default function UserActivityLogsPage() {
                     searchKeys={["username", "userRole", "resource"]}
                     getRowKey={(log) => log.id}
                     filters={
-                        <AppDropDown
+                        <AppDropDownFilters
                             label="All roles"
                             items={roleOptions}
                             getItemLabel={(log) => (log === "All" ? "All roles" : log)}

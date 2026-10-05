@@ -1,4 +1,4 @@
-import AppDropDown from "@/components/AppDropDown";
+import AppDropDownFilters from "@/components/AppDropDownFilter";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
@@ -58,7 +58,7 @@ export default function ManageUsersPage() {
                     searchKeys={["fname", "lname", "role"]}
                     searchPlaceholder="Search users..."
                     filters={
-                        <AppDropDown
+                        <AppDropDownFilters
                             label="All roles"
                             items={roleOptions}
                             getItemLabel={(r) => (r === "All" ? "All roles" : r)}
