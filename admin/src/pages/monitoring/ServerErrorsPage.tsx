@@ -8,11 +8,10 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { sampleServerErrors } from "@/services/sampleData";
 import type { ServerErrors } from "@/types/system";
+import type { DateRangeOption, SeverityFilter } from "@/types/searchFilters";
 
-type SeverityFilter = "All" | "Critical" | "Warning";
 const severityOptions: SeverityFilter[] = ["All", "Critical", "Warning"];
 
-type DateRangeOption = { value: "7d" | "30d" | "90d"; label: string };
 const dateRangeOptions: DateRangeOption[] = [
     { value: "7d", label: "Last 7 days" },
     { value: "30d", label: "Last 30 days" },

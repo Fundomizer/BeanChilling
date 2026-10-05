@@ -1,3 +1,5 @@
+import type { UserRoles } from "./searchFilters"
+
 export interface User {
     id: string,
     fname: string,
@@ -6,5 +8,3 @@ export interface User {
     status: "Active" | "Suspended" | "Inactive"
     lastActive: string
 }
-
-export type UserRoles = "Farmer" | "Roaster" | "Admin";

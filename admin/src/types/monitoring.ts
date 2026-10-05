@@ -1,4 +1,5 @@
-import type { User, UserRoles } from "./user";
+import type { UserRoles } from "./searchFilters";
+import type { User } from "./user";
 
 export interface ActivityLog {
     id: string;
