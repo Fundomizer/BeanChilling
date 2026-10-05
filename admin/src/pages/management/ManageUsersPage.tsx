@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
+import { roleOptions } from "@/constants/roles";
 import { sampleUsers } from "@/services/sampleData";
 import type { roleDropDownOptions } from "@/types/monitoring";
 import type { user } from "@/types/user";
@@ -39,7 +40,7 @@ export default function ManageUsersPage() {
 
     const [users, setUsers] = useState(sampleUsers);
     const [role, setRole] = useState<roleDropDownOptions>("All");
-    const roleOptions: roleDropDownOptions[] = ["All", "Farmer", "Roaster", "Admin"];
+
     const roleFiltered = useMemo(
         () => (role === "All" ? users : users.filter((u) => u.role === role)),
         [role]
@@ -56,7 +57,15 @@ export default function ManageUsersPage() {
                     getRowKey={(u) => u.id}
                     searchKeys={["fname", "lname", "role"]}
                     searchPlaceholder="Search users..."
-                    filters={<AppDropDown label="All roles" items={roleOptions} getItemLabel={(r) => (r === "All" ? "All roles" : r)} selected={role} onChange={setRole} />}
+                    filters={
+                        <AppDropDown
+                            label="All roles"
+                            items={roleOptions}
+                            getItemLabel={(r) => (r === "All" ? "All roles" : r)}
+                            selected={role}
+                            onChange={setRole}
+                        />
+                    }
                 />
             </AppCardWrapper>
         </div>
