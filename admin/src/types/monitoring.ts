@@ -1,10 +1,12 @@
+import type { userRoles } from "./user";
+
 export interface activityLog {
     id: string;
     action: string,
     username: string,
-    userRole: string,
+    userRole: userRoles,
     resource: string,
     timestamp: string
 }
 
-export type roleDropDownOptions = "All" | "Farmer" | "Roaster" | "Admin";
+export type roleDropDownOptions = "All" | userRoles
