@@ -1,5 +1,5 @@
 import type { Farm } from "@/types/farms";
-import type { ActivityLog, FailedLogins, InactiveAccounts } from "@/types/monitoring";
+import type { ActivityLog, FailedLogins, InactiveAccounts, SuspendedAccounts } from "@/types/monitoring";
 import type { APIStatus, LogLine, ServerErrors, SystemBackup, SystemHealth } from "@/types/system";
 import type { User } from "@/types/user";
 
@@ -382,5 +382,30 @@ export const sampleServerErrors: ServerErrors[] = [
         occurences: 3,
         date: "2025-02-17",
         time: "09:45 UTC",
+    },
+];
+
+// services/sampleData.ts
+export const sampleSuspendedAccounts: SuspendedAccounts[] = [
+    {
+        id: "sa_1",
+        user: { id: "usr_4", fname: "David", lname: "Kamau", role: "Farmer", status: "Suspended", lastActive: "12 days ago" },
+        reason: "Repeated failed logins",
+        dateSuspended: "2025-02-12",
+        timeSuspended: "14:30 UTC",
+    },
+    {
+        id: "sa_2",
+        user: { id: "usr_7", fname: "Noah", lname: "Williams", role: "Roaster", status: "Suspended", lastActive: "20 days ago" },
+        reason: "Policy violation",
+        dateSuspended: "2025-02-04",
+        timeSuspended: "09:15 UTC",
+    },
+    {
+        id: "sa_3",
+        user: { id: "usr_9", fname: "Priya", lname: "Nair", role: "Farmer", status: "Suspended", lastActive: "25 days ago" },
+        reason: "Owner request",
+        dateSuspended: "2025-01-28",
+        timeSuspended: "17:05 UTC",
     },
 ];

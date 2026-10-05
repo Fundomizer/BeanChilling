@@ -27,3 +27,11 @@ export interface InactiveAccounts {
     user: User,
     timeInactive: string,
 }
+
+export interface SuspendedAccounts {
+    id: string,
+    user: User,
+    reason: string,
+    dateSuspended: string,
+    timeSuspended: string
+}
