@@ -16,7 +16,7 @@ export default function InactiveAccountsPage() {
         {
             key: "action",
             label: "Actions",
-            render: (ia) =><Button color="secondary" onPress={() => handleSendReminder(ia)}>Send Reminder</Button>,
+            render: (ia) => <Button color="secondary" onPress={() => handleSendReminder(ia)}>Send Reminder</Button>,
         },
     ];
 
@@ -40,6 +40,7 @@ export default function InactiveAccountsPage() {
                     tableLabel="Inactive accounts"
                     columns={inactiveAccountTableColumns}
                     getRowKey={(ia) => ia.id}
+                    searchKeys={[(ia) => `${ia.user.fname} ${ia.user.lname}`, (ia) => ia.user.role]}
                     items={inactiveAccounts}
                 />
             </AppCardWrapper>

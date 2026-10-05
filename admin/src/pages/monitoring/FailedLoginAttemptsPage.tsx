@@ -41,8 +41,7 @@ export default function FailedLoginAttemptsPage() {
                     columns={failedLoginTableColumns}
                     getRowKey={(fl) => fl.id}
                     items={fLogins}
-                    searchKeys={["location", "ip"]} // TODO add in name here later on. Currently the data is separated into first and last name so search using those is kinda not working
-                // Will fix it up once real data is added in
+                    searchKeys={[(fl) => `${fl.user.fname} ${fl.user.lname}`, "location", "ip"]}
                 />
             </AppCardWrapper>
         </>
