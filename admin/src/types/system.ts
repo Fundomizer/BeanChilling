@@ -21,3 +21,14 @@ export interface logLine {
     message: string;
     detail?: string;
 }
+
+export interface systemBackup {
+    id: string | number,
+    name: string,
+    type: "Manual" | "Automatic",
+    contents: ("Database" | "Configurations" | "Settings")[],
+    date: string,
+    time: string,
+    size: number,
+    status: "Complete" | "In Progress" | "Failed"
+}

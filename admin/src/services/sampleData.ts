@@ -1,6 +1,6 @@
 import type { farm } from "@/types/farms";
 import type { activityLog } from "@/types/monitoring";
-import type { apiStatus, logLine, systemHealth } from "@/types/system";
+import type { apiStatus, logLine, systemBackup, systemHealth } from "@/types/system";
 import type { user } from "@/types/user";
 
 export const sampleFarms: farm[] = [
@@ -261,5 +261,38 @@ export const sampleLogs: logLine[] = [
         level: "INFO",
         message: "POST /api/users/login",
         detail: "200  112ms",
+    },
+];
+
+export const sampleBackups: systemBackup[] = [
+    {
+        id: 1048,
+        name: "Full System Backup #1048",
+        type: "Automatic",
+        contents: ["Database", "Configurations", "Settings"],
+        date: "2025-02-17",
+        time: "08:42 UTC",
+        size: 2.4,
+        status: "Complete",
+    },
+    {
+        id: 1047,
+        name: "Full System Backup #1047",
+        type: "Automatic",
+        contents: ["Database", "Configurations", "Settings"],
+        date: "2025-02-16",
+        time: "08:01 UTC",
+        size: 2.3,
+        status: "Complete",
+    },
+    {
+        id: 1046,
+        name: "Database & Settings Backup #1046",
+        type: "Automatic",
+        contents: ["Database", "Settings"],
+        date: "2025-02-15",
+        time: "08:03 UTC",
+        size: 1.8,
+        status: "Complete",
     },
 ];
