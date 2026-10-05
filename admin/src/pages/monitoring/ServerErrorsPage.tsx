@@ -9,14 +9,11 @@ import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { sampleServerErrors } from "@/services/sampleData";
 import type { ServerErrors } from "@/types/system";
 import type { DateRangeOption, SeverityFilter } from "@/types/searchFilters";
+import { dateRangeOptions, severityOptions } from "@/constants/searchFilterVars";
 
-const severityOptions: SeverityFilter[] = ["All", "Critical", "Warning"];
 
-const dateRangeOptions: DateRangeOption[] = [
-    { value: "7d", label: "Last 7 days" },
-    { value: "30d", label: "Last 30 days" },
-    { value: "90d", label: "Last 90 days" },
-];
+
+
 
 export default function ServerErrorsPage() {
     const [serverErrors, setServerErrors] = useState<ServerErrors[]>(sampleServerErrors);

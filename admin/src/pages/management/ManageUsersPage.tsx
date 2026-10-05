@@ -5,7 +5,7 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { roleOptions } from "@/constants/roles";
+import { roleOptions } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { sampleUsers } from "@/services/sampleData";
 import type { User } from "@/types/user";

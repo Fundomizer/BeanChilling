@@ -1,21 +1,16 @@
-import { useState } from "react";
+import AppDropDown from "@/components/AppDropDownFilter";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import AppDropDown from "@/components/AppDropDownFilter";
+import { dateRangeOptions, roleOptions } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
-import type { SuspendedAccounts, RoleDropDownOptions } from "@/types/monitoring";
-import type { DateRangeOption } from "@/types/searchFilters";
 import { sampleSuspendedAccounts } from "@/services/sampleData";
+import type { SuspendedAccounts } from "@/types/monitoring";
+import type { DateRangeOption } from "@/types/searchFilters";
+import { useState } from "react";
 
-const roleOptions: RoleDropDownOptions[] = ["All", "Farmer", "Roaster", "Admin"];
 
-const dateRangeOptions: DateRangeOption[] = [
-    { value: "7d", label: "Last 7 days" },
-    { value: "30d", label: "Last 30 days" },
-    { value: "90d", label: "Last 90 days" },
-];
 
 export default function SuspendedUsersPage() {
     const [suspendedAccounts, setSuspendedAccounts] = useState<SuspendedAccounts[]>(sampleSuspendedAccounts);

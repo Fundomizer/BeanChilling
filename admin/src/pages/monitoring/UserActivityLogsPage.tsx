@@ -2,7 +2,7 @@ import AppDropDownFilters from "@/components/AppDropDownFilter";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { roleOptions } from "@/constants/roles";
+import { roleOptions } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { sampleActivityLogs } from "@/services/sampleData";
 import type { ActivityLog } from "@/types/monitoring";
