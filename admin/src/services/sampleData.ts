@@ -3,7 +3,7 @@ import type { ActivityLog, FailedLogins } from "@/types/monitoring";
 import type { APIStatus, LogLine, SystemBackup, SystemHealth } from "@/types/system";
 import type { User } from "@/types/user";
 
-export const sampleFarms: farm[] = [
+export const sampleFarms: Farm[] = [
     {
         id: "farm_1",
         ownerId: "usr_1",
@@ -50,7 +50,7 @@ export const sampleFarms: farm[] = [
     },
 ];
 
-export const sampleUsers: user[] = [
+export const sampleUsers: User[] = [
     {
         id: "usr_1",
         fname: "Amara",
@@ -294,5 +294,44 @@ export const sampleBackups: SystemBackup[] = [
         time: "08:03 UTC",
         size: 1.8,
         status: "Complete",
+    },
+];
+
+export const sampleFailedLogins: FailedLogins[] = [
+    {
+        id: "fl_1",
+        ip: "41.90.12.6",
+        location: "Kigali, Rwanda",
+        user: { id: "usr_1", fname: "Amara", lname: "Okafor", role: "Farmer", status: "Active", lastActive: "2 min ago" },
+        attempts: 3,
+        date: "2025-02-17",
+        time: "09:12 UTC",
+    },
+    {
+        id: "fl_2",
+        ip: "203.0.113.42",
+        location: "Bogotá, Colombia",
+        user: { id: "usr_2", fname: "Mateo", lname: "Silva", role: "Roaster", status: "Active", lastActive: "18 min ago" },
+        attempts: 5,
+        date: "2025-02-17",
+        time: "07:48 UTC",
+    },
+    {
+        id: "fl_3",
+        ip: "198.51.100.23",
+        location: "Chiang Rai, Thailand",
+        user: { id: "usr_3", fname: "Hannah", lname: "Lee", role: "Farmer", status: "Active", lastActive: "1 hr ago" },
+        attempts: 2,
+        date: "2025-02-16",
+        time: "22:05 UTC",
+    },
+    {
+        id: "fl_4",
+        ip: "192.0.2.77",
+        location: "Nairobi, Kenya",
+        user: { id: "usr_4", fname: "David", lname: "Kamau", role: "Farmer", status: "Suspended", lastActive: "12 days ago" },
+        attempts: 7,
+        date: "2025-02-15",
+        time: "14:30 UTC",
     },
 ];
