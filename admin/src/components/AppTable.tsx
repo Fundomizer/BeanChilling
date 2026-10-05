@@ -45,6 +45,8 @@ export interface AppTableColumn<T> {
     render: (item: T) => ReactNode;
 }
 
+type SearchKey<T> = keyof T | ((item: T) => string);
+
 interface AppTableProps<T> {
     /**
      * Accessible label for the table, passed through to the underlying `aria-label`.
@@ -65,9 +67,10 @@ interface AppTableProps<T> {
     /** 
      * Enables the built-in search box, matched against these fields (keys).
      * Omit to hide search entirely. 
-     * The keys are the keys defined in the type or interface `T`.
+     * The keys are the keys defined in the type or interface `T` 
+     * or it can also be from a custom string derived from `T`
      */
-    searchKeys?: (keyof T)[];
+    searchKeys?: SearchKey<T>[];
     /** Placeholder text for the search input. Defaults to `"Search..."`. Only shown when `searchKeys` is provided. */
     searchPlaceholder?: string;
     /** 
@@ -116,7 +119,7 @@ function TableFilterBar({ children }: { children: ReactNode }) {
  *   columns={userColumns}
  *   items={sampleUsers}
  *   getRowKey={(u) => u.id}
- *   searchKeys={["fname", "lname"]}
+ *   searchKeys={[(u) => `${u.fname} ${u.lname}`]}
  *   searchPlaceholder="Search users..."
  * />
  * ```
@@ -163,7 +166,12 @@ export function AppTable<T>({
     const searchedItems = useMemo(() => {
         if (!searchKeys || !query.trim()) return items;
         const q = query.toLowerCase();
-        return items.filter((item) => searchKeys.some((key) => String(item[key] ?? "").toLowerCase().includes(q)));
+        return items.filter((item) =>
+            searchKeys.some((key) => {
+                const value = typeof key === "function" ? key(item) : item[key];
+                return String(value ?? "").toLowerCase().includes(q);
+            })
+        );
     }, [items, searchKeys, query]);
 
     const sortedItems = useMemo(() => searchedItems, [searchedItems]); // TODO: add default sorting later
