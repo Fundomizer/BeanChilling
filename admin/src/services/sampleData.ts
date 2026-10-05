@@ -7,7 +7,7 @@ export const sampleFarms: farm[] = [
     {
         id: "farm_1",
         ownerId: "usr_1",
-        ownderName: "Amara Okafor",
+        ownerName: "Amara Okafor",
         treeCount: 12840,
         coords: [-1.6777, 29.2499],
         name: "Kivu Highlands",
@@ -18,7 +18,7 @@ export const sampleFarms: farm[] = [
     {
         id: "farm_2",
         ownerId: "usr_3",
-        ownderName: "Hannah Lee",
+        ownerName: "Hannah Lee",
         treeCount: 18120,
         coords: [19.9071, 99.8305],
         name: "North Peak Estate",
@@ -29,7 +29,7 @@ export const sampleFarms: farm[] = [
     {
         id: "farm_3",
         ownerId: "usr_2",
-        ownderName: "Mateo Silva",
+        ownerName: "Mateo Silva",
         treeCount: 9440,
         coords: [10.9639, -75.9336],
         name: "Finca La Esperanza",
@@ -40,7 +40,7 @@ export const sampleFarms: farm[] = [
     {
         id: "farm_4",
         ownerId: "usr_4",
-        ownderName: "David Kamau",
+        ownerName: "David Kamau",
         treeCount: 25300,
         coords: [-0.4246, 36.9517],
         name: "Green Plot Co-op",

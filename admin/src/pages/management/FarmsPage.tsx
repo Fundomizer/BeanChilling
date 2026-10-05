@@ -15,7 +15,7 @@ export default function FarmsPage() {
 
     const farmColumns: AppTableColumn<farm>[] = [
         { key: "farmName", label: "Farm", render: (farm) => `${farm.name}` },
-        { key: "ownerName", label: "Owner", render: (farm) => `${farm.ownderName}` },
+        { key: "ownerName", label: "Owner", render: (farm) => `${farm.ownerName}` },
         { key: "size", label: "Size", render: (farm) => `${farm.size}` },
         {
             key: "actions", label: "", render: (farm) => {
@@ -35,7 +35,7 @@ export default function FarmsPage() {
                     columns={farmColumns}
                     items={sampleFarms}
                     getRowKey={(f) => f.id}
-                    searchKeys={["name", "ownderName"]}
+                    searchKeys={["name", "ownerName"]}
                     searchPlaceholder="Search farms..."
                 />
             </AppCardWrapper>
