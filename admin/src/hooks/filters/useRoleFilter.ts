@@ -1,4 +1,4 @@
-import type { roleDropDownOptions } from "@/types/monitoring";
+import type { RoleDropDownOptions } from "@/types/monitoring";
 import { useMemo, useState } from "react";
 
 /**
@@ -10,7 +10,7 @@ import { useMemo, useState } from "react";
  * @returns {role, setRole, filtered} `role` is the current role. `setRole` setter function for that role. `filtered` filtered list of items.
  */
 export function useRoleFilter<T>(items: T[], getRole: (item: T) => string) {
-    const [role, setRole] = useState<roleDropDownOptions>("All");
+    const [role, setRole] = useState<RoleDropDownOptions>("All");
 
     const filtered = useMemo(
         () => (role === "All" ? items : items.filter((item) => getRole(item) === role)),

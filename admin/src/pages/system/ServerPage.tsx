@@ -11,7 +11,7 @@ import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleApiStatuses, sampleLogs, sampleServerHealth } from "@/services/sampleData";
-import type { apiStatus, logLine } from "@/types/system";
+import type { APIStatus, LogLine } from "@/types/system";
 import { createElement, useState } from "react";
 import { Button, } from "react-aria-components";
 export default function ServerPage() {
@@ -22,8 +22,8 @@ export default function ServerPage() {
     const [storageUsage, setStorageUsage] = useState<number>(sampleServerHealth.storageUsed);
     const [maxStorage, setMaxStorage] = useState<number>(sampleServerHealth.maxStorage);
     const [uptime, setUptime] = useState<string | number | Date>(sampleServerHealth.uptime);
-    const [apiStatus, setApiStatus] = useState<apiStatus[]>(sampleApiStatuses);
-    const [logLines, setLogLines] = useState<logLine[]>(sampleLogs);
+    const [apiStatus, setApiStatus] = useState<APIStatus[]>(sampleApiStatuses);
+    const [logLines, setLogLines] = useState<LogLine[]>(sampleLogs);
 
     return (
         <>

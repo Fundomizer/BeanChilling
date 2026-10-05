@@ -1,10 +1,10 @@
-export interface user {
+export interface User {
     id: string,
     fname: string,
     lname: string,
-    role: userRoles,
+    role: UserRoles,
     status: "Active" | "Suspended" | "Inactive"
     lastActive: string
 }
 
-export type userRoles = "Farmer" | "Roaster" | "Admin";
+export type UserRoles = "Farmer" | "Roaster" | "Admin";

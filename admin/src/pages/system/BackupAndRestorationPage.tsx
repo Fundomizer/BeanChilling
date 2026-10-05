@@ -7,7 +7,7 @@ import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
 import { createElement, useState } from "react";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
-import type { systemBackup } from "@/types/system";
+import type { SystemBackup } from "@/types/system";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import { sampleBackups } from "@/services/sampleData";
@@ -17,9 +17,9 @@ import { sampleBackups } from "@/services/sampleData";
 export default function BackupAndRestorationPage() {
     const [backupStorageUsage] = useState(18.4);
     const [maxBackupStorage] = useState(50);
-    const [backups, setBackups] = useState<systemBackup[]>(sampleBackups)
+    const [backups, setBackups] = useState<SystemBackup[]>(sampleBackups)
 
-    const backupTableColumns: AppTableColumn<systemBackup>[] = [
+    const backupTableColumns: AppTableColumn<SystemBackup>[] = [
         {
             key: "backupName",
             label: "Backup name",

@@ -1,13 +1,13 @@
-import type { logLine } from "@/types/system";
+import type { LogLine } from "@/types/system";
 import { cx } from "@/utils/cx";
 
-const levelColor: Record<logLine["level"], string> = {
+const levelColor: Record<LogLine["level"], string> = {
     INFO: "text-emerald-400",
     WARN: "text-amber-400",
     ERROR: "text-red-400",
 };
 
-export function LiveServerLogs({ lines }: { lines: logLine[] }) {
+export function LiveServerLogs({ lines }: { lines: LogLine[] }) {
     return (
         <pre className="overflow-x-auto rounded-lg bg-[#0d1410] p-4 font-mono text-[13px] leading-6">
             {lines.map((line) => (

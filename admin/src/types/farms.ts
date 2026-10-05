@@ -1,4 +1,4 @@
-export interface farm {
+export interface Farm {
     id: string,
     ownerId: string,
     ownerName: string,

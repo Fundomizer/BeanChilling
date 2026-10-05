@@ -1,12 +1,22 @@
-import type { userRoles } from "./user";
+import type { User, UserRoles } from "./user";
 
-export interface activityLog {
+export interface ActivityLog {
     id: string;
     action: string,
     username: string,
-    userRole: userRoles,
+    userRole: UserRoles,
     resource: string,
     timestamp: string
 }
 
-export type roleDropDownOptions = "All" | userRoles
+export type RoleDropDownOptions = "All" | UserRoles
+
+export interface FailedLogins {
+    id: string,
+    ip: string,
+    location: string,
+    user: User,
+    attempts: number,
+    date: string,
+    time: string,
+}

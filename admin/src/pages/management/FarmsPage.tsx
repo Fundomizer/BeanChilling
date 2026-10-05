@@ -2,7 +2,7 @@ import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleFarms } from "@/services/sampleData";
-import type { farm } from "@/types/farms";
+import type { Farm } from "@/types/farms";
 import { Map01 } from "@untitledui/icons";
 import { useState } from "react";
 import { Button } from "react-aria-components";
@@ -13,7 +13,7 @@ export default function FarmsPage() {
         console.log("Action for the map has been clicked")
     }
 
-    const farmColumns: AppTableColumn<farm>[] = [
+    const farmColumns: AppTableColumn<Farm>[] = [
         { key: "farmName", label: "Farm", render: (farm) => `${farm.name}` },
         { key: "ownerName", label: "Owner", render: (farm) => `${farm.ownerName}` },
         { key: "size", label: "Size", render: (farm) => `${farm.size}` },

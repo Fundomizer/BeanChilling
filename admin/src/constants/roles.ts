@@ -1,3 +1,3 @@
-import type { roleDropDownOptions } from "@/types/monitoring";
+import type { RoleDropDownOptions } from "@/types/monitoring";
 
-export const roleOptions: roleDropDownOptions[] = ["All", "Farmer", "Roaster", "Admin"];
+export const roleOptions: RoleDropDownOptions[] = ["All", "Farmer", "Roaster", "Admin"];

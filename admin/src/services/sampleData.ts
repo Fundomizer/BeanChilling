@@ -1,7 +1,7 @@
-import type { farm } from "@/types/farms";
-import type { activityLog } from "@/types/monitoring";
-import type { apiStatus, logLine, systemBackup, systemHealth } from "@/types/system";
-import type { user } from "@/types/user";
+import type { Farm } from "@/types/farms";
+import type { ActivityLog, FailedLogins } from "@/types/monitoring";
+import type { APIStatus, LogLine, SystemBackup, SystemHealth } from "@/types/system";
+import type { User } from "@/types/user";
 
 export const sampleFarms: farm[] = [
     {
@@ -93,7 +93,7 @@ export const sampleUsers: user[] = [
     },
 ];
 
-export const sampleActivityLogs: activityLog[] = [
+export const sampleActivityLogs: ActivityLog[] = [
     {
         id: "1",
         action: "Updated boundary",
@@ -176,7 +176,7 @@ export const sampleActivityLogs: activityLog[] = [
     },
 ];
 
-export const sampleApiStatuses: apiStatus[] = [
+export const sampleApiStatuses: APIStatus[] = [
     {
         id: 1,
         name: "Core API",
@@ -203,7 +203,7 @@ export const sampleApiStatuses: apiStatus[] = [
     },
 ];
 
-export const sampleServerHealth: systemHealth = {
+export const sampleServerHealth: SystemHealth = {
     cpuLoad: 34,
     memoryUsage: 5.1,
     maxMemory: 8,
@@ -212,7 +212,7 @@ export const sampleServerHealth: systemHealth = {
     uptime: "42d 8h",
 };
 
-export const sampleLogs: logLine[] = [
+export const sampleLogs: LogLine[] = [
     {
         id: "log_1",
         time: "10:42:18",
@@ -264,7 +264,7 @@ export const sampleLogs: logLine[] = [
     },
 ];
 
-export const sampleBackups: systemBackup[] = [
+export const sampleBackups: SystemBackup[] = [
     {
         id: 1048,
         name: "Full System Backup #1048",

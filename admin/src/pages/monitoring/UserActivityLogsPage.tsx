@@ -5,13 +5,13 @@ import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { roleOptions } from "@/constants/roles";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { sampleActivityLogs } from "@/services/sampleData";
-import type { activityLog } from "@/types/monitoring";
+import type { ActivityLog } from "@/types/monitoring";
 import { useState } from "react";
 import { Button } from "react-aria-components";
 
 export default function UserActivityLogsPage() {
 
-    const logColumns: AppTableColumn<activityLog>[] = [
+    const logColumns: AppTableColumn<ActivityLog>[] = [
         { key: "username", label: "User", render: (log) => log.username },
         { key: "userRole", label: "Role", render: (log) => log.userRole },
         { key: "action", label: "Action", render: (log) => log.action },
@@ -20,7 +20,7 @@ export default function UserActivityLogsPage() {
     ];
 
     const [activityLogs, setActivityLogs] = useState(sampleActivityLogs);
-    const { role, setRole, filtered: roleFiltered } = useRoleFilter<activityLog>(activityLogs, (l) => l.userRole);
+    const { role, setRole, filtered: roleFiltered } = useRoleFilter<ActivityLog>(activityLogs, (l) => l.userRole);
 
 
     return (

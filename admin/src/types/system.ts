@@ -1,11 +1,11 @@
-export interface apiStatus {
+export interface APIStatus {
     id: string | number,
     name: string,
     status: "Operational" | "Offline" | "Pending",
     speed: string // TODO confirm what this is. This is either respond time or speed in ms
 }
 
-export interface systemHealth {
+export interface SystemHealth {
     cpuLoad: number,
     memoryUsage: number,
     maxMemory: number,
@@ -14,7 +14,7 @@ export interface systemHealth {
     uptime: string | number | Date,
 }
 
-export interface logLine {
+export interface LogLine {
     id: string;
     time: string;
     level: "INFO" | "WARN" | "ERROR";
@@ -22,7 +22,7 @@ export interface logLine {
     detail?: string;
 }
 
-export interface systemBackup {
+export interface SystemBackup {
     id: string | number,
     name: string,
     type: "Manual" | "Automatic",

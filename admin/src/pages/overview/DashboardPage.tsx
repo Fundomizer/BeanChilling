@@ -10,13 +10,13 @@ import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/p
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleActivityLogs } from "@/services/sampleData";
 import "@/styles/pages/dashboard.css";
-import type { activityLog } from "@/types/monitoring";
+import type { ActivityLog } from "@/types/monitoring";
 import { createElement, useState } from "react";
 
 export default function DashboardPage() {
 
 
-    const [recentActivities, setRecentActivities] = useState<activityLog[]>(sampleActivityLogs);
+    const [recentActivities, setRecentActivities] = useState<ActivityLog[]>(sampleActivityLogs);
 
     return (
         <>
