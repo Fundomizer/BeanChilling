@@ -4,21 +4,77 @@ import { Table } from "./untitled-ui/application/table/table";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { Input } from "./untitled-ui/base/input/input";
 
+
+/**
+ * Defines the columns in component {@link AppTable}.
+ *
+ * A column doesn't read data directly off the row — it's handed the full row object
+ * (`item`) and decides for itself what to display via `render`.
+ * Use the `render` propert to tell how the cell will render the data in it.
+ * This is what lets
+ * `AppTable` work with any data shape: one column might return a plain string, another
+ * a formatted number, another a badge or button, all from the same row.
+ *
+ * @typeParam T - The row/item type this column belongs to (e.g. `user`, `activityLogs`).
+ *
+ * @example
+ * ```tsx
+ * const columns: AppTableColumn<user>[] = [
+ *   { key: "name", label: "User", render: (u) => `${u.fname} ${u.lname}` },
+ *   { key: "role", label: "Role", render: (u) => u.role },
+ *   { key: "status", label: "Status", render: (u) => <StatusBadge status={u.status} /> },
+ * ];
+ * ```
+ */
 export interface AppTableColumn<T> {
+    /**
+    * Unique identifier for this column within the table.
+    * Used as the React key for the header cell of the table.
+    * Keep it unique across the table's columns
+    */
     key: string;
+    /**
+     * Header text
+     */
     label: string;
+    /**
+     * 
+     * @param item The full row object for the current row. It tells how the row will render the content inside the cell
+     * @returns Content to render inside the cell
+     */
     render: (item: T) => ReactNode;
 }
 
 interface AppTableProps<T> {
+    /**
+     * Accessible label for the table, passed through to the underlying `aria-label`.
+     * Does not render on screen, it is only used by screen readers to describe the table's purpose.
+     * Basically, a way to give some semantic on what the table is for
+     */
     tableLabel: string;
     columns: AppTableColumn<T>[];
     items: T[];
+    /**
+     * Returns a unique ID of a row. Used as React's `key` for that row.
+     * Should typically return the row's real id (e.g. `(user) => user.id`), not an array index,
+     * so React can correctly track rows across re-renders, filtering, and sorting.
+     *
+     * @param item - The row to derive a key from.
+     */
     getRowKey: (item: T) => string;
-    /** Enables the built-in search box, matched against these fields. Omit to hide search entirely. */
+    /** 
+     * Enables the built-in search box, matched against these fields (keys).
+     * Omit to hide search entirely. 
+     * The keys are the keys defined in `AppTableColumn`.
+     */
     searchKeys?: (keyof T)[];
+    /** Placeholder text for the search input. Defaults to `"Search..."`. Only shown when `searchKeys` is provided. */
     searchPlaceholder?: string;
-    /** Extra filter controls (dropdowns, date pickers). Each owns its own state and filters `items` before AppTable sees it, so these just render next to search. */
+    /** 
+     * Extra filter controls (dropdowns, date pickers, etc.). 
+     * A filter should own its own state, it will filter the `items` before the AppTable sees it.
+     * These filter components are rendered after the search bar
+     */
     filters?: ReactNode;
 }
 
@@ -26,6 +82,73 @@ function TableFilterBar({ children }: { children: ReactNode }) {
     return <div className="flex flex-wrap items-center gap-3 border-b border-secondary px-6 py-4">{children}</div>;
 }
 
+/**
+ * A generic, reusable data table with an optional built-in search box and a slot for
+ * custom filter controls, wrapped in the app's standard card shell.
+ *
+ * `AppTable` doesn't know anything about the shape of your data,
+ * so you have to define how the data is read by creating a {@link AppTableProps} object.
+ * 
+ * Additional filters, such as dropdowns, are expected to be handled by the parent
+ * page (filters the `items` before passing them in); `AppTable` only renders the filter
+ * controls you give it via the `filters` prop.
+ *
+ * @typeParam T - The type of each row in `items`.
+ *
+ * @param props - See {@link AppTableProps}.
+ *
+ * @example
+ * Basic usage, no search or filters:
+ * ```tsx
+ * <AppTable
+ *   tableLabel="Farms"
+ *   columns={farmColumns}
+ *   items={sampleFarms}
+ *   getRowKey={(f) => f.id}
+ * />
+ * ```
+ *
+ * @example
+ * With built-in search:
+ * ```tsx
+ * <AppTable
+ *   tableLabel="Manage users"
+ *   columns={userColumns}
+ *   items={sampleUsers}
+ *   getRowKey={(u) => u.id}
+ *   searchKeys={["fname", "lname"]}
+ *   searchPlaceholder="Search users..."
+ * />
+ * ```
+ *
+ * @example
+ * With search and an external role filter (state lives in the parent page):
+ * ```tsx
+ * const [role, setRole] = useState<Role>("All");
+ *
+ * const filteredUsers = useMemo(
+ *   () => (role === "All" ? sampleUsers : sampleUsers.filter((u) => u.role === role)),
+ *   [role]
+ * );
+ *
+ * <AppTable
+ *   tableLabel="Manage users"
+ *   columns={userColumns}
+ *   items={filteredUsers}
+ *   getRowKey={(u) => u.id}
+ *   searchKeys={["fname", "lname"]}
+ *   filters={
+ *     <AppDropDown
+ *       label="All roles"
+ *       items={roleOptions}
+ *       getItemLabel={(r) => (r === "All" ? "All roles" : r)}
+ *       selected={role}
+ *       onChange={setRole}
+ *     />
+ *   }
+ * />
+ * ```
+ */
 export function AppTable<T>({
     tableLabel,
     columns,
