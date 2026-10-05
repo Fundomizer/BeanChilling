@@ -1,5 +1,5 @@
 import type { Farm } from "@/types/farms";
-import type { ActivityLog, FailedLogins } from "@/types/monitoring";
+import type { ActivityLog, FailedLogins, InactiveAccounts } from "@/types/monitoring";
 import type { APIStatus, LogLine, SystemBackup, SystemHealth } from "@/types/system";
 import type { User } from "@/types/user";
 
@@ -333,5 +333,23 @@ export const sampleFailedLogins: FailedLogins[] = [
         attempts: 7,
         date: "2025-02-15",
         time: "14:30 UTC",
+    },
+];
+
+export const sampleInactiveAccounts: InactiveAccounts[] = [
+    {
+        id: "ia_1",
+        user: { id: "usr_6", fname: "Noah", lname: "Williams", role: "Farmer", status: "Inactive", lastActive: "45 days ago" },
+        timeInactive: "45 days",
+    },
+    {
+        id: "ia_2",
+        user: { id: "usr_7", fname: "Elena", lname: "Torres", role: "Roaster", status: "Inactive", lastActive: "60 days ago" },
+        timeInactive: "60 days",
+    },
+    {
+        id: "ia_3",
+        user: { id: "usr_8", fname: "Kwame", lname: "Boateng", role: "Farmer", status: "Inactive", lastActive: "90 days ago" },
+        timeInactive: "90 days",
     },
 ];

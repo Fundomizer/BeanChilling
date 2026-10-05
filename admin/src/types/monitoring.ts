@@ -20,3 +20,9 @@ export interface FailedLogins {
     date: string,
     time: string,
 }
+
+export interface InactiveAccounts {
+    id: string,
+    user: User,
+    timeInactive: string,
+}
