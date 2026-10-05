@@ -28,12 +28,12 @@ export default function FarmsPage() {
 
     return (
         <div>
-            <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button>Add User</Button>}></PageHeader>
+            <PageHeader header="Farms" description="Browse registered farms and open a record for full details."></PageHeader>
             <AppCardWrapper>
                 <AppTable
                     tableLabel="Farms"
                     columns={farmColumns}
-                    items={sampleFarms}
+                    items={farms}
                     getRowKey={(f) => f.id}
                     searchKeys={["name", "ownerName"]}
                     searchPlaceholder="Search farms..."

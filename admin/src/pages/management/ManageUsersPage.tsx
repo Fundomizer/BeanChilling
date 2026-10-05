@@ -3,6 +3,7 @@ import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
+import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { roleOptions } from "@/constants/roles";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
@@ -43,7 +44,7 @@ export default function ManageUsersPage() {
 
     return (
         <div>
-            <PageHeader header="Farms" description="Browse registered farms and open a record for full details."></PageHeader>
+            <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button>Add User</Button>}></PageHeader>
             <AppCardWrapper>
                 <AppTable
                     tableLabel="Manage users"
