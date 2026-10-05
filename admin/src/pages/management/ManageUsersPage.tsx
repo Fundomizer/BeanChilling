@@ -5,11 +5,11 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { roleOptions } from "@/constants/roles";
+import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { sampleUsers } from "@/services/sampleData";
-import type { roleDropDownOptions } from "@/types/monitoring";
 import type { user } from "@/types/user";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 export default function ManageUsersPage() {
 
@@ -39,12 +39,7 @@ export default function ManageUsersPage() {
     ];
 
     const [users, setUsers] = useState(sampleUsers);
-    const [role, setRole] = useState<roleDropDownOptions>("All");
-
-    const roleFiltered = useMemo(
-        () => (role === "All" ? users : users.filter((u) => u.role === role)),
-        [role]
-    );
+    const { role, setRole, filtered: roleFiltered } = useRoleFilter<user>(users, (u) => u.role);
 
     return (
         <div>

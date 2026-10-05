@@ -3,9 +3,10 @@ import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { roleOptions } from "@/constants/roles";
+import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { sampleActivityLogs } from "@/services/sampleData";
-import type { activityLog, roleDropDownOptions } from "@/types/monitoring";
-import { useMemo, useState } from "react";
+import type { activityLog } from "@/types/monitoring";
+import { useState } from "react";
 import { Button } from "react-aria-components";
 
 export default function UserActivityLogsPage() {
@@ -19,12 +20,8 @@ export default function UserActivityLogsPage() {
     ];
 
     const [activityLogs, setActivityLogs] = useState(sampleActivityLogs);
-    const [role, setRole] = useState<roleDropDownOptions>("All");
+    const { role, setRole, filtered: roleFiltered } = useRoleFilter<activityLog>(activityLogs, (l) => l.userRole);
 
-    const roleFiltered = useMemo(
-        () => (role === "All" ? activityLogs : activityLogs.filter((u) => u.userRole === role)),
-        [role]
-    );
 
     return (
         <>
