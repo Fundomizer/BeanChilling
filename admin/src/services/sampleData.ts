@@ -1,6 +1,6 @@
 import type { Farm } from "@/types/farms";
 import type { ActivityLog, FailedLogins, InactiveAccounts } from "@/types/monitoring";
-import type { APIStatus, LogLine, SystemBackup, SystemHealth } from "@/types/system";
+import type { APIStatus, LogLine, ServerErrors, SystemBackup, SystemHealth } from "@/types/system";
 import type { User } from "@/types/user";
 
 export const sampleFarms: Farm[] = [
@@ -351,5 +351,36 @@ export const sampleInactiveAccounts: InactiveAccounts[] = [
         id: "ia_3",
         user: { id: "usr_8", fname: "Kwame", lname: "Boateng", role: "Farmer", status: "Inactive", lastActive: "90 days ago" },
         timeInactive: "90 days",
+    },
+];
+
+// services/sampleData.ts (add alongside your existing samples)
+export const sampleServerErrors: ServerErrors[] = [
+    {
+        id: "err_1",
+        error: "Database connection timeout",
+        severity: "Critical",
+        service: "farm-api",
+        occurences: 18,
+        date: "2025-02-17",
+        time: "10:41 UTC",
+    },
+    {
+        id: "err_2",
+        error: "Queue processing delayed",
+        severity: "Warning",
+        service: "worker-02",
+        occurences: 7,
+        date: "2025-02-17",
+        time: "10:23 UTC",
+    },
+    {
+        id: "err_3",
+        error: "Storage threshold exceeded",
+        severity: "Warning",
+        service: "media-store",
+        occurences: 3,
+        date: "2025-02-17",
+        time: "09:45 UTC",
     },
 ];

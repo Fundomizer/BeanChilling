@@ -32,3 +32,13 @@ export interface SystemBackup {
     size: number,
     status: "Complete" | "In Progress" | "Failed"
 }
+
+export interface ServerErrors {
+    id: string,
+    error: string,
+    severity: "Critical" | "Warning"
+    service: string, // TODO change this to a the set of services later on
+    occurences: number,
+    date: string,
+    time: string,
+}
