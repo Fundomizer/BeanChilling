@@ -24,11 +24,68 @@
 
 /* Styling for AuthLayout */
 
+/* Styling for AuthLayout */
+
 .auth-layout {
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
+  background-color: #f8f7f5;
+}
+
+.auth-form-container {
+  width: 420px;
+  max-width: calc(100% - 40px);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.auth-brand-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #181119;
+}
+
+.auth-brand-accent {
+  color: #b36b3c;
+}
+
+.auth-heading {
+  margin-bottom: 24px;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  color: #181119;
+}
+
+.auth-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #6b6375;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-submit {
+  margin-top: 8px;
+  width: 100%;
 }
 
 /* Card metrics */
