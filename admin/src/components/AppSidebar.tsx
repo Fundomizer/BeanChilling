@@ -25,33 +25,33 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
         label: "Overview",
         items: [
-            { label: "Dashboard", href: "/", icon: dashboardIcon },
-            { label: "Notifications", href: "/notifications", icon: notificationsIcon },
+            { label: "Dashboard", href: "/admin-panel", icon: dashboardIcon },
+            { label: "Notifications", href: "/admin-panel/notifications", icon: notificationsIcon },
         ],
     },
     {
         label: "Monitoring",
         items: [
-            { label: "User Activity Logs", href: "/user-activity-logs", icon: userActivityIcon },
-            { label: "Failed Login Attempts", href: "/failed-login-attempts", icon: failedLoginIcon },
-            { label: "Inactive Accounts", href: "/inactive-accounts", icon: inactiveAccountsIcon },
-            { label: "Server Errors", href: "/server-errors", icon: serverErrorsIcon },
-            { label: "Suspended Accounts", href: "/suspended-accounts", icon: suspendedAccountsIcon },
+            { label: "User Activity Logs", href: "/admin-panel/user-activity-logs", icon: userActivityIcon },
+            { label: "Failed Login Attempts", href: "/admin-panel/failed-login-attempts", icon: failedLoginIcon },
+            { label: "Inactive Accounts", href: "/admin-panel/inactive-accounts", icon: inactiveAccountsIcon },
+            { label: "Server Errors", href: "/admin-panel/server-errors", icon: serverErrorsIcon },
+            { label: "Suspended Accounts", href: "/admin-panel/suspended-accounts", icon: suspendedAccountsIcon },
         ]
     },
     {
         label: "Management",
         items: [
-            { label: "Farms", href: "/farms", icon: farmsIcon },
-            { label: "Manage Users", href: "/manage-users", icon: manageUsersIcon },
+            { label: "Farms", href: "/admin-panel/farms", icon: farmsIcon },
+            { label: "Manage Users", href: "/admin-panel/manage-users", icon: manageUsersIcon },
         ]
     },
     {
         label: "System",
         items: [
-            { label: "Server", href: "/server", icon: serverIcon },
-            { label: "Settings", href: "/settings", icon: settingsIcon },
-            { label: "Backup & Restoration", href: "/backup-and-restoration", icon: backupRestorationIcon },
+            { label: "Server", href: "/admin-panel/server", icon: serverIcon },
+            { label: "Settings", href: "/admin-panel/settings", icon: settingsIcon },
+            { label: "Backup & Restoration", href: "/admin-panel/backup-and-restoration", icon: backupRestorationIcon },
         ]
     },
 ]

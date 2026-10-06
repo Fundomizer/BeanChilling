@@ -1,4 +1,6 @@
 import AppLayout from "@/layouts/AppLayout";
+import AuthLayout from "@/layouts/AuthLayout";
+import LoginPage from "@/pages/auth/LoginPage";
 import FarmsPage from "@/pages/management/FarmsPage";
 import ManageUsersPage from "@/pages/management/ManageUsersPage";
 import FailedLoginAttemptsPage from "@/pages/monitoring/FailedLoginAttemptsPage";
@@ -15,8 +17,15 @@ import { createBrowserRouter } from "react-router-dom";
 
 export const router = createBrowserRouter([
     {
-        Component: AppLayout,
+        Component: AuthLayout,
         path: '/',
+        children: [
+            { index: true, Component: LoginPage }
+        ]
+    },
+    {
+        Component: AppLayout,
+        path: '/admin-panel',
         children: [
             // Overview
             { index: true, Component: DashboardPage, handle: { crumb: "Dashboard" } },
