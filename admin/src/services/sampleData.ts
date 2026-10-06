@@ -2,6 +2,7 @@ import type { Farm } from "@/types/farms";
 import type { ActivityLog, FailedLogins, InactiveAccounts, SuspendedAccounts } from "@/types/monitoring";
 import type { APIStatus, LogLine, ServerErrors, SystemBackup, SystemHealth } from "@/types/system";
 import type { User } from "@/types/user";
+import type { Notification } from "@/types/notification";
 
 export const sampleFarms: Farm[] = [
     {
@@ -407,5 +408,56 @@ export const sampleSuspendedAccounts: SuspendedAccounts[] = [
         reason: "Owner request",
         dateSuspended: "2025-01-28",
         timeSuspended: "17:05 UTC",
+    },
+];
+
+export const sampleNotifications: Notification[] = [
+    {
+        id: "notif_1",
+        title: "Suspicious login blocked",
+        description: "12 repeated login attempts from a new location were blocked.",
+        notificationType: "Security",
+        date: "2025-02-17",
+        time: "10:36 UTC",
+    },
+    {
+        id: "notif_2",
+        title: "3 accounts require review",
+        description: "Inactive users have passed your 30-day threshold.",
+        notificationType: "User management",
+        date: "2025-02-17",
+        time: "09:42 UTC",
+    },
+    {
+        id: "notif_3",
+        title: "Farm boundary updated",
+        description: "Amara Okafor updated the Kivu Highlands north plot.",
+        notificationType: "Farm activity",
+        date: "2025-02-17",
+        time: "08:30 UTC",
+    },
+    {
+        id: "notif_4",
+        title: "Automatic backup completed",
+        description: "Database and configurations were backed up successfully.",
+        notificationType: "System",
+        date: "2025-02-17",
+        time: "08:42 UTC",
+    },
+    {
+        id: "notif_5",
+        title: "New roaster account created",
+        description: "Sofia Reyes registered a new account pending approval.",
+        notificationType: "User management",
+        date: "2025-02-16",
+        time: "16:05 UTC",
+    },
+    {
+        id: "notif_6",
+        title: "Failed login threshold exceeded",
+        description: "David Kamau's account was automatically suspended.",
+        notificationType: "Security",
+        date: "2025-02-16",
+        time: "14:30 UTC",
     },
 ];
