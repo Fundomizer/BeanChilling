@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from app.services.coffee_variety_service import classify_leaf
+from app.services.photo_sanity_service import check_foliage_plausibility
 
 coffee_variety_bp = Blueprint("coffee_variety_bp", __name__)
 
@@ -14,11 +15,19 @@ def create_leaf_classification():
     if "leaf_image" not in request.files:
         return jsonify({"error": "missing 'leaf_image' file in form data"}), 400
 
-    image_file = request.files["leaf_image"]
+    image_bytes = request.files["leaf_image"].read()
 
     try:
-        result = classify_leaf(image_file.read())
+        result = classify_leaf(image_bytes)
     except FileNotFoundError as e:
         return jsonify({"error": str(e)}), 503
+
+    # A soft, non-blocking sanity check (adviser's guidance, 2026-09-29):
+    # nothing previously verified the upload was actually a leaf photo at
+    # all. Runs on the same bytes already sent for classification -- no
+    # extra upload, no change to the direct-to-Dropbox photo architecture
+    # (thesis 2.4.2), since this only ever looks at the leaf photo, which
+    # already passes through this endpoint for the variety suggestion.
+    result.update(check_foliage_plausibility(image_bytes))
 
     return jsonify(result)

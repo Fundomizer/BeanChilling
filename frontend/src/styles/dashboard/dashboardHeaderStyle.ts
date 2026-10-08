@@ -11,6 +11,10 @@ export const dashboardHeaderStyles = StyleSheet.create({
         paddingHorizontal: SPACING.screen.horizontal,
         paddingTop: 6,
         paddingBottom: 12,
+        // The wordmark left, the notification bell right
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
     },
     wordmark: {
         fontFamily: TYPOGRAPHY.displayFamily,

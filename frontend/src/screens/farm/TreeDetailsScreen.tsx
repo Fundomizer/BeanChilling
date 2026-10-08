@@ -1,4 +1,4 @@
-import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { Image, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollViewInstance, Share, Text, View } from "react-native";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useRef, useState } from "react";
@@ -8,6 +8,8 @@ import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import PendingNotice from "../../components/common/PendingNotice";
+import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
+import SwipeHintArrow from "../../components/farm/SwipeHintArrow";
 import { formatDate } from "../../utils/dateFormatter";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
@@ -39,7 +41,13 @@ export default function TreeDetailsScreen() {
     const { tree } = route.params;
 
     const [activePhoto, setActivePhoto] = useState<'tree' | 'leaf'>('tree');
-    const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+    // Photos that wouldn't load; each shows the placeholder instead of a blank page
+    const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
+    // The tree and leaf photos sit side by side and swipe; one page is as wide as the hero
+    const photoPagerRef = useRef<ScrollViewInstance>(null);
+    const [heroWidth, setHeroWidth] = useState(0);
+    // Tapping a photo opens it full size
+    const [viewerOpen, setViewerOpen] = useState(false);
     // Deleting hits the network, so a second tap while it's in flight would
     // fire the request twice -- tracked separately from a load-style error
     // since this screen has no form to fall back to on failure.
@@ -62,12 +70,34 @@ export default function TreeDetailsScreen() {
 
     const isArabica = tree.coffeeType === 'arabica';
     // A photo taken offline is shown from the phone until it has uploaded
-    const localPhoto = activePhoto === 'tree' ? tree.localTreePhoto : tree.localLeafPhoto;
-    const photo = localPhoto
-        ? { uri: fileUri(localPhoto) }
-        : photoSource(activePhoto === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
-    // A photo that won't load (offline, Dropbox down) shows the placeholder, not a blank hero
-    const showPhoto = photo && failedPhoto !== photo.uri;
+    function photoFor(which: 'tree' | 'leaf') {
+        const localPhoto = which === 'tree' ? tree.localTreePhoto : tree.localLeafPhoto;
+        return localPhoto
+            ? { uri: fileUri(localPhoto) }
+            : photoSource(which === 'tree' ? tree.treePhotoUrl : tree.leafPhotoUrl);
+    }
+    const photoPages = [
+        { which: 'tree' as const, source: photoFor('tree') },
+        { which: 'leaf' as const, source: photoFor('leaf') },
+    ];
+
+    function showPhoto(which: 'tree' | 'leaf') {
+        setActivePhoto(which);
+        photoPagerRef.current?.scrollTo({ x: which === 'tree' ? 0 : heroWidth, animated: true });
+    }
+
+    // Swiping inside the full-size viewer moves this pager too, so closing it
+    // leaves the same photo showing
+    function handleViewerIndexChange(index: number) {
+        setActivePhoto(index === 0 ? 'tree' : 'leaf');
+        photoPagerRef.current?.scrollTo({ x: index * heroWidth, animated: false });
+    }
+
+    // A swipe settles on a page; the Tree / Leaf pills follow it
+    function handlePhotoSwipeEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
+        if (heroWidth <= 0) return;
+        setActivePhoto(Math.round(event.nativeEvent.contentOffset.x / heroWidth) === 0 ? 'tree' : 'leaf');
+    }
 
     function handleEditPress() {
         navigation.navigate('TreeForm', { tree })
@@ -174,13 +204,41 @@ export default function TreeDetailsScreen() {
                 )}
 
 
-                <View style={styles.heroWrapper}>
-                    {showPhoto ? (
-                        <Image
-                            source={photo}
-                            style={styles.heroImage}
-                            onError={() => setFailedPhoto(photo.uri)}
-                        />
+                <View
+                    style={styles.heroWrapper}
+                    onLayout={(event: LayoutChangeEvent) => setHeroWidth(event.nativeEvent.layout.width)}
+                >
+                    {heroWidth > 0 ? (
+                        <ScrollView
+                            ref={photoPagerRef}
+                            horizontal
+                            pagingEnabled
+                            nestedScrollEnabled
+                            showsHorizontalScrollIndicator={false}
+                            onMomentumScrollEnd={handlePhotoSwipeEnd}
+                            accessibilityLabel="Tree and leaf photos, swipe to change"
+                        >
+                            {photoPages.map(({ which, source }) => (
+                                <View key={which} style={{ width: heroWidth, height: '100%' }}>
+                                    {source && !failedPhotos.includes(source.uri) ? (
+                                        <Pressable
+                                            onPress={() => setViewerOpen(true)}
+                                            style={styles.heroImage}
+                                            accessibilityRole="imagebutton"
+                                            accessibilityLabel={`View the ${which} photo full size`}
+                                        >
+                                            <Image
+                                                source={source}
+                                                style={styles.heroImage}
+                                                onError={() => setFailedPhotos((failed) => [...failed, source.uri])}
+                                            />
+                                        </Pressable>
+                                    ) : (
+                                        <View style={styles.heroPlaceholder} />
+                                    )}
+                                </View>
+                            ))}
+                        </ScrollView>
                     ) : (
                         <View style={styles.heroPlaceholder} />
                     )}
@@ -193,7 +251,7 @@ export default function TreeDetailsScreen() {
 
                     <View style={styles.photoToggleRow}>
                         <Pressable
-                            onPress={() => setActivePhoto('tree')}
+                            onPress={() => showPhoto('tree')}
                             style={[styles.toggle, activePhoto === 'tree' ? styles.toggleSelected : styles.toggleUnselected]}
                         >
                             <Text style={[styles.toggleLabel, activePhoto === 'tree' ? styles.toggleLabelSelected : styles.toggleLabelUnselected]}>
@@ -201,7 +259,7 @@ export default function TreeDetailsScreen() {
                             </Text>
                         </Pressable>
                         <Pressable
-                            onPress={() => setActivePhoto('leaf')}
+                            onPress={() => showPhoto('leaf')}
                             style={[styles.toggle, activePhoto === 'leaf' ? styles.toggleSelected : styles.toggleUnselected]}
                         >
                             <Text style={[styles.toggleLabel, activePhoto === 'leaf' ? styles.toggleLabelSelected : styles.toggleLabelUnselected]}>
@@ -209,7 +267,20 @@ export default function TreeDetailsScreen() {
                             </Text>
                         </Pressable>
                     </View>
+
+                    {/* The photos swipe, which nothing else hints at */}
+                    {heroWidth > 0 && (activePhoto === 'tree'
+                        ? <SwipeHintArrow side="right" target="leaf" onPress={() => showPhoto('leaf')} />
+                        : <SwipeHintArrow side="left" target="tree" onPress={() => showPhoto('tree')} />)}
                 </View>
+
+                <TreePhotoViewer
+                    visible={viewerOpen}
+                    photos={photoPages}
+                    initialIndex={activePhoto === 'tree' ? 0 : 1}
+                    onClose={() => setViewerOpen(false)}
+                    onIndexChange={handleViewerIndexChange}
+                />
 
                 {/* QR code card: the tree's identity, sized to be scanned */}
                 {tree.qrCode && (
@@ -259,6 +330,13 @@ export default function TreeDetailsScreen() {
                         <Text style={styles.infoLabel}>GPS Coordinates</Text>
                         <Text style={styles.infoValueMonospace}>{formatCoordinates(tree.coordinates)}</Text>
                     </View>
+
+                    {tree.address && (
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Address</Text>
+                            <Text style={styles.infoValue}>{tree.address}</Text>
+                        </View>
+                    )}
 
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Farm</Text>

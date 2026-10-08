@@ -25,9 +25,17 @@ export type TreeWriteBody = {
     date_planted: string
     lat: number
     lng: number
+    /** Best-effort -- the reverse-geocode lookup needs network, so a tree
+     * added while offline has none until sync.ts looks it up on upload. */
+    address?: string
 }
 
-export type VarietySuggestion = { variety: 'arabica' | 'robusta'; confidence: number }
+export type VarietySuggestion = {
+    variety: 'arabica' | 'robusta'
+    confidence: number
+    /** False when the server's check thinks the leaf photo isn't a leaf. */
+    looksLikeLeaf?: boolean
+}
 
 export type OutboxChange =
     | { kind: 'harvest.create'; body: HarvestRecordWriteDto; farmName: string }

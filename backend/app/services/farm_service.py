@@ -119,13 +119,37 @@ def _apply_roasters(farm: Farm, roasters: list[User]) -> None:
         if user_id not in current:
             db.session.add(FarmUser(farm_id=farm.farm_id, user_id=user_id, permissions=FarmUser.VIEW))
             _log_access(farm, "Farm access granted", f"{user.first_name} {user.last_name} can now view {farm.name}.")
+            _notify_roaster(farm, user, f"Farm shared with you - {farm.name}", f"{_owner_name(farm)} shared {farm.name} with you.")
     for user_id, grant in current.items():
         if user_id not in wanted:
             who = grant.user
             db.session.delete(grant)
             _log_access(farm, "Farm access removed", f"{who.first_name} {who.last_name} can no longer view {farm.name}.")
+            _notify_roaster(farm, who, f"Farm access removed - {farm.name}", f"{farm.name} is no longer shared with you.")
     db.session.commit()
     db.session.refresh(farm)
+
+
+def _owner_name(farm: Farm) -> str:
+    owner = db.session.get(User, farm.farm_owner_id)
+    return f"{owner.first_name} {owner.last_name}" if owner else "The owner"
+
+
+def _notify_roaster(farm: Farm, roaster: User, title: str, description: str) -> None:
+    """The roaster's own record of being given or losing a farm.
+
+    The owner's "Farm access granted" entry names the roaster, so it must not
+    reach anyone else the farm is shared with; this one is about, and only
+    visible to, the roaster it concerns. It is what their notifications show
+    (services/notification_service.py).
+    """
+    activity_log_service.record(
+        user_id=roaster.user_id,
+        farm_id=farm.farm_id,
+        title=title,
+        description=description,
+        category="access",
+    )
 
 
 def _log_access(farm: Farm, title: str, description: str) -> None:

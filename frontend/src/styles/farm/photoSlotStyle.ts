@@ -11,6 +11,10 @@ export const photoSlotStyles = StyleSheet.create({
         overflow: 'hidden',
         justifyContent: 'center',
     },
+    invalid: {
+        borderWidth: 2,
+        borderColor: COLORS.dangerInk,
+    },
     emptyActions: {
         flexDirection: 'row',
         gap: 10,

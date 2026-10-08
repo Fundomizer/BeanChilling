@@ -27,6 +27,7 @@ export type RootStackParams = {
     Auth: undefined,
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
+    Notifications: undefined,
     Settings: undefined,
     EditInformation: undefined,
     ChangePassword: undefined,

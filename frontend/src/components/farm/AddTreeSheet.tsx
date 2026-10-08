@@ -1,14 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { ActivityIndicator, View, Modal, Pressable, Text } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, View, Modal, Pressable, ScrollView, ScrollViewInstance, Text, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextInput, Button } from 'react-native-paper';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import GetLocation, { isLocationError, LocationErrorCode } from 'react-native-get-location';
 import { CoffeeTree } from '../../types/GISTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
+import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
 import { ServerUnreachableError } from '../../services/apiClient';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import { checkPhotoFoliage, NOT_A_LEAF_WARNING, NOT_A_TREE_WARNING } from '../../services/photos/foliageCheck';
 import PhotoSlot, { PhotoSource } from './PhotoSlot';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
@@ -16,7 +20,22 @@ import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
 export interface AddTreeSheetProps {
     visible: boolean;
-    coordinates: [number, number] | null; // [lng, lat]
+    /**
+     * Bumped by MapScreen only when the "Add Coffee Tree" FAB starts a
+     * genuinely new tree -- the sheet resets its fields when this changes,
+     * not on every `visible` flip. That matters because `visible` toggles
+     * false/true again for the manual-pin round trip below, and that trip
+     * must not wipe out photos/fields the farmer already entered.
+     */
+    sessionKey: number;
+    /**
+     * A coordinate the farmer just placed by tapping the map (the fallback
+     * path -- see onRequestManualPin). A new array arrives each time the map
+     * is tapped, which is what re-triggers the effect that adopts it below.
+     */
+    manualPin: [number, number] | null;
+    /** The farmer wants to place (or adjust) the pin on the map by hand. */
+    onRequestManualPin: () => void;
     onSave: (details: OtherTreeDetails) => void | Promise<void>;
     onCancel: () => void;
 }
@@ -32,6 +51,26 @@ function formatDate(date: Date): string {
         year: 'numeric',
     });
 }
+
+// A live GPS fix can take a while, especially the first one after the phone's
+// been asleep -- the same timeout FarmFormScreen's "Use Current Location"
+// uses, so a farmer standing in an open field isn't cut off before a real fix
+// lands. It runs in the background (see handleTreePhoto below); the farmer
+// isn't stuck waiting on it -- "Place pin on map" works at any time.
+const LOCATION_TIMEOUT_MS = 60000;
+
+const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
+    UNAUTHORIZED: "Could not get your location automatically -- permission is off in Settings.",
+    UNAVAILABLE: "Could not get your location automatically -- it is turned off on this device.",
+    TIMEOUT: "Could not get a GPS fix in time -- try again in the open, or place the pin on the map.",
+    CANCELLED: 'Location request was cancelled.',
+};
+const UNKNOWN_LOCATION_ERROR = "Could not get your location automatically.";
+// Android's photo picker removes a gallery photo's GPS data before the app
+// sees it, and reading the phone's location now would record where the farmer
+// is standing today, not where the photo was taken.
+const GALLERY_LOCATION_NOTE =
+    "A photo from the gallery doesn't carry its location. Place the pin where the tree is.";
 
 // Paper takes a component for its input adornment, not an element
 function LeafIcon() {
@@ -50,47 +89,138 @@ function CalendarIcon() {
 
 export default function AddTreeSheet({
     visible,
-    coordinates,
+    sessionKey,
+    manualPin,
+    onRequestManualPin,
     onSave,
     onCancel,
 }: AddTreeSheetProps) {
     // Keeps Save Tree above the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
+    // The sheet's window runs under the status bar, so a sheet allowed to grow
+    // taller than the screen minus the bar puts its title on top of the clock
+    // and battery. The style's 92% cap covers most phones; this covers the
+    // ones whose status bar or cutout is taller than the 8% it leaves.
+    const { top: statusBarHeight } = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
+    const sheetMaxHeight = Math.min(windowHeight * 0.92, windowHeight - statusBarHeight - 24);
     const [coffeeType, setCoffeeType] = useState<CoffeeTree["coffeeType"]>("arabica");
     const [name, setName] = useState('');
-    const [datePlanted, setDatePlanted] = useState(new Date());
+    // No default: the tree's age is worked out from this, and only the farmer
+    // knows it -- starting at today would quietly record every skipped one as
+    // a new seedling. (No model estimates a tree's age from its photos.)
+    const [datePlanted, setDatePlanted] = useState<Date | null>(null);
     const [showDatePicker, setShowDatePicker] = useState(false);
 
     // Thesis Figure 14: adding a tree starts with a tree photo, then a leaf
     // photo the classifier suggests a variety from, which the farmer confirms
     // or corrects (the Arabica/Robusta buttons above still do the confirming
-    // -- classifying a leaf just changes which one starts selected). Tree
-    // photo is optional for now (pure documentation, no processing depends on
-    // it); leaf photo is required, since it's what the variety suggestion --
-    // the actual "Classify variety (CNN)" use case -- depends on.
+    // -- classifying a leaf just changes which one starts selected). Both
+    // photos are required (Figure 14 has the tree photo starting the flow,
+    // and the leaf photo is what the variety suggestion depends on).
     const [treePhotoUri, setTreePhotoUri] = useState<string | null>(null);
     const [leafPhotoUri, setLeafPhotoUri] = useState<string | null>(null);
     const [classifying, setClassifying] = useState(false);
     const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
+    // Soft warnings only: the farmer can still save (Objective 3 -- they have the final say)
+    const [leafLooksWrong, setLeafLooksWrong] = useState(false);
+    const [treeLooksWrong, setTreeLooksWrong] = useState(false);
     const [classifyError, setClassifyError] = useState<string | null>(null);
     // Why the camera didn't open -- refused permission, or the picker failing
     const [photoError, setPhotoError] = useState<string | null>(null);
+
+    // Where this tree actually is. The adviser's guidance (2026-09-29): don't
+    // make the farmer plot an approximate pin from memory -- read the real GPS
+    // fix at the moment the tree photo is taken, which works offline (it's
+    // the phone's own GPS chip, not a network lookup) and is far more precise
+    // than an eyeballed tap on the map. The map tap becomes the fallback, for
+    // wherever a live fix genuinely can't be had (weak signal, permission
+    // off), reached via onRequestManualPin.
+    const [coordinates, setCoordinates] = useState<[number, number] | null>(null);
+    const [address, setAddress] = useState<string | null>(null);
+    const [locatingGps, setLocatingGps] = useState(false);
+    const [locationError, setLocationError] = useState<string | null>(null);
+    // A manual pin (from the map) is the farmer's own correction -- a GPS fix
+    // that was already in flight when they placed it must not overwrite it
+    // once that fix comes back late.
+    const manualOverride = useRef(false);
+    // Bumped by every new tree photo, so a GPS fix or photo check that finishes
+    // after the photo was replaced doesn't apply to the new one
+    const treePhotoRound = useRef(0);
     // Saving uploads the photos to Dropbox first, which takes a moment -- block a second tap
     const [saving, setSaving] = useState(false);
+    // Set once Save is pressed with something missing, so the reason is spelled out
+    // instead of the button just not responding
+    const [showMissing, setShowMissing] = useState(false);
+    const scrollRef = useRef<ScrollViewInstance>(null);
 
-    // Reset the form each time the sheet is opened for a new coordinate
+    // Resets the whole form for a genuinely new tree -- see sessionKey's doc above
     useEffect(() => {
-        if (visible) {
-            setCoffeeType('arabica');
-            setName('');
-            setDatePlanted(new Date());
-            setTreePhotoUri(null);
-            setLeafPhotoUri(null);
-            setSuggestion(null);
-            setClassifyError(null);
-            setPhotoError(null);
+        setCoffeeType('arabica');
+        setName('');
+        setDatePlanted(null);
+        setTreePhotoUri(null);
+        setLeafPhotoUri(null);
+        setSuggestion(null);
+        setLeafLooksWrong(false);
+        setTreeLooksWrong(false);
+        setClassifyError(null);
+        setPhotoError(null);
+        setShowMissing(false);
+        setCoordinates(null);
+        setAddress(null);
+        setLocatingGps(false);
+        setLocationError(null);
+        manualOverride.current = false;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sessionKey]);
+
+    // Adopts a pin the farmer placed by hand on the map (onRequestManualPin's
+    // round trip). A fresh array arrives on every tap, so this only fires when
+    // a new pin is actually placed, not on every render.
+    useEffect(() => {
+        if (!manualPin) return;
+        manualOverride.current = true;
+        // A GPS attempt still in flight is moot now -- the farmer has taken over
+        setLocatingGps(false);
+        applyCoordinates(manualPin);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [manualPin]);
+
+    function applyCoordinates(coords: [number, number]) {
+        setCoordinates(coords);
+        setLocationError(null);
+        setAddress(null);
+        getAddressForCoordinates(coords)
+            .then((found) => setAddress(found))
+            .catch(() => { /* the raw coordinate alone is still useful */ });
+    }
+
+    async function locateAutomatically(round: number) {
+        setLocationError(null);
+        setLocatingGps(true);
+        try {
+            const location = await GetLocation.getCurrentPosition({
+                enableHighAccuracy: true,
+                timeout: LOCATION_TIMEOUT_MS,
+            });
+            // The farmer may have placed a manual pin, or swapped the photo,
+            // while this fix was still in flight -- either way it's stale.
+            if (manualOverride.current || round !== treePhotoRound.current) return;
+            applyCoordinates([location.longitude, location.latitude]);
+        } catch (reason) {
+            if (manualOverride.current || round !== treePhotoRound.current) return;
+            setLocationError(isLocationError(reason) ? LOCATION_ERRORS[reason.code] : UNKNOWN_LOCATION_ERROR);
+        } finally {
+            if (round === treePhotoRound.current) setLocatingGps(false);
         }
-    }, [visible]);
+    }
+
+    async function checkTreePhoto(uri: string, round: number) {
+        const result = await checkPhotoFoliage(uri);
+        if (round !== treePhotoRound.current) return;
+        setTreeLooksWrong(result?.looksLikeFoliage === false);
+    }
 
     async function handleTreePhoto(source: PhotoSource) {
         const photo = source === 'camera' ? await takePhoto() : await choosePhoto();
@@ -100,8 +230,28 @@ export default function AddTreeSheet({
         }
         if (photo.status !== 'taken') return;
 
+        const round = ++treePhotoRound.current;
         setPhotoError(null);
         setTreePhotoUri(photo.uri);
+        setTreeLooksWrong(false);
+        checkTreePhoto(photo.uri, round);
+
+        if (source === 'gallery') {
+            // A pin the farmer already placed by hand still stands; a GPS fix
+            // belonged to the previous camera photo, so it goes.
+            setLocatingGps(false);
+            if (!manualOverride.current) {
+                setCoordinates(null);
+                setAddress(null);
+                setLocationError(GALLERY_LOCATION_NOTE);
+            }
+            return;
+        }
+
+        // A retake means the farmer may be standing somewhere new -- read the
+        // location again, unless they've since corrected it by hand.
+        manualOverride.current = false;
+        locateAutomatically(round);
     }
 
     async function handleLeafPhoto(source: PhotoSource) {
@@ -115,11 +265,13 @@ export default function AddTreeSheet({
         setPhotoError(null);
         setLeafPhotoUri(photo.uri);
         setSuggestion(null);
+        setLeafLooksWrong(false);
         setClassifyError(null);
         setClassifying(true);
         try {
             const result = await classifyLeaf(photo.uri);
             setSuggestion({ variety: result.variety, confidence: result.confidence });
+            setLeafLooksWrong(result.plausible_leaf === false);
             setCoffeeType(result.variety);
         } catch (cause) {
             // Offline, the tree is kept on the phone and the suggestion comes
@@ -134,12 +286,24 @@ export default function AddTreeSheet({
     }
 
     async function handleSave() {
+        // Photos and a location are all required (Figure 14, and the
+        // adviser's guidance that a tree's coordinate should not be vague).
+        // The button stays pressable so pressing it can say what's missing --
+        // a greyed-out button gives no reason.
+        if (!treePhotoUri || !leafPhotoUri || !coordinates || !datePlanted) {
+            setShowMissing(true);
+            scrollRef.current?.scrollTo({ y: 0, animated: true });
+            return;
+        }
+
         setSaving(true);
         try {
             await onSave({
                 coffeeType,
                 name: name.trim(),
                 datePlanted,
+                coordinates,
+                address: address ?? undefined,
                 treePhotoUri: treePhotoUri ?? undefined,
                 leafPhotoUri: leafPhotoUri ?? undefined,
             });
@@ -147,6 +311,13 @@ export default function AddTreeSheet({
             setSaving(false);
         }
     }
+
+    const missingList = [
+        !treePhotoUri && 'tree photo',
+        !leafPhotoUri && 'leaf photo',
+        !coordinates && 'location',
+        !datePlanted && 'date planted',
+    ].filter(Boolean) as string[];
 
     return (
         <Modal
@@ -158,7 +329,7 @@ export default function AddTreeSheet({
             <View style={addTreeSheetStyles.backdrop}>
                 <Pressable style={addTreeSheetStyles.backdropTouchable} onPress={onCancel} />
 
-                <View style={[addTreeSheetStyles.sheet, { paddingBottom: addTreeSheetStyles.sheet.paddingBottom + bottomSpace }]}>
+                <View style={[addTreeSheetStyles.sheet, { paddingBottom: addTreeSheetStyles.sheet.paddingBottom + bottomSpace, maxHeight: sheetMaxHeight }]}>
                     <View style={addTreeSheetStyles.dragHandle} />
 
                     {/* Header */}
@@ -171,150 +342,214 @@ export default function AddTreeSheet({
 
                     <View style={addTreeSheetStyles.divider} />
 
-                    {/* Tree Photo -- required: thesis Figure 14 has adding a tree
-                        start with photographing the tree itself, before the leaf
-                        photo step. */}
-                    <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
-                    <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} />
+                    {/* The fields scroll; the header above and Save below stay put, so on a
+                        shorter phone the sheet never grows past the screen and Save is
+                        always reachable */}
+                    <ScrollView
+                        ref={scrollRef}
+                        style={addTreeSheetStyles.scroll}
+                        contentContainerStyle={addTreeSheetStyles.scrollContent}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        {/* Tree Photo -- required: thesis Figure 14 has adding a tree
+                            start with photographing the tree itself, before the leaf
+                            photo step. Taking it is also what reads this tree's GPS
+                            location, below. */}
+                        <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
+                        <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} invalid={showMissing && !treePhotoUri} />
+                        {treeLooksWrong && (
+                            <Text style={addTreeSheetStyles.errorText}>{NOT_A_TREE_WARNING}</Text>
+                        )}
 
-                    {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
-                    <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
-                    <PhotoSlot
-                        uri={leafPhotoUri}
-                        subject="leaf"
-                        onPick={handleLeafPhoto}
-                        disabled={classifying}
-                    />
-
-                    {photoError && (
-                        <Text style={addTreeSheetStyles.errorText}>{photoError}</Text>
-                    )}
-
-                    {classifying && (
-                        <View style={addTreeSheetStyles.suggestionRow}>
-                            <ActivityIndicator size="small" color={COLORS.mutedInk} />
-                            <Text style={addTreeSheetStyles.suggestionText}>Classifying leaf...</Text>
+                        {/* Location -- read automatically from the phone's GPS the
+                            moment the tree photo is taken, so the farmer doesn't have
+                            to plot an approximate pin by eye. "Adjust on map" is always
+                            available: for whenever a fix can't be had, or to nudge it. */}
+                        <Text style={addTreeSheetStyles.label}>Location</Text>
+                        <View style={[addTreeSheetStyles.coordBox, showMissing && !coordinates && addTreeSheetStyles.coordBoxInvalid]}>
+                            {locatingGps && (
+                                <View style={addTreeSheetStyles.suggestionRow}>
+                                    <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                                    <Text style={addTreeSheetStyles.suggestionText}>Getting your location...</Text>
+                                </View>
+                            )}
+                            {!locatingGps && coordinates && (
+                                <View style={addTreeSheetStyles.coordRow}>
+                                    <View>
+                                        <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
+                                        {address && <Text style={addTreeSheetStyles.coordAddressText}>{address}</Text>}
+                                    </View>
+                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Adjust the tree's location on the map">
+                                        <Text style={addTreeSheetStyles.linkText}>Adjust</Text>
+                                    </Pressable>
+                                </View>
+                            )}
+                            {!locatingGps && !coordinates && (
+                                <View style={addTreeSheetStyles.coordRow}>
+                                    <Text style={addTreeSheetStyles.coordAddressText}>
+                                        {locationError ?? 'Take the tree photo to record its location.'}
+                                    </Text>
+                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand">
+                                        <Text style={addTreeSheetStyles.linkText}>Place pin on map</Text>
+                                    </Pressable>
+                                </View>
+                            )}
                         </View>
-                    )}
-                    {suggestion && !classifying && (
-                        <Text style={addTreeSheetStyles.suggestionText}>
-                            Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
-                            {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
-                        </Text>
-                    )}
-                    {classifyError && (
-                        <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
-                    )}
 
-                    {/* Coffee Type */}
-                    <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
-                    <View style={addTreeSheetStyles.typeRow}>
-                        <Pressable
-                            onPress={() => setCoffeeType('arabica')}
-                            style={[
-                                addTreeSheetStyles.typeButton,
-                                coffeeType === 'arabica'
-                                    ? addTreeSheetStyles.typeButtonArabicaSelected
-                                    : addTreeSheetStyles.typeButtonUnselected,
-                            ]}
-                        >
-                            <Text
-                                style={
-                                    coffeeType === 'arabica'
-                                        ? addTreeSheetStyles.typeLabelSelected
-                                        : addTreeSheetStyles.typeLabelUnselected
-                                }
-                            >
-                                Arabica
-                            </Text>
-                        </Pressable>
-
-                        <Pressable
-                            onPress={() => setCoffeeType('robusta')}
-                            style={[
-                                addTreeSheetStyles.typeButton,
-                                coffeeType === 'robusta'
-                                    ? addTreeSheetStyles.typeButtonRobustaSelected
-                                    : addTreeSheetStyles.typeButtonUnselected,
-                            ]}
-                        >
-                            <Text
-                                style={
-                                    coffeeType === 'robusta'
-                                        ? addTreeSheetStyles.typeLabelSelected
-                                        : addTreeSheetStyles.typeLabelUnselected
-                                }
-                            >
-                                Robusta
-                            </Text>
-                        </Pressable>
-                    </View>
-
-                    {/*
-                        Tree Name. Left hand-rolled rather than moved onto FormField:
-                        that component's label is a plain string and cannot carry the
-                        two-tone "Tree Name (optional)" treatment, and its input has
-                        no slot for the leading leaf glyph.
-                    */}
-                    <Text style={addTreeSheetStyles.label}>
-                        Tree Name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
-                    </Text>
-                    <TextInput
-                        mode="outlined"
-                        value={name}
-                        onChangeText={setName}
-                        placeholder={coffeeType === 'arabica' ? 'Arabica 1' : 'Robusta 1'}
-                        left={<TextInput.Icon icon={LeafIcon} />}
-                        style={addTreeSheetStyles.input}
-                        outlineStyle={addTreeSheetStyles.inputOutline}
-                    />
-
-                    {/* Coordinates */}
-                    <Text style={addTreeSheetStyles.label}>Coordinates</Text>
-                    <View style={addTreeSheetStyles.coordBox}>
-                        <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
-                    </View>
-
-                    {/* Date Planted */}
-                    <Text style={addTreeSheetStyles.label}>Date Planted</Text>
-                    <Pressable
-                        onPress={() => setShowDatePicker(true)}
-                        style={addTreeSheetStyles.dateBox}
-                    >
-                        <Text style={addTreeSheetStyles.dateText}>{formatDate(datePlanted)}</Text>
-                        <CalendarIcon />
-                    </Pressable>
-
-                    {showDatePicker && (
-                        <DateTimePicker
-                            value={datePlanted}
-                            mode="date"
-                            display="default"
-                            maximumDate={new Date()}
-                            onValueChange={(_event, selectedDate) => {
-                                setShowDatePicker(false);
-                                setDatePlanted(selectedDate);
-                            }}
-                            onDismiss={() => setShowDatePicker(false)}
+                        {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
+                        <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
+                        <PhotoSlot
+                            uri={leafPhotoUri}
+                            subject="leaf"
+                            onPick={handleLeafPhoto}
+                            disabled={classifying}
+                            invalid={showMissing && !leafPhotoUri}
                         />
-                    )}
 
-                    {/* Paper's Button carries the contained fill, ripple and label
-                        styling this needs; react-native's Button has none of them */}
-                    <Button
-                        mode="contained"
-                        onPress={handleSave}
-                        // Both photos are required: thesis Figure 14 describes
-                        // adding a tree as starting with the tree photo, then the
-                        // leaf photo (which the CNN suggestion also depends on).
-                        disabled={!treePhotoUri || !leafPhotoUri || classifying || saving}
-                        loading={saving}
-                        style={addTreeSheetStyles.saveButton}
-                        contentStyle={addTreeSheetStyles.saveButtonContent}
-                        labelStyle={addTreeSheetStyles.saveButtonLabel}
-                    >
-                        Save Tree
-                    </Button>
+                        {photoError && (
+                            <Text style={addTreeSheetStyles.errorText}>{photoError}</Text>
+                        )}
+
+                        {classifying && (
+                            <View style={addTreeSheetStyles.suggestionRow}>
+                                <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                                <Text style={addTreeSheetStyles.suggestionText}>Classifying leaf...</Text>
+                            </View>
+                        )}
+                        {suggestion && !classifying && (
+                            <Text style={addTreeSheetStyles.suggestionText}>
+                                Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
+                                {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
+                            </Text>
+                        )}
+                        {leafLooksWrong && !classifying && (
+                            <Text style={addTreeSheetStyles.errorText}>{NOT_A_LEAF_WARNING}</Text>
+                        )}
+                        {classifyError && (
+                            <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
+                        )}
+
+                        {/* Coffee Type */}
+                        <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
+                        <View style={addTreeSheetStyles.typeRow}>
+                            <Pressable
+                                onPress={() => setCoffeeType('arabica')}
+                                style={[
+                                    addTreeSheetStyles.typeButton,
+                                    coffeeType === 'arabica'
+                                        ? addTreeSheetStyles.typeButtonArabicaSelected
+                                        : addTreeSheetStyles.typeButtonUnselected,
+                                ]}
+                            >
+                                <Text
+                                    style={
+                                        coffeeType === 'arabica'
+                                            ? addTreeSheetStyles.typeLabelSelected
+                                            : addTreeSheetStyles.typeLabelUnselected
+                                    }
+                                >
+                                    Arabica
+                                </Text>
+                            </Pressable>
+
+                            <Pressable
+                                onPress={() => setCoffeeType('robusta')}
+                                style={[
+                                    addTreeSheetStyles.typeButton,
+                                    coffeeType === 'robusta'
+                                        ? addTreeSheetStyles.typeButtonRobustaSelected
+                                        : addTreeSheetStyles.typeButtonUnselected,
+                                ]}
+                            >
+                                <Text
+                                    style={
+                                        coffeeType === 'robusta'
+                                            ? addTreeSheetStyles.typeLabelSelected
+                                            : addTreeSheetStyles.typeLabelUnselected
+                                    }
+                                >
+                                    Robusta
+                                </Text>
+                            </Pressable>
+                        </View>
+
+                        {/*
+                            Tree Name. Left hand-rolled rather than moved onto FormField:
+                            that component's label is a plain string and cannot carry the
+                            two-tone "Tree Name (optional)" treatment, and its input has
+                            no slot for the leading leaf glyph.
+                        */}
+                        <Text style={addTreeSheetStyles.label}>
+                            Tree Name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
+                        </Text>
+                        <TextInput
+                            mode="outlined"
+                            value={name}
+                            onChangeText={setName}
+                            placeholder={coffeeType === 'arabica' ? 'Arabica 1' : 'Robusta 1'}
+                            left={<TextInput.Icon icon={LeafIcon} />}
+                            style={addTreeSheetStyles.input}
+                            outlineStyle={addTreeSheetStyles.inputOutline}
+                        />
+
+                        {/* Date Planted */}
+                        <Text style={addTreeSheetStyles.label}>Date Planted</Text>
+                        <Pressable
+                            onPress={() => setShowDatePicker(true)}
+                            style={[addTreeSheetStyles.dateBox, showMissing && !datePlanted && addTreeSheetStyles.coordBoxInvalid]}
+                            accessibilityRole="button"
+                            accessibilityLabel="Choose the date the tree was planted"
+                        >
+                            <Text style={datePlanted ? addTreeSheetStyles.dateText : addTreeSheetStyles.datePlaceholder}>
+                                {datePlanted ? formatDate(datePlanted) : 'When was it planted?'}
+                            </Text>
+                            <CalendarIcon />
+                        </Pressable>
+                        <Text style={addTreeSheetStyles.hintText}>The tree's age is worked out from this date.</Text>
+
+                        {showDatePicker && (
+                            <DateTimePicker
+                                value={datePlanted ?? new Date()}
+                                mode="date"
+                                display="default"
+                                maximumDate={new Date()}
+                                onValueChange={(_event, selectedDate) => {
+                                    setShowDatePicker(false);
+                                    setDatePlanted(selectedDate);
+                                }}
+                                onDismiss={() => setShowDatePicker(false)}
+                            />
+                        )}
+                    </ScrollView>
+
+                    <View style={addTreeSheetStyles.footer}>
+                        {classifying && (
+                            <Text style={addTreeSheetStyles.waitingText}>
+                                Checking the leaf photo -- Save is ready in a moment.
+                            </Text>
+                        )}
+                        {showMissing && missingList.length > 0 && !classifying && (
+                            <Text style={addTreeSheetStyles.errorText}>
+                                {`Add the ${missingList.join(' and the ')} before saving.`}
+                            </Text>
+                        )}
+
+                        {/* Paper's Button carries the contained fill, ripple and label
+                            styling this needs; react-native's Button has none of them */}
+                        <Button
+                            mode="contained"
+                            onPress={handleSave}
+                            // Only while something is in flight. Missing fields don't
+                            // disable it: pressing says what's missing instead.
+                            disabled={classifying || saving}
+                            loading={saving}
+                            style={[addTreeSheetStyles.saveButton, (classifying || saving) && addTreeSheetStyles.saveButtonDisabled]}
+                            contentStyle={addTreeSheetStyles.saveButtonContent}
+                            labelStyle={addTreeSheetStyles.saveButtonLabel}
+                        >
+                            Save Tree
+                        </Button>
+                    </View>
                 </View>
             </View>
         </Modal>

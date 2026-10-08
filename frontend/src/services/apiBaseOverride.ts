@@ -12,8 +12,20 @@ import { API_BASE } from '../utils/loadEnv';
  * frame references) -- a temporary measure for the alpha period.
  */
 const STORAGE_KEY = 'beanchilling.apiBaseOverride'
+const SOURCE_KEY = 'beanchilling.apiBaseOverrideSource'
+
+/**
+ * Who set the override: the user, typing it into Server Connection, or the
+ * app itself, adopting the address the home server published (see
+ * apiClient.ts). Only the first is a decision the app must not undo on its own.
+ * An override saved before this was recorded has no source and counts as
+ * discovered -- until then discovery was the only thing that changed it
+ * without the user, so following it is no worse than what the app always did.
+ */
+export type OverrideSource = 'user' | 'discovery'
 
 let override: string | null = null
+let source: OverrideSource = 'discovery'
 
 /** The URL apiClient.ts/photoStorage.ts should actually use as the primary base. */
 export function getEffectiveApiBase(): string {
@@ -24,15 +36,27 @@ export function getApiBaseOverride(): string | null {
     return override
 }
 
+/** True only for an address the user typed themselves. */
+export function isUserChosenOverride(): boolean {
+    return override !== null && source === 'user'
+}
+
 /** Saves (or clears, with null/blank) the override so it survives an app restart. */
-export async function setApiBaseOverride(url: string | null): Promise<void> {
+export async function setApiBaseOverride(url: string | null, from: OverrideSource = 'user'): Promise<void> {
     const trimmed = url?.trim() || null
     override = trimmed
-    if (trimmed) await AsyncStorage.setItem(STORAGE_KEY, trimmed)
-    else await AsyncStorage.removeItem(STORAGE_KEY)
+    source = from
+    if (trimmed) {
+        await AsyncStorage.setItem(STORAGE_KEY, trimmed)
+        await AsyncStorage.setItem(SOURCE_KEY, from)
+    } else {
+        await AsyncStorage.removeItem(STORAGE_KEY)
+        await AsyncStorage.removeItem(SOURCE_KEY)
+    }
 }
 
 /** Loads a saved override into memory on app startup, before any request fires. */
 export async function restoreApiBaseOverride(): Promise<void> {
     override = await AsyncStorage.getItem(STORAGE_KEY)
+    source = (await AsyncStorage.getItem(SOURCE_KEY)) === 'user' ? 'user' : 'discovery'
 }

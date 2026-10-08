@@ -12,6 +12,7 @@ interface MapFabMenuProps {
      * button rather than a menu with one item in it (thesis Figure 33).
      */
     scanQrOnly?: boolean;
+    /** Starts the "Add Coffee Tree" flow (AddTreeSheet); named for the fallback it still offers, manual pin placement. */
     onManualGeotag?: () => void;
     onScanLeaf?: () => void;
 }
@@ -23,8 +24,8 @@ function MainIcon({ color, size }: { color: string; size: number }) {
     return <MaterialDesignIcons name={'plus' as never} size={size} color={color} />;
 }
 
-function ManualGeotagIcon({ color, size }: { color: string; size: number }) {
-    return <MaterialDesignIcons name={'map-marker-outline' as never} size={size} color={color} />;
+function AddTreeIcon({ color, size }: { color: string; size: number }) {
+    return <MaterialDesignIcons name={'map-marker-plus-outline' as never} size={size} color={color} />;
 }
 
 function ScanLeafIcon({ color, size }: { color: string; size: number }) {
@@ -68,9 +69,10 @@ export default function MapFabMenu({
             onStateChange={({ open }) => setOpen(open)}
             actions={[
                 {
-                    icon: ManualGeotagIcon,
-                    label: 'Manual Geotagging',
+                    icon: AddTreeIcon,
+                    label: 'Add Coffee Tree',
                     style: mapFabMenuStyles.actionButton,
+                    containerStyle: mapFabMenuStyles.actionLabelContainer,
                     labelStyle: mapFabMenuStyles.actionLabel,
                     onPress: () => onManualGeotag?.(),
                 },
@@ -78,6 +80,7 @@ export default function MapFabMenu({
                     icon: ScanLeafIcon,
                     label: 'Scan Leaf',
                     style: mapFabMenuStyles.actionButton,
+                    containerStyle: mapFabMenuStyles.actionLabelContainer,
                     labelStyle: mapFabMenuStyles.actionLabel,
                     onPress: () => onScanLeaf?.(),
                 },
@@ -85,6 +88,7 @@ export default function MapFabMenu({
                     icon: ScanQrIcon,
                     label: 'Scan QR Code',
                     style: mapFabMenuStyles.actionButton,
+                    containerStyle: mapFabMenuStyles.actionLabelContainer,
                     labelStyle: mapFabMenuStyles.actionLabel,
                     onPress: onScanQr,
                 },

@@ -43,4 +43,13 @@ jest.mock('@dr.pogodin/react-native-fs', () => ({
     exists: jest.fn(async () => true),
     mkdir: jest.fn(async () => undefined),
     unlink: jest.fn(async () => undefined),
+    // Not a JPEG, so the on-phone foliage check reports "no answer" by default
+    readFile: jest.fn(async () => ''),
+}));
+
+// Importing the real package needs its native module, which jest doesn't have.
+// Tests that care about the exact version mock it themselves.
+jest.mock('react-native-device-info', () => ({
+    __esModule: true,
+    default: { getVersion: () => '0.0.0-test', getBuildNumber: () => '0' },
 }));

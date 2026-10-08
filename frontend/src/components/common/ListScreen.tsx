@@ -17,7 +17,7 @@ type ListScreenProps<T> = {
     align?: 'center' | 'left'
     /** Passed to the header's trailing slot, e.g. My Farm's add button. */
     headerRight?: ReactNode
-    /** Sits above the first row, e.g. the Harvesting "Records" heading. */
+    /** Sits above the first row, e.g. the Harvesting "Records" heading; gets the screen gutter when rows bleed. */
     header?: ReactNode
     /** Inset pads the list into the screen gutter, for card-shaped rows. */
     contentInset?: 'bleed' | 'inset'
@@ -72,7 +72,11 @@ export default function ListScreen<T>({
                     data={items ?? []}
                     keyExtractor={keyExtractor}
                     renderItem={({ item }) => renderItem(item)}
-                    ListHeaderComponent={header ? <>{header}</> : undefined}
+                    ListHeaderComponent={
+                        header
+                            ? <View style={contentInset === 'bleed' ? listScreenStyles.header : undefined}>{header}</View>
+                            : undefined
+                    }
                     ListFooterComponent={
                         footerText ? <Text style={listScreenStyles.footer}>{footerText}</Text> : undefined
                     }

@@ -2,6 +2,11 @@
 these tests only cover the parts that don't run the model: who may call it and
 what it does with a request that has no photo.
 """
+import io
+
+from PIL import Image
+
+from app.routes import coffee_variety_route
 
 
 def _token(client):
@@ -27,3 +32,34 @@ def test_classifying_without_a_photo_is_rejected(client):
     )
 
     assert response.status_code == 400
+
+
+def _green_jpeg() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (200, 200), (60, 130, 50)).save(buffer, "JPEG")
+    return buffer.getvalue()
+
+
+def test_a_classified_leaf_also_carries_the_foliage_sanity_check(client, monkeypatch):
+    # classify_leaf itself is stubbed out -- it needs a trained checkpoint
+    # this test environment doesn't have -- so this only proves the route
+    # merges photo_sanity_service's fields into the same response, on the
+    # same bytes, without a second upload.
+    monkeypatch.setattr(
+        coffee_variety_route,
+        "classify_leaf",
+        lambda image_bytes: {"variety": "arabica", "confidence": 0.9, "validated": False, "notes": ""},
+    )
+
+    response = client.post(
+        "/api/leaf-classifications",
+        data={"leaf_image": (io.BytesIO(_green_jpeg()), "leaf.jpg")},
+        content_type="multipart/form-data",
+        headers={"Authorization": f"Bearer {_token(client)}"},
+    )
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["variety"] == "arabica"
+    assert body["plausible_leaf"] is True
+    assert body["vegetation_fraction"] == 1.0

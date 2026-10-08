@@ -34,6 +34,8 @@ export const dashboardScreenStyles = StyleSheet.create({
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.xSmall,
         color: COLORS.mutedText,
+        // Sits on the headline's line, like the marker
+        marginTop: 3,
     },
     emptyText: {
         fontFamily: TYPOGRAPHY.fontFamily,

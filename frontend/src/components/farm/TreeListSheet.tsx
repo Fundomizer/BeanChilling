@@ -61,8 +61,10 @@ export default function TreeListSheet({
                     </View>
 
                     {trees.length === 0 ? (
-                        <Text style={styles.empty}>
-                            No trees documented yet. Use Manual Geotag on the map to add the first one.
+                        // Unlike the list below, this text isn't inside a ScrollView,
+                        // so nothing else pushes it clear of the phone's nav bar
+                        <Text style={[styles.empty, { paddingBottom: styles.empty.paddingVertical + bottomSpace }]}>
+                            No trees documented yet. Use Add Coffee Tree on the map to add the first one.
                         </Text>
                     ) : (
                         <ScrollView contentContainerStyle={{ paddingBottom: LAST_ROW_GAP + bottomSpace }}>

@@ -10,6 +10,10 @@ class CoffeeTreeWriteSchema(Schema):
     date_planted = fields.Date(required=True)
     lat = fields.Float(required=True)
     lng = fields.Float(required=True)
+    # Reverse-geocoded client-side (services/gis/geocoding.ts), same as Farm's
+    # address -- optional, since the lookup needs network and may find nothing
+    # for a remote coordinate.
+    address = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))
     # Paths the phone got back from Dropbox after uploading. Optional here; the
     # route checks they sit inside the farm's own Dropbox folder.
     tree_photo_path = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))

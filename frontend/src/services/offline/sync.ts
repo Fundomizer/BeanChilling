@@ -1,9 +1,10 @@
 import { ApiError, sendJson, ServerUnreachableError } from '../apiClient';
 import { uploadTreePhoto } from '../photos/photoStorage';
 import { classifyLeaf } from '../scanner/classifyLeaf';
+import { getAddressForCoordinates } from '../gis/geocoding';
 import { describeApiError } from '../../utils/apiErrorMessage';
 import { getConnectivity, subscribeConnectivity } from './connectivity';
-import { announceOutbox, getOutbox, localIdOf, OutboxEntry, removeEntry, updateEntry } from './outbox';
+import { announceOutbox, getOutbox, localIdOf, OutboxEntry, removeEntry, TreeWriteBody, updateEntry } from './outbox';
 import { deletePhotoFiles, fileUri } from './photoFiles';
 
 /**
@@ -68,7 +69,7 @@ async function syncEntry(entry: OutboxEntry): Promise<Outcome> {
             case 'tree.create':
                 if (!entry.varietyConfirmed) return await suggestVariety(entry)
                 await sendJson(`/api/farms/${entry.farmId}/coffee-trees`, 'POST', {
-                    ...entry.body,
+                    ...(await withAddress(entry.body)),
                     ...(await uploadPhotos(entry.farmId, entry.treePhoto, entry.leafPhoto)),
                 })
                 break
@@ -102,7 +103,11 @@ async function suggestVariety(entry: OutboxEntry & { kind: 'tree.create' }): Pro
     if (!suggestion && entry.leafPhoto) {
         try {
             const result = await classifyLeaf(fileUri(entry.leafPhoto))
-            suggestion = { variety: result.variety, confidence: result.confidence }
+            suggestion = {
+                variety: result.variety,
+                confidence: result.confidence,
+                looksLikeLeaf: result.plausible_leaf,
+            }
         } catch (cause) {
             if (cause instanceof ServerUnreachableError) return 'stop'
             // No suggestion then -- the farmer still confirms the variety by hand
@@ -110,6 +115,17 @@ async function suggestVariety(entry: OutboxEntry & { kind: 'tree.create' }): Pro
     }
     await updateEntry(entry.id, { status: 'awaiting-confirmation', suggestion })
     return 'next'
+}
+
+/**
+ * A tree added offline couldn't look up its address (that needs network), so
+ * it's looked up now from the GPS coordinates it saved. Still best-effort: if
+ * the lookup fails the tree uploads without one rather than waiting.
+ */
+async function withAddress(body: TreeWriteBody): Promise<TreeWriteBody> {
+    if (body.address) return body
+    const address = await getAddressForCoordinates([body.lng, body.lat]).catch(() => null)
+    return address ? { ...body, address } : body
 }
 
 /** Uploads photos taken offline and returns the paths to send with the tree. */

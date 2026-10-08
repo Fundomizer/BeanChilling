@@ -29,6 +29,17 @@ export const loginscrnStyle = StyleSheet.create({
         // textDecorationColor takes a colour, so the underline never drew
         textDecorationLine: 'underline',
     },
+    // Quiet on purpose: a way out when the server can't be reached, not part of the sign-in
+    serverLink: {
+        color: COLORS.neutral,
+        fontSize: TYPOGRAPHY.sizes.body,
+        textDecorationLine: 'underline',
+    },
+    // For bug reports: which build is this
+    versionText: {
+        color: COLORS.neutral,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+    },
     notice: {
         color: COLORS.neutral,
         fontSize: TYPOGRAPHY.sizes.normal,

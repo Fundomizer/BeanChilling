@@ -16,6 +16,12 @@ export const listScreenStyles = StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 96,
     },
+    // A heading above full-bleed rows needs its own gutter: the rows carry
+    // theirs, but the list itself runs edge to edge
+    header: {
+        paddingHorizontal: SPACING.screen.horizontal,
+        paddingVertical: 12,
+    },
     // Figma centres this well below the last row
     footer: {
         fontFamily: TYPOGRAPHY.fontFamily,

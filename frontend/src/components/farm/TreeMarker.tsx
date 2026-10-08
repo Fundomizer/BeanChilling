@@ -17,6 +17,9 @@ export default function TreeMarker({ coffeeTree, onPress }: TreeMarkerProps) {
         >
             <Pressable
                 onPress={onPress}
+                // A tree the screen doesn't react to (the location picker)
+                // shouldn't block taps meant for the map underneath it
+                pointerEvents={onPress ? 'auto' : 'none'}
                 // Dashed amber while it's only saved on the phone, so a tree that
                 // isn't on the server yet can't pass for one that is
                 style={[treeMarkerStyles.pin, coffeeTree.syncState && treeMarkerStyles.pinPending]}

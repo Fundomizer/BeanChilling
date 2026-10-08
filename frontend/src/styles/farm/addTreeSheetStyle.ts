@@ -30,6 +30,26 @@ export const addTreeSheetStyles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingTop: 10,
         paddingBottom: 28,
+        // Never taller than the screen: past this the fields scroll (see
+        // `scroll`) while the header and Save stay put
+        maxHeight: '92%',
+    },
+    scroll: {
+        flexGrow: 0,
+        flexShrink: 1,
+    },
+    scrollContent: {
+        paddingBottom: 8,
+    },
+    footer: {
+        paddingTop: 10,
+        gap: 8,
+    },
+    waitingText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.mutedInk,
+        textAlign: 'center',
     },
     dragHandle: {
         alignSelf: 'center',
@@ -152,9 +172,34 @@ export const addTreeSheetStyles = StyleSheet.create({
         paddingHorizontal: 14,
         marginBottom: 16,
     },
+    // Matches PhotoSlot's own invalid treatment, for the same "missing before
+    // saving" moment
+    coordBoxInvalid: {
+        borderWidth: 2,
+        borderColor: COLORS.dangerInk,
+    },
+    coordRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+    },
     // Monospaced so the two coordinate figures line up under each other
     coordText: {
         fontFamily: TYPOGRAPHY.monoFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        fontWeight: TYPOGRAPHY.weights.large,
+        color: COLORS.arabicaGreen,
+    },
+    // The place name under the raw coordinate figure, once reverse-geocoded
+    coordAddressText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.mutedInk,
+        marginTop: 2,
+    },
+    linkText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
         color: COLORS.arabicaGreen,
@@ -167,13 +212,24 @@ export const addTreeSheetStyles = StyleSheet.create({
         borderRadius: 12,
         paddingVertical: 14,
         paddingHorizontal: 14,
-        marginBottom: 22,
+        marginBottom: 6,
     },
     dateText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
         color: COLORS.inkText,
+    },
+    datePlaceholder: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.faintInk,
+    },
+    hintText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        color: COLORS.mutedInk,
+        marginBottom: 22,
     },
     saveButton: {
         // A pill at this height; COMPONENT_STYLES.pillBorderRadius (15) would
@@ -182,6 +238,10 @@ export const addTreeSheetStyles = StyleSheet.create({
         // Deeper than anything else in the map palette, so the commit action
         // carries more weight than the chips around it
         backgroundColor: COLORS.commitSurface,
+    },
+    // The fill above would otherwise look identical while it can't be pressed
+    saveButtonDisabled: {
+        opacity: COMPONENT_STYLES.disabledOpacity,
     },
     saveButtonContent: {
         paddingVertical: 6,

@@ -4,6 +4,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
+import NotificationBell from '../../components/dashboard/NotificationBell';
 import SectionHeading from '../../components/common/SectionHeading';
 import StatGrid from '../../components/dashboard/StatGrid';
 import ActionButton, { ActionTone } from '../../components/common/ActionButton';
@@ -11,12 +12,14 @@ import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
+import { useNotifications } from '../../hooks/useNotifications';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { retryPreferredBase } from '../../services/apiClient';
 import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
 import { resolveActivityDot } from '../../assets/activityCategories';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
+import { activityPreviewLines } from '../../utils/activityPreview';
 import { COLORS } from '../../styles/theme';
 import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle';
 
@@ -32,11 +35,14 @@ export default function DashboardScreen() {
     const navigation = useNavigation<DashboardNavProp>()
     const { dashboard, reloadDashboard } = useDashboard()
     const activity = useActivityLogs()
+    const notifications = useNotifications()
 
     // The tiles and the activity preview change whenever a farm, tree or
     // harvest is added elsewhere, and this tab stays mounted underneath.
     useRefreshOnFocus(reloadDashboard)
+    // Coming back from the notifications page puts the bell's count right
     useRefreshOnFocus(activity.reload)
+    useRefreshOnFocus(notifications.reload)
 
     /**
      * Where each quick action goes. Ids come from the backend, routes are the
@@ -61,6 +67,7 @@ export default function DashboardScreen() {
         retryPreferredBase()
         reloadDashboard()
         activity.reload()
+        notifications.reload()
     }
 
     return (
@@ -82,6 +89,12 @@ export default function DashboardScreen() {
                     greeting={greetingForTime()}
                     userName={dashboard.data?.userName ?? ''}
                     contextLine={dashboard.data?.contextLine ?? ''}
+                    right={
+                        <NotificationBell
+                            unread={notifications.unreadCount}
+                            onPress={() => navigation.navigate('Notifications')}
+                        />
+                    }
                 />
 
                 <View style={dashboardScreenStyles.gutter}>
@@ -135,13 +148,16 @@ export default function DashboardScreen() {
                             <View style={dashboardScreenStyles.activityCard}>
                                 {(activity.data ?? [])
                                     .slice(0, ACTIVITY_PREVIEW_COUNT)
-                                    .map((log) => (
+                                    .map((log) => {
+                                        const { headline, detail } = activityPreviewLines(log)
+                                        return (
                                         <ListRow
                                             key={log.id}
                                             variant="compact"
                                             leadingShape="dot"
                                             badgeColor={resolveActivityDot(log.category)}
-                                            title={log.title}
+                                            title={headline}
+                                            body={detail}
                                             trailing={
                                                 <Text style={dashboardScreenStyles.activityTime}>
                                                     {formatRelativeTime(
@@ -152,7 +168,8 @@ export default function DashboardScreen() {
                                                 </Text>
                                             }
                                         />
-                                    ))}
+                                        )
+                                    })}
                             </View>
                         </AsyncState>
                     </View>

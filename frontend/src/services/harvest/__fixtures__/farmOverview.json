@@ -36,5 +36,10 @@
       "quantity": 510,
       "unit": "kg"
     }
-  ]
+  ],
+  "benchmark": {
+    "average_farm_kg": 1680,
+    "nearby_farms_kg": 1920,
+    "nearby_farms_count": 3
+  }
 }

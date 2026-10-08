@@ -39,9 +39,12 @@ export const listRowStyles = StyleSheet.create({
     // Dashboard activity rows: short, no band, stacked inside one card
     rowCompact: {
         minHeight: 46,
-        paddingVertical: 10,
+        paddingVertical: 12,
         paddingHorizontal: 14,
         gap: 10,
+        // The marker and the time line up with the headline, not the middle of
+        // the two-line text between them
+        alignItems: 'flex-start',
         backgroundColor: 'transparent',
         borderBottomColor: COLORS.menuSeparator,
     },
@@ -69,6 +72,7 @@ export const listRowStyles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
+        marginTop: 7,
     },
     image: {
         width: 40,
@@ -94,8 +98,12 @@ export const listRowStyles = StyleSheet.create({
         color: COLORS.mutedInk,
     },
     titleCompact: {
-        fontWeight: TYPOGRAPHY.weights.regular,
+        fontWeight: TYPOGRAPHY.weights.bold,
         fontSize: TYPOGRAPHY.sizes.normal,
+    },
+    // The dashboard's second line: quieter than its headline, one line only
+    bodyCompact: {
+        color: COLORS.mutedInk,
     },
     body: {
         fontFamily: TYPOGRAPHY.fontFamily,

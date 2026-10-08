@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { CompositeNavigationProp, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useState } from "react";
 import { ImageBackground, View } from "react-native";
@@ -7,8 +7,9 @@ import AppCheckbox from "../../components/wrappers/AppCheckbox";
 import AppTextInput from "../../components/wrappers/AppTextInput";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
-import { AuthStackParams } from "../../types/navigationTypes";
+import { AuthStackParams, RootStackParams } from "../../types/navigationTypes";
 import { useAuth } from "../../hooks/useAuth";
+import { getAppVersionLabel } from "../../services/appVersion";
 
 /**
  * There is no password-reset route yet, so the link says so instead of
@@ -17,7 +18,11 @@ import { useAuth } from "../../hooks/useAuth";
  */
 const RESET_UNAVAILABLE = 'Password reset is not available yet. Ask an administrator.'
 
-type LoginNavProp = StackNavigationProp<AuthStackParams, 'Login'>;
+// Server Connection lives on the root stack, above the sign-in screens
+type LoginNavProp = CompositeNavigationProp<
+    StackNavigationProp<AuthStackParams, 'Login'>,
+    StackNavigationProp<RootStackParams>
+>;
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
@@ -37,6 +42,13 @@ export default function LoginScreen() {
 
     function handleGoToSingupPress() {
         navigation.navigate("Signup")
+    }
+
+    // Signed out is exactly when the address can be wrong (the server moved and
+    // the sign-in can't get through), and this used to be reachable only after
+    // signing in.
+    function handleServerConnectionPress() {
+        navigation.navigate('ServerConnection')
     }
 
     function handleForgotPasswordPress() {
@@ -111,6 +123,13 @@ export default function LoginScreen() {
                             onPress={() => handleGoToSingupPress()}
                             style={authSharedStyles.goToOtherText}
                         > Sign up</Text>
+                    </Text>
+                    <Text
+                        onPress={handleServerConnectionPress}
+                        style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.serverLink]}
+                    >Server connection</Text>
+                    <Text style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.versionText]}>
+                        {getAppVersionLabel()}
                     </Text>
                 </View>
             </ImageBackground>

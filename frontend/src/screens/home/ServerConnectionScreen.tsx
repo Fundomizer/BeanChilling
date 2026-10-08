@@ -7,6 +7,7 @@ import ActionButton from '../../components/common/ActionButton';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { retryPreferredBase } from '../../services/apiClient';
 import { getApiBaseOverride, setApiBaseOverride } from '../../services/apiBaseOverride';
+import { learnServerId } from '../../services/serverIdentity';
 import { API_BASE } from '../../utils/loadEnv';
 import { formFieldStyles } from '../../styles/common/formFieldStyle';
 
@@ -25,12 +26,15 @@ export default function ServerConnectionScreen() {
     async function handleSave() {
         await setApiBaseOverride(url);
         retryPreferredBase();
+        // Choosing an address is choosing a server: remember who answers there
+        learnServerId({ replace: true });
         setSavedMessage('Saved. The app will use this address starting with the next request.');
     }
 
     async function handleReset() {
         await setApiBaseOverride(null);
         retryPreferredBase();
+        learnServerId({ replace: true });
         setUrl('');
         setSavedMessage(`Reset to the built-in default (${API_BASE}).`);
     }

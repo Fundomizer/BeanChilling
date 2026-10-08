@@ -3,6 +3,7 @@ import { createStackNavigator } from "@react-navigation/stack";
 import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
+import NotificationsScreen from "../screens/home/NotificationsScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
 import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
@@ -20,6 +21,7 @@ import { RootStackParams } from "../types/navigationTypes";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
 import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
 import { restoreApiBaseOverride } from "../services/apiBaseOverride";
+import { learnServerId, restoreKnownServerId } from "../services/serverIdentity";
 import { retryPreferredBase } from "../services/apiClient";
 import { startOutboxSync } from "../services/offline/sync";
 import { navigationRef } from "./navigationRef";
@@ -38,7 +40,11 @@ export default function RootNav() {
         // restoreSession's own network calls (token refresh) or anything else
         // has a chance to fire, so it's applied first.
         restoreApiBaseOverride()
+            .then(() => restoreKnownServerId())
             .then(() => retryPreferredBase())
+            // Remember which server this is, in the background, so a later
+            // address change can be checked against it
+            .then(() => { learnServerId() })
             .then(() => restoreSession())
             .then((found) => {
                 // Changes saved offline in an earlier run upload as soon as they can
@@ -66,6 +72,7 @@ export default function RootNav() {
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
         
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
+            <Stack.Screen name="Notifications" component={NotificationsScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>

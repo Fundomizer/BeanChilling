@@ -35,6 +35,11 @@ class CoffeeTree(db.Model):
     age = db.Column(db.Integer)
     type = db.Column(db.String(100))  # coffee variety, e.g. "arabica" / "robusta"
     coordinate = db.Column(db.String(255))  # GPS pin, "<lat>,<lng>" e.g. "16.4023,120.5960"
+    # A human-readable place name for `coordinate`, reverse-geocoded client-side
+    # the same way Farm.address is (services/gis/geocoding.ts). Best-effort: a
+    # tree added while offline, or wherever the geocoder has nothing to say
+    # about a coordinate, simply has none.
+    address = db.Column(db.String(500))
     # Where the photographs live in Dropbox (thesis 2.4.2), e.g.
     # "/farms/3/tree-1758450000.jpg". Only the path is stored; the photo is
     # fetched through GET /api/coffee-trees/<id>/photos/<kind>.
@@ -53,6 +58,7 @@ class CoffeeTree(db.Model):
             "name": self.name,
             "coffeeType": self.type,
             "coordinates": [lng, lat],
+            "address": self.address,
             "datePlanted": self.date_planted.isoformat() if self.date_planted else None,
             "dateDocumented": self.date_documented.isoformat() if self.date_documented else None,
             "treeAge": _format_age(self.date_planted),

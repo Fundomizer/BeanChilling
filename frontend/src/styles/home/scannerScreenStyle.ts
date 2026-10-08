@@ -6,12 +6,15 @@ export const scannerScreenStyles = StyleSheet.create({
         flex: 1,
         backgroundColor: COLORS.background,
     },
+    // flexGrow rather than flex: short content is still centred, but content
+    // taller than the screen scrolls instead of being clipped at both ends
     body: {
-        flex: 1,
+        flexGrow: 1,
         alignItems: 'center',
         justifyContent: 'center',
         gap: 12,
         paddingHorizontal: SPACING.screen.horizontal,
+        paddingVertical: 24,
     },
     title: {
         fontFamily: TYPOGRAPHY.fontFamily,
@@ -60,5 +63,16 @@ export const scannerScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.xSmall,
         color: COLORS.negative,
         textAlign: 'center',
+    },
+    // Quieter than the notice above: it's reference detail, not a warning
+    modelDetails: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        color: COLORS.mutedText,
+        textAlign: 'left',
+    },
+    nextSteps: {
+        alignSelf: 'stretch',
+        gap: 10,
     },
 })

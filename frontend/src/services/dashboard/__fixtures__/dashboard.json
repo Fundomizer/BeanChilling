@@ -24,6 +24,24 @@
       }
     },
     {
+      "id": "total-yield",
+      "label": "Total Yield",
+      "icon_key": "totalYield",
+      "body": {
+        "kind": "measure",
+        "value": "2,150 kg"
+      }
+    },
+    {
+      "id": "days-until-harvest",
+      "label": "Days Until Harvest",
+      "icon_key": "daysTillHarvest",
+      "body": {
+        "kind": "measure",
+        "value": "35"
+      }
+    },
+    {
       "id": "arabica",
       "label": "Arabica",
       "icon_key": "arabica",

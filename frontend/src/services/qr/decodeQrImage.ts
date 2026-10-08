@@ -2,6 +2,7 @@ import jsQR from 'jsqr';
 import { decode as decodeJpeg } from 'jpeg-js';
 import UPNG from 'upng-js';
 import { launchImageLibrary } from 'react-native-image-picker';
+import { base64ToBytes } from '../../utils/base64ToBytes';
 
 /**
  * Reading a QR code out of a picture already on the phone -- the "upload a QR
@@ -30,15 +31,6 @@ export type QrImageResult =
     | { status: 'unsupported' }
     | { status: 'cancelled' }
     | { status: 'failed'; reason: string };
-
-function base64ToBytes(base64: string): Uint8Array {
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-    }
-    return bytes;
-}
 
 const isPng = (b: Uint8Array) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
 const isJpeg = (b: Uint8Array) => b[0] === 0xff && b[1] === 0xd8;

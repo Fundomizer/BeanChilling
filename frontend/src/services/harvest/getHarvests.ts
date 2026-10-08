@@ -140,5 +140,10 @@ export async function getFarmOverview(signal?: AbortSignal): Promise<FarmOvervie
             method: row.harvest_method,
             total: `${row.quantity.toLocaleString()} ${row.unit}`.trim(),
         })),
+        benchmark: {
+            averageFarmKg: dto.benchmark?.average_farm_kg ?? null,
+            nearbyFarmsKg: dto.benchmark?.nearby_farms_kg ?? null,
+            nearbyFarmsCount: dto.benchmark?.nearby_farms_count ?? 0,
+        },
     }
 }
