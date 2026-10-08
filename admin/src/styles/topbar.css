@@ -6,7 +6,32 @@
   justify-content: space-between;
   align-items: center;
   background-color: white;
-  padding: 10px 20px;
+  padding: 10px 3rem;
   border-width: 0px 0px 1px 0px;
   border-color: rgba(0, 0, 0, 0.11);
+  font-weight: 500;
+}
+
+.account-card-container {
+  display: flex;
+  gap: 2rem;
+}
+
+.account-card-container button {
+  display: flex;
+  font-weight: 400;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 5px 10px;
+  border-radius: 10px;
+  transition: 0.2s;
+}
+
+.account-card-container button:hover {
+  background-color: #71686138;
+}
+
+.account-card-container button * {
+  stroke-width: 2px;
+  stroke: #716861;
 }

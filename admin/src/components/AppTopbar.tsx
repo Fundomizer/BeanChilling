@@ -1,12 +1,16 @@
-import { useMatches } from "react-router-dom";
+import { useMatches, useNavigate } from "react-router-dom";
 import AppBreadCrumbs from "./AppBreadCrumbs";
 import AppAccountCard from "./AppAccountCard";
 import { useState } from "react";
 import "@/styles/topbar.css"
+import { Button as AriaButton } from "react-aria-components";
+import LogOutIcon from "@/assets/icons/log-out-icon.svg?react"
+
 
 type CrumbHandle = { crumb?: string };
 
 export default function AppTopBar() {
+    const navigate = useNavigate();
     const match = useMatches();
     const crumbs = match.filter((m) => (m.handle as CrumbHandle | undefined)?.crumb)
 
@@ -19,6 +23,12 @@ export default function AppTopBar() {
         href: i === crumbs.length - 1 ? undefined : m.pathname, // last crumb = current page, no link
     }));
 
+    function handleLogout() {
+        // TODO insert other logout logic
+
+        navigate("/");
+    }
+
     return (
         <div className="top-bar">
             <div className="breadcrumbs-container">
@@ -27,6 +37,10 @@ export default function AppTopBar() {
             <div className="right">
                 <div className="account-card-container">
                     <AppAccountCard username={username} accountRole={accountRole}></AppAccountCard>
+                    <AriaButton onPress={handleLogout}>
+                        <LogOutIcon />
+                        Log Out
+                    </AriaButton>
                 </div>
             </div>
         </div>
