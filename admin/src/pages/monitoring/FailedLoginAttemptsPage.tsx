@@ -5,7 +5,7 @@ import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleFailedLogins } from "@/services/sampleData";
 import type { FailedLogins } from "@/types/monitoring";
 import { useState } from "react";
-
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function FailedLoginAttemptsPage() {
     const failedLoginTableColumns: AppTableColumn<FailedLogins>[] = [
@@ -33,7 +33,10 @@ export default function FailedLoginAttemptsPage() {
             <PageHeader
                 header="Failed Login Attempts"
                 description="Review failed authentication attempts and secure accounts."
-                right={<Button color="secondary" onPress={() => handleRefresh()}>Refresh</Button>}
+                right={
+                    <Button color="secondary" iconLeading={RefreshIcon} onPress={() => handleRefresh()}>
+                        Refresh
+                    </Button>}
             />
             <AppCardWrapper>
                 <AppTable

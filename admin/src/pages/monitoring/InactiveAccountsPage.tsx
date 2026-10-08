@@ -5,6 +5,7 @@ import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import type { InactiveAccounts } from "@/types/monitoring";
 import { sampleInactiveAccounts } from "@/services/sampleData";
 import { useState } from "react";
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function InactiveAccountsPage() {
     const [inactiveAccounts, setInactiveAccounts] = useState<InactiveAccounts[]>(sampleInactiveAccounts);
@@ -33,7 +34,7 @@ export default function InactiveAccountsPage() {
             <PageHeader
                 header="Inactive Accounts"
                 description="Re-engage or suspend accounts with extended inactivity."
-                right={<Button color="secondary" onPress={handleRefresh}>Refresh</Button>}
+                right={<Button color="secondary" iconLeading={RefreshIcon} onPress={handleRefresh}>Refresh</Button>}
             />
             <AppCardWrapper>
                 <AppTable

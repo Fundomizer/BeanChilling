@@ -10,10 +10,7 @@ import { sampleServerErrors } from "@/services/sampleData";
 import type { ServerErrors } from "@/types/system";
 import type { DateRangeOption, SeverityFilter } from "@/types/searchFilters";
 import { dateRangeOptions, severityOptions } from "@/constants/searchFilterVars";
-
-
-
-
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function ServerErrorsPage() {
     const [serverErrors, setServerErrors] = useState<ServerErrors[]>(sampleServerErrors);
@@ -52,7 +49,7 @@ export default function ServerErrorsPage() {
             <PageHeader
                 header="Server Errors"
                 description="Monitor and investigate application and infrastructure errors."
-                right={<Button color="secondary" onPress={handleRefresh}>Refresh</Button>}
+                right={<Button color="secondary" iconLeading={RefreshIcon} onPress={handleRefresh}>Refresh</Button>}
             />
             <AppCardWrapper>
                 <AppTable

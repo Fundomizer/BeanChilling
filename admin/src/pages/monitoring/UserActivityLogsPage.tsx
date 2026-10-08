@@ -8,6 +8,7 @@ import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { sampleActivityLogs } from "@/services/sampleData";
 import type { ActivityLog } from "@/types/monitoring";
 import { useState } from "react";
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function UserActivityLogsPage() {
 
@@ -22,10 +23,20 @@ export default function UserActivityLogsPage() {
     const [activityLogs, setActivityLogs] = useState(sampleActivityLogs);
     const { role, setRole, filtered: roleFiltered } = useRoleFilter<ActivityLog>(activityLogs, (l) => l.userRole);
 
+    function handleRefresh() {
+        // TODO: refetch server errors
+    }
 
     return (
         <>
-            <PageHeader header="User Activity Logs" description="Track actions and changes made by every user." right={<Button color="secondary">Refresh</Button>}></PageHeader>
+            <PageHeader
+                header="User Activity Logs"
+                description="Track actions and changes made by every user."
+                right={
+                    <Button color="secondary" iconLeading={RefreshIcon} onPress={handleRefresh}>Refresh</Button>
+                }>
+
+            </PageHeader>
             <AppCardWrapper>
                 <AppTable
                     tableLabel="activityLogs"

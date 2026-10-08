@@ -9,8 +9,7 @@ import { sampleSuspendedAccounts } from "@/services/sampleData";
 import type { SuspendedAccounts } from "@/types/monitoring";
 import type { DateRangeOption } from "@/types/searchFilters";
 import { useState } from "react";
-
-
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function SuspendedUsersPage() {
     const [suspendedAccounts, setSuspendedAccounts] = useState<SuspendedAccounts[]>(sampleSuspendedAccounts);
@@ -43,7 +42,7 @@ export default function SuspendedUsersPage() {
             <PageHeader
                 header="Suspended Accounts"
                 description="Review suspended accounts and restore access when appropriate."
-                right={<Button color="secondary" onPress={handleRefresh}>Refresh</Button>}
+                right={<Button color="secondary" iconLeading={RefreshIcon} onPress={handleRefresh}>Refresh</Button>}
             />
             <AppCardWrapper>
                 <AppTable
