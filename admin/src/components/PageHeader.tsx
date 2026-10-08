@@ -8,7 +8,7 @@ interface PageHeaderProps {
 
 export default function PageHeader({ header, description, right }: PageHeaderProps) {
     return (
-        <header className="flex items-start justify-between gap-4 pb-6">
+        <header className="flex justify-between gap-4 pb-6 items-center">
             <div>
                 <h1 className="text-display-sm font-medium text-primary">{header}</h1>
                 {description && <p className="mt-1 text-sm text-tertiary">{description}</p>}
