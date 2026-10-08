@@ -63,6 +63,10 @@ Deleted photos are included. Paste the full output to the coordinator.
 **Switches** (`capture\config.json`, plain JSON; delete the file to go back to the defaults)
 - `{"gallery_without_camera_info": "warn"}`: a gallery photo without camera info gets "Keep anyway" instead of
   being blocked. Default `"block"`. Phones pick it up the next time the app is opened.
+- `{"discovery": "off"}`: phones of THIS server never follow the team Gist to another address. Set it on a test copy,
+  otherwise a test phone whose server is down moves itself to the live server for good.
+- `{"label": "TEST COPY"}`: shown in yellow under the app's title (and in the tab title), so nobody shoots real data
+  on a test copy.
 - Check it: `https://<link>/api/config`.
 
 **Team progress** (team code = the one the `LeafCapture Server` task passes as `--code`)

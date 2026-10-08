@@ -31,6 +31,7 @@
   .top b { font-size:19px; flex:1; min-width:0; }
   .top { transition:background-color .3s; }
   .top.off { background:var(--offline); }
+  .envlabel { color:#ffd54a; }
   .netstate { display:block; font-size:12px; font-weight:600; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .chip { background:rgba(255,255,255,.16); color:#fff; padding:7px 12px; border-radius:999px; font-size:15px; max-width:52%;
           overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -196,7 +197,7 @@
 <div class="topwrap" id="topwrap">   <!-- header + the warning bars stay on screen while scrolling -->
 <header class="top" id="top">
   <img src="icon-192.png" alt="">
-  <b>BeanChilling Collection<span id="netState" class="netstate" hidden></span></b>
+  <b>BeanChilling Collection<span id="envLabel" class="netstate envlabel" hidden></span><span id="netState" class="netstate" hidden></span></b>
   <button id="helpBtn" class="chip help" aria-label="How to shoot">?</button>
   <button id="whoBtn" class="chip">Set up</button>
 </header>
@@ -552,9 +553,13 @@ $('useHere').onclick = () => location.reload();
 // ---------------------------------------------------------------- settings from the server (capture\config.json)
 // Read on every start and kept on the phone for when there is no signal. Changing a setting needs no app update.
 let CFG = (() => { try { return JSON.parse(localStorage.getItem('lc_cfg') || '{}'); } catch (e) { return {}; } })();
+function showLabel() {   // e.g. "TEST COPY" on the test server (config.json "label"), so nobody shoots real data there
+  $('envLabel').hidden = !CFG.label; $('envLabel').textContent = CFG.label || '';
+  if (CFG.label) document.title = `${CFG.label} - BeanChilling Collection`;
+}
 function loadConfig() {
   apiFetch('api/config', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => {
-    if (c) { CFG = c; try { localStorage.setItem('lc_cfg', JSON.stringify(c)); } catch (e) {} }
+    if (c) { CFG = c; try { localStorage.setItem('lc_cfg', JSON.stringify(c)); } catch (e) {} showLabel(); }
   }).catch(() => {});
 }
 
@@ -563,8 +568,13 @@ function loadConfig() {
 // stays installed at the link it was opened from. capture_tunnel.py publishes each new link in the team's Gist;
 // when the server stops answering, the app reads it, checks the new address really is this app's server
 // (/api/ping), and from then on sends everything there (apiBase), also after reopening the app.
-const DISCOVERY = (() => { try { return localStorage.getItem('lc_discovery'); } catch (e) { return null; } })() ||
-  'https://gist.githubusercontent.com/EduardoTheThird/52d2362f91c5c4d62205bc40f09ebe34/raw/bc-collection-tunnel.json';
+// A server can switch this off in capture\config.json ({"discovery": "off"}): a TEST copy must never wander to the
+// live server. The setting comes with the server's config (kept on the phone), a phone's own lc_discovery wins.
+const DISCOVERY_DEFAULT = 'https://gist.githubusercontent.com/EduardoTheThird/52d2362f91c5c4d62205bc40f09ebe34/raw/bc-collection-tunnel.json';
+function discoveryURL() {
+  try { const own = localStorage.getItem('lc_discovery'); if (own) return own; } catch (e) {}
+  return CFG.discovery === 'off' ? '' : (CFG.discovery || DISCOVERY_DEFAULT);
+}
 let apiBase = (() => { try { return localStorage.getItem('lc_apiBase') || ''; } catch (e) { return ''; } })();
 const api = path => apiBase + path;   // '' = the address this app was opened from
 
@@ -614,8 +624,10 @@ let lastLook = 0;
 async function rediscover() {   // -> true if the server was found at a new address
   if (parked || Date.now() - lastLook < 30000) return false;   // at most every 30 s
   lastLook = Date.now();
+  const where = discoveryURL();
+  if (!where) return false;   // this server switched link-following off (a test copy)
   try {
-    const d = await (await fetch(DISCOVERY + (DISCOVERY.includes('?') ? '&' : '?') + 'cb=' + Date.now(), { cache: 'no-store' })).json();
+    const d = await (await fetch(where + (where.includes('?') ? '&' : '?') + 'cb=' + Date.now(), { cache: 'no-store' })).json();
     const url = String(d.api_base || '').replace(/\/+$/, '') + '/';
     if (!/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)/.test(url)) return false;
     const here = new URL('./', location.href).href;
@@ -1687,7 +1699,7 @@ async function run(files, fromCamera, target) {
 // ---------------------------------------------------------------- start
 for (const h of Object.values(hist)) for (const r of h.items) if (r.srvThumb) r.thumb = thumbSrc({ thumb: r.srvThumb });
 loadConfig();
-showWho(); showSpace(); checkSpace(); pingNow(); showTree(); showDay(); renderTree(); refreshBar(); pump(); teamLineSoon();
+showWho(); showSpace(); checkSpace(); pingNow(); showLabel(); showTree(); showDay(); renderTree(); refreshBar(); pump(); teamLineSoon();
 // "How to shoot": the ? in the header; shown by itself once, right after this phone's first setup.
 $('helpBtn').onclick = () => $('howDlg').showModal();
 $('howClose').onclick = () => $('howDlg').close();
