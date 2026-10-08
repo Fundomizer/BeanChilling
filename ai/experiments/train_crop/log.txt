@@ -1,0 +1,109 @@
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); torch threads 10
+cached in 12s
+overfit check (32 photos, 60 steps): train accuracy 1.000, final loss 0.0001 -> OK
+
+== A full photo, head only ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.686 -> 0.428  (59 img/s)
+      balanced acc 0.450   predicted Robusta 41%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.722 -> 0.379  (54 img/s)
+      balanced acc 0.422   predicted Robusta 38%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.713 -> 0.432  (52 img/s)
+      balanced acc 0.520   predicted Robusta 78%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.724 -> 0.452  (54 img/s)
+      balanced acc 0.450   predicted Robusta 27%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.718 -> 0.465  (56 img/s)
+      balanced acc 0.466   predicted Robusta 18%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.700 -> 0.458  (56 img/s)
+      balanced acc 0.510   predicted Robusta 88%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.700 -> 0.417  (56 img/s)
+      balanced acc 0.430   predicted Robusta 33%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.773 -> 0.457  (50 img/s)
+      balanced acc 0.514   predicted Robusta 15%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.744 -> 0.444  (50 img/s)
+      balanced acc 0.512   predicted Robusta 72%
+
+== B leaf crop, head only ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.709 -> 0.483  (46 img/s)
+      balanced acc 0.540   predicted Robusta 46%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.693 -> 0.444  (45 img/s)
+      balanced acc 0.498   predicted Robusta 30%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.718 -> 0.437  (43 img/s)
+      balanced acc 0.597   predicted Robusta 41%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.738 -> 0.494  (45 img/s)
+      balanced acc 0.530   predicted Robusta 41%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.739 -> 0.506  (46 img/s)
+      balanced acc 0.478   predicted Robusta 22%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.706 -> 0.478  (45 img/s)
+      balanced acc 0.605   predicted Robusta 61%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.703 -> 0.445  (46 img/s)
+      balanced acc 0.570   predicted Robusta 47%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.762 -> 0.430  (44 img/s)
+      balanced acc 0.529   predicted Robusta 25%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.742 -> 0.439  (42 img/s)
+      balanced acc 0.595   predicted Robusta 63%
+
+== C leaf crop, layer4 + head ==
+   seed 0, test XR (train 348, test 100)
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); torch threads 10
+cached in 15s
+resuming: 18 runs already saved
+
+== A full photo, head only ==
+
+== B leaf crop, head only ==
+
+== C leaf crop, layer4 + head ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.561 -> 0.066  (25 img/s)
+      balanced acc 0.520   predicted Robusta 46%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.529 -> 0.031  (31 img/s)
+      balanced acc 0.520   predicted Robusta 31%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.543 -> 0.069  (37 img/s)
+      balanced acc 0.596   predicted Robusta 56%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.600 -> 0.034  (34 img/s)
+      balanced acc 0.520   predicted Robusta 40%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.541 -> 0.039  (36 img/s)
+      balanced acc 0.541   predicted Robusta 38%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.576 -> 0.059  (34 img/s)
+      balanced acc 0.585   predicted Robusta 79%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.542 -> 0.027  (38 img/s)
+      balanced acc 0.470   predicted Robusta 35%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.596 -> 0.035  (39 img/s)
+      balanced acc 0.545   predicted Robusta 42%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.543 -> 0.033  (38 img/s)
+      balanced acc 0.594   predicted Robusta 76%
+
+== summary (mean over 3 held-out phones, per seed) ==
+A full photo, head only      mean 0.475  seeds [np.float64(0.464), np.float64(0.475), np.float64(0.485)]  per phone {'XR': 0.443, '12mini': 0.467, '15': 0.514}  pred Robusta 46%  params 1,026  54 img/s
+B leaf crop, head only       mean 0.549  seeds [np.float64(0.545), np.float64(0.538), np.float64(0.565)]  per phone {'XR': 0.547, '12mini': 0.502, '15': 0.599}  pred Robusta 42%  params 1,026  45 img/s
+C leaf crop, layer4 + head   mean 0.543  seeds [np.float64(0.545), np.float64(0.549), np.float64(0.536)]  per phone {'XR': 0.503, '12mini': 0.535, '15': 0.591}  pred Robusta 49%  params 8,394,754  35 img/s
+B vs A: +0.074  -> BEATS (pre-declared rule)
+C vs B: -0.006  -> does not beat (pre-declared rule)
+
+done in 1002s

@@ -1,0 +1,33 @@
+# Raw and prepared datasets are large binary downloads, not source.
+raw_arabica/
+raw_arabica_jmuben2/
+raw_robusta/
+raw_field*/
+data/
+data_field*/
+holdout_bracol/
+
+# Trained model weights.
+*.pt
+
+__pycache__/
+
+# Python environment (rebuild with: pip install -r requirements.txt).
+.venv/
+
+# Photos collected with the BeanChilling Collection tool (and its test runs).
+capture_round2*/
+capture_practice/
+capture_localtest*/
+
+# Downloaded third-party weights and large training outputs.
+models/
+*.pth
+*.tar
+experiments/leaf_detector/
+experiments/**/*.jpg
+experiments/**/*.cache
+
+# Collection tool: downloaded cloudflared binary and built deploy packages.
+capture/bin/
+capture/dist/

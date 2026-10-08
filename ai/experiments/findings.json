@@ -1,0 +1,182 @@
+[
+ {
+  "Date": "2026-10-02",
+  "Run": "P-001",
+  "Finding": "Pixel/colour normalisation does NOT remove what makes sessions recognisable. Even the best technique only lowered the session score from 0.79 to 0.70 (rule needed 0.64 or lower).",
+  "Evidence": "Preprocessing Probe sheet, column C"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "P-001",
+  "Finding": "The remaining session signal is mostly photo content, not camera colour: backgrounds (bare dirt and shoes in one session, foliage in others), framing (leaf fills the frame vs leaf with surroundings), and rain-wet leaves in two Robusta sessions.",
+  "Evidence": "experiments/preprocess_probe/sheets/baseline.jpg"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "P-001",
+  "Finding": "Lighting/day differences CAN be reduced: day score fell from 0.62 to about 0.42-0.44 with grayscale+clahe, retinex, retinex+grayscale and hist_match.",
+  "Evidence": "Preprocessing Probe sheet, column E"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "P-001",
+  "Finding": "Most techniques kept or slightly improved the leaf signal (grayscale+clahe 0.79 vs baseline 0.71). Chromaticity (colour ratios only) hurt it (0.64), so brightness/texture carries more leaf information than colour.",
+  "Evidence": "Preprocessing Probe sheet, column G"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "P-001",
+  "Finding": "Transfer to an unseen phone stayed near chance for every technique (LOPO 0.50-0.56). Preprocessing alone does not make the model work across phones with the current photos.",
+  "Evidence": "Preprocessing Probe sheet, columns I-L"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "P-001",
+  "Finding": "Next lever: remove the background (crop/mask to the leaf) so backgrounds and framing stop differing between sessions; then keep grayscale+clahe or gray_world+clahe as the lighting step. Same-session photo collection with a consistent backing still fixes this at the source.",
+  "Evidence": "Proposal, not yet tested"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "Q-001",
+  "Finding": "Photo quality is not the problem: no photo is badly exposed and only 3 of 688 are out of focus. A blur score can't be used as a strict filter here, because it also measures leaf texture (Robusta scores lower), so a strict cut-off would itself bias the data.",
+  "Evidence": "experiments/photo_quality/zoom_centres.jpg, annotations/photo_quality.csv"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "C-001",
+  "Finding": "Cropping to the leaf is the first change that moved new-phone transfer at all: 0.51 -> 0.55-0.59 depending on the normalisation. Leaf crop + gray_world+clahe scored 0.61 / 0.57 / 0.58 on the three held-out phones. Still modest, and chosen as the best of 7, so it needs confirming on fresh data.",
+  "Evidence": "Leaf Crop Probe sheet, columns F-I"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "C-001",
+  "Finding": "The leaf signal is real, not wetness: on iPhone XR, dry photos alone still score 0.80 (full photo) / 0.84 (leaf crop). But wetness IS a shortcut there on its own: the wet flag alone predicts the variety at 0.65 on XR.",
+  "Evidence": "Leaf Crop Probe sheet, columns J-K and notes"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "C-001",
+  "Finding": "On iPhone 15, the boxing flags alone predict the variety at 0.70 (Robusta photos have far more cut-off tips and shadows): the two varieties were shot in different styles on different days.",
+  "Evidence": "Leaf Crop Probe sheet notes; annotations/leaf_boxes.csv"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "C-001",
+  "Finding": "The session score probably has a floor above 0: different sessions photographed different trees, so 'which session' can be told from the leaves themselves. The pass rule's session target may be unreachable by preprocessing; transfer to an unseen phone (LOPO) is the more meaningful measure going forward.",
+  "Evidence": "Interpretation"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "C-001",
+  "Finding": "Leaf framing follows the photographer, not the variety: iPhone 12 mini shots cut off the tip ~100% of the time for both varieties, vivo ~5%. Next photo round: leave space around the whole leaf.",
+  "Evidence": "annotations/leaf_boxes.csv flag counts"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "T-001",
+  "Finding": "Real training confirms the crop lead: leaf crop + white balance + CLAHE beats the deployed full-photo recipe on unseen phones, 0.55 vs 0.47, consistently across all 3 seeds. This passes the rule written before the run -- the first change that has.",
+  "Evidence": "Training Runs sheet"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "T-001",
+  "Finding": "The gain is modest and uneven: XR 0.44 -> 0.55, iPhone 15 0.51 -> 0.60, but iPhone 12 mini stays at 0.50. The model is still far from usable on its own; confirm-or-correct remains essential.",
+  "Evidence": "Training Runs sheet, per-phone columns"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "T-001",
+  "Finding": "Training more of the network (layer4) does not help yet: training loss drops to ~0.03 but unseen-phone accuracy doesn't move (0.54). With ~450 confounded photos, extra capacity memorises rather than generalises. More clean same-session photos are needed before a bigger model pays off.",
+  "Evidence": "Training Runs sheet, every-run table (first/last-epoch loss)"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "T-002",
+  "Finding": "Removing more of the day-to-day lighting (Retinex) did not improve accuracy on unseen phones: 0.566 vs 0.549, within seed-to-seed variation. The remaining day signal is mostly not lighting, so lighting normalisation has reached its limit. White balance + CLAHE stays the chosen normalisation.",
+  "Evidence": "Training Runs T-002 sheet"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "T-002",
+  "Finding": "The training pipeline is fully reproducible: re-running T-001's winner gave identical results on all 9 runs, so differences between setups are real, not run-to-run noise.",
+  "Evidence": "Training Runs vs Training Runs T-002, setup B rows"
+ },
+ {
+  "Date": "2026-10-02",
+  "Run": "F-001",
+  "Finding": "Removing flagged photos (fingers/shoes in the box, wet leaves, cut-off tips) from training never improved accuracy on unseen phones; the lost training data costs more than the cleanliness gains. Flags stay a diagnostic tool, not an exclusion rule.",
+  "Evidence": "Training Runs F-001 sheet"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "C-002",
+  "Finding": "A padded leaf mask (traced by Segment Anything, reviewed by a person) removes most of what the box crop leaves behind: fingers, shoes and clothing become much harder to detect from the image (0.70 -> 0.60) while the leaf signal holds. Order of operations matters: greying out before colour normalisation created a new per-photo clue; normalise first, then grey out.",
+  "Evidence": "Run Log C-002; experiments/mask_probe/sheets/"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "T-003",
+  "Finding": "Masking out everything but the leaf made the classifier consistently worse on unseen phones (0.51 vs 0.55), even though the probe looked promising. The background inside the box is mostly the same plant's other leaves, which carry genuine variety information. The box crop is the right amount of context.",
+  "Evidence": "Training Runs T-003 sheet"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "T-004",
+  "Finding": "Rotating every leaf tip-up made no measurable difference (0.556 vs 0.549). How the photographer held the leaf is not what limits the model. Telling tip from base automatically is unreliable on these photos (69% agreement with a person), mainly because 60% of leaves have both ends cut off by the frame.",
+  "Evidence": "Training Runs T-004 sheet; annotations/tip_labels.csv"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "G-001",
+  "Finding": "Softening shine visibly changed how almost a third of leaves look (9 of 30 in a blind comparison), so it was rejected before training: leaf texture is one of the paper's cues and must not be altered.",
+  "Evidence": "annotations/glare_review.csv"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "summary",
+  "Finding": "Preprocessing is exhausted. Of everything tried (12 normalisations, leaf crop, Retinex, dropping flagged photos, leaf masks, alignment, glare reduction), only cropping to the leaf box with white balance + CLAHE beat the original recipe (0.55 vs 0.47 on unseen phones). The remaining limit is the data: varieties shot on different days. The same-session photo round is the next lever.",
+  "Evidence": "All sheets"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "L-001",
+  "Finding": "The paper's 78.86% is not a ResNet-18 number. In Afifi et al. (2021) Table 7, ResNet-18 reaches 61.23% at 5 photos per class (matches the paper) but 76.92% at 50; 78.86% is ResNet-34. The task is also different: six coffee disease classes, with training and test photos drawn from the same pool, not two varieties on a phone the model never saw. It is not a like-for-like target for our leave-one-phone-out score. Flagged to the team; decided 2026-10-04 to leave the paper's sentence as is.",
+  "Evidence": "Run Log L-001; Afifi et al. 2021, Plants 10(1):28, Tables 3 and 7"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "L-001",
+  "Finding": "Afifi's best method matches ours: frozen backbone, plain linear head. Their cosine head (66.66%) and metric learning (73.92%, 76.14%) did no better on coffee. The real difference is the starting point: their backbone was first re-trained on a large plant dataset, ours only knows ImageNet. That makes plant-trained ResNet-18 weights the most promising change that keeps the paper's architecture.",
+  "Evidence": "Run Log L-001; Afifi et al. 2021, Section 2.2 and Table 7"
+ },
+ {
+  "Date": "2026-10-03",
+  "Run": "L-001",
+  "Finding": "Chosen next, in order: (1) PlantNet-300K ResNet-18 weights in place of ImageNet; (2) vertical flip + rotation during training; (3) test-time augmentation; (4) higher input resolution. Ruled out: larger ResNets (paper names ResNet-18), PlantVillage as the source (lab photos, known background bias), full fine-tuning (layer4 already memorised), heavier augmentation in general (already inside the noise). Per-tree averaging over several leaves is likely the biggest real-world gain but changes the paper's one-photo flow, so it needs a team decision.",
+  "Evidence": "Section 3.13 of the write-up"
+ },
+ {
+  "Date": "2026-10-04",
+  "Run": "B-001",
+  "Finding": "Weights trained on plant photos (PlantNet-300K) made the features worse on unseen phones (0.47 vs 0.59), even though they separated the varieties slightly better within one phone. Knowing plants in general does not help with the phone and day differences that limit us. Not trained further.",
+  "Evidence": "Run Log B-001"
+ },
+ {
+  "Date": "2026-10-04",
+  "Run": "T-005/T-006/T-007",
+  "Finding": "None of the training-side ideas from the literature passed the rule. Test-time averaging +0.01, a larger input -0.01. Vertical flip + rotation gave the most consistent gain (+0.03, every seed above the reference's best, and no longer leaning to Arabica), but short of +0.05; it will be re-tested on the new photos as a pre-declared step. Together with the preprocessing results, this supports the conclusion that the photos, not the recipe, are the limit.",
+  "Evidence": "Training Runs T-005, T-006, T-007 sheets"
+ },
+ {
+  "Date": "2026-10-04",
+  "Run": "D-001/T-008",
+  "Finding": "A small YOLO detector trained on the hand-drawn boxes finds the leaf on a phone it never saw (median overlap 0.98, 98% of crops keep the whole leaf, both varieties alike), and the classifier scores the same on its crops as on hand crops (0.547 vs 0.549). The app can therefore crop automatically, and the next round can be pre-boxed. Its few misses (iPhone 15) boxed the lower part of the frame, so a person should still check boxes. It is an addition to the paper to disclose.",
+  "Evidence": "Run Log D-001, T-008; Training Runs T-008 sheet; annotations/yolo_boxes_lopo.csv"
+ },
+ {
+  "Date": "2026-10-06",
+  "Run": "M-001",
+  "Finding": "No other model beats ResNet-18 on phones it never saw: the best, DINOv2-B (86M parameters), ties it (0.590 vs 0.586) at about 38x the CPU cost. Larger and newer models separate the varieties better within one phone (ConvNeXt-T and DINOv2-B 0.85 vs 0.72) but pick up phone and day differences even more, so the advantage disappears on a new phone. BioCLIP cannot tell Arabica from Robusta without training. The paper's choice of ResNet-18 is supported on current evidence; the comparison will be repeated on the same-session photos, where a model that sees more leaf detail may pull ahead.",
+  "Evidence": "Run Log M-001; Model Probe M-001 sheet"
+ }
+]

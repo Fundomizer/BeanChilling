@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BeanChilling Collection</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1f4e3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BC Collection">
+<style>
+  :root {
+    --brand:#1f4e3d; --brand2:#2d6a53; --ink:#18241d; --muted:#5b6b61; --line:#d5ded8;
+    --bg:#eef2ef; --card:#ffffff; --ok:#1e7a3e; --okbg:#e3f4e8; --bad:#b3261e; --badbg:#fbe4e1; --warn:#8a5a00; --warnbg:#fff2cc; --offline:#6b4423;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; background:var(--bg); color:var(--ink);
+               font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:17px; }
+  button { font:inherit; cursor:pointer; border:0; }
+  .muted { color:var(--muted); }
+
+  /* header */
+  .topwrap { position:sticky; top:0; z-index:5; }
+  #latest { scroll-margin-top:calc(var(--toph, 64px) + 8px); }   /* a card scrolled to the top stops below the pinned bars */
+  .top { display:flex; align-items:center; gap:10px;
+         padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--brand); color:#fff; }
+  .top img { width:30px; height:30px; border-radius:7px; }
+  .top b { font-size:19px; flex:1; min-width:0; }
+  .top { transition:background-color .3s; }
+  .top.off { background:var(--offline); }
+  .netstate { display:block; font-size:12px; font-weight:600; opacity:.92; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chip { background:rgba(255,255,255,.16); color:#fff; padding:7px 12px; border-radius:999px; font-size:15px; max-width:52%;
+          overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .practice { display:block; width:100%; text-align:left; padding:10px 16px; background:#c2410c; color:#fff; font-size:15px; font-weight:700; border-radius:0; }
+  .netbar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--warnbg); color:var(--warn); font-size:15px; }
+  .netbar span { flex:1; }
+  .netbar button { background:var(--warn); color:#fff; padding:8px 12px; border-radius:10px; font-size:14px; }
+
+  main { padding:14px 16px calc(120px + env(safe-area-inset-bottom)); max-width:620px; margin:0 auto; }
+  .card { background:var(--card); border-radius:16px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.07); margin-bottom:14px; }
+
+  /* tree picker */
+  .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--bg); padding:4px; border-radius:12px; }
+  .seg button { padding:11px 4px; border-radius:9px; background:transparent; color:var(--muted); font-weight:600; font-size:16px; }
+  .seg button.on { background:var(--brand); color:#fff; }
+  .stepper { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .stepper button { width:64px; height:64px; border-radius:16px; background:var(--bg); color:var(--brand); font-size:34px; font-weight:700; }
+  .treecode { text-align:center; }
+  .treecode small { display:block; color:var(--muted); font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+  .treecode span { font-size:40px; font-weight:800; letter-spacing:.02em; }
+  .stepper .treecode { width:auto; height:auto; padding:2px 18px 4px; background:none; color:var(--ink); font-size:inherit; font-weight:inherit; }
+  .treecode span { text-decoration:underline dotted var(--line); text-underline-offset:6px; }
+  .treecode em { display:block; font-style:normal; color:var(--muted); font-size:12px; margin-top:2px; }
+  .jumptrees { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .jumptrees:empty { display:none; }
+  .jumptrees button { background:var(--bg); color:var(--brand); padding:9px 14px; border-radius:10px; font-weight:700; }
+  .jumptrees button.on { background:var(--brand); color:#fff; }
+  .tally { margin-top:10px; text-align:center; font-size:15px; color:var(--muted); }
+  .tally b.ok { color:var(--ok); } .tally b.bad { color:var(--bad); }
+
+  /* latest result */
+  .result { padding:0; overflow:hidden; }
+  .result canvas { display:block; width:100%; height:auto; max-height:40vh; object-fit:contain; background:#111; }
+  .banner { display:flex; align-items:center; gap:10px; padding:12px 14px; font-size:21px; font-weight:800; color:#fff; }
+  .banner.ok { background:var(--ok); } .banner.bad { background:var(--bad); }
+  .banner small { margin-left:auto; font-size:14px; font-weight:600; opacity:.9; }
+  .problems { padding:4px 14px 6px; }
+  .problem { padding:10px 0; border-bottom:1px solid var(--line); }
+  .problem:last-child { border-bottom:0; }
+  .problem b { display:block; font-size:18px; color:var(--bad); }
+  .problem span { display:block; margin-top:3px; font-size:16px; }
+  .problem em { display:block; margin-top:3px; font-size:13px; color:var(--muted); font-style:normal; }
+  .rfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px 14px; }
+  .upstatus { flex:1 1 100%; font-size:15px; color:var(--muted); }
+  .btn2 { padding:10px 14px; border-radius:10px; background:var(--bg); color:var(--brand); font-weight:600; font-size:15px; }
+  .btn2.warn { background:var(--badbg); color:var(--bad); }
+  .btn2.primary { background:var(--brand); color:#fff; }
+  .teambtn { width:100%; margin-top:12px; line-height:1.35; }
+  .teambtn small { display:block; font-weight:500; color:var(--muted); font-size:13px; }
+  .hint { margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--warnbg); color:var(--warn); font-size:15px; }
+  .acts { flex:1 1 100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .act { padding:14px 10px; border-radius:12px; font-size:16px; font-weight:700; }
+  .act.primary { background:var(--brand); color:#fff; }
+  .act.neutral { background:#dbe5df; color:var(--brand); }
+  .act.warn { background:#f3d49b; color:#5c3a00; }
+  .act.danger { background:var(--bad); color:#fff; }
+  /* pressed: every button and tappable row darkens and shrinks a little (the phone's own tap flash is off) */
+  button, .row, table.team tbody tr { transition:filter .08s, transform .08s; }
+  button:not(:disabled):active, .row:active, table.team tbody tr:active { filter:brightness(.82); }
+  button:not(:disabled):active, .row:active { transform:scale(.97); }
+  .btn2.small { padding:8px 10px; font-size:14px; background:transparent; border:1px solid var(--line); color:var(--muted); }
+  dialog.teamdlg { width:96vw; max-width:96vw; max-height:90vh; padding:12px; }
+  .teamhead { display:flex; gap:8px; align-items:center; margin-bottom:10px; } .teamhead b { flex:1; font-size:17px; }
+  #teamBody { overflow:auto; max-height:calc(90vh - 80px); }
+  table.team { border-collapse:collapse; font-size:13px; width:100%; table-layout:fixed; }
+  table.team th, table.team td { border:1px solid var(--line); padding:3px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+  table.team thead th { position:sticky; top:-1px; background:#fff; z-index:1; box-shadow:0 -8px 0 #fff; }   /* no photo peeking out above the pinned names */
+  table.team thead th:first-child { width:44px; }
+  table.team th.me { background:var(--okbg); }
+  table.team tbody tr { cursor:pointer; }
+  table.team tbody th { font-size:16px; }
+  table.team tbody th.incomplete { background:var(--badbg); color:var(--bad); }
+  table.team td img { width:100%; height:130px; object-fit:contain; background:#111; border-radius:6px; display:block; }
+  table.team td.gap { background:var(--badbg); color:var(--bad); font-size:18px; }
+  .cmpgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow:auto; max-height:calc(90vh - 80px); }
+  .cmpgrid figure { margin:0; text-align:center; font-size:13px; }
+  .cmpgrid img, .cmpgrid .none { width:100%; aspect-ratio:3/4; object-fit:contain; background:#111; border-radius:10px; display:block; }
+  .cmpgrid .none { background:transparent; border:2px dashed var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted); }
+  .cmpgrid figcaption { margin-top:4px; font-weight:600; }
+  .cmpgrid figcaption.me { color:var(--ok); }
+  .kept { display:block; font-size:11px; color:var(--warn); }
+  .row { cursor:pointer; } .row .btn2 { flex:none; padding:10px 14px; }
+
+  /* earlier photos */
+  h3 { margin:18px 4px 8px; font-size:15px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .row { display:flex; align-items:center; gap:12px; background:var(--card); border-radius:12px; padding:8px; margin-bottom:8px; }
+  .row canvas { width:56px; height:56px; object-fit:cover; border-radius:8px; flex:none; background:#111; }
+  .row .t { flex:1; min-width:0; }
+  .row .t b { font-size:16px; } .row .t b.ok { color:var(--ok); } .row .t b.bad { color:var(--bad); }
+  .row .t div { font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row.current { box-shadow:inset 0 0 0 2px var(--brand); }
+  .row.empty { background:transparent; border:2px dashed var(--line); }
+  .row.empty .t b { color:var(--muted); }
+  .row .slot { width:56px; height:56px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center;
+               background:var(--bg); color:var(--muted); font-size:20px; font-weight:700; }
+  .daybar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:-2px 2px 10px; font-size:15px; color:var(--muted); }
+  .daybar.past { margin:-14px -14px 12px; padding:10px 14px; border-radius:16px 16px 0 0; background:var(--warnbg); color:var(--warn); font-weight:600; }
+  #backToday { flex:1; padding:18px; border-radius:16px; background:var(--warn); color:#fff; font-size:20px; font-weight:800; }
+  .dayitem { display:block; } .dayitem .t b { color:var(--ink); } .dayitem .t div { white-space:normal; overflow:visible; }
+  .dayitem.on { box-shadow:inset 0 0 0 2px var(--brand); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .treechip { padding:7px 11px; border-radius:9px; background:var(--bg); color:var(--brand); font-weight:700; font-size:14px; }
+  .fold { margin:4px 0; } .fold .fold { margin-left:12px; }
+  .fold > summary { cursor:pointer; list-style:none; padding:11px 4px; font-weight:700; color:var(--brand); font-size:16px; }
+  .fold > summary::-webkit-details-marker { display:none; }
+  .fold > summary::before { content:'▸ '; } .fold[open] > summary::before { content:'▾ '; }
+  .fold .sum { font-weight:500; color:var(--muted); font-size:14px; }
+  .listhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 4px 8px; }
+  .listhead h3 { margin:0; }
+  .btn2.sort { padding:8px 12px; font-size:14px; white-space:nowrap; }
+
+  .chip.help { flex:none; width:34px; height:34px; padding:0; font-size:18px; font-weight:800; }
+  #howDlg ul { margin:10px 0 0; padding-left:20px; } #howDlg li { margin:8px 0; }
+  #howDlg { max-height:88vh; overflow:auto; }
+  #howDlg h3 { margin:16px 0 0; font-size:17px; color:var(--bad); }
+  .tabwarn { background:var(--warnbg); color:var(--warn); }
+  .netbar button + button { margin-left:6px; }
+  #status { text-align:center; font-size:14px; margin:6px 0; }
+
+  /* action bar */
+  .actionbar { position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; gap:10px;
+               padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(238,242,239,.96);
+               border-top:1px solid var(--line); }
+  .actionbar .inner { display:flex; gap:10px; width:100%; max-width:620px; margin:0 auto; }
+  #shoot { flex:1; padding:18px; border-radius:16px; background:var(--brand); color:#fff; font-size:22px; font-weight:800; }
+  /* small phones: keep the main button and the title on one line, the team header's buttons on screen */
+  @media (max-width: 400px) {
+    #shoot { font-size:19px; padding:16px 10px; } #pick { padding:16px 12px; }
+    .top b { font-size:17px; }
+    .teamhead { flex-wrap:wrap; } .teamhead b { flex-basis:100%; } #teamClose, #cmpClose, #daysClose { margin-left:auto; }
+  }
+  @media (max-width: 340px) { #shoot { font-size:17px; } .top b { font-size:16px; } }
+  #shoot:disabled, #pick:disabled { opacity:.55; }
+  #pick { padding:18px 16px; border-radius:16px; background:var(--card); color:var(--brand); font-weight:700; border:2px solid var(--line); }
+
+  /* setup dialog */
+  dialog { border:0; border-radius:18px; padding:18px; width:min(92vw,460px); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .parked { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;
+            background:rgba(238,242,239,.97); }
+  .parked .card { max-width:460px; padding:20px; }
+  .parked h2 { margin:0 0 8px; font-size:21px; }
+  html:has(dialog[open]), html:has(.parked:not([hidden])) { overflow:hidden; }   /* the page behind an open dialog doesn't scroll */
+  dialog, #teamBody, .cmpgrid { overscroll-behavior:contain; }   /* scrolling inside a dialog never spills onto the page */
+  dialog h2 { margin:0 0 6px; font-size:21px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  input, select { font:inherit; font-size:18px; width:100%; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  .dlgbtn { width:100%; margin-top:18px; padding:15px; border-radius:12px; background:var(--brand); color:#fff; font-size:18px; font-weight:700; }
+  .dlgrow { display:flex; gap:10px; } .dlgrow .dlgbtn { flex:1; }
+  .dlgbtn.secondary { background:var(--bg); color:var(--brand); border:1px solid var(--line); }
+  .dlgbtn.danger { background:var(--bad); color:#fff; }
+  .hint2 { font-size:14px; margin-top:6px; }
+  .dlgbtn.plain { background:transparent; color:var(--muted); margin-top:8px; }
+  #retakeDlg .dlgbtn + .dlgbtn { margin-top:10px; }
+  .askimgs { display:flex; gap:10px; margin-top:12px; }
+  .askimgs:empty { display:none; }
+  .askimgs figure { flex:1; margin:0; text-align:center; min-width:0; }
+  .askimgs img { width:100%; max-height:34vh; object-fit:contain; border-radius:10px; background:#111; display:block; }
+  .askimgs figcaption { margin-top:6px; font-size:14px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="topwrap" id="topwrap">   <!-- header + the warning bars stay on screen while scrolling -->
+<header class="top" id="top">
+  <img src="icon-192.png" alt="">
+  <b>BeanChilling Collection<span id="netState" class="netstate" hidden></span></b>
+  <button id="helpBtn" class="chip help" aria-label="How to shoot">?</button>
+  <button id="whoBtn" class="chip">Set up</button>
+</header>
+<button id="practice" class="practice" hidden></button>
+<button id="tabWarn" class="practice tabwarn" hidden>Browser tab: install the app to keep photos safe. How?</button>
+<div id="netbar" class="netbar" hidden><span id="netText"></span><button id="saveCopies">Save copies</button><button id="flush">Upload now</button></div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="daybar"><span id="dayLabel"></span><button id="daysBtn" class="btn2 sort">Days</button></div>
+    <div class="seg" id="variety">
+      <button data-v="A">Arabica</button><button data-v="R">Robusta</button><button data-v="U">Unlabelled</button>
+    </div>
+    <div class="stepper">
+      <button id="minus" aria-label="Previous tree">&minus;</button>
+      <button id="treeJump" class="treecode" aria-label="Type a tree number"><small>Tree</small><span id="treeLabel">A1</span><em>tap to type</em></button>
+      <button id="plus" aria-label="Next tree">+</button>
+    </div>
+    <div id="tally" class="tally">No photos yet for this tree</div>
+    <div id="hint" class="hint" hidden></div>
+    <button id="teamBtn" class="btn2 teambtn">Team photos for this tree</button>
+  </section>
+
+  <section id="latest"></section>
+  <div id="listHead" class="listhead" hidden><h3>Leaves on this tree</h3><button id="sortBtn" class="btn2 sort"></button></div>
+  <div id="list"></div>
+
+  <p id="status" class="muted"></p>
+</main>
+
+<footer class="actionbar"><div class="inner">
+  <button id="pick" disabled>Gallery</button>
+  <button id="shoot" disabled>Loading...</button>
+  <button id="backToday" hidden>Back to today</button>
+</div></footer>
+
+<div id="parked" class="parked" hidden>
+  <div class="card">
+    <h2>Open in another window</h2>
+    <p class="muted">This app is also open somewhere else on this phone (the installed app or a browser tab).
+      Only one can be used at a time, so your photo list doesn't get mixed up.</p>
+    <button id="useHere" class="dlgbtn">Use it here</button>
+  </div>
+</div>
+
+<dialog id="setupDlg">
+  <h2>Set up this phone</h2>
+  <div class="muted">Once per phone. Photos are filed under your name and phone.</div>
+  <label for="name">Your name</label><input id="name" autocomplete="off" placeholder="e.g. Keith">
+  <label for="phone">This phone</label>
+  <input id="phone" autocomplete="off" placeholder="e.g. iPhone 15">
+  <div class="muted hint2" id="phoneHint"></div>
+  <label for="code">Team code</label><input id="code" autocomplete="off" autocapitalize="none" placeholder="from the group chat">
+  <div class="dlgrow">
+    <button id="cancelSetup" class="dlgbtn secondary">Cancel</button>
+    <button id="saveSetup" class="dlgbtn">Save</button>
+  </div>
+</dialog>
+
+<dialog id="askDlg">
+  <h2 id="askTitle"></h2>
+  <div class="muted" id="askText"></div>
+  <div id="askImgs" class="askimgs"></div>
+  <div class="dlgrow">
+    <button id="askNo" class="dlgbtn secondary">Cancel</button>
+    <button id="askYes" class="dlgbtn">OK</button>
+  </div>
+</dialog>
+
+<dialog id="retakeDlg">
+  <h2 id="retakeTitle"></h2>
+  <div class="muted" id="retakeText"></div>
+  <button id="retakeCam" class="dlgbtn">Take photo</button>
+  <button id="retakeGal" class="dlgbtn secondary">From gallery</button>
+  <button id="retakeCancel" class="dlgbtn plain">Cancel</button>
+</dialog>
+
+<dialog id="jumpDlg">
+  <h2>Go to tree</h2>
+  <label for="jumpNum" id="jumpLabel">Tree number</label><input id="jumpNum" type="number" min="1" inputmode="numeric" enterkeyhint="go">
+  <div class="muted hint2" id="jumpHint"></div>
+  <div class="jumptrees" id="jumpTrees"></div>
+  <div class="dlgrow" style="margin-top:14px">
+    <button id="jumpCancel" class="dlgbtn secondary">Cancel</button>
+    <button id="jumpOk" class="dlgbtn">Go</button>
+  </div>
+</dialog>
+
+<dialog id="moveDlg">
+  <h2>Move photo</h2>
+  <div class="muted" id="moveFrom"></div>
+  <label for="moveTree">To tree</label><input id="moveTree" autocomplete="off" autocapitalize="characters" placeholder="e.g. R5">
+  <label for="moveLeaf">Leaf number</label><input id="moveLeaf" type="number" min="1" inputmode="numeric">
+  <div class="dlgrow">
+    <button id="moveCancel" class="dlgbtn secondary">Cancel</button>
+    <button id="moveOk" class="dlgbtn">Move</button>
+  </div>
+</dialog>
+
+<dialog id="teamDlg" class="teamdlg">
+  <div class="teamhead"><b id="teamTitle"></b><button id="teamSort" class="btn2 sort"></button><button id="teamRefresh" class="btn2">Refresh</button><button id="teamClose" class="btn2">Close</button></div>
+  <div id="teamBody"></div>
+</dialog>
+
+<dialog id="howDlg">
+  <h2>How to shoot</h2>
+  <ul>
+    <li>Same leaf on every phone, one after another.</li>
+    <li>Alternate Arabica and Robusta trees.</li>
+    <li>Whole leaf in the photo: tip and stalk included, a little space around it.</li>
+    <li>No hands, feet or clothing in the photo. No flash.</li>
+    <li>Hold the phone upright and still; tap the leaf to focus.</li>
+    <li>Moving to the next tree? Change the tree first.</li>
+    <li>Only this phone's own photos, taken today. The vivo is kept for the final test.</li>
+  </ul>
+  <h3>Don't lose photos</h3>
+  <ul>
+    <li>Until a photo says <b>Uploaded ✓</b>, it is <b>only inside this app</b> (it is not in your gallery).</li>
+    <li>Use the <b>BC Collection</b> app from your home screen, not a browser tab. <b>Never a private / incognito tab</b>: its photos vanish when it closes.</li>
+    <li>While photos are waiting: don't clear the browser's data or cache, don't uninstall the app, don't use "clear storage".</li>
+    <li>Brown header = no connection to the server. Keep shooting: photos wait safely, even if the phone turns off.</li>
+    <li>Want a backup? Tap <b>Save copies</b> on the yellow bar to save every waiting photo to the phone.</li>
+    <li>After the shoot, open the app with signal or Wi-Fi and keep it open until nothing is waiting. Photos only upload while the app is open.</li>
+  </ul>
+  <button id="howClose" class="dlgbtn">Got it</button>
+</dialog>
+
+<dialog id="daysDlg" class="teamdlg">
+  <div class="teamhead"><b>Sessions (days)</b><button id="daysClose" class="btn2">Close</button></div>
+  <div id="daysBody"></div>
+</dialog>
+
+<dialog id="cmpDlg" class="teamdlg">
+  <div class="teamhead"><b id="cmpTitle"></b><button id="cmpClose" class="btn2">Close</button></div>
+  <div id="cmpBody" class="cmpgrid"></div>
+</dialog>
+
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="files" type="file" accept="image/*" multiple hidden>
+<input id="one" type="file" accept="image/*" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
+<script>
+// Same checks as the laptop tools (ai/scripts/photo_quality.py limits + ai/models/leaf_detector).
+// sharpness 22 here = the laptop screening's 7 (the phone's resize keeps more fine noise; calibrated on 16 photos).
+// leafConf 0.80: every one of the 505 real leaf photos scored >= 0.88, non-leaf images <= 0.67.
+const LIMITS = { sharpness: 22, darkBrightness: 40, brightBrightness: 210, blown: 0.10, dark: 0.05,
+                 leafConf: 0.80, edge: 0.002, minLength: 0.35 };   // edge: the box must really reach the border
+const $ = id => document.getElementById(id);
+let session = null;
+
+document.addEventListener('touchstart', () => {}, { passive: true });   // iPhones only show :active (pressed) with this
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});  // check for a new version on every open
+
+// ---------------------------------------------------------------- detector + checks
+// onnxruntime needs WebAssembly SIMD: Safari / any iPhone browser from iOS 16.4, Chrome on Android for years.
+const hasSimd = () => { try { return typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array(
+  [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } };
+const OFFLINE_CACHE = 'leaf-checker-v50';   // = CACHE in sw.js (bump both together)
+async function loadModel() {
+  const ORT_DIST = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/';
+  if (typeof ort === 'undefined' || !hasSimd()) {
+    $('shoot').textContent = 'Checker not supported';
+    $('status').textContent = /iPhone|iPad/.test(navigator.userAgent)
+      ? "This iPhone's iOS is too old for the leaf checker (it needs iOS 16.4 or newer). Update it in Settings > General > Software Update, then reopen this app."
+      : 'This browser is too old for the leaf checker. Update the browser (Chrome) and reopen this app.';
+    if (typeof ort === 'undefined') $('status').textContent = "The checker couldn't download (no signal?). Reopen the app with signal.";
+    return;
+  }
+  ort.env.wasm.wasmPaths = ORT_DIST;
+  ort.env.wasm.numThreads = 1;
+  try {
+    // The two big downloads (detector ~10 MB from our server, onnxruntime ~14 MB from jsDelivr) run side by side,
+    // with one progress number for both. Only the first open needs them: after that they come from the phone.
+    const parts = { model: [0, 10604664], wasm: [0, 14239897] };
+    const show = () => { const g = parts.model[0] + parts.wasm[0], t = parts.model[1] + parts.wasm[1];
+                         $('shoot').textContent = `Loading checker ${Math.min(99, Math.round(g / t * 100))}%`; };
+    const grab = async (url, key) => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url.split('/').pop()}: ${res.status}`);
+      parts[key][1] = +res.headers.get('content-length') || parts[key][1];
+      const reader = res.body.getReader(), chunks = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        chunks.push(value); got += value.length; parts[key][0] = got; show();
+      }
+      const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+      return buf;
+    };
+    const WASM = ORT_DIST + 'ort-wasm-simd-threaded.wasm';
+    const [buf, wasm] = await Promise.all([grab('leaf_detector.onnx', 'model'), grab(WASM, 'wasm')]);
+    // Kept for opening without signal: the downloads just made go into the offline cache (sw.js no longer downloads
+    // them a second time on the first open). A copy that came from the cache is simply put back.
+    if (window.caches) caches.open(OFFLINE_CACHE).then(c => Promise.all([
+      c.put(new URL('leaf_detector.onnx', location.href).href, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream' } })),
+      c.put(WASM, new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } }))])).catch(() => {});
+    ort.env.wasm.wasmBinary = wasm;
+    $('shoot').textContent = 'Starting checker...';
+    session = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
+    $('shoot').disabled = false; $('pick').disabled = false; showTally();   // "Take photo · leaf N"
+    $('status').textContent = 'Ready. Works without signal from now on.';
+  } catch (e) {
+    $('shoot').textContent = 'Checker failed to load';
+    $('status').textContent = 'Error: ' + e + '. Check the signal and reopen the app.';
+  }
+}
+
+async function decode(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) {  // fallback: <img> applies the photo's rotation too
+    const url = URL.createObjectURL(file);
+    const img = new Image(); img.src = url; await img.decode(); URL.revokeObjectURL(url);
+    return img;
+  }
+}
+
+function quality(bmp) {
+  // Shrink so the shorter side is 1024 px (never enlarge), measure the central 60%.
+  const W = bmp.width, H = bmp.height, s = Math.min(1, 1024 / Math.min(W, H));
+  const w = Math.round(W * s), h = Math.round(H * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0, w, h);
+  const x0 = Math.floor(w * 0.2), y0 = Math.floor(h * 0.2), cw = Math.floor(w * 0.6), ch = Math.floor(h * 0.6);
+  const d = g.getImageData(x0, y0, cw, ch).data;
+  const gray = new Float32Array(cw * ch);
+  let sum = 0, blown = 0, dark = 0;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    const r = d[i], gg = d[i + 1], b = d[i + 2];
+    const v = Math.round(0.299 * r + 0.587 * gg + 0.114 * b);
+    gray[p] = v; sum += v;
+    if (r >= 250 || gg >= 250 || b >= 250) blown++;
+    if (r <= 10 && gg <= 10 && b <= 10) dark++;
+  }
+  // Laplacian variance (edge strength), as OpenCV's default 3x3 kernel.
+  let n = 0, m = 0, m2 = 0;
+  for (let y = 1; y < ch - 1; y++) for (let x = 1; x < cw - 1; x++) {
+    const i = y * cw + x;
+    const L = gray[i - cw] + gray[i + cw] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
+    n++; const dlt = L - m; m += dlt / n; m2 += dlt * (L - m);
+  }
+  return { sharpness: m2 / n, brightness: sum / gray.length, blown: blown / gray.length, dark: dark / gray.length };
+}
+
+async function detect(bmp) {
+  // The detector learned from upright leaves; if it is unsure, also try the photo turned 90 degrees.
+  const a = await runDetector(bmp, bmp.width, bmp.height);
+  if (a.conf >= 0.5) return a;
+  const W = bmp.width, H = bmp.height, s = Math.min(1, 1600 / Math.max(W, H));
+  const r = document.createElement('canvas'); r.width = Math.round(H * s); r.height = Math.round(W * s);
+  const g = r.getContext('2d'); g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(bmp, 0, 0, Math.round(W * s), Math.round(H * s));
+  const b = await runDetector(r, r.width, r.height);
+  if (b.conf <= a.conf) return a;
+  const [u0, v0, u1, v1] = b.box;   // rotated (u, v) -> original x = v, y = 1 - u
+  return { conf: b.conf, box: [v0, 1 - u1, v1, 1 - u0], rotated: true };
+}
+
+async function runDetector(bmp, W, H) {
+  // Letterbox to 640 x 640 with grey 114, as the detector was trained.
+  const s = 640 / Math.max(W, H);
+  const w = Math.round(W * s), h = Math.round(H * s), ox = Math.floor((640 - w) / 2), oy = Math.floor((640 - h) / 2);
+  const c = document.createElement('canvas'); c.width = 640; c.height = 640;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = 'rgb(114,114,114)'; g.fillRect(0, 0, 640, 640); g.drawImage(bmp, ox, oy, w, h);
+  const d = g.getImageData(0, 0, 640, 640).data, N = 640 * 640;
+  const x = new Float32Array(3 * N);
+  for (let i = 0, p = 0; p < N; i += 4, p++) { x[p] = d[i] / 255; x[N + p] = d[i + 1] / 255; x[2 * N + p] = d[i + 2] / 255; }
+  const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, 640, 640]) });
+  const o = out[session.outputNames[0]].data, A = 8400;   // (5, 8400): cx, cy, w, h, confidence
+  let k = 0; for (let i = 1; i < A; i++) if (o[4 * A + i] > o[4 * A + k]) k = i;
+  const cx = o[k], cy = o[A + k], bw = o[2 * A + k], bh = o[3 * A + k], conf = o[4 * A + k];
+  const clamp = v => Math.max(0, Math.min(1, v));
+  return { conf, box: [clamp((cx - bw / 2 - ox) / w), clamp((cy - bh / 2 - oy) / h),
+                       clamp((cx + bw / 2 - ox) / w), clamp((cy + bh / 2 - oy) / h)] };
+}
+
+// One problem per entry: a short title, what to do, and the measured number.
+const pct = v => Math.round(v * 100) + '%';
+function judge(q, det, W, H) {
+  const r = [], P = (title, detail, num) => r.push({ title, detail, num });
+  if (q.sharpness < LIMITS.sharpness)
+    P('Blurry', 'Hold the phone still with both hands, tap the leaf to focus, wait a second.', `sharpness ${Math.round(q.sharpness)}, needs ${LIMITS.sharpness}`);
+  if (q.brightness < LIMITS.darkBrightness)
+    P('Too dark', "Step out of deep shade or wait for brighter light. Don't use the flash.", `brightness ${Math.round(q.brightness)} of 255, needs ${LIMITS.darkBrightness}`);
+  else if (q.dark > LIMITS.dark)
+    P('Hard shadow on the leaf', "Move so your body or a branch isn't shading the leaf.", `${pct(q.dark)} pure black, limit ${pct(LIMITS.dark)}`);
+  if (q.brightness > LIMITS.brightBrightness)
+    P('Too bright', 'Shade the leaf with your body, or turn so the sun is behind you.', `brightness ${Math.round(q.brightness)} of 255, limit ${LIMITS.brightBrightness}`);
+  else if (q.blown > LIMITS.blown)
+    P('Glare on the leaf', 'Tilt the phone a little, or shade the leaf from direct sun.', `${pct(q.blown)} pure white, limit ${pct(LIMITS.blown)}`);
+  det.edges = [];
+  if (det.conf < LIMITS.leafConf) {
+    P('No leaf found', 'Fill most of the photo with one whole leaf, held upright.', `detector ${pct(det.conf)} sure, needs ${pct(LIMITS.leafConf)}`);
+    return r;
+  }
+  const [x0, y0, x1, y1] = det.box, e = LIMITS.edge;
+  const upright = (y1 - y0) * H >= (x1 - x0) * W;   // leaf longer top-to-bottom than side-to-side
+  const touch = { top: y0 < e, bottom: y1 > 1 - e, left: x0 < e, right: x1 > 1 - e };
+  det.edges = Object.keys(touch).filter(k => touch[k]);
+  const dir = k => ({ top: 'up', bottom: 'down', left: 'left', right: 'right' })[k];
+  const [endA, endB, sideA, sideB] = upright ? ['top', 'bottom', 'left', 'right'] : ['left', 'right', 'top', 'bottom'];
+  // The checker only knows which photo edge the leaf reaches, not which end is the tip, and a leaf
+  // can touch the edge without being cut (on the old photos even hand-drawn boxes touched the edge in
+  // 36 of 65 leaves a person said were whole). So the message states what is known: no space left.
+  if (touch[endA] && touch[endB])
+    P(`Leaf touches the ${endA} and ${endB} edges`, 'No space left around the leaf, so an end may be cut off. Step back a little.', 'leave a little space around the whole leaf');
+  else for (const k of [endA, endB]) if (touch[k])
+    P(`Leaf touches the ${k} edge`, `One end may be cut off. Step back a little, or move the phone ${dir(k)}.`, 'leave a little space around the whole leaf');
+  for (const k of [sideA, sideB]) if (touch[k])
+    P(`Leaf touches the ${k} edge`, `Part of its side may be cut off. Move the phone ${dir(k)} a little.`, 'leave a little space around the whole leaf');
+  const len = upright ? y1 - y0 : x1 - x0;
+  if (len < LIMITS.minLength)
+    P('Leaf too small', 'Move closer until the leaf fills about two-thirds of the photo.', `fills ${pct(len)} of the photo, needs ${pct(LIMITS.minLength)}`);
+  return r;
+}
+
+function drawResult(bmp, det, ok, maxSide) {
+  const c = document.createElement('canvas'), s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  const g = c.getContext('2d'); g.drawImage(bmp, 0, 0, c.width, c.height);
+  const lw = Math.max(4, c.width / 90);
+  if (det.conf >= LIMITS.leafConf) {
+    const [x0, y0, x1, y1] = det.box;
+    g.strokeStyle = ok ? '#35c26a' : '#ff5a4e'; g.lineWidth = lw;
+    g.strokeRect(x0 * c.width, y0 * c.height, (x1 - x0) * c.width, (y1 - y0) * c.height);
+  }
+  g.strokeStyle = '#ff2d2d'; g.lineWidth = lw * 3;    // photo edges the leaf touches
+  const W = c.width, H = c.height, line = (a, b, cc, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(cc, d); g.stroke(); };
+  for (const k of det.edges || []) {
+    if (k === 'top') line(0, 0, W, 0); if (k === 'bottom') line(0, H, W, H);
+    if (k === 'left') line(0, 0, 0, H); if (k === 'right') line(W, 0, W, H);
+  }
+  return c;
+}
+
+// ---------------------------------------------------------------- one copy at a time
+// The installed app and a browser tab on the same phone share the saved photo list and the upload queue; two
+// copies running at once would overwrite each other's list. The copy opened last wins; older copies "park"
+// (save nothing, upload nothing) until "Use it here" reloads them with the up-to-date list.
+let parked = false, uploadCtl = null;
+const instance = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+try { localStorage.setItem('lc_active', instance); } catch (e) {}
+window.addEventListener('storage', e => { if (e.key === 'lc_active' && e.newValue && e.newValue !== instance) park(); });
+function park() {
+  if (parked) return;
+  parked = true; clearTimeout(retryTimer);
+  if (uploadCtl) uploadCtl.abort();   // the copy in use re-sends it; the server answers "already uploaded"
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  $('parked').hidden = false;
+}
+$('useHere').onclick = () => location.reload();
+
+// ---------------------------------------------------------------- settings from the server (capture\config.json)
+// Read on every start and kept on the phone for when there is no signal. Changing a setting needs no app update.
+let CFG = (() => { try { return JSON.parse(localStorage.getItem('lc_cfg') || '{}'); } catch (e) { return {}; } })();
+function loadConfig() {
+  apiFetch('api/config', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => {
+    if (c) { CFG = c; try { localStorage.setItem('lc_cfg', JSON.stringify(c)); } catch (e) {} }
+  }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- where the server is
+// The home server's public link (a Cloudflare quick tunnel) changes whenever the tunnel restarts, but this app
+// stays installed at the link it was opened from. capture_tunnel.py publishes each new link in the team's Gist;
+// when the server stops answering, the app reads it, checks the new address really is this app's server
+// (/api/ping), and from then on sends everything there (apiBase), also after reopening the app.
+const DISCOVERY = (() => { try { return localStorage.getItem('lc_discovery'); } catch (e) { return null; } })() ||
+  'https://gist.githubusercontent.com/EduardoTheThird/52d2362f91c5c4d62205bc40f09ebe34/raw/bc-collection-tunnel.json';
+let apiBase = (() => { try { return localStorage.getItem('lc_apiBase') || ''; } catch (e) { return ''; } })();
+const api = path => apiBase + path;   // '' = the address this app was opened from
+
+// ---------------------------------------------------------------- online / offline (the header colour)
+// "Online" = OUR SERVER answers, not just "the phone has signal" (at the farm the bars can be full while the home
+// server or its tunnel is down). Every call to the server reports how it went; a tiny ping fills the gaps:
+// every 15 s while online, every 10 s while offline, only while the app is on screen. Online = green header,
+// offline = brown header + "Offline" under the title (and the phone's status bar on Android).
+let reach = null;   // null = not known yet, true = the server answers, false = it doesn't
+function setReach(ok) {
+  if (ok === reach) return;
+  const back = ok && reach === false;
+  reach = ok;
+  $('top').classList.toggle('off', !ok);
+  $('netState').hidden = ok;
+  $('netState').textContent = 'Offline · photos wait on this phone';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = ok ? '#1f4e3d' : '#6b4423';
+  planPing();
+  if (back) { pump(); teamLineSoon(); checkSpace(); }   // the server is back: send what is waiting right away
+}
+async function apiFetch(path, opts) {   // fetch(api(path)) + online/offline bookkeeping
+  try {
+    const res = await fetch(api(path), opts);
+    setReach(res.status < 500);   // 502/503/530 etc. = the tunnel answered but our server is down behind it
+    return res;
+  } catch (e) {
+    if (e.name !== 'AbortError') setReach(false);
+    throw e;
+  }
+}
+let pingTimer = null;
+function planPing() {
+  clearTimeout(pingTimer);
+  if (parked || document.visibilityState !== 'visible') return;
+  pingTimer = setTimeout(pingNow, reach === false ? 10000 : 15000);
+}
+async function pingNow() {
+  clearTimeout(pingTimer);
+  if (parked) return;
+  try { await apiFetch('api/ping', { cache: 'no-store' }); }
+  catch (e) { if (await rediscover()) await apiFetch('api/ping', { cache: 'no-store' }).catch(() => {}); }
+  planPing();
+}
+window.addEventListener('offline', () => setReach(false));
+let lastLook = 0;
+async function rediscover() {   // -> true if the server was found at a new address
+  if (parked || Date.now() - lastLook < 30000) return false;   // at most every 30 s
+  lastLook = Date.now();
+  try {
+    const d = await (await fetch(DISCOVERY + (DISCOVERY.includes('?') ? '&' : '?') + 'cb=' + Date.now(), { cache: 'no-store' })).json();
+    const url = String(d.api_base || '').replace(/\/+$/, '') + '/';
+    if (!/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/)/.test(url)) return false;
+    const here = new URL('./', location.href).href;
+    if (url === (apiBase || here)) return false;   // that's where we already are: the server itself is down
+    const p = await (await fetch(url + 'api/ping', { cache: 'no-store' })).json();
+    if (!p || p.app !== 'bc-collection') return false;   // not this app's server
+    apiBase = url === here ? '' : url;
+    store_.set('apiBase', apiBase);
+    $('status').textContent = `The server has a new address (${new URL(url).host}); using it now.`;
+    return true;
+  } catch (e) { return false; }
+}
+
+// ---------------------------------------------------------------- profanity (name, phone, team code)
+// They become folder names on the server. Same lists + rules as capture_server.py's is_profane (the server refuses
+// them too): strong words anywhere (also across spaces, leetspeak, repeated letters), milder ones only as whole words.
+const PROFANE_PARTS = ["nigger", "niger", "nigga", "niga", "nigr", "nyga", "nibba", "knegr", "kneegr", "faggot", "fagot", "fuck", "fuk", "motherf", "shit", "bitch", "cunt", "pussy", "asshole", "whore", "slut", "retard", "rapist", "gokys", "putangina", "putanginamo", "tangina", "tanginamo", "tarantado", "punyeta", "punyemas", "pakyu", "pakyo", "kantot", "kantut", "jakol", "jakul", "hindot", "siraulo", "inamo", "hitler"];
+const PROFANE_WORDS = new Set(["ass", "dick", "cock", "cum", "sex", "porn", "penis", "vagina", "fag", "kys", "kms", "nazi", "rape", "negro", "wtf", "stfu", "puta", "gago", "gaga", "tanga", "bobo", "ulol", "ulul", "kupal", "leche", "letse", "hayop", "tite", "titi", "puke", "pekpek", "bayag", "burat", "pokpok", "shet", "syet", "buang", "engot", "inutil", "bwisit", "bwiset", "pota", "potangina"]);
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', '$': 's', '!': 'i', '|': 'i' };
+function isProfane(text) {
+  const t = String(text || '').toLowerCase().replace(/[013457@$!|]/g, c => LEET[c]);
+  const tokens = t.match(/[a-z]+/g) || [], squash = w => w.replace(/(.)\1+/g, '$1'), joined = tokens.join('');
+  if (PROFANE_PARTS.some(p => joined.includes(p) || squash(joined).includes(p))) return true;
+  return tokens.some(w => PROFANE_WORDS.has(w) || PROFANE_WORDS.has(squash(w)));
+}
+// ---- end profanity
+
+// ---------------------------------------------------------------- setup + tree
+const store_ = { get: k => { try { return localStorage.getItem('lc_' + k); } catch (e) { return null; } },
+                 set: (k, v) => { if (parked) return; try { localStorage.setItem('lc_' + k, v); } catch (e) {} } };
+const setup = () => ({ name: (store_.get('name') || '').trim(), phone: store_.get('phone') || '', code: (store_.get('code') || '').trim() });
+const isSetUp = () => { const s = setup(); return s.name && s.phone && s.code; };
+function showWho() { const s = setup(); $('whoBtn').textContent = isSetUp() ? `${s.name} · ${s.phone}` : 'Set up'; }
+// "This phone": filled in from the phone itself. Android's Chrome reports the model; an iPhone's browser only says
+// "iPhone", so there the first photo's camera info completes it (e.g. "iPhone 15"). An untouched guess is replaced
+// by the camera's own name (the name prepare_round2.py files the photo under) before this phone's first upload.
+let phoneGuess = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android phone' : '';
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
+  navigator.userAgentData.getHighEntropyValues(['model']).then(v => {
+    if (!v.model) return;
+    const old = phoneGuess; phoneGuess = v.model;
+    if ($('setupDlg').open && $('phone').value === old) $('phone').value = phoneGuess;
+  }).catch(() => {});
+// iPhones: Safari strips the camera name (and date) from photos taken in the app, so the model typed here is the
+// ONLY record of which iPhone took them (prepare_round2.py falls back to it). A bare "iPhone" would merge two
+// different iPhones into one phone in the training data: the exact model is required.
+const APPLE = /iPhone|iPad/.test(navigator.userAgent);
+const bareApple = t => /^\s*(iphone|ipad)\s*$/i.test(t || '');
+const APPLE_MODEL = 'Type the exact model, e.g. "iPhone 12 mini" (Settings > General > About > Model Name). ' +
+  "iPhone photos don't say which iPhone took them, so this name is the only record.";
+function openSetup() {
+  const s = setup(); $('name').value = s.name; $('code').value = s.code;
+  $('phone').value = s.phone || phoneGuess;
+  $('phoneHint').textContent = APPLE && (!s.phone || bareApple(s.phone)) ? APPLE_MODEL
+    : s.phone ? '' : (phoneGuess ? 'Filled in from this phone' : 'Type the phone model') +
+      ' (your first photo fills in the exact name). Change it only if it is wrong.';
+  $('setupDlg').showModal();
+}
+$('whoBtn').onclick = openSetup;
+$('cancelSetup').onclick = () => $('setupDlg').close();   // nothing saved; the next open shows the saved values again
+// Tapping the dark area outside a dialog closes it (same as Cancel / Close).
+for (const id of ['setupDlg', 'jumpDlg', 'teamDlg', 'moveDlg', 'askDlg', 'retakeDlg', 'cmpDlg', 'daysDlg', 'howDlg']) $(id).addEventListener('click', e => {
+  const d = $(id), r = d.getBoundingClientRect();
+  if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+});
+$('saveSetup').onclick = async () => {
+  if (!$('name').value.trim() || !$('phone').value.trim() || !$('code').value.trim()) { alert('Fill in all three.'); return; }
+  const phone = $('phone').value.trim(), old = setup().phone, oldCode = setup().code, code = $('code').value.trim();
+  for (const [v, msg] of [[$('name').value, 'Please use your real name.'], [phone, "That phone name isn't allowed."],
+                          [code, "That team code isn't allowed."]])
+    if (isProfane(v)) { alert(msg); return; }
+  if (APPLE && bareApple(phone)) { $('phoneHint').textContent = APPLE_MODEL; alert(APPLE_MODEL); $('phone').focus(); return; }
+  let sp = null;
+  if (code !== oldCode) {   // a code that isn't the team's is a practice space: say so before anything is shot with it
+    sp = await spaceOf(code);
+    if (sp && !sp.main && !(await ask({ title: `"${code}" is not the team code`, ok: 'Use it for practice',
+        text: 'Photos taken with this code go to a separate practice folder, NOT the real data. Cancel to fix the code, or use it for practice.' }))) return;
+    if (!sp && !(await ask({ title: "Couldn't check the team code (no signal)", ok: 'Save anyway',
+        text: 'If the code is wrong, your photos go to a practice folder instead of the real data. The app shows it once it has signal.' }))) return;
+  }
+  if (phone !== old) store_.set('phoneAuto', !old && phone === phoneGuess ? '1' : '0');   // untouched guess: the camera may complete it
+  store_.set('name', $('name').value.trim()); store_.set('phone', phone); store_.set('code', code);
+  if (code !== oldCode) {   // each code has its own photo list: reopen on the new code's list
+    if (!oldCode && !store_.get('hist@' + code)) store_.set('hist@' + code, JSON.stringify(hist));   // shot before the first setup
+    if (sp) store_.set('space@' + code, sp.main ? '1' : '0');
+    location.reload(); return;
+  }
+  $('setupDlg').close(); showWho(); netMsg = ''; pump();
+};
+
+// ---------------------------------------------------------------- team code = space
+// The team code files photos into the real data. Any other code (a typo, a joke, "practice") is a practice space of
+// its own on the server: its photos never mix with the real data, and its team view shows only its own photos.
+// Each photo keeps the code it was taken under, so fixing the code later never sends practice photos to the real data.
+async function spaceOf(code) {   // -> { main: true|false } or null (no answer)
+  try {
+    const res = await apiFetch(`api/space?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+    return res.ok ? await res.json() : null;
+  } catch (e) { return null; }
+}
+function showSpace() {
+  const code = setup().code, practice = !!code && store_.get('space@' + code) === '0';
+  $('practice').hidden = !practice;
+  if (practice) $('practice').textContent = `PRACTICE: "${code}" is not the team code. These photos are NOT the real data. Tap to change.`;
+}
+async function checkSpace() {
+  const code = setup().code;
+  if (!code) return;
+  const sp = await spaceOf(code);
+  if (sp && code === setup().code) { store_.set('space@' + code, sp.main ? '1' : '0'); showSpace(); }
+}
+$('practice').onclick = () => openSetup();
+
+let tree = { v: 'A', n: 1 };
+const saved = (store_.get('tree') || '').toUpperCase().match(/^([ARU])(\d+)$/);
+if (saved) tree = { v: saved[1], n: +saved[2] };
+const treeCode = () => tree.v + tree.n;
+function showTree() {
+  $('treeLabel').textContent = treeCode();
+  for (const b of $('variety').children) b.classList.toggle('on', b.dataset.v === tree.v);
+  store_.set('tree', treeCode());
+}
+function changeTree(t) { tree = t; teamQuiet = 0; showTree(); renderTree(); teamLineSoon(); }
+// Tap the tree number to type one (A99 -> A1 without 98 taps on -). Trees with photos on this day are listed as shortcuts.
+const treeSort = (a, b) => 'ARU'.indexOf(a[0]) - 'ARU'.indexOf(b[0]) || a.slice(1) - b.slice(1);
+function openJump() {
+  $('jumpLabel').textContent = `${VNAME[tree.v]} tree number`;
+  $('jumpHint').textContent = 'Or tap a tree that has photos ' + (isPast() ? 'on this day:' : 'today:');
+  const done = Object.entries(hist).filter(([k, h]) => k.startsWith(curDay() + '/') && h.items.length).map(([k]) => k.split('/')[1]).sort(treeSort);
+  $('jumpHint').hidden = !done.length;
+  $('jumpTrees').innerHTML = done.map(c => `<button data-t="${c}" class="${c === treeCode() ? 'on' : ''}">${c}</button>`).join('');
+  for (const b of $('jumpTrees').children) b.onclick = () => { $('jumpDlg').close(); changeTree({ v: b.dataset.t[0], n: +b.dataset.t.slice(1) }); };
+  $('jumpNum').value = tree.n;
+  $('jumpDlg').showModal(); $('jumpNum').focus(); $('jumpNum').select();
+}
+function jumpGo() {
+  const n = parseInt($('jumpNum').value, 10);
+  if (!(n >= 1 && n <= 9999)) { alert('Type a tree number, like 1 or 12.'); return; }
+  $('jumpDlg').close();
+  if (n !== tree.n) changeTree({ v: tree.v, n });
+}
+$('treeJump').onclick = openJump;
+$('jumpOk').onclick = jumpGo;
+$('jumpCancel').onclick = () => $('jumpDlg').close();
+$('jumpNum').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); jumpGo(); } });
+for (const b of $('variety').children) b.onclick = () => changeTree({ v: b.dataset.v, n: tree.n });
+$('minus').onclick = () => changeTree({ v: tree.v, n: Math.max(1, tree.n - 1) });
+$('plus').onclick = () => changeTree({ v: tree.v, n: tree.n + 1 });
+
+// ---------------------------------------------------------------- days (sessions)
+// A day is a session: every photo belongs to the day it was taken into the app (the phone's date, set by
+// itself). Leaf numbers count per day and tree; the tree is the same tree on every day. The app opens on
+// today; earlier days can be looked at (view only: Delete and Save to phone, nothing new, no retakes or moves).
+const pad2 = n => String(n).padStart(2, '0');
+const dayOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const today = () => dayOf(new Date());
+const nice = day => new Date(day + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' });
+const niceLong = day => new Date(day + 'T12:00').toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric',
+                                                                            ...(day.slice(0, 4) !== today().slice(0, 4) ? { year: 'numeric' } : {}) });
+let viewDay = null;   // null = today (follows the date); else an earlier day being looked at
+const curDay = () => viewDay || today();
+const isPast = () => viewDay !== null && viewDay !== today();
+const hkey = (day, code) => `${day}/${code}`;
+
+// ---------------------------------------------------------------- per-day, per-tree history (kept on this phone)
+// hist['YYYY-MM-DD/A3'] = { n: last leaf number, items: [photo] }. Saved to localStorage with small previews, so
+// a tree's list comes back after switching trees or closing the app. The full photo (file) and the big
+// preview only live in memory; the upload queue keeps its own copy of the file until it is uploaded.
+// One list per team code (a practice code's photos are a separate set), fixed for this page load: changing the code
+// reloads the app on the new code's list. A list saved before codes had their own lists becomes this code's.
+const HIST = 'hist@' + setup().code;
+let hist = {};
+try {
+  const legacy = store_.get(HIST) === null && setup().code ? store_.get('hist') : null;
+  hist = JSON.parse(legacy || store_.get(HIST) || '{}');
+  if (legacy) { store_.set(HIST, legacy); try { localStorage.removeItem('lc_hist'); } catch (e) {} }
+} catch (e) { hist = {}; }
+for (const k of Object.keys(hist)) if (!k.includes('/')) {   // saved before days existed: today's session
+  const h = hist[k]; delete hist[k]; hist[hkey(today(), k)] = h;
+}
+for (const [k, h] of Object.entries(hist)) for (const r of h.items) r.day = r.day || k.split('/')[0];
+// (photos that joined the list from the server get their preview URL rebuilt once the helpers exist: see start-up)
+const treeHist = (code, day = curDay()) => (hist[hkey(day, code)] = hist[hkey(day, code)] || { n: 0, items: [] });
+const refOf = rec => `${hkey(rec.day, rec.code)}#${rec.num}#${rec.tries}`;
+function findRec(ref) {
+  const h = hist[(ref || '').split('#')[0]];
+  return h ? h.items.find(r => refOf(r) === ref) : null;
+}
+function saveHist() {
+  const out = {};
+  for (const [code, h] of Object.entries(hist))
+    out[code] = { n: h.n, items: h.items.map(r => ({ id: r.id, pvSaved: r.pvSaved, camera: r.camera, taken: r.taken, day: r.day, code: r.code,
+                                                     uploader: r.uploader, syncedAt: r.syncedAt, srvThumb: r.srvThumb, num: r.num, tries: r.tries, ok: r.ok, kept: r.kept, stored: r.stored, replaces: r.replaces,
+                                                     problems: r.problems, thumb: r.thumb, up: r.status ? r.status.textContent : r.up })) };
+  store_.set(HIST, JSON.stringify(out));
+}
+function setUp(rec, text) { rec.up = text; if (rec.status) rec.status.textContent = text; saveHist(); }
+function statusOf(rec) {
+  if (!rec.status) { rec.status = document.createElement('div'); rec.status.className = 'upstatus'; rec.status.textContent = rec.up || ''; }
+  return rec.status;
+}
+function thumbURL(canvas, side, q) {
+  const c = document.createElement('canvas'), s = side / Math.max(canvas.width, canvas.height);
+  c.width = Math.round(canvas.width * s); c.height = Math.round(canvas.height * s);
+  c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+// Previews: rec.thumb is a tiny one kept in localStorage (instant, but blurry when enlarged); the sharp one
+// (PREVIEW px) is kept in IndexedDB under rec.id and loaded on demand.
+const PREVIEW = 1200;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function canvasOf(rec) {   // big preview: the tiny saved one at once, swapped for the sharp one when it loads
+  if (rec.canvas) return rec.canvas;
+  const c = document.createElement('canvas'); c.width = 3; c.height = 4;
+  const img = new Image();
+  img.onload = () => { if (c.dataset.sharp) return; c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); };
+  img.crossOrigin = 'anonymous'; img.src = rec.thumb || '';
+  rec.canvas = c; sharp(rec);
+  return c;
+}
+function sharp(rec) {   // -> the sharp preview canvas, or null if this phone has none (older photos)
+  if (rec.canvas && rec.canvas.width > 200) return Promise.resolve(rec.canvas);
+  if (!rec.loading) rec.loading = (async () => {
+    const blob = await pvGet(rec.id);
+    if (!blob) return null;
+    const bmp = await createImageBitmap(blob), c = canvasOf(rec);
+    c.dataset.sharp = '1'; c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
+    if (bmp.close) bmp.close();
+    return c;
+  })().catch(() => null).finally(() => { rec.loading = null; });
+  return rec.loading;
+}
+function release(rec) {   // a photo no longer shown big: free its big preview (it's saved on the phone)
+  if (rec.pvSaved && latest !== rec) rec.canvas = null;
+}
+
+const VNAME = { A: 'Arabica', R: 'Robusta', U: 'Unlabelled' };
+function showTally() {
+  const code = treeCode(), h = treeHist(code), ok = h.items.filter(r => r.ok).length, bad = h.items.length - ok;
+  $('tally').innerHTML = h.items.length ? `<b class="ok">${ok} OK</b> &middot; <b class="bad">${bad} to retake</b> on tree ${code}`
+                                        : `No photos yet for tree ${code}`;
+  // Leaf sync: every phone shoots the same leaf in turn, so the next leaf number should match across phones.
+  if (session) $('shoot').textContent = `Take photo · leaf ${h.n + 1}`;
+  // Variety reminder: alternate Arabica and Robusta trees (gentle, never blocks).
+  const last = store_.get('lastTree') || '';
+  const remind = !isPast() && !h.items.length && last && last !== code && last[0] === code[0] && code[0] !== 'U';
+  $('hint').hidden = !remind;
+  if (remind) $('hint').textContent = `Last tree was ${VNAME[last[0]]} (${last}). Next should be a ${last[0] === 'A' ? 'Robusta' : 'Arabica'} tree.`;
+}
+
+// Team progress (needs signal), kept up to date as lightly as possible:
+// - every upload's reply carries the tree's team status (no extra request while shooting);
+// - a check sends the version it has; the server answers "same" (a few bytes) unless something changed;
+// - checks only run while they matter: team photos screen open = every 5 s; you're ahead of a teammate on this
+//   tree (waiting for them) = every 5 s, 15 s after a minute without change, stop after ~5 minutes;
+//   everyone caught up = no checks until your next photo, a tree change, or reopening the app.
+// - the server couldn't be reached = every 15 s until it answers again (so the line recovers by itself).
+// - never in the background, on a parked copy, or before setup.
+const teamData = {};   // tree -> last answer
+let teamTimer = null, teamQuiet = 0, teamOk = true;
+// The uploader name exactly as the server files it (it keeps only letters, digits, space . _ -).
+const cleanName = t => String(t || '').replace(/[^A-Za-z0-9 ._-]+/g, '').trim().slice(0, 40);
+const meName = () => `${cleanName(setup().name)} (${cleanName(setup().phone)})`;
+const countOf = (j, u) => j.cells.filter(c => c.uploader === u).length;
+function teamLineSoon(ms = 0) { clearTimeout(teamTimer); teamTimer = setTimeout(teamTick, ms); }
+async function teamTick() {
+  clearTimeout(teamTimer);
+  const code = treeCode(), day = curDay();
+  if (!isSetUp() || parked || document.visibilityState !== 'visible') { showTeamLine(); return; }
+  try {
+    const have = teamData[hkey(day, code)], asked = Date.now();
+    const res = await apiFetch(`api/tree?code=${encodeURIComponent(setup().code)}&day=${day}&tree=${code}${have ? '&v=' + have.v : ''}`, { cache: 'no-store' });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || res.status);
+    teamOk = true;
+    if (j.same) teamQuiet++; else gotTeam(j, asked);
+  } catch (e) { teamOk = false; if (await rediscover()) { teamLineSoon(); return; } }
+  if (code === treeCode() && day === curDay()) { showTeamLine(); planTeam(); }
+}
+function waitingOnOthers(code) {   // I've uploaded here and a teammate has fewer photos of this tree than me
+  const j = teamData[hkey(curDay(), code)], me = meName();
+  if (!j || isPast()) return false;
+  const mine = countOf(j, me), others = j.uploaders.filter(u => u !== me);
+  return mine > 0 && (!others.length || others.some(u => countOf(j, u) < mine));
+}
+function planTeam() {   // when to check next (or not at all)
+  clearTimeout(teamTimer);
+  if (!isSetUp() || parked || document.visibilityState !== 'visible') return;
+  let wait = null;
+  if ($('teamDlg').open) wait = 5000;
+  else if (waitingOnOthers(treeCode())) wait = teamQuiet < 12 ? 5000 : teamQuiet < 32 ? 15000 : null;
+  if (!teamOk) wait = 15000;   // the server couldn't be reached: keep trying slowly, so the line recovers by itself
+  if (wait) teamTimer = setTimeout(teamTick, wait);
+}
+function gotTeam(j, asked = Date.now()) {   // a fresher team answer (from a check or an upload's reply)
+  const k = hkey(j.day, j.tree);
+  if (teamData[k] && teamData[k].v === j.v) return;
+  teamData[k] = j; teamQuiet = 0;
+  syncList(j, asked);
+  if (j.tree !== treeCode() || j.day !== curDay()) return;
+  showTeamLine();
+  if ($('teamDlg').open) { const y = $('teamBody').scrollTop; team = j; renderTeam(); $('teamBody').scrollTop = y; }
+  if ($('cmpDlg').open && cmpLeaf) fillCompare(cmpLeaf);
+}
+// The phone's list follows the server for everything already uploaded: a photo the server no longer has
+// leaves the list; a photo of this phone's on the server that the list doesn't have (reinstalled app, the
+// other copy of the app) joins it with the server's preview; a moved one takes the server's leaf number.
+// Photos not uploaded (waiting, Retake, blocked) are this phone's own and stay. Safety: a server answer asked
+// for before a photo's last confirmed change never touches it, and photos are matched by the name + phone
+// they were uploaded under (renaming the phone later doesn't make earlier photos look missing).
+function syncList(j, asked) {
+  if (!isSetUp() || parked) return;
+  const mine = new Map(j.cells.map(c => [c.uploader + '|' + c.file, c]));
+  const h = treeHist(j.tree, j.day);
+  let changed = false;
+  h.items = h.items.filter(r => {
+    if (!r.stored || !r.uploader || (r.syncedAt || 0) >= asked) return true;
+    const c = mine.get(r.uploader + '|' + r.stored);
+    if (c) { if (c.leaf !== r.num) { r.num = c.leaf; changed = true; } return true; }
+    changed = true; if (latest === r) latest = null; pvDel(r.id);   // no longer on the server
+    return false;
+  });
+  const me = meName();
+  for (const c of j.cells) {
+    if (c.uploader !== me || h.items.some(r => r.stored === c.file || r.num === c.leaf)) continue;
+    h.items.push({ id: 'srv-' + newId(), day: j.day, code: j.tree, num: c.leaf, tries: 1, ok: true, kept: !!c.kept, problems: [],
+                   stored: c.file, uploader: me, syncedAt: asked, srvThumb: c.thumb || '', thumb: c.thumb ? thumbSrc(c) : '',
+                   up: 'Uploaded ✓ (from the server)' });
+    changed = true;
+  }
+  if (!changed) return;
+  h.n = highest(h); saveHist();
+  if (j.tree === treeCode() && j.day === curDay()) renderTree();
+}
+function showTeamLine() {
+  const code = treeCode(), btn = $('teamBtn'), j = teamData[hkey(curDay(), code)];
+  if (!isSetUp()) { btn.innerHTML = 'Team photos for this tree'; return; }
+  if (!j) { btn.innerHTML = `Team photos for tree ${code}<small>${teamOk ? 'Loading...' : "Can't reach the server (no signal?). Trying again..."}</small>`; return; }
+  if (!j.uploaders.length) { btn.innerHTML = `Team photos for tree ${code}<small>No uploads from anyone yet</small>`; return; }
+  btn.innerHTML = `Team photos for tree ${code} (${j.leaves} ${j.leaves === 1 ? 'leaf' : 'leaves'})<small>` +
+    j.uploaders.map(u => `${u} ${countOf(j, u)}${countOf(j, u) === j.leaves ? ' ✓' : ''}`).join(' · ') +
+    (teamOk ? '' : " (can't reach the server: last known)") + '</small>';
+}
+
+// ---------------------------------------------------------------- fixing mistakes
+async function serverCall(path, extra, again = true) {
+  const s = setup(), fd = new FormData();
+  fd.append('code', s.code); fd.append('name', s.name); fd.append('phone', s.phone);
+  for (const [k, v] of Object.entries(extra)) fd.append(k, v);
+  const res = await apiFetch(path, { method: 'POST', body: fd }).catch(() => null);
+  const j = res && await res.json().catch(() => null);
+  if (!j && again && await rediscover()) return serverCall(path, extra, false);   // the server moved: once more there
+  if (!res) throw new Error('no signal');
+  if (!j) throw new Error("the server isn't answering");   // e.g. the tunnel's error page while the server is down
+  if (!res.ok) throw new Error(j.error || res.status);
+  return j;
+}
+async function pendingJob(ref) {   // the photo's job in the upload queue, if it hasn't been uploaded yet
+  const all = await store('readonly', s => s.getAll());
+  return (all || []).find(j => j.ref === ref) || null;
+}
+const uploadedUnknown = rec => !rec.stored && /uploaded/i.test(rec.up || '') && !/not uploaded/i.test(rec.up || '');
+const OLD_MSG = "This photo was uploaded by an older version of the app, so it can't be changed from here. " +
+                "Tell the coordinator the tree and leaf number instead.";
+// Leaf numbers are never shifted: a photo keeps its number, a deleted photo leaves its number empty, and a
+// photo moved into a tree needs a free leaf number there (the photographer picks it).
+// A sharp preview for the dialogs (in memory or saved on the phone), else the tiny saved one.
+const previewSrc = async rec => { const c = await sharp(rec), src = c ? thumbURL(c, 640, 0.8) : rec.thumb; release(rec); return src; };
+// In-app confirmation (Cancel / OK) with optional photo previews; tapping outside = Cancel.
+function ask({ title, text = '', imgs = [], ok = 'OK', danger = false, okOnly = false }) {
+  return new Promise(res => {
+    const d = $('askDlg');
+    $('askTitle').textContent = title; $('askText').textContent = text;
+    $('askImgs').innerHTML = imgs.map(i => `<figure><img src="${i.src}" alt=""><figcaption>${i.label}</figcaption></figure>`).join('');
+    $('askYes').textContent = ok; $('askYes').className = 'dlgbtn' + (danger ? ' danger' : '');
+    $('askNo').hidden = okOnly;
+    const done = v => { d.onclose = null; if (d.open) d.close(); res(v); };
+    $('askYes').onclick = () => done(true);
+    $('askNo').onclick = () => done(false);
+    d.onclose = () => res(false);
+    d.showModal();
+  });
+}
+
+async function setLeaf(rec, code, leaf, replace = false) {   // refile one photo, on the server too if it is uploaded
+  if (rec.stored) {
+    const j = await serverCall('api/move', { stored: rec.stored, tree: code, leaf, replace: replace ? '1' : '' });
+    rec.stored = j.stored; rec.syncedAt = Date.now();
+  } else {
+    const job = await pendingJob(refOf(rec));
+    if (job) { job.tree = code; job.leaf = leaf; job.ref = `${hkey(rec.day, code)}#${leaf}#${rec.tries}`; job.replaces = rec.replaces || '';
+               await store('readwrite', s => s.put(job)); }
+  }
+  rec.code = code; rec.num = leaf;
+}
+const highest = h => Math.max(0, ...h.items.map(r => r.num));
+function afterChange(msg) {
+  for (const h of Object.values(hist)) h.n = highest(h);
+  saveHist(); renderTree(); refreshBar(); teamLineSoon(500);
+  if (msg) $('status').textContent = msg;
+}
+
+let moving = null, leafEdited = false;
+function moveDefaultLeaf() {
+  const code = $('moveTree').value.trim().toUpperCase();
+  if (!leafEdited) $('moveLeaf').value = /^[ARU][0-9]+$/.test(code) ? highest(treeHist(code)) + 1 : '';
+}
+function moveRec(rec) {
+  if (uploadedUnknown(rec)) { alert(OLD_MSG); return; }
+  moving = rec; leafEdited = false;
+  $('moveFrom').textContent = `Leaf ${rec.num} of tree ${rec.code}`;
+  $('moveTree').value = ''; $('moveLeaf').value = '';
+  $('moveDlg').showModal(); $('moveTree').focus();
+}
+$('moveTree').addEventListener('input', moveDefaultLeaf);
+$('moveLeaf').addEventListener('input', () => { leafEdited = true; });
+$('moveCancel').onclick = () => $('moveDlg').close();
+$('moveOk').onclick = async () => {
+  const rec = moving, code = $('moveTree').value.trim().toUpperCase(), leaf = parseInt($('moveLeaf').value, 10);
+  if (!/^[ARU][0-9]+$/.test(code)) { alert('Type a tree code like A3 or R5.'); return; }
+  if (!(leaf >= 1)) { alert('Type a leaf number.'); return; }
+  if (code === rec.code && leaf === rec.num) { $('moveDlg').close(); return; }
+  if ((rec.camera || '').toLowerCase().startsWith('vivo') && code[0] !== 'U') {   // same guard as for new photos
+    alert('This is a vivo photo: the vivo is kept for the final test, so its photos never go on Arabica or Robusta trees.'); return;
+  }
+  if (pumping) { alert('An upload is in progress. Try again in a few seconds.'); return; }
+  // The slot is taken: show both photos and let the photographer cancel or replace (nothing is shifted).
+  const other = treeHist(code, rec.day).items.find(r => r !== rec && r.num === leaf);
+  if (other) {
+    if (uploadedUnknown(other)) { alert(OLD_MSG); return; }
+    const yes = await ask({ title: `Leaf ${leaf} of tree ${code} already has a photo`,
+      text: 'Replace it with the photo you are moving? The old one is set aside, not erased.',
+      imgs: [{ src: await previewSrc(other), label: `Now: leaf ${leaf} · ${code}` }, { src: await previewSrc(rec), label: `Moving: leaf ${rec.num} · ${rec.code}` }],
+      ok: 'Replace', danger: true });
+    if (!yes) return;
+  }
+  const oldCode = rec.code;
+  try {
+    if (other) {
+      if (!other.stored) { const job = await pendingJob(refOf(other)); if (job) await qDel(job.id); }   // never uploaded: drop it
+      // If this photo is not uploaded yet, it sets the old one aside on the server when it uploads.
+      if (!rec.stored) rec.replaces = other.stored || other.replaces || rec.replaces || null;
+    }
+    await setLeaf(rec, code, leaf, !!other);
+  } catch (e) { alert(`Couldn't move it (${e.message || e}). Moving an uploaded photo needs signal.`); return; }
+  $('moveDlg').close();
+  const src = treeHist(oldCode, rec.day), dst = treeHist(code, rec.day);
+  if (other) { dst.items = dst.items.filter(r => r !== other); if (latest === other) latest = null; pvDel(other.id); }
+  src.items = src.items.filter(r => r !== rec);
+  if (!dst.items.includes(rec)) dst.items.push(rec);
+  if (latest === rec) latest = null;
+  afterChange(`Moved to tree ${code} as leaf ${leaf}.`);
+};
+
+async function deleteRec(rec) {
+  if (uploadedUnknown(rec)) { alert(OLD_MSG); return; }
+  const yes = await ask({ title: `Delete leaf ${rec.num} of tree ${rec.code}?`,
+    text: 'Its leaf number stays empty. To redo this leaf, use Retake instead.',
+    imgs: [{ src: await previewSrc(rec), label: `Leaf ${rec.num} · ${rec.code}` }], ok: 'Delete', danger: true });
+  if (!yes) return;
+  if (pumping) { alert('An upload is in progress. Try again in a few seconds.'); return; }
+  try {
+    if (rec.stored) await serverCall('api/delete', { stored: rec.stored });
+    else { const job = await pendingJob(refOf(rec)); if (job) await qDel(job.id); }
+    if (rec.replaces) await serverCall('api/delete', { stored: rec.replaces });   // the earlier photo of this leaf too
+  } catch (e) { alert(`Couldn't delete it (${e.message || e}). Deleting an uploaded photo needs signal.`); return; }
+  const h = treeHist(rec.code, rec.day);
+  h.items = h.items.filter(r => r !== rec);
+  if (latest === rec) latest = null;
+  pvDel(rec.id);
+  afterChange(`Deleted leaf ${rec.num} of ${rec.code}.`);
+}
+let latest = null;   // the photo shown big (the card); every photo of the tree is also a row in the slot list
+function renderTree() {
+  $('latest').innerHTML = ''; latest = null;
+  const h = treeHist(treeCode()), items = h.items;
+  h.n = Math.max(0, ...items.map(r => r.num));   // next leaf = highest leaf on this tree + 1
+  if (items.length) { latest = items[items.length - 1]; render(latest, false); }
+  items.forEach(r => { if (r !== latest) release(r); });
+  renderList(); showTally();
+}
+
+// ---------------------------------------------------------------- offline upload queue
+// Each photo to upload is kept in this phone's browser storage (IndexedDB) until the server confirms
+// it arrived, so it survives no signal, switching apps and closing the app.
+const DB = new Promise((ok, bad) => {
+  const r = indexedDB.open('leaf-checker', 2);
+  r.onupgradeneeded = () => {
+    const names = r.result.objectStoreNames;
+    if (!names.contains('pending')) r.result.createObjectStore('pending', { keyPath: 'id', autoIncrement: true });
+    if (!names.contains('previews')) r.result.createObjectStore('previews');   // rec.id -> sharp preview (JPEG blob)
+  };
+  r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error);
+});
+// Photos go into IndexedDB as plain bytes, not Blobs: Safari in private browsing (and some WebKit builds) refuses to
+// store Blob/File objects ("Error preparing Blob/File data"), while bytes work everywhere. Older entries may be Blobs.
+const pack = async b => b ? { buf: await b.arrayBuffer(), type: b.type || 'image/jpeg' } : null;
+const unpack = x => !x ? null : x instanceof Blob ? x : x.buf ? new Blob([x.buf], { type: x.type || 'image/jpeg' }) : null;
+function pv(mode, make) {
+  return DB.then(db => new Promise((ok, bad) => {
+    const t = db.transaction('previews', mode), r = make(t.objectStore('previews'));
+    t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => bad(t.error || r.error);
+  }));
+}
+const pvGet = id => id ? pv('readonly', s => s.get(id)).then(unpack).catch(() => null) : Promise.resolve(null);
+const pvDel = id => id ? pv('readwrite', s => s.delete(id)).catch(() => {}) : Promise.resolve();
+function pvSave(rec) {   // keep the sharp preview on the phone, so it stays sharp after the app is closed
+  rec.canvas.toBlob(async b => { if (b) { const d = await pack(b); pv('readwrite', s => s.put(d, rec.id)).then(() => { rec.pvSaved = true; saveHist(); }).catch(() => {}); } },
+                    'image/jpeg', 0.82);
+}
+function store(mode, make) {
+  return DB.then(db => new Promise((ok, bad) => {
+    const t = db.transaction('pending', mode), r = make(t.objectStore('pending'));
+    t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => bad(t.error || r.error);
+  }));
+}
+const qAdd = job => store('readwrite', s => s.add(job));
+const qDel = id => store('readwrite', s => s.delete(id));
+const qCount = () => store('readonly', s => s.count());
+const qFirst = () => DB.then(db => new Promise((ok, bad) => {
+  const r = db.transaction('pending').objectStore('pending').openCursor();
+  r.onsuccess = () => ok(r.result ? r.result.value : null); r.onerror = () => bad(r.error);
+}));
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+let pumping = false, retryTimer = null, netMsg = '';
+async function enqueue(rec, verdict, reasons) {
+  setUp(rec, 'Saving for upload...');
+  try {
+    const s = setup();
+    const thumb = await new Promise(r => { const c = document.createElement('canvas'), src = canvasOf(rec), k = 360 / Math.max(src.width, src.height);
+      c.width = Math.round(src.width * k); c.height = Math.round(src.height * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+      c.toBlob(r, 'image/jpeg', 0.7); }).then(pack);
+    await qAdd({ blob: await pack(rec.file), fname: rec.file.name, day: rec.day, tree: rec.code, leaf: rec.num, ref: refOf(rec), thumb, verdict,
+                 replaces: rec.replaces || '',
+                 reasons: reasons.join('; '), name: s.name, phone: s.phone, code: s.code, added: Date.now() });
+    setUp(rec, 'Waiting to upload...');
+  } catch (e) {
+    setUp(rec, "Couldn't keep it for upload (phone storage full?). Save it to the phone instead.");
+  }
+  refreshBar(); pump();
+}
+async function refreshBar() {
+  const n = await qCount().catch(() => 0);
+  $('netbar').hidden = !(n || netMsg);
+  $('netText').textContent = (n ? `${n} photo${n === 1 ? '' : 's'} only on this phone, waiting to upload. ` : '') + netMsg;
+  $('saveCopies').hidden = !n;
+}
+async function pump() {
+  if (pumping || parked) return;
+  pumping = true; clearTimeout(retryTimer);
+  try {
+    let job;
+    while (!parked && (job = await qFirst())) {
+      // A photo always goes to the code it was taken under (a practice photo never reaches the real data later).
+      const jobCode = job.code || setup().code, here = jobCode === setup().code;
+      const rec = here ? findRec(job.ref) : null, mark = t => { if (rec) setUp(rec, t); };
+      mark('Uploading...');
+      const fd = new FormData();
+      fd.append('name', job.name); fd.append('phone', job.phone); fd.append('code', jobCode);
+      fd.append('day', job.day || (/^\d{4}-\d\d-\d\d\//.test(job.ref || '') ? job.ref.slice(0, 10) : today()));
+      fd.append('tree', job.tree); fd.append('leaf', job.leaf || ''); fd.append('verdict', job.verdict); fd.append('reasons', job.reasons);
+      fd.append('photo', unpack(job.blob), job.fname);
+      if (job.thumb) fd.append('thumb', unpack(job.thumb), 'thumb.jpg');
+      if (job.replaces) fd.append('replaces', job.replaces);   // a retake of an uploaded photo: the server sets the old one aside
+      let res;
+      uploadCtl = new AbortController();
+      try { res = await apiFetch('api/upload', { method: 'POST', body: fd, signal: uploadCtl.signal }); }
+      catch (e) {
+        if (parked) return;   // another copy took over: the job stays queued for it
+        if (await rediscover()) continue;   // the server has a new address: send it there right away
+        mark('Kept on this phone, waiting for signal...');
+        netMsg = '';   // the brown header already says it; the bar keeps the count
+        retryTimer = setTimeout(pump, 15000); return;
+      }
+      const j = await res.json().catch(() => null);
+      if (parked) return;   // took over while this was answered: the copy in use re-sends it ("already uploaded")
+      if (res.status === 403) {
+        mark('Waiting: no team code');
+        netMsg = 'Team code missing: tap your name at the top to set it.'; return;
+      }
+      // Only a real answer from our server takes a photo out of the queue. Anything else (the tunnel's error page
+      // while the server is down or restarting, a gateway timeout...) keeps it here and tries again.
+      if (!((res.ok && j) || [400, 409, 413].includes(res.status))) {
+        if (await rediscover()) continue;
+        mark("Kept on this phone: the server isn't answering. Retrying by itself...");
+        netMsg = '';   // the brown header already says it (a 502/530 from the tunnel = offline)
+        retryTimer = setTimeout(pump, 15000); return;
+      }
+      await qDel(job.id); netMsg = '';
+      if (!here && res.ok) otherListUploaded(jobCode, job, j);   // taken under another code: update that code's saved list
+      if (rec && res.ok) { rec.stored = j.stored; rec.replaces = null; rec.uploader = `${cleanName(job.name)} (${cleanName(job.phone)})`; rec.syncedAt = Date.now(); }   // where the server keeps it (to move/delete it later)
+      mark(res.ok ? (j.duplicate ? 'Already uploaded ✓' : 'Uploaded ✓') : 'Not uploaded: ' + ((j && j.error) || res.status));
+      refreshBar();
+      // The reply's team status is for the photo's own code: only the list of the code in use now may follow it.
+      if (res.ok && j.team && here) { gotTeam(j.team); planTeam(); } else teamLineSoon(1500);
+    }
+  } catch (e) {
+    netMsg = 'Upload problem (' + e + ').';
+  } finally { pumping = false; refreshBar(); }
+}
+function otherListUploaded(code, job, j) {
+  try {
+    const h = JSON.parse(store_.get('hist@' + code) || '{}');
+    const r = (h[(job.ref || '').split('#')[0]] || { items: [] }).items.find(x => refOf(x) === job.ref);
+    if (!r) return;
+    Object.assign(r, { stored: j.stored, replaces: null, uploader: `${cleanName(job.name)} (${cleanName(job.phone)})`, syncedAt: Date.now(),
+                       up: j.duplicate ? 'Already uploaded ✓' : 'Uploaded ✓' });
+    store_.set('hist@' + code, JSON.stringify(h));
+  } catch (e) {}
+}
+window.addEventListener('online', () => { pump(); teamLineSoon(); checkSpace(); pingNow(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { pump(); teamLineSoon(); pingNow(); } else { clearTimeout(teamTimer); clearTimeout(pingTimer); }
+});
+$('flush').onclick = () => { netMsg = ''; pump(); };
+
+// ---------------------------------------------------------------- team view
+const thumbSrc = c => api(`api/thumb?code=${encodeURIComponent(setup().code)}&f=${encodeURIComponent(c.thumb)}`);
+function teamCell(c) {
+  if (!c) return '<td class="gap">&mdash;</td>';
+  return `<td>${c.thumb ? `<img src="${thumbSrc(c)}" alt="">` : '✓'}${c.kept ? '<span class="kept">kept</span>' : ''}</td>`;
+}
+// The team view: one row per leaf number (same slots as the phone's list), one column per phone.
+// A red leaf number = some phone has no photo of that leaf yet. Tap a row to compare that leaf's photos big.
+let team = null;   // the last loaded /api/tree answer
+function renderTeam() {
+  const j = team, me = meName(), by = {};
+  $('teamSort').textContent = sortDesc ? 'Sort: 9 → 1' : 'Sort: 1 → 9';
+  if (!j.uploaders.length) { $('teamBody').innerHTML = '<p class="muted">No uploaded photos for this tree yet.</p>'; return; }
+  for (const c of j.cells) by[c.uploader + '#' + c.leaf] = c;
+  const leaves = Array.from({ length: j.leaves }, (_, i) => i + 1);
+  if (sortDesc) leaves.reverse();
+  let html = '<table class="team"><thead><tr><th>Leaf</th>' +
+    j.uploaders.map(u => `<th class="${u === me ? 'me' : ''}">${u.replace(' (', '<br>(')}</th>`).join('') + '</tr></thead><tbody>';
+  for (const l of leaves) {
+    const full = j.uploaders.every(u => by[u + '#' + l]);
+    html += `<tr data-leaf="${l}"><th class="${full ? '' : 'incomplete'}">${l}</th>${j.uploaders.map(u => teamCell(by[u + '#' + l])).join('')}</tr>`;
+  }
+  $('teamBody').innerHTML = html + '</tbody></table>' +
+    '<p class="muted">Tap a leaf to compare its photos big. Only uploaded photos are shown. Red number / &mdash; = a phone has no photo of that leaf yet (not taken, a retake, or still waiting to upload).</p>';
+  for (const tr of $('teamBody').querySelectorAll('tbody tr')) tr.onclick = () => openCompare(+tr.dataset.leaf);
+}
+let cmpLeaf = null;
+function openCompare(leaf) { fillCompare(leaf); $('cmpDlg').showModal(); }
+function fillCompare(leaf) {
+  const j = team, me = meName(); cmpLeaf = leaf;
+  $('cmpTitle').textContent = `Tree ${j.tree}, leaf ${leaf}`;
+  $('cmpBody').innerHTML = j.uploaders.map(u => {
+    const c = j.cells.find(c => c.uploader === u && c.leaf === leaf);
+    const pic = !c ? '<div class="none">No photo</div>' : c.thumb ? `<img src="${thumbSrc(c)}" alt="">` : '<div class="none">Uploaded (no preview)</div>';
+    return `<figure>${pic}<figcaption class="${u === me ? 'me' : ''}">${u}${c && c.kept ? ' · kept' : ''}</figcaption></figure>`;
+  }).join('');
+}
+$('cmpClose').onclick = () => $('cmpDlg').close();
+$('teamSort').onclick = () => setSort(!sortDesc);
+function openTeam() {   // shows what this phone already knows at once; while open it refreshes itself every 5 s
+  if (!isSetUp()) { openSetup(); return; }
+  const code = treeCode();
+  $('teamTitle').textContent = `Tree ${code}: everyone's photos` + (isPast() ? ` (${nice(curDay())})` : '');
+  $('teamSort').textContent = sortDesc ? 'Sort: 9 → 1' : 'Sort: 1 → 9';
+  team = teamData[hkey(curDay(), code)] || null;
+  if (team) renderTeam();
+  else $('teamBody').innerHTML = `<p class="muted">${teamOk ? 'Loading...' : "Can't load the team view. It needs signal."}</p>`;
+  if (!$('teamDlg').open) $('teamDlg').showModal();
+  teamLineSoon();
+}
+$('teamBtn').onclick = openTeam;
+$('teamRefresh').onclick = () => teamLineSoon();
+$('teamClose').onclick = () => $('teamDlg').close();
+$('teamDlg').addEventListener('close', () => planTeam());   // closed (button or tap outside): back to the lighter rhythm
+
+// ---------------------------------------------------------------- don't lose photos
+// A photo taken in the app is NOT in the phone's gallery: until it uploads, the upload queue (browser storage) holds
+// the only copy. The installed app keeps that storage safest (never a private tab, survives closing); "Save copies"
+// puts every waiting photo on the phone itself as a backup.
+// The pinned header + bars change height (bars come and go): cards scrolled into view stop below them.
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--toph', $('topwrap').offsetHeight + 'px')).observe($('topwrap'));
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad/.test(navigator.userAgent);
+$('tabWarn').hidden = installed();
+$('tabWarn').onclick = () => ask({ okOnly: true, ok: 'Got it', title: 'Install the app',
+  text: (isIOS ? 'In Safari (or Chrome): tap Share (the square with an arrow), then "Add to Home Screen", then Add.'
+               : 'In Chrome: tap the three dots (top right), then "Add to Home screen" or "Install app".') +
+    ' Then open BC Collection from your home screen and use only that. Never use a private / incognito tab: its photos vanish when it closes.' });
+let shareReady = null;   // iPhone: files read on the first tap, shared on a second tap if the first one timed out
+$('saveCopies').onclick = async () => {
+  if (shareReady) { const f = shareReady; shareReady = null; refreshBar(); return shareFiles(f); }
+  const keys = await store('readonly', s => s.getAllKeys()).catch(() => []);
+  if (!keys.length) return;
+  if (isIOS && navigator.canShare) {   // iPhone: the share sheet's "Save Images" puts them in Photos
+    const files = [];
+    for (const k of keys) { const j = await store('readonly', s => s.get(k)); if (j) files.push(new File([unpack(j.blob)], j.fname, { type: 'image/jpeg' })); }
+    if (!navigator.canShare({ files })) { $('status').textContent = "This phone can't save them from here. Use Save to phone on each photo."; return; }
+    try { await navigator.share({ files }); }
+    catch (e) {
+      if (e.name === 'NotAllowedError') { shareReady = files; $('saveCopies').textContent = `Tap to save ${files.length}`; }
+    }
+    return;
+  }
+  // Android: one download per photo (into Downloads, which the gallery shows). Chrome may ask once to allow several.
+  let n = 0;
+  for (const k of keys) {
+    const j = await store('readonly', s => s.get(k)).catch(() => null);
+    if (!j) continue;
+    saveToPhone(new File([unpack(j.blob)], j.fname, { type: 'image/jpeg' })); n++;
+    await new Promise(r => setTimeout(r, 400));
+  }
+  $('status').textContent = `Saved copies of ${n} waiting photo${n === 1 ? '' : 's'} to this phone (Downloads).`;
+};
+async function shareFiles(files) {
+  $('saveCopies').textContent = 'Save copies';
+  try { await navigator.share({ files }); } catch (e) {}
+}
+
+// ---------------------------------------------------------------- photos
+function saveToPhone(file) {  // a real tap, so the browser allows the download
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function ready() {
+  if (!isSetUp()) { openSetup(); return false; }
+  return true;
+}
+// Every photo has a "Retake" button: the next photo (camera or one from the gallery) replaces it and keeps its number.
+let retakeOf = null;
+function openCamera(target) {
+  if (!ready()) return;
+  retakeOf = target || null; $('cam').value = ''; $('cam').click();
+}
+function retakeRec(rec) {
+  if (!ready()) return;
+  if (rec.ok && uploadedUnknown(rec)) { alert(OLD_MSG); return; }
+  retakeOf = rec;
+  $('retakeTitle').textContent = `Retake leaf ${rec.num} of tree ${rec.code}`;
+  $('retakeText').textContent = 'The new photo replaces this one and keeps its leaf number.';
+  $('retakeDlg').showModal();
+}
+function fillSlot(code, num) {   // an empty slot: the next photo (camera or gallery) gets this leaf number
+  if (!ready()) return;
+  retakeOf = { code, num, empty: true, day: today() };
+  $('retakeTitle').textContent = `Photo for leaf ${num} of tree ${code}`;
+  $('retakeText').textContent = 'This leaf has no photo yet. The new photo gets this leaf number.';
+  $('retakeDlg').showModal();
+}
+$('retakeCam').onclick = () => { $('retakeDlg').close(); $('cam').value = ''; $('cam').click(); };
+$('retakeGal').onclick = () => { $('retakeDlg').close(); $('one').value = ''; $('one').click(); };
+$('retakeCancel').onclick = () => $('retakeDlg').close();
+$('shoot').onclick = () => openCamera(null);
+$('pick').onclick = () => { if (ready()) { retakeOf = null; $('files').value = ''; $('files').click(); } };
+$('cam').onchange = () => { const f = $('cam').files[0], target = retakeOf; retakeOf = null; if (f) processFiles([f], true, target); };
+$('one').onchange = () => { const f = $('one').files[0], target = retakeOf; retakeOf = null; if (f) processFiles([f], false, target); };
+$('files').onchange = () => { const fs = [...$('files').files]; if (fs.length) processFiles(fs, false, null); };
+
+const label = rec => rec.ok ? (rec.kept ? 'Kept' : 'OK') : 'Retake';
+const tries = rec => rec.tries > 1 ? ` (try ${rec.tries})` : '';
+// The tree's leaves as numbered slots 1..highest: a photo, or an empty slot where no photo has that number
+// (never taken, deleted, or a photo was moved in with a higher number). The photo shown big stays in the list.
+let sortDesc = store_.get('sortDesc') === '1';
+function setSort(desc) {   // one setting for the phone's list and the team view
+  sortDesc = desc; store_.set('sortDesc', desc ? '1' : '0'); renderList();
+  if (team && $('teamDlg').open) renderTeam(); else $('teamSort').textContent = desc ? 'Sort: 9 → 1' : 'Sort: 1 → 9';
+}
+$('sortBtn').onclick = () => setSort(!sortDesc);
+function miniOf(rec) {   // the row's small square preview, made once per photo
+  if (rec.mini) return rec.mini;
+  const S = 168, small = document.createElement('canvas'); small.width = S; small.height = S;
+  const draw = src => { const m = Math.min(src.width, src.height);
+    small.getContext('2d').drawImage(src, (src.width - m) / 2, (src.height - m) / 2, m, m, 0, 0, S, S); };
+  const img = new Image();
+  img.onload = () => { if (!small.dataset.sharp) draw(img); };   // tiny preview at once, the sharp one when loaded
+  img.crossOrigin = 'anonymous'; img.src = rec.thumb;
+  const big = rec.canvas && rec.canvas.width > 200 ? rec.canvas : null;
+  (big ? Promise.resolve(big) : pvGet(rec.id).then(b => b && createImageBitmap(b)))
+    .then(src => { if (!src) return; small.dataset.sharp = '1'; draw(src); if (src.close) src.close(); }).catch(() => {});
+  return (rec.mini = small);
+}
+function photoRow(rec) {
+  const row = document.createElement('div'), cur = rec === latest;
+  row.className = 'row' + (cur ? ' current' : '');
+  const t = document.createElement('div'); t.className = 't';
+  t.innerHTML = `<b class="${rec.ok ? 'ok' : 'bad'}">#${rec.num} ${label(rec)}${tries(rec)}</b>` +
+    `<div>${cur ? 'Shown above' : rec.ok ? 'Tap to see it' : rec.problems.map(p => p.title).join(' · ')}</div>`;
+  if (!cur) t.appendChild(statusOf(rec));   // the shown photo's upload status is on its card
+  row.append(miniOf(rec), t);
+  if (!rec.ok && !cur && !isPast()) {
+    const b = document.createElement('button'); b.className = 'btn2 primary'; b.textContent = 'Retake';
+    b.onclick = e => { e.stopPropagation(); retakeRec(rec); };
+    row.appendChild(b);
+  }
+  row.onclick = () => cur ? $('latest').scrollIntoView({ behavior: 'smooth', block: 'start' }) : showLatest(rec);
+  return row;
+}
+function emptyRow(code, num) {
+  const row = document.createElement('div'); row.className = 'row empty';
+  row.innerHTML = `<div class="slot">${num}</div><div class="t"><b>#${num} No photo</b><div>${isPast() ? '' : 'Tap to add one'}</div></div>`;
+  if (!isPast()) row.onclick = () => fillSlot(code, num);
+  return row;
+}
+function renderList() {
+  const code = treeCode(), items = treeHist(code).items, max = Math.max(0, ...items.map(r => r.num));
+  const nums = Array.from({ length: max }, (_, i) => i + 1);
+  if (sortDesc) nums.reverse();
+  const list = $('list'); list.innerHTML = '';
+  for (const n of nums) {
+    const here = items.filter(r => r.num === n);
+    if (!here.length) list.appendChild(emptyRow(code, n));
+    for (const r of here) list.appendChild(photoRow(r));
+  }
+  $('listHead').hidden = !max;
+  $('sortBtn').textContent = sortDesc ? 'Sort: 9 → 1' : 'Sort: 1 → 9';
+}
+function showDay() {   // the day bar, and the action bar: shoot today, or "Back to today" on an earlier day
+  const past = isPast();
+  $('dayLabel').textContent = past ? `Earlier session: ${niceLong(curDay())} (view only)` : `Today, ${niceLong(today())}`;
+  $('dayLabel').parentElement.classList.toggle('past', past);
+  $('pick').hidden = $('shoot').hidden = past; $('backToday').hidden = !past;
+}
+let todayTree = null;   // the tree you were shooting today while you look at an earlier day
+function selectDay(day, code) {   // open a day (optionally straight on one of its trees)
+  const toPast = day !== today();
+  if (toPast && !isPast()) todayTree = { ...tree };
+  viewDay = toPast ? day : null;
+  if (code) tree = { v: code[0], n: +code.slice(1) };
+  else if (!toPast && todayTree) tree = todayTree;   // "Back to today": the tree you were on
+  if (!toPast) todayTree = null;
+  showTree(); teamQuiet = 0; showDay(); renderTree(); teamLineSoon();
+}
+$('backToday').onclick = () => selectDay(today());
+// The Days list scales with time: today pinned on top, this month open, earlier months of this year folded
+// into one line each, earlier years folded the same way (year -> months -> days). Each day shows the team's
+// and this phone's numbers and its trees as buttons that open that day straight on that tree.
+const treeOrder = c => ('ARU'.indexOf(c[0]) * 100000) + +c.slice(1);
+const plural = (n, w) => `${n.toLocaleString('en')} ${w}${n === 1 ? '' : 's'}`;
+const monthName = ym => new Date(ym + '-15T12:00').toLocaleDateString('en', { month: 'long', year: 'numeric' });
+async function openDays() {   // this phone's days + the team's numbers per day (from the server, when there is signal)
+  const mine = {};
+  for (const [k, h] of Object.entries(hist)) {
+    if (!h.items.length) continue;
+    const day = k.split('/')[0], m = mine[day] = mine[day] || { photos: 0, trees: new Set() };
+    m.photos += h.items.length; m.trees.add(k.split('/')[1]);
+  }
+  const draw = (server, note) => {
+    const t = today(), days = [...new Set([...Object.keys(mine), ...Object.keys(server)])].filter(d => d !== t).sort().reverse();
+    const photosOf = d => server[d] ? server[d].photos : (mine[d] ? mine[d].photos : 0);
+    const dayRow = d => {
+      const m = mine[d], s = server[d];
+      const trees = [...new Set([...(s && s.tree_list || []), ...(m ? m.trees : [])])].sort((a, b) => treeOrder(a) - treeOrder(b));
+      const team = s ? `Team: ${plural(s.photos, 'photo')} · ${plural(s.trees, 'tree')} · ${plural(s.phones, 'phone')}` : (Object.keys(server).length ? 'No team photos' : '');
+      return `<div class="row dayitem${d === curDay() ? ' on' : ''}" data-day="${d}"><div class="t"><b>${d === t ? 'Today, ' : ''}${niceLong(d)}</b>` +
+        (team ? `<div>${team}</div>` : '') + `<div>${m ? `You: ${plural(m.photos, 'photo')} on this phone` : (d === t ? 'No photos yet today' : 'None from this phone')}</div>` +
+        (trees.length ? `<div class="chips">${trees.map(c => `<button class="treechip" data-day="${d}" data-tree="${c}">${c}</button>`).join('')}</div>` : '') + '</div></div>';
+    };
+    const fold = (label, sum, open, inner) => `<details class="fold"${open ? ' open' : ''}><summary>${label} <span class="sum">${sum}</span></summary>${inner}</details>`;
+    const has = (list, d) => list.includes(d);
+    const months = list => [...new Set(list.map(d => d.slice(0, 7)))];
+    // Folds appear only when the list needs them: a plain list up to FLAT earlier days; then months; a month with
+    // more than BUSY sessions splits into weeks (Mon-Sun); earlier years fold once sessions span more than one year.
+    const FLAT = 8, BUSY = 8, totals = list => `${plural(list.length, 'session')} · ${plural(list.reduce((a, d) => a + photosOf(d), 0), 'photo')}`;
+    const monday = d => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return dayOf(x); };
+    const weekBlock = (wk, list) => {
+      const inWeek = list.filter(d => monday(d) === wk), end = new Date(wk + 'T12:00'); end.setDate(end.getDate() + 6);
+      const e = dayOf(end), label = e.slice(0, 7) === wk.slice(0, 7) ? `${nice(wk)} – ${+e.slice(8)}` : `${nice(wk)} – ${nice(e)}`;
+      return fold(label, totals(inWeek), wk === monday(t) || has(inWeek, curDay()), inWeek.map(dayRow).join(''));
+    };
+    const monthBlock = (ym, list) => {
+      const inMonth = list.filter(d => d.startsWith(ym));
+      const inner = inMonth.length > BUSY ? [...new Set(inMonth.map(monday))].map(wk => weekBlock(wk, inMonth)).join('') : inMonth.map(dayRow).join('');
+      return fold(monthName(ym), totals(inMonth), ym === t.slice(0, 7) || has(inMonth, curDay()), inner);
+    };
+    const thisYear = days.filter(d => d.startsWith(t.slice(0, 4))), years = [...new Set(days.map(d => d.slice(0, 4)))].filter(y => y !== t.slice(0, 4));
+    if (days.length <= FLAT) {   // few sessions yet: just the days
+      $('daysBody').innerHTML = dayRow(t) + days.map(dayRow).join('') + `<p class="muted">${note}</p>`;
+      wire(); return;
+    }
+    let html = dayRow(t) + months(thisYear).map(ym => monthBlock(ym, thisYear)).join('');
+    for (const y of years) {
+      const inYear = days.filter(d => d.startsWith(y));
+      html += fold(y, `${plural(inYear.length, 'session')} · ${plural(inYear.reduce((a, d) => a + photosOf(d), 0), 'photo')}`, has(inYear, curDay()),
+                   months(inYear).map(ym => monthBlock(ym, inYear)).join(''));
+    }
+    $('daysBody').innerHTML = html + `<p class="muted">${note}</p>`;
+    wire();
+  };
+  const wire = () => {
+    for (const r of $('daysBody').querySelectorAll('.dayitem')) r.onclick = () => { $('daysDlg').close(); selectDay(r.dataset.day); };
+    for (const b of $('daysBody').querySelectorAll('.treechip'))
+      b.onclick = e => { e.stopPropagation(); $('daysDlg').close(); selectDay(b.dataset.day, b.dataset.tree); };
+  };
+  draw({}, 'Loading the team numbers...');
+  if (!$('daysDlg').open) $('daysDlg').showModal();
+  try {
+    const res = await apiFetch(`api/days?code=${encodeURIComponent(setup().code)}`, { cache: 'no-store' });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || res.status);
+    draw(Object.fromEntries(j.days.map(x => [x.day, x])), 'Tap a day to open it, or a tree to go straight there. Earlier days are view only: you can look, delete and save photos to the phone.');
+  } catch (e) { draw({}, 'Team numbers need signal. Earlier days are view only.'); }
+}
+$('daysBtn').onclick = openDays;
+$('daysClose').onclick = () => $('daysDlg').close();
+function showLatest(rec, scroll = true) {
+  if (latest === rec) return;
+  const prev = latest;
+  latest = rec; render(rec, scroll); renderList();
+  if (prev) release(prev);
+}
+function render(rec, scroll = true) {
+  const card = document.createElement('div'); card.className = 'card result';
+  const banner = document.createElement('div'); banner.className = 'banner ' + (rec.ok ? 'ok' : 'bad');
+  banner.innerHTML = `${rec.ok ? (rec.kept ? '✓ Kept by you' : '✓ Good photo') : '✗ Retake this leaf'}` +
+    `<small>Leaf ${rec.num}${tries(rec)} · ${rec.code}${rec.day !== today() ? ' · ' + nice(rec.day) : ''}</small>`;
+  card.appendChild(banner);
+  if (!rec.ok) {   // the reasons right under the banner, before the photo, so nobody has to scroll for them
+    const box = document.createElement('div'); box.className = 'problems';
+    box.innerHTML = rec.problems.map(p => `<div class="problem"><b>${p.title}</b><span>${p.detail}</span><em>${p.num}</em></div>`).join('');
+    card.appendChild(box);
+  }
+  card.appendChild(canvasOf(rec));
+  const foot = document.createElement('div'); foot.className = 'rfoot';
+  foot.appendChild(statusOf(rec));
+  const acts = document.createElement('div'); acts.className = 'acts';
+  const act = (text, kind, fn) => { const b = document.createElement('button'); b.className = 'act ' + kind; b.textContent = text; b.onclick = fn; acts.appendChild(b); };
+  const past = rec.day !== today();   // an earlier session: view only (Delete and Save to phone)
+  if (!past) act('Retake', rec.ok ? 'neutral' : 'primary', () => retakeRec(rec));   // same leaf number; replaces this photo
+  if (!past && !rec.ok && rec.file && !rec.problems.some(x => x.hard))   // only while the photo is in memory; never for a hard problem
+    act('Keep anyway', 'warn', () => {
+      rec.ok = true; rec.kept = true; saveHist(); showTally();
+      enqueue(rec, 'OK', ['KEPT ANYWAY by the photographer; the check said: ' + rec.problems.map(p => p.title + ' (' + p.num + ')').join(' | ')]);
+      render(rec); renderList();
+    });
+  if (!past) act('Move', 'neutral', () => moveRec(rec));
+  act('Delete', 'danger', () => deleteRec(rec));
+  if (rec.file) act('Save to phone', 'neutral', () => saveToPhone(rec.file));
+  foot.appendChild(acts);
+  card.appendChild(foot);
+  $('latest').innerHTML = ''; $('latest').appendChild(card);
+  if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Camera + date taken from a JPEG's EXIF (null if there is none). camera = make + model, exactly as
+// prepare_round2.py's exif_info names it ("Apple iPhone 12 mini", "vivo V40").
+const phoneLabel = camera => camera.replace(/^Apple\s+/i, '');   // for people: "iPhone 12 mini"
+async function exifOf(file) {
+  try {
+    const b = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (b.getUint16(0) !== 0xFFD8) return null;
+    for (let o = 2; o + 10 < b.byteLength;) {
+      const m = b.getUint16(o), len = b.getUint16(o + 2);
+      if (m === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) return tiffInfo(b, o + 10);   // APP1 "Exif"
+      if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) return null;
+      o += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+function tiffInfo(b, t) {
+  const le = b.getUint16(t) === 0x4949, u16 = o => b.getUint16(t + o, le), u32 = o => b.getUint32(t + o, le);
+  const text = (n, at) => { let r = ''; for (let i = 0; i < n; i++) { const c = b.getUint8(t + at + i); if (!c) break; r += String.fromCharCode(c); } return r.trim(); };
+  const ifd = at => {
+    const out = {};
+    for (let i = 0, n = u16(at); i < n; i++) {
+      const e = at + 2 + i * 12, tag = u16(e), type = u16(e + 2), cnt = u32(e + 4);
+      if (type === 2) out[tag] = text(cnt, cnt <= 4 ? e + 8 : u32(e + 8));
+      else if (tag === 0x8769) out[tag] = u32(e + 8);
+    }
+    return out;
+  };
+  const i0 = ifd(u32(4)), ex = i0[0x8769] ? ifd(i0[0x8769]) : {};
+  const make = i0[0x010F] || '', model = i0[0x0110] || '';
+  const camera = model.toLowerCase().startsWith(make.toLowerCase()) ? model : `${make} ${model}`.trim();
+  return { camera, taken: ex[0x9003] || i0[0x0132] || '' };   // DateTimeOriginal, else DateTime ("2026:10:08 09:15:02")
+}
+
+// Guards: the shoot's design (every phone, same leaf, same session; the vivo kept for the final test) checked on
+// each photo's own camera info, the same info prepare_round2.py files it by. Problems marked hard can't be kept.
+function guardProblems(exif, fromCamera, code) {
+  const r = [], P = (title, detail, num, hard = false) => r.push({ title, detail, num, hard });
+  const camera = exif ? exif.camera : '', mine = store_.get('myCamera') || '';
+  if (camera.toLowerCase().startsWith('vivo') && code[0] !== 'U')
+    P('Photo from the vivo', 'The vivo is kept for the final test: its photos never go on Arabica or Robusta trees ' +
+      '(one would remove every other phone\'s photos of this tree from training).', camera, true);
+  if (fromCamera) return r;
+  if (!camera && CFG.gallery_without_camera_info === 'warn')   // switched on the server, e.g. if a phone's gallery strips it
+    P('No camera information', "This photo doesn't say which phone took it. Keep it only if it was taken with THIS phone, today.",
+      'no camera make/model in the photo');
+  else if (!camera)
+    P('No camera information', 'This photo has lost which phone took it (saved from a chat app, or a screenshot), so it ' +
+      "can't be used. Pick the original from the camera's gallery, or take it again.", 'no camera make/model in the photo', true);
+  else if (mine && camera !== mine)
+    P(`Taken with another phone (${phoneLabel(camera)})`, `This phone's camera is ${phoneLabel(mine)}. Every phone uploads only its own photos.`,
+      'Keep anyway only if this is really right');
+  const day = exif && exif.taken ? exif.taken.slice(0, 10).replace(/:/g, '-') : '';
+  if (day && day !== today())
+    P(`Taken on ${nice(day)}, not today`, 'Every phone shoots the same leaf in the same session. Use a photo from today.',
+      `taken ${exif.taken}`);
+  return r;
+}
+
+let busy = Promise.resolve();
+function processFiles(files, fromCamera, target) { busy = busy.then(() => run(files, fromCamera, target)); }
+async function run(files, fromCamera, target) {
+  let note = '';   // messages to show once the photos are done (e.g. the phone got its camera name)
+  const addNote = t => { if (!note.includes(t)) note = note ? `${note} ${t}` : t; };
+  if (isPast()) return;   // earlier days are view only
+  const day = today(), code = target ? target.code : treeCode(), h = treeHist(code, day);
+  for (let i = 0; i < files.length; i++) {
+    let file = files[i];
+    if (fromCamera) {  // same bytes, a clear name (iPhones call every camera photo "image.jpg")
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').slice(0, 15);
+      const ext = (file.name.match(/\.[a-z0-9]+$/i) || ['.jpg'])[0];
+      file = new File([file], `${code}_${stamp}${ext}`, { type: file.type || 'image/jpeg', lastModified: file.lastModified });
+    }
+    $('status').textContent = files.length > 1 ? `Checking photo ${i + 1} of ${files.length}...` : 'Checking...';
+    $('shoot').disabled = true;
+    try {
+      const exif = await exifOf(file);
+      // Camera shots teach the app this phone's own camera (gallery photos may come from anyone's phone).
+      if (fromCamera && exif && exif.camera && !store_.get('myCamera')) store_.set('myCamera', exif.camera);
+      if (fromCamera && !(exif && exif.camera) && !store_.get('noExifSeen') && !APPLE) {   // iPhones: expected (Safari strips it)
+        store_.set('noExifSeen', '1');
+        addNote("This phone's camera photos carry no camera information. Please tell the coordinator.");
+      }
+      // This phone's very first camera shot: an untouched guess ("iPhone", "V2348") becomes the camera's own name.
+      if (fromCamera && exif && exif.camera && store_.get('phoneAuto') === '1' && phoneLabel(exif.camera) !== setup().phone
+          && !Object.values(hist).some(x => x.items.length) && !(await qCount().catch(() => 1))) {
+        store_.set('phone', phoneLabel(exif.camera)); store_.set('phoneAuto', '0'); showWho();
+        addNote(`This phone is now "${phoneLabel(exif.camera)}" (from its camera).`);
+      }
+      const bmp = await decode(file);
+      const q = quality(bmp), det = await detect(bmp);
+      const problems = [...guardProblems(exif, fromCamera, code), ...judge(q, det, bmp.width, bmp.height)], ok = !problems.length;
+      if (exif && exif.camera.toLowerCase().startsWith('vivo') && code[0] === 'U') addNote("vivo photo: only on the vivo's own test trees.");
+      const canvas = drawResult(bmp, det, ok, PREVIEW);
+      if (bmp.close) bmp.close();
+      const rec = { id: newId(), day, code, ok, kept: false, problems, file, canvas, thumb: thumbURL(canvas, 160, 0.6), num: 0, tries: 1,
+                    camera: exif ? exif.camera : '', taken: exif ? exif.taken : '' };
+      pvSave(rec);
+      if (target && target.empty) {   // a photo for an empty slot: it gets that leaf number
+        rec.num = target.num;
+        if (h.items.some(r => r.num === rec.num)) rec.num = ++h.n;   // filled meanwhile: never two photos in one slot
+        target = null;
+      } else if (target) {   // a retake replaces the old photo and keeps its leaf number
+        rec.num = target.num; rec.tries = (target.tries || 1) + 1;
+        // If the old photo was already uploaded ("wrong leaf"), the new one carries a note to set it aside
+        // on the server once uploaded; if it was still waiting to upload, it simply never goes.
+        rec.replaces = target.stored || target.replaces || null;
+        if (target.ok && !target.stored) { const job = await pendingJob(refOf(target)); if (job) await qDel(job.id); }
+        const idx = h.items.indexOf(target);
+        if (latest === target) latest = null;
+        if (idx >= 0) h.items.splice(idx, 1);
+        pvDel(target.id);
+        target = null;
+      } else rec.num = ++h.n;
+      h.items.push(rec);
+      store_.set('lastTree', code);
+      setUp(rec, ok ? '' : problems.some(x => x.hard) ? "Not uploaded: this photo can't be used here." : 'Not uploaded. Retake this leaf, or keep it if the check is wrong.');
+      if (code === treeCode() && day === curDay()) showLatest(rec);
+      if (navigator.vibrate) navigator.vibrate(ok ? 40 : [90, 60, 90]);
+      if (ok) enqueue(rec, 'OK', []);
+    } catch (e) {
+      $('status').textContent = `Could not read that photo (${e}).`;
+    }
+    showTally();
+  }
+  $('shoot').disabled = false;
+  if (!$('status').textContent.startsWith('Could not')) $('status').textContent = note;
+}
+
+// ---------------------------------------------------------------- start
+for (const h of Object.values(hist)) for (const r of h.items) if (r.srvThumb) r.thumb = thumbSrc({ thumb: r.srvThumb });
+loadConfig();
+showWho(); showSpace(); checkSpace(); pingNow(); showTree(); showDay(); renderTree(); refreshBar(); pump(); teamLineSoon();
+// "How to shoot": the ? in the header; shown by itself once, right after this phone's first setup.
+$('helpBtn').onclick = () => $('howDlg').showModal();
+$('howClose').onclick = () => $('howDlg').close();
+if (APPLE && isSetUp() && bareApple(setup().phone)) openSetup();
+function firstTips() { if (!store_.get('seenTips') && isSetUp()) { store_.set('seenTips', '1'); $('howDlg').showModal(); } }
+$('setupDlg').addEventListener('close', () => setTimeout(firstTips, 0));
+firstTips();
+if (!isSetUp()) openSetup();
+loadModel();
+</script>
+</body>
+</html>

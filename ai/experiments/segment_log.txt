@@ -1,0 +1,12 @@
+682 boxed photos; 0 already traced; 682 to go
+  10/682  6.1s per photo, ~68 min left
+  20/682  6.0s per photo, ~66 min left
+  30/682  6.1s per photo, ~67 min left
+  40/682  7.1s per photo, ~75 min left
+  50/682  8.3s per photo, ~88 min left
+  60/682  8.7s per photo, ~90 min left
+  70/682  9.3s per photo, ~95 min left
+  80/682  10.5s per photo, ~105 min left
+  90/682  11.6s per photo, ~115 min left
+  100/682  11.3s per photo, ~109 min left
+  110/682  10.8s per photo, ~103 min left

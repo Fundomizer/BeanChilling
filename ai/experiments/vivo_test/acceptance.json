@@ -1,0 +1,9 @@
+{
+ "balanced_accuracy_at_least": 0.70,
+ "ci_lower_at_least": 0.60,
+ "metric": "balanced accuracy on the new vivo photos (trees never seen in training); 95% interval from a bootstrap over trees",
+ "agreed_by": "classifier project lead",
+ "date": "2026-10-04",
+ "written_before_test": true,
+ "note": "Proposed bar kept after learning the paper's 78.86% is ResNet-34; ResNet-18's figure is 76.92% on a same-pool 6-class disease task, not a like-for-like target."
+}

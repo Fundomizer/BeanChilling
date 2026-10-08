@@ -1,0 +1,186 @@
+{
+  "results": [
+    {
+      "model": "resnet18",
+      "params_m": 11.2,
+      "dim": 512,
+      "session": 0.7237149470899471,
+      "session_sd": 0.01317398880547614,
+      "day": 0.4704220779220779,
+      "day_sd": 0.03983830121643016,
+      "leaf": 0.7230000000000001,
+      "leaf_sd": 0.027221315177632405,
+      "lopo": 0.5860738631655856,
+      "lopo_per_phone": {
+        "XR": 0.61,
+        "12mini": 0.5726323639075317,
+        "15": 0.5755892255892255
+      },
+      "cpu_ms_per_photo": 12.1,
+      "seconds": 3.2
+    },
+    {
+      "model": "efficientnet_b0",
+      "params_m": 4.0,
+      "dim": 1280,
+      "session": 0.7471944444444444,
+      "session_sd": 0.00804775165649548,
+      "day": 0.5829848484848486,
+      "day_sd": 0.02835674327807514,
+      "leaf": 0.794,
+      "leaf_sd": 0.026907248094147424,
+      "lopo": 0.5555614308634443,
+      "lopo_per_phone": {
+        "XR": 0.51,
+        "12mini": 0.5536539895600299,
+        "15": 0.603030303030303
+      },
+      "cpu_ms_per_photo": 19.4,
+      "seconds": 40.3,
+      "advances": false
+    },
+    {
+      "model": "mobilenet_v3_l",
+      "params_m": 3.0,
+      "dim": 960,
+      "session": 0.7565099807599808,
+      "session_sd": 0.017037819673308648,
+      "day": 0.4628073593073593,
+      "day_sd": 0.02704257020767382,
+      "leaf": 0.752,
+      "leaf_sd": 0.02821347195933177,
+      "lopo": 0.525037624567826,
+      "lopo_per_phone": {
+        "XR": 0.54,
+        "12mini": 0.5325876211782252,
+        "15": 0.5025252525252526
+      },
+      "cpu_ms_per_photo": 7.6,
+      "seconds": 15.3,
+      "advances": false
+    },
+    {
+      "model": "convnext_tiny",
+      "params_m": 27.8,
+      "dim": 768,
+      "session": 0.8320490019240019,
+      "session_sd": 0.01186382013221851,
+      "day": 0.6498939393939394,
+      "day_sd": 0.02545174157040099,
+      "leaf": 0.85,
+      "leaf_sd": 0.017320508075688756,
+      "lopo": 0.5745774674410021,
+      "lopo_per_phone": {
+        "XR": 0.5599999999999999,
+        "12mini": 0.560365398956003,
+        "15": 0.6033670033670033
+      },
+      "cpu_ms_per_photo": 46.0,
+      "seconds": 57.5,
+      "advances": false
+    },
+    {
+      "model": "dinov2_s14",
+      "params_m": 21.6,
+      "dim": 384,
+      "session": 0.8009381914381916,
+      "session_sd": 0.008644219003191022,
+      "day": 0.6462445887445887,
+      "day_sd": 0.028149921935647294,
+      "leaf": 0.795,
+      "leaf_sd": 0.02418677324489566,
+      "lopo": 0.5043157149421131,
+      "lopo_per_phone": {
+        "XR": 0.4,
+        "12mini": 0.482475764354959,
+        "15": 0.6304713804713804
+      },
+      "cpu_ms_per_photo": 135.9,
+      "seconds": 86.3,
+      "advances": false
+    },
+    {
+      "model": "dinov2_b14",
+      "params_m": 85.7,
+      "dim": 768,
+      "session": 0.7975178571428571,
+      "session_sd": 0.006340345574298292,
+      "day": 0.5920367965367965,
+      "day_sd": 0.019567240115573856,
+      "leaf": 0.8460000000000001,
+      "leaf_sd": 0.022449944320643633,
+      "lopo": 0.5902567810845216,
+      "lopo_per_phone": {
+        "XR": 0.55,
+        "12mini": 0.5812080536912752,
+        "15": 0.6395622895622896
+      },
+      "cpu_ms_per_photo": 458.8,
+      "seconds": 206.2,
+      "advances": false
+    },
+    {
+      "model": "clip_b16",
+      "params_m": 86.2,
+      "dim": 512,
+      "session": 0.8213840187590187,
+      "session_sd": 0.014265832521168172,
+      "day": 0.5453528138528138,
+      "day_sd": 0.011923496867651403,
+      "leaf": 0.745,
+      "leaf_sd": 0.021095023109728987,
+      "lopo": 0.5357714354582364,
+      "lopo_per_phone": {
+        "XR": 0.56,
+        "12mini": 0.4809843400447427,
+        "15": 0.5663299663299664
+      },
+      "cpu_ms_per_photo": 318.3,
+      "seconds": 157.9,
+      "advances": false
+    },
+    {
+      "model": "bioclip",
+      "params_m": 86.2,
+      "dim": 512,
+      "session": 0.5538631553631553,
+      "session_sd": 0.009978819639041946,
+      "day": 0.1714393939393939,
+      "day_sd": 0.011184910738093155,
+      "leaf": 0.6180000000000001,
+      "leaf_sd": 0.017204650534085257,
+      "lopo": 0.5170874291008519,
+      "lopo_per_phone": {
+        "XR": 0.52,
+        "12mini": 0.5317673378076062,
+        "15": 0.4994949494949495
+      },
+      "cpu_ms_per_photo": 134.8,
+      "seconds": 1164.6,
+      "advances": false
+    }
+  ],
+  "zero_shot_bioclip": {
+    "per_phone": {
+      "XR": 0.5,
+      "12mini": 0.5055555555555555,
+      "15": 0.4249158249158249
+    },
+    "all": 0.4852166138595225,
+    "pred_robusta": 0.8217821782178217,
+    "worth_pursuing": false
+  },
+  "prompts": {
+    "arabica": [
+      "a photo of Coffea arabica.",
+      "a photo of Arabica coffee leaf.",
+      "a photo of Plantae Tracheophyta Magnoliopsida Gentianales Rubiaceae Coffea arabica."
+    ],
+    "robusta": [
+      "a photo of Coffea canephora.",
+      "a photo of Robusta coffee leaf.",
+      "a photo of Plantae Tracheophyta Magnoliopsida Gentianales Rubiaceae Coffea canephora."
+    ]
+  },
+  "n": 505
+}
