@@ -31,3 +31,6 @@ experiments/**/*.cache
 # Collection tool: downloaded cloudflared binary and built deploy packages.
 capture/bin/
 capture/dist/
+
+# Each server's own settings for the collection tool (switches, test-copy label).
+capture/config.json
