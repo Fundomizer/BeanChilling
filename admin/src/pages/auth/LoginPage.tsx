@@ -53,7 +53,7 @@ export default function LoginPage() {
                     isRequired
                     errorMsg="Please enter your password"
                 />
-                <Button type="submit" className="auth-submit">
+                <Button color="secondary" type="submit" className="auth-submit">
                     Sign in
                 </Button>
             </Form>

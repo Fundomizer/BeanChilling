@@ -44,7 +44,7 @@ export default function ManageUsersPage() {
 
     return (
         <div>
-            <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button>Add User</Button>}></PageHeader>
+            <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button color="secondary">Add User</Button>}></PageHeader>
             <AppCardWrapper>
                 <AppTable
                     tableLabel="Manage users"

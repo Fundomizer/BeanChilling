@@ -8,12 +8,13 @@ import { LiveServerLogs } from "@/components/LiveServerLogs";
 import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
+import { Button } from "@/components/untitled-ui/base/buttons/button";
 import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleApiStatuses, sampleLogs, sampleServerHealth } from "@/services/sampleData";
 import type { APIStatus, LogLine } from "@/types/system";
 import { createElement, useState } from "react";
-import { Button, } from "react-aria-components";
+
 export default function ServerPage() {
 
     const [cpuLoad, setCpuLoad] = useState<number>(sampleServerHealth.cpuLoad);
@@ -56,7 +57,7 @@ export default function ServerPage() {
                 <AppCardWrapper header={{
                     title: "API services",
                     description: "Current status and response time",
-                    right: <Button>Run Check</Button>
+                    right: <Button color="secondary">Run Check</Button>
                 }}>
                     <AppList>
 

@@ -3,9 +3,9 @@ import PageHeader from "@/components/PageHeader";
 import { Toggle } from "@/components/untitled-ui/base/toggle/toggle";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { createElement, useState } from "react";
-import { Button } from "react-aria-components";
 
 import serverIcon from "@/assets/icons/server-icon.svg?react"
+import { Button } from "@/components/untitled-ui/base/buttons/button";
 
 export default function SettingsPage() {
 
@@ -63,7 +63,7 @@ export default function SettingsPage() {
                 </AppList>
 
                 <div className="flex justify-end border-t border-secondary px-6 py-4">
-                    <Button onPress={handleSave}>Save changes</Button>
+                    <Button color="secondary" onPress={handleSave}>Save changes</Button>
                 </div>
             </AppCardWrapper>
         </>

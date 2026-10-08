@@ -56,7 +56,7 @@ export default function BackupAndRestorationPage() {
             key: "action",
             label: "Action",
             render: () => (
-                <Button iconLeading={createElement(() => <span>↻</span>)}>Restore</Button>
+                <Button color="secondary" iconLeading={createElement(() => <span>↻</span>)}>Restore</Button>
 
             ),
         },
@@ -70,7 +70,7 @@ export default function BackupAndRestorationPage() {
             <PageHeader
                 header="Backup & restoration"
                 description="Protect and restore your application data and configurations."
-                right={<Button>Create backup</Button>}
+                right={<Button color="secondary">Create backup</Button>}
             />
 
             <div className="backup-top-row">

@@ -1,10 +1,10 @@
-import { AppNotificationList, AppNotificationListItem } from "@/components/AppNotificationList";
+import { AppNotificationList } from "@/components/AppNotificationList";
 import PageHeader from "@/components/PageHeader";
+import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleNotifications } from "@/services/sampleData";
 import type { Notification } from "@/types/notification";
 import { useState } from "react";
-import { Button } from "react-aria-components";
 
 export default function NotificationsPage() {
 
@@ -19,7 +19,7 @@ export default function NotificationsPage() {
             <PageHeader
                 header="Notifications"
                 description="Stay on top of security, user, farm, and server updates."
-                right={<Button>Mark All As Read</Button>}>
+                right={<Button color="secondary">Mark All As Read</Button>}>
             </PageHeader>
             <AppCardWrapper>
                 <AppNotificationList

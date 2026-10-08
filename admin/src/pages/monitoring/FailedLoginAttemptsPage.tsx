@@ -17,7 +17,7 @@ export default function FailedLoginAttemptsPage() {
         {
             key: "action",
             label: "Action",
-            render: (fl) => <Button onPress={() => handleSendRecovery(fl)}>Send Recovery</Button>,
+            render: (fl) => <Button color="secondary" onPress={() => handleSendRecovery(fl)}>Send Recovery</Button>,
         },
     ];
 
