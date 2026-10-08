@@ -1,7 +1,7 @@
-import activityIcon from "@/assets/icons/activity-icon.svg?react";
-import farmsIcon from "@/assets/icons/farms-icon.svg?react";
-import suspendedIcon from "@/assets/icons/suspend-icon.svg?react";
-import userIcon from "@/assets/icons/users-icon.svg?react";
+import ActivityIcon from "@/assets/icons/activity-icon.svg?react";
+import FarmsIcon from "@/assets/icons/farms-icon.svg?react";
+import SuspendedIcon from "@/assets/icons/suspend-icon.svg?react";
+import UserIcon from "@/assets/icons/users-icon.svg?react";
 import { AppList, AppListItem } from "@/components/AppListItems";
 import AppMetricsCard from "@/components/AppMetricsCard";
 import DefaultUserIcon from "@/components/DefaultUserIcon";
@@ -11,7 +11,7 @@ import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleActivityLogs } from "@/services/sampleData";
 import "@/styles/pages/dashboard.css";
 import type { ActivityLog } from "@/types/monitoring";
-import { createElement, useState } from "react";
+import { useState } from "react";
 
 export default function DashboardPage() {
 
@@ -27,28 +27,28 @@ export default function DashboardPage() {
                     label="total farmers"
                     data={1248}
                     subtitle="vs last month"
-                    icon={createElement(userIcon)}
+                    icon={<UserIcon />}
                     color="amber"
                 />
                 <AppMetricsCard
                     label="total roasters"
                     data={186}
                     subtitle="vs last month"
-                    icon={createElement(activityIcon)}
+                    icon={<ActivityIcon />}
                     color="blue"
                 />
                 <AppMetricsCard
                     label="Active farms"
                     data={942}
                     subtitle="vs last month"
-                    icon={createElement(farmsIcon)}
+                    icon={<FarmsIcon />}
                     color="green"
                 />
                 <AppMetricsCard
                     label="Suspended accounts"
                     data={18}
                     subtitle="vs last month"
-                    icon={createElement(suspendedIcon)}
+                    icon={<SuspendedIcon />}
                     color="red"
                 />
             </div>

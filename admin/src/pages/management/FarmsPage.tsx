@@ -1,10 +1,10 @@
+import MapIcon from "@/assets/icons/map-icon.svg?react";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleFarms } from "@/services/sampleData";
 import type { Farm } from "@/types/farms";
-import { Map01 } from "@untitledui/icons";
 import { useState } from "react";
 
 export default function FarmsPage() {
@@ -19,7 +19,7 @@ export default function FarmsPage() {
         { key: "size", label: "Size", render: (farm) => `${farm.size}` },
         {
             key: "actions", label: "", render: (farm) => {
-                return <Button color="secondary" onClick={handleActionsClick}><Map01></Map01></Button>
+                return <Button color="secondary" onClick={handleActionsClick} iconLeading={<MapIcon />}>View Map</Button>
             }
         },
     ]

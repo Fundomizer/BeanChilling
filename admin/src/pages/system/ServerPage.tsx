@@ -1,7 +1,7 @@
-import activityIcon from "@/assets/icons/activity-icon.svg?react";
-import clockIcon from "@/assets/icons/clock-icon.svg?react";
-import cpuIcon from "@/assets/icons/cpu-icon.svg?react";
-import databaseIcon from "@/assets/icons/database-icon.svg?react";
+import ActivityIcon from "@/assets/icons/activity-icon.svg?react";
+import ClockIcon from "@/assets/icons/clock-icon.svg?react";
+import CpuIcon from "@/assets/icons/cpu-icon.svg?react";
+import DatabaseIcon from "@/assets/icons/database-icon.svg?react";
 import { AppList, AppListItem } from "@/components/AppListItems";
 import AppMetricsCard from "@/components/AppMetricsCard";
 import { LiveServerLogs } from "@/components/LiveServerLogs";
@@ -13,7 +13,7 @@ import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/p
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleApiStatuses, sampleLogs, sampleServerHealth } from "@/services/sampleData";
 import type { APIStatus, LogLine } from "@/types/system";
-import { createElement, useState } from "react";
+import { useState } from "react";
 
 export default function ServerPage() {
 
@@ -32,25 +32,25 @@ export default function ServerPage() {
             <div className="card-container">
                 <AppMetricsCard
                     label="CPU load" data={`${cpuLoad}%`}
-                    icon={createElement(cpuIcon)}
+                    icon={<CpuIcon />}
                     subtitle={<ProgressBar min={0} max={100} value={cpuLoad}></ProgressBar>}
                 />
                 <AppMetricsCard
                     label="Memory"
                     data={`${memoryUsage}/${maxMemory}GB`}
-                    icon={createElement(activityIcon)}
+                    icon={<ActivityIcon />}
                     subtitle={<ProgressBar min={0} max={maxMemory} value={memoryUsage}></ProgressBar>}
                 />
                 <AppMetricsCard
                     label="Storage"
                     data={`${storageUsage}/${maxStorage}GB`}
-                    icon={createElement(databaseIcon)}
+                    icon={<DatabaseIcon />}
                     subtitle={<ProgressBar min={0} max={maxStorage} value={storageUsage}></ProgressBar>}
                 />
                 <AppMetricsCard
                     label="Uptime"
                     data={`${uptime} Days`}
-                    icon={createElement(clockIcon)}
+                    icon={<ClockIcon />}
                 />
             </div>
             <div>

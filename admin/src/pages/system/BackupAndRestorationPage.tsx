@@ -1,17 +1,17 @@
-import PageHeader from "@/components/PageHeader";
-import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import "@/styles/pages/backups-restoration.css"
-import checkIcon from "@/assets/icons/check-icon.svg?react";
-import databaseIcon from "@/assets/icons/database-icon.svg?react";
-import { Badge } from "@/components/untitled-ui/base/badges/badges";
-import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
-import { createElement, useState } from "react";
+import CheckIcon from "@/assets/icons/check-icon.svg?react";
+import DatabaseIcon from "@/assets/icons/database-icon.svg?react";
+import RevertIcon from "@/assets/icons/revert-icon.svg?react";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
-import type { SystemBackup } from "@/types/system";
+import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
+import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
+import { ProgressBar } from "@/components/untitled-ui/base/progress-indicators/progress-indicators";
+import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { sampleBackups } from "@/services/sampleData";
-
+import "@/styles/pages/backups-restoration.css";
+import type { SystemBackup } from "@/types/system";
+import { useState } from "react";
 
 
 export default function BackupAndRestorationPage() {
@@ -56,7 +56,7 @@ export default function BackupAndRestorationPage() {
             key: "action",
             label: "Action",
             render: () => (
-                <Button color="secondary" iconLeading={createElement(() => <span>↻</span>)}>Restore</Button>
+                <Button color="secondary" iconLeading={<RevertIcon />}>Restore</Button>
 
             ),
         },
@@ -75,7 +75,7 @@ export default function BackupAndRestorationPage() {
 
             <div className="backup-top-row">
                 <AppCardWrapper className="backup-status-card">
-                    <div className="backup-status-icon">{createElement(checkIcon)}</div>
+                    <div className="backup-status-icon">{<CheckIcon />}</div>
                     <div className="backup-status-content">
                         <Badge color="success">Backup healthy</Badge>
                         <p className="backup-status-title">Your data is protected</p>
@@ -95,7 +95,7 @@ export default function BackupAndRestorationPage() {
 
                 <AppCardWrapper
                     className="backup-storage-card"
-                    header={{ title: "Backup storage", description: "Secure cloud storage", icon: createElement(databaseIcon) }}
+                    header={{ title: "Backup storage", description: "Secure cloud storage", icon: <DatabaseIcon /> }}
                 >
                     <div className="backup-storage-body">
                         <p className="backup-storage-amount">

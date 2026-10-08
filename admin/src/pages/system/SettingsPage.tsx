@@ -2,9 +2,9 @@ import { AppList, AppListItem } from "@/components/AppListItems";
 import PageHeader from "@/components/PageHeader";
 import { Toggle } from "@/components/untitled-ui/base/toggle/toggle";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { createElement, useState } from "react";
+import { useState } from "react";
 
-import serverIcon from "@/assets/icons/server-icon.svg?react"
+import ServerIcon from "@/assets/icons/server-icon.svg?react";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 
 export default function SettingsPage() {
@@ -25,7 +25,7 @@ export default function SettingsPage() {
             <PageHeader header="Settings" description="Configure system controls, security, and notifications."></PageHeader>
             <AppCardWrapper
                 header={{
-                    icon: createElement(serverIcon),
+                    icon: <ServerIcon />,
                     title: "System controls",
                     description: "Manage server availability and access.",
                 }}>
