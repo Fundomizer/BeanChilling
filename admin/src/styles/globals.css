@@ -11,6 +11,7 @@
 
 :root {
   --main-accent-color: #26180f;
+  --secondary-accent-color: #5C3A1E;
 }
 
 /* Beyond this point is tailwind code don't change them as much as possible */
