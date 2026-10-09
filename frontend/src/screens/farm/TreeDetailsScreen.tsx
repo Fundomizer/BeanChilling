@@ -185,15 +185,6 @@ export default function TreeDetailsScreen() {
                 title={tree.name}
                 left="back"
                 onLeftPress={() => navigation.goBack()}
-                right={canEdit ? (
-                    <Pressable
-                        onPress={handleEditPress}
-                        style={[styles.actionButton, styles.editButton]}
-                    >
-                        <MaterialDesignIcons name={'pencil-outline' as never} size={14} color={COLORS.inkText} />
-                        <Text style={styles.actionButtonLabel}>Edit</Text>
-                    </Pressable>
-                ) : undefined}
             />
 
             <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: styles.scrollContent.paddingBottom + bottomSpace }]}>
@@ -359,7 +350,20 @@ export default function TreeDetailsScreen() {
                     </View>
                 </View>
 
-                {/* Delete */}
+                {/* Edit and Delete, in that order: the top-right corner is the
+                    hardest place to reach one-handed, and Edit is used far more
+                    often than Delete. Delete still confirms before it fires. */}
+                {canEdit && (
+                    <Pressable
+                        onPress={handleEditPress}
+                        disabled={deleting}
+                        style={styles.editRecordButton}
+                    >
+                        <MaterialDesignIcons name={'pencil-outline' as never} size={16} color={COLORS.inkText} />
+                        <Text style={styles.editRecordButtonLabel}>Edit Tree Record</Text>
+                    </Pressable>
+                )}
+
                 {canEdit && (
                     <Pressable
                         onPress={handleDeletePress}
