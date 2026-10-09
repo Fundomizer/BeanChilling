@@ -28,7 +28,18 @@
   .top { display:flex; align-items:center; gap:10px;
          padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--brand); color:#fff; }
   .top img { width:30px; height:30px; border-radius:7px; }
-  .top b { font-size:19px; flex:1; min-width:0; }
+  .top b { font-size:19px; flex:1; min-width:0; margin-right:6px; }
+  .top .tfull, .top .tshort { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top .tshort { display:none; }
+  /* phones: the short name (as on the home screen), so the title never wraps into the ? and name buttons */
+  @media (max-width: 480px) {
+    .top .tfull { display:none; } .top .tshort { display:block; }
+    /* the title keeps its full width; the name chip shortens itself (… at the end) instead */
+    .top b { flex:0 0 auto; max-width:58%; }
+    .top .netstate { width:0; min-width:100%; }   /* the line under the title fits the title's width, never widens it */
+    #helpBtn { margin-left:auto; }
+    #whoBtn { flex:0 1 auto; min-width:0; max-width:none; }
+  }
   .top { transition:background-color .3s; }
   .top.off { background:var(--offline); }
   .envlabel { color:#ffd54a; }
@@ -225,7 +236,7 @@
 <div class="topwrap" id="topwrap">   <!-- header + the warning bars stay on screen while scrolling -->
 <header class="top" id="top">
   <img src="icon-192.png" alt="">
-  <b>BeanChilling Collection<span id="envLabel" class="netstate envlabel" hidden></span><span id="netState" class="netstate" hidden></span></b>
+  <b><span class="tfull">BeanChilling Collection</span><span class="tshort">BC Collection</span><span id="envLabel" class="netstate envlabel" hidden></span><span id="netState" class="netstate" hidden></span></b>
   <button id="helpBtn" class="chip help" aria-label="How to shoot">?</button>
   <button id="whoBtn" class="chip">Set up</button>
 </header>
@@ -734,12 +745,12 @@ for (const id of ['setupDlg', 'selTreeDlg', 'jumpDlg', 'teamDlg', 'moveDlg', 'as
   if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
 });
 $('saveSetup').onclick = async () => {
-  if (!$('name').value.trim() || !$('phone').value.trim() || !$('code').value.trim()) { alert('Fill in all three.'); return; }
+  if (!$('name').value.trim() || !$('phone').value.trim() || !$('code').value.trim()) { notice('Fill in all three.'); return; }
   const phone = $('phone').value.trim(), old = setup().phone, oldCode = setup().code, code = $('code').value.trim();
   for (const [v, msg] of [[$('name').value, 'Please use your real name.'], [phone, "That phone name isn't allowed."],
                           [code, "That team code isn't allowed."]])
-    if (isProfane(v)) { alert(msg); return; }
-  if (APPLE && bareApple(phone)) { $('phoneHint').textContent = APPLE_MODEL; alert(APPLE_MODEL); $('phone').focus(); return; }
+    if (isProfane(v)) { notice(msg); return; }
+  if (APPLE && bareApple(phone)) { $('phoneHint').textContent = APPLE_MODEL; notice(APPLE_MODEL); $('phone').focus(); return; }
   let sp = null;
   if (code !== oldCode) {   // a code that isn't the team's is a practice space: say so before anything is shot with it
     sp = await spaceOf(code);
@@ -805,7 +816,7 @@ function openJump() {
 }
 function jumpGo() {
   const n = parseInt($('jumpNum').value, 10);
-  if (!(n >= 1 && n <= 9999)) { alert('Type a tree number, like 1 or 12.'); return; }
+  if (!(n >= 1 && n <= 9999)) { notice('Type a tree number, like 1 or 12.'); return; }
   $('jumpDlg').close();
   if (n !== tree.n) changeTree({ v: tree.v, n });
 }
@@ -1037,6 +1048,12 @@ const OLD_MSG = "This photo was uploaded by an older version of the app, so it c
 // A sharp preview for the dialogs (in memory or saved on the phone), else the tiny saved one.
 const previewSrc = async rec => { const c = await sharp(rec), src = c ? thumbURL(c, 640, 0.8) : rec.thumb; release(rec); return src; };
 // In-app confirmation (Cancel / OK) with optional photo previews; tapping outside = Cancel.
+// The app's own message box instead of the browser's alert ("localhost says..."): the first sentence as the title,
+// the rest below it, one OK button.
+function notice(msg) {
+  const m = String(msg), cut = m.search(/[.!?](\s|$)/), split = cut > 0 && cut < m.length - 1;
+  return ask({ title: split ? m.slice(0, cut + 1) : m, text: split ? m.slice(cut + 1).trim() : '', okOnly: true });
+}
 function ask({ title, text = '', imgs = [], ok = 'OK', danger = false, okOnly = false }) {
   return new Promise(res => {
     const d = $('askDlg');
@@ -1076,7 +1093,7 @@ function moveDefaultLeaf() {
   if (!leafEdited) $('moveLeaf').value = /^[ARU][0-9]+$/.test(code) ? highest(treeHist(code)) + 1 : '';
 }
 function moveRec(rec) {
-  if (uploadedUnknown(rec)) { alert(OLD_MSG); return; }
+  if (uploadedUnknown(rec)) { notice(OLD_MSG); return; }
   moving = rec; leafEdited = false;
   $('moveFrom').textContent = `Leaf ${rec.num} of tree ${rec.code}`;
   $('moveTree').value = ''; $('moveLeaf').value = '';
@@ -1087,17 +1104,17 @@ $('moveLeaf').addEventListener('input', () => { leafEdited = true; });
 $('moveCancel').onclick = () => $('moveDlg').close();
 $('moveOk').onclick = async () => {
   const rec = moving, code = $('moveTree').value.trim().toUpperCase(), leaf = parseInt($('moveLeaf').value, 10);
-  if (!/^[ARU][0-9]+$/.test(code)) { alert('Type a tree code like A3 or R5.'); return; }
-  if (!(leaf >= 1)) { alert('Type a leaf number.'); return; }
+  if (!/^[ARU][0-9]+$/.test(code)) { notice('Type a tree code like A3 or R5.'); return; }
+  if (!(leaf >= 1)) { notice('Type a leaf number.'); return; }
   if (code === rec.code && leaf === rec.num) { $('moveDlg').close(); return; }
   if ((rec.camera || '').toLowerCase().startsWith('vivo') && code[0] !== 'U') {   // same guard as for new photos
-    alert('This is a vivo photo: the vivo is kept for the final test, so its photos never go on Arabica or Robusta trees.'); return;
+    notice('This is a vivo photo: the vivo is kept for the final test, so its photos never go on Arabica or Robusta trees.'); return;
   }
-  if (pumping) { alert('An upload is in progress. Try again in a few seconds.'); return; }
+  if (pumping) { notice('An upload is in progress. Try again in a few seconds.'); return; }
   // The slot is taken: show both photos and let the photographer cancel or replace (nothing is shifted).
   const other = treeHist(code, rec.day).items.find(r => r !== rec && r.num === leaf);
   if (other) {
-    if (uploadedUnknown(other)) { alert(OLD_MSG); return; }
+    if (uploadedUnknown(other)) { notice(OLD_MSG); return; }
     const yes = await ask({ title: `Leaf ${leaf} of tree ${code} already has a photo`,
       text: 'Replace it with the photo you are moving? The old one is set aside, not erased.',
       imgs: [{ src: await previewSrc(other), label: `Now: leaf ${leaf} · ${code}` }, { src: await previewSrc(rec), label: `Moving: leaf ${rec.num} · ${rec.code}` }],
@@ -1112,7 +1129,7 @@ $('moveOk').onclick = async () => {
       if (!rec.stored) rec.replaces = other.stored || other.replaces || rec.replaces || null;
     }
     await setLeaf(rec, code, leaf, !!other);
-  } catch (e) { alert(`Couldn't move it (${e.message || e}). Moving an uploaded photo needs signal.`); return; }
+  } catch (e) { notice(`Couldn't move it (${e.message || e}). Moving an uploaded photo needs signal.`); return; }
   $('moveDlg').close();
   const src = treeHist(oldCode, rec.day), dst = treeHist(code, rec.day);
   if (other) { dst.items = dst.items.filter(r => r !== other); if (latest === other) latest = null; pvDel(other.id); }
@@ -1123,14 +1140,14 @@ $('moveOk').onclick = async () => {
 };
 
 async function deleteRec(rec) {
-  if (uploadedUnknown(rec)) { alert(OLD_MSG); return; }
+  if (uploadedUnknown(rec)) { notice(OLD_MSG); return; }
   const yes = await ask({ title: `Delete leaf ${rec.num} of tree ${rec.code}?`,
     text: 'Its leaf number stays empty. To redo this leaf, use Retake instead.',
     imgs: [{ src: await previewSrc(rec), label: `Leaf ${rec.num} · ${rec.code}` }], ok: 'Delete', danger: true });
   if (!yes) return;
-  if (pumping) { alert('An upload is in progress. Try again in a few seconds.'); return; }
+  if (pumping) { notice('An upload is in progress. Try again in a few seconds.'); return; }
   try { await removeRec(rec); }
-  catch (e) { alert(`Couldn't delete it (${e.message || e}). Deleting an uploaded photo needs signal.`); return; }
+  catch (e) { notice(`Couldn't delete it (${e.message || e}). Deleting an uploaded photo needs signal.`); return; }
   afterChange(`Deleted leaf ${rec.num} of ${rec.code}.`);
 }
 async function removeRec(rec) {   // delete one photo (server + queue + this phone's list); throws if the server can't be reached
@@ -1406,7 +1423,7 @@ function openCamera(target) {
 }
 function retakeRec(rec) {
   if (!ready()) return;
-  if (rec.ok && uploadedUnknown(rec)) { alert(OLD_MSG); return; }
+  if (rec.ok && uploadedUnknown(rec)) { notice(OLD_MSG); return; }
   retakeOf = rec;
   $('retakeTitle').textContent = `Retake leaf ${rec.num} of tree ${rec.code}`;
   $('retakeText').textContent = 'The new photo replaces this one and keeps its leaf number.';
@@ -1676,8 +1693,8 @@ function rangeText(nums) {   // [3,4,5,9] -> "3–5, 9"
 }
 function selGuard(recs) {
   if (!recs.length) return false;
-  if (recs.some(uploadedUnknown)) { alert(OLD_MSG); return false; }
-  if (pumping) { alert('An upload is in progress. Try again in a few seconds.'); return false; }
+  if (recs.some(uploadedUnknown)) { notice(OLD_MSG); return false; }
+  if (pumping) { notice('An upload is in progress. Try again in a few seconds.'); return false; }
   return true;
 }
 async function shiftSel(d) {
@@ -1685,9 +1702,9 @@ async function shiftSel(d) {
   if (!selGuard(recs)) return;
   const others = treeHist(code).items.filter(r => !sel.ids.has(r.id));
   const moves = recs.map(r => ({ rec: r, code, num: r.num + d }));
-  if (moves.some(m => m.num < 1)) { alert('Leaf 1 is the first leaf: nothing can go below it.'); return; }
+  if (moves.some(m => m.num < 1)) { notice('Leaf 1 is the first leaf: nothing can go below it.'); return; }
   const clash = moves.find(m => others.some(o => o.num === m.num));
-  if (clash) { alert(`Leaf ${clash.num} already has your photo. Select it too, or move it first.`); return; }
+  if (clash) { notice(`Leaf ${clash.num} already has your photo. Select it too, or move it first.`); return; }
   const from = recs.map(r => r.num), to = moves.map(m => m.num), freed = from.filter(n => !to.includes(n));
   const yes = await ask({ title: `Leaves ${rangeText(from)} → ${rangeText(to)}`, ok: 'Shift',
     text: `Your ${recs.length} photo${recs.length === 1 ? '' : 's'} of tree ${code} get a leaf number one ${d > 0 ? 'higher' : 'lower'}.` +
@@ -1710,15 +1727,15 @@ $('selTree').addEventListener('input', () => {
 $('selTreeCancel').onclick = () => $('selTreeDlg').close();
 $('selTreeOk').onclick = async () => {
   const recs = selMoving, code = $('selTree').value.trim().toUpperCase(), first = parseInt($('selFirst').value, 10);
-  if (!/^[ARU][0-9]+$/.test(code)) { alert('Type a tree code like A3 or R5.'); return; }
-  if (code === treeCode()) { alert('That is this tree. To change leaf numbers here, use +1 / −1.'); return; }
-  if (!(first >= 1)) { alert('Type the first leaf number.'); return; }
+  if (!/^[ARU][0-9]+$/.test(code)) { notice('Type a tree code like A3 or R5.'); return; }
+  if (code === treeCode()) { notice('That is this tree. To change leaf numbers here, use +1 / −1.'); return; }
+  if (!(first >= 1)) { notice('Type the first leaf number.'); return; }
   if (code[0] !== 'U' && recs.some(r => (r.camera || '').toLowerCase().startsWith('vivo'))) {   // same guard as for new photos
-    alert('These include vivo photos: the vivo is kept for the final test, so its photos never go on Arabica or Robusta trees.'); return;
+    notice('These include vivo photos: the vivo is kept for the final test, so its photos never go on Arabica or Robusta trees.'); return;
   }
   const moves = recs.map((r, i) => ({ rec: r, code, num: first + i }));
   const clash = moves.find(m => treeHist(code, m.rec.day).items.some(o => o.num === m.num));
-  if (clash) { alert(`Leaf ${clash.num} of ${code} already has your photo. Pick another first leaf number.`); return; }
+  if (clash) { notice(`Leaf ${clash.num} of ${code} already has your photo. Pick another first leaf number.`); return; }
   $('selTreeDlg').close();
   const yes = await ask({ title: `Move to tree ${code}?`, ok: 'Move',
     text: `Leaves ${rangeText(recs.map(r => r.num))} of ${treeCode()} become leaves ${rangeText(moves.map(m => m.num))} of ${code}. ` +
@@ -1726,7 +1743,7 @@ $('selTreeOk').onclick = async () => {
   if (yes) await applyMoves(moves, `Moved ${recs.length} photo${recs.length === 1 ? '' : 's'} to tree ${code}.`);
 };
 async function applyMoves(moves, msg) {   // re-file several photos: uploaded ones in one server request, waiting ones in the queue
-  if (pumping) { alert('An upload is in progress. Try again in a few seconds.'); return; }
+  if (pumping) { notice('An upload is in progress. Try again in a few seconds.'); return; }
   const up = moves.filter(m => m.rec.stored), jobs = [];
   for (const m of moves.filter(m => !m.rec.stored)) jobs.push([m, await pendingJob(refOf(m.rec))]);
   try {
@@ -1734,7 +1751,7 @@ async function applyMoves(moves, msg) {   // re-file several photos: uploaded on
       const j = await serverCall('api/batch', { ops: JSON.stringify(up.map(m => ({ stored: m.rec.stored, tree: m.code, leaf: m.num }))) });
       up.forEach((m, i) => { m.rec.stored = j.stored[i]; m.rec.syncedAt = Date.now(); });
     }
-  } catch (e) { alert(`Couldn't move them (${e.message || e}). Nothing was changed. Moving uploaded photos needs signal.`); return; }
+  } catch (e) { notice(`Couldn't move them (${e.message || e}). Nothing was changed. Moving uploaded photos needs signal.`); return; }
   for (const [m, job] of jobs) if (job) {
     job.tree = m.code; job.leaf = m.num; job.ref = `${hkey(m.rec.day, m.code)}#${m.num}#${m.rec.tries}`;
     await store('readwrite', s => s.put(job));
@@ -1752,7 +1769,7 @@ async function saveSel() {
     else { const j = await pendingJob(refOf(r)); if (j) files.push(new File([unpack(j.blob)], j.fname, { type: 'image/jpeg' })); }
   }
   const skipped = recs.length - files.length;
-  if (!files.length) { alert("These photos aren't on this phone any more (it keeps only previews after reopening). They're safe on the server."); return; }
+  if (!files.length) { notice("These photos aren't on this phone any more (it keeps only previews after reopening). They're safe on the server."); return; }
   if (isIOS && navigator.canShare && navigator.canShare({ files })) {
     try { await navigator.share({ files }); }
     catch (e) { if (e.name === 'NotAllowedError') { selShare = files; hint('Tap save again to open the share sheet'); } }
@@ -1773,7 +1790,7 @@ async function deleteSel() {
   let n = 0;
   for (const r of recs) {
     try { await removeRec(r); n++; }
-    catch (e) { alert(`Couldn't delete leaf ${r.num} (${e.message || e}). ${n} deleted before it. Deleting uploaded photos needs signal.`); break; }
+    catch (e) { notice(`Couldn't delete leaf ${r.num} (${e.message || e}). ${n} deleted before it. Deleting uploaded photos needs signal.`); break; }
   }
   exitSelect(); afterChange(`Deleted ${n} photo${n === 1 ? '' : 's'}.`);
 }
