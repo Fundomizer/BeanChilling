@@ -1493,7 +1493,7 @@ $('list').addEventListener('pointerdown', e => {
     lpFired = true; if (navigator.vibrate) navigator.vibrate(25);
     const base = new Set(sel.on ? sel.ids : []);
     sel.on ? toggleSel(rec) : enterSelect(rec);
-    drag = { startId: id, base, add: !sel.on || sel.ids.has(id) };   // toggleSel may have ended select mode
+    drag = { startId: id, base, add: !sel.on || sel.ids.has(id), from: lpXY.slice(), moved: false };   // toggleSel may have ended select mode
     dragXY = lpXY.slice();
     if (!dragRAF) dragRAF = requestAnimationFrame(dragLoop);
   }, 500);
@@ -1506,15 +1506,18 @@ function dragTo(x, y) {
   const ids = new Set(drag.base);
   for (const r of order.slice(Math.min(i0, i1), Math.max(i0, i1) + 1)) drag.add ? ids.add(r.id) : ids.delete(r.id);
   if (ids.size === sel.ids.size && [...ids].every(i => sel.ids.has(i))) return;
-  if (!sel.on) Object.assign(sel, { on: true, anchor: order[i0], stage: 'pick', tool: null });
+  if (!ids.size) { sel.ids = ids; sel.stage = 'pick'; sel.tool = null; paintSel(); renderSelBar(); return; }   // ends on lift (endDrag)
+  if (!sel.on) Object.assign(sel, { on: true, anchor: order[i0] });
   sel.ids = ids;
-  if (i0 !== i1) { sel.tool = 'hand'; sel.stage = 'act'; }   // more than the held leaf: chosen by hand
   if (navigator.vibrate) navigator.vibrate(8);
-  paintSel(); renderSelBar();
+  selChanged('hand');
 }
 function dragLoop() {   // auto-scroll near the top / bottom while dragging
   if (!drag) { dragRAF = null; return; }
-  if (dragXY) {
+  // Only once the finger has moved after the hold: a leaf held right under the header is already inside the edge
+  // zone, and scrolling before any move would slide other leaves under a still finger.
+  if (dragXY && !drag.moved && Math.hypot(dragXY[0] - drag.from[0], dragXY[1] - drag.from[1]) > 12) drag.moved = true;
+  if (dragXY && drag.moved) {
     const [x, y] = dragXY, edge = 60, top = $('topwrap').getBoundingClientRect().bottom;
     const bottom = document.querySelector('footer.actionbar').getBoundingClientRect().top;
     const dy = y < top + edge ? -Math.ceil((top + edge - y) / 5) : y > bottom - edge ? Math.ceil((y - bottom + edge) / 5) : 0;
@@ -1566,7 +1569,17 @@ function renderList() {
 // the ACTIONS appear beside it: leaf numbers +1 / -1, move to another tree, save to the phone, delete. Icons only;
 // holding an icon names it, and every change is confirmed in words first. Only this phone's own photos of the
 // tree on screen; moves of uploaded photos go to the server in one all-or-nothing request (/api/batch).
-const sel = { on: false, ids: new Set(), anchor: null, tool: null, stage: 'pick' };
+// The bar follows WHAT is selected, not a sequence of steps: 0 = select mode ends; 1 = the selection tools; 2 or more
+// (by a tool, by tapping or by dragging) = the other tools hide and the actions show beside the highlighted way of
+// selecting. Tapping that highlighted icon brings the tools back until the selection changes again (sel.expand).
+const sel = { on: false, ids: new Set(), anchor: null, tool: null, stage: 'pick', expand: false };
+function selChanged(tool) {   // after any change of sel.ids; tool = how it was selected ('hand' for taps / drags)
+  if (!sel.ids.size) { exitSelect(); return; }
+  sel.tool = sel.ids.size >= 2 ? tool : null;
+  sel.expand = false;
+  sel.stage = sel.ids.size >= 2 ? 'act' : 'pick';
+  paintSel(); renderSelBar();
+}
 const SVG = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const NUM = t => `<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">${t}</text></svg>`;
 const SEL_TOOLS = {
@@ -1584,15 +1597,14 @@ const SEL_ACTS = {
   save:  ['Save copies to this phone', SVG('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>')],
   del:   ['Delete', SVG('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')],
 };
-const GO = ['Done selecting: show what to do', SVG('<path d="M5 12h13M13 6l6 6-6 6"/>')];
 const CLOSE = ['Cancel', SVG('<path d="M6 6l12 12M18 6L6 18"/>')];
 const selRecs = () => treeHist(treeCode()).items.filter(r => sel.ids.has(r.id)).sort((a, b) => a.num - b.num);
 function viewOrder() { const it = treeHist(treeCode()).items.slice().sort((a, b) => a.num - b.num); return sortDesc ? it.reverse() : it; }
 function enterSelect(rec) {
-  Object.assign(sel, { on: true, ids: new Set([rec.id]), anchor: rec, tool: null, stage: 'pick' });
-  paintSel(); renderSelBar();
+  Object.assign(sel, { on: true, ids: new Set([rec.id]), anchor: rec });
+  selChanged(null);
 }
-function exitSelect() { Object.assign(sel, { on: false, ids: new Set(), anchor: null, tool: null, stage: 'pick' }); paintSel(); renderSelBar(); }
+function exitSelect() { Object.assign(sel, { on: false, ids: new Set(), anchor: null, tool: null, stage: 'pick', expand: false }); paintSel(); renderSelBar(); }
 // Selection changes repaint the existing rows instead of redrawing the list: the row under a finger must stay in the
 // page, or the browser keeps sending that finger's movement to a row that no longer exists (drag-select breaks).
 function paintSel() {
@@ -1604,20 +1616,17 @@ function paintSel() {
     const rb = row.querySelector('.btn2.primary'); if (rb) rb.hidden = sel.on;   // the row's own Retake button
   }
 }
-function toggleSel(rec) {   // a tap in select mode: picking by hand = the choice is "one by one" and the actions show
+function toggleSel(rec) {   // a tap in select mode
   sel.ids.has(rec.id) ? sel.ids.delete(rec.id) : sel.ids.add(rec.id);
   sel.anchor = rec;
-  if (!sel.ids.size) { exitSelect(); return; }   // the last one deselected by hand: select mode ends
-  sel.tool = 'hand'; sel.stage = 'act';
-  paintSel(); renderSelBar();
+  selChanged('hand');
 }
 function useTool(t) {
   const order = viewOrder(), i = Math.max(0, order.indexOf(sel.anchor));
   const pick = { all: order, none: [], below: order.slice(i), above: order.slice(0, i + 1),
                  invert: order.filter(r => !sel.ids.has(r.id)) }[t];
-  sel.ids = new Set(pick.map(r => r.id)); sel.tool = t;
-  sel.stage = sel.ids.size ? 'act' : 'pick';
-  paintSel(); renderSelBar();
+  sel.ids = new Set(pick.map(r => r.id));
+  selChanged(t);   // "Deselect all" leaves nothing selected: select mode ends
 }
 let hintTimer = null;
 function hint(text, ms = 0) {
@@ -1639,11 +1648,10 @@ function renderSelBar() {
   bar.innerHTML = '<div id="selhint"></div>';
   if (!sel.on) return;
   const past = isPast(), none = !sel.ids.size;
-  if (sel.stage === 'pick') {
-    for (const t of ['all', 'none', 'below', 'above', 'invert']) bar.appendChild(selButton(SEL_TOOLS[t], () => useTool(t), sel.tool === t ? 'on' : ''));
-    bar.appendChild(selButton(GO, () => { sel.tool = sel.tool || 'hand'; sel.stage = 'act'; renderSelBar(); }, '', none));
+  if (sel.stage === 'pick' || sel.expand) {
+    for (const t of ['all', 'none', 'below', 'above', 'invert']) bar.appendChild(selButton(SEL_TOOLS[t], () => useTool(t), sel.expand && sel.tool === t ? 'on' : ''));
   } else {
-    bar.appendChild(selButton(SEL_TOOLS[sel.tool || 'hand'], () => { sel.stage = 'pick'; renderSelBar(); }, 'on'));
+    bar.appendChild(selButton(SEL_TOOLS[sel.tool || 'hand'], () => { sel.expand = true; renderSelBar(); }, 'on'));
     const d = document.createElement('div'); d.className = 'sep'; bar.appendChild(d);
     if (!past) {
       bar.appendChild(selButton(SEL_ACTS.plus, () => shiftSel(1), '', none));
