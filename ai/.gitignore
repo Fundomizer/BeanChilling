@@ -34,3 +34,6 @@ capture/dist/
 
 # Each server's own settings for the collection tool (switches, test-copy label).
 capture/config.json
+
+# Prepared round-2 photos (resized copies of the collected photos).
+data_round2*/

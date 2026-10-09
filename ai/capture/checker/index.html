@@ -64,6 +64,16 @@
 
   /* latest result */
   .result { padding:0; overflow:hidden; }
+  .photowrap { position:relative; }
+  .leafnav { position:absolute; top:50%; transform:translateY(-50%); width:52px; height:52px; border-radius:50%;
+             background:rgba(0,0,0,.5); color:#fff; font-size:34px; line-height:1; display:flex; align-items:center; justify-content:center; }
+  .leafnav.prev { left:8px; } .leafnav.next { right:8px; }
+  .leafnav:disabled { opacity:.2; }
+  .cmpnav { width:46px; height:42px; font-size:32px; font-weight:700; line-height:1; padding:0 0 4px; flex:none; }
+  #cmpDlg .teamhead { flex-wrap:nowrap !important; }
+  #cmpDlg .teamhead b { flex:1 1 auto !important; flex-basis:auto !important; text-align:center; min-width:0; }
+  #cmpDlg #cmpClose { margin-left:4px !important; }
+  .cmpnav:disabled { opacity:.3; }
   .result canvas { display:block; width:100%; height:auto; max-height:40vh; object-fit:contain; background:#111; }
   .banner { display:flex; align-items:center; gap:10px; padding:12px 14px; font-size:21px; font-weight:800; color:#fff; }
   .banner.ok { background:var(--ok); } .banner.bad { background:var(--bad); }
@@ -332,7 +342,7 @@
 </dialog>
 
 <dialog id="cmpDlg" class="teamdlg">
-  <div class="teamhead"><b id="cmpTitle"></b><button id="cmpClose" class="btn2">Close</button></div>
+  <div class="teamhead"><button id="cmpPrev" class="btn2 cmpnav" aria-label="Previous leaf">&lsaquo;</button><b id="cmpTitle"></b><button id="cmpNext" class="btn2 cmpnav" aria-label="Next leaf">&rsaquo;</button><button id="cmpClose" class="btn2">Close</button></div>
   <div id="cmpBody" class="cmpgrid"></div>
 </dialog>
 
@@ -1276,6 +1286,7 @@ function openCompare(leaf) { fillCompare(leaf); $('cmpDlg').showModal(); }
 function fillCompare(leaf) {
   const j = team, me = meName(); cmpLeaf = leaf;
   $('cmpTitle').textContent = `Tree ${j.tree}, leaf ${leaf}`;
+  $('cmpPrev').disabled = leaf <= 1; $('cmpNext').disabled = leaf >= j.leaves;
   $('cmpBody').innerHTML = j.uploaders.map(u => {
     const c = j.cells.find(c => c.uploader === u && c.leaf === leaf);
     const pic = !c ? '<div class="none">No photo</div>' : c.thumb ? `<img src="${thumbSrc(c)}" alt="">` : '<div class="none">Uploaded (no preview)</div>';
@@ -1283,6 +1294,9 @@ function fillCompare(leaf) {
   }).join('');
 }
 $('cmpClose').onclick = () => $('cmpDlg').close();
+// Previous / next leaf without closing the compare view (leaf numbers 1..highest on this tree, gaps included).
+$('cmpPrev').onclick = () => { if (cmpLeaf > 1) fillCompare(cmpLeaf - 1); };
+$('cmpNext').onclick = () => { if (team && cmpLeaf < team.leaves) fillCompare(cmpLeaf + 1); };
 $('teamSort').onclick = () => setSort(!sortDesc);
 function openTeam() {   // shows what this phone already knows at once; while open it refreshes itself every 5 s
   if (!isSetUp()) { openSetup(); return; }
@@ -1545,7 +1559,19 @@ function render(rec, scroll = true) {
     box.innerHTML = rec.problems.map(p => `<div class="problem"><b>${p.title}</b><span>${p.detail}</span><em>${p.num}</em></div>`).join('');
     card.appendChild(box);
   }
-  card.appendChild(canvasOf(rec));
+  // The photo with < > to step to the previous / next leaf of this tree (no scrolling down to the list).
+  const wrap = document.createElement('div'); wrap.className = 'photowrap';
+  wrap.appendChild(canvasOf(rec));
+  const order = treeHist(rec.code, rec.day).items.filter(r => r !== rec);
+  const before = order.filter(r => r.num < rec.num).sort((a, b) => b.num - a.num)[0];
+  const after = order.filter(r => r.num > rec.num).sort((a, b) => a.num - b.num)[0];
+  for (const [cls, label, target] of [['prev', '\u2039', before], ['next', '\u203A', after]]) {
+    const b = document.createElement('button'); b.className = 'leafnav ' + cls; b.textContent = label;
+    b.setAttribute('aria-label', cls === 'prev' ? 'Previous leaf' : 'Next leaf');
+    b.disabled = !target; if (target) b.onclick = () => showLatest(target, false);
+    wrap.appendChild(b);
+  }
+  card.appendChild(wrap);
   const foot = document.createElement('div'); foot.className = 'rfoot';
   foot.appendChild(statusOf(rec));
   const acts = document.createElement('div'); acts.className = 'acts';
