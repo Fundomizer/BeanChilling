@@ -97,4 +97,8 @@ Deleted photos are included. Paste the full output to the coordinator.
   its "Save copies" button saves them onto the phone as a backup. Photos upload only while the app is open.
 - A yellow "Browser tab" bar means the phone is not using the installed app; tell them to install it (the bar explains how).
 - Tapping the tree number lets them type a tree number (no need to step with - / +).
+- Select mode (long-press a leaf in the phone's list): a photographer can shift their own leaf numbers by one, move
+  several photos to another tree, save or delete several at once. Moves go through `/api/batch`: all checked first,
+  then applied together or not at all; a target leaf holding one of their photos that isn't moving refuses the batch.
+  Logged as MOVED + OK rows with "(batch)" in the reasons.
 - Delete never erases: the photo moves to `capture_round2_deleted\` and the log gets a DELETED row.

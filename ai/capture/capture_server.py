@@ -20,7 +20,8 @@ Fixing mistakes (own photos only, team code required): POST /api/move moves a ph
 (refused if that leaf already has the uploader's photo, unless replace=1: then that photo is set aside
 in capture_round2_deleted/replaced/; leaf numbers are never shifted);
 POST /api/delete moves it to capture_round2_deleted/ (nothing is erased). Both are logged (MOVED /
-DELETED rows). The same photo uploaded again under a different tree is refused (409).
+DELETED rows). POST /api/batch re-files several of the uploader's photos at once (the app's select mode: shift leaf
+numbers, move to another tree): every move is checked first, then all are applied under one lock, or none. The same photo uploaded again under a different tree is refused (409).
 
 capture_round2/ is laid out the way prepare_round2.py reads it (variety folder + "Tree <n>"
 folder; the phone itself comes from each photo's EXIF). The retakes folder is never read
@@ -378,6 +379,66 @@ def move_photo():
         log_change(sp, uploader, f"{variety[0]}{n}", leaf, "OK", f"moved here from {old.get('tree', '?')}; " + old.get("reasons", ""),
                    rel, old.get("md5", ""), old.get("thumb", ""), day=day)
     return jsonify(ok=True, stored=rel)
+
+
+@app.post("/api/batch")
+def batch_move():
+    """Several of this uploader's photos re-filed at once (select mode: shift leaf numbers by one, move to another
+    tree). All or nothing: every photo and target is checked first; then all moves are applied under one lock.
+    A target leaf that holds one of the uploader's photos which is NOT itself moving refuses the whole batch
+    (leaf numbers are never shifted by the server on its own). Each photo stays in its own session (day)."""
+    sp = request_space()
+    if sp is None:
+        return no_code()
+    uploader = f"{clean(request.form.get('name', ''))} ({clean(request.form.get('phone', ''))})"
+    try:
+        ops = json.loads(request.form.get("ops", ""))
+        assert isinstance(ops, list) and 0 < len(ops) <= 500
+    except (ValueError, AssertionError):
+        return jsonify(error="bad batch"), 400
+    with LOCK:
+        plan, sources, targets = [], set(), set()
+        for op in ops:
+            if not isinstance(op, dict):
+                return jsonify(error="bad batch"), 400
+            src = own_file(sp, uploader, str(op.get("stored", "")))
+            tree = parse_tree(str(op.get("tree", "")))
+            leaf = str(op.get("leaf", ""))
+            if src is None or tree is None or not leaf.isdigit() or not 0 < int(leaf) < 10000:
+                return jsonify(error=f"photo not found, or bad tree/leaf ({op.get('stored', '')})"), 400
+            rel = src.relative_to(HERE).as_posix()
+            old = last_row_for(sp, rel) or {}
+            day = rowday(old) if old else today()
+            code, leaf = f"{tree[0][0]}{tree[1]}", int(leaf)
+            if rel in sources or (day, code, leaf) in targets:
+                return jsonify(error="the same photo or the same target leaf twice in one batch"), 400
+            sources.add(rel); targets.add((day, code, leaf))
+            plan.append((src, rel, old, tree, code, leaf, day))
+        for src, rel, old, tree, code, leaf, day in plan:
+            taken = tree_cells(sp, code, day).get((uploader, leaf))
+            if taken and taken["file"] not in sources:
+                return jsonify(error=f"leaf {leaf} of {code} already has your photo"), 409
+        done = []
+        for src, rel, old, (variety, n), code, leaf, day in plan:
+            folder = sp.ok / day / uploader / variety / f"Tree {n}"
+            folder.mkdir(parents=True, exist_ok=True)
+            if src.parent == folder.resolve():   # same tree: only the leaf number changes, the file stays
+                dest = src
+            else:
+                dest, k = folder / src.name, 1
+                while dest.exists():
+                    dest = folder / f"{src.stem}_moved{k}{src.suffix}"; k += 1
+                src.replace(dest)
+            done.append((rel, dest.relative_to(HERE).as_posix(), old, code, leaf, day))
+        # All MOVED rows first, then all OK rows: when the log is replayed, a photo moving INTO a leaf that another
+        # photo of this batch is leaving must not be removed by that photo's MOVED row.
+        for rel, new, old, code, leaf, day in done:
+            log_change(sp, uploader, old.get("tree", ""), old.get("leaf", ""), "MOVED", f"moved to {code} leaf {leaf} (batch)",
+                       rel, old.get("md5", ""), day=day)
+        for rel, new, old, code, leaf, day in done:
+            log_change(sp, uploader, code, str(leaf), "OK", f"moved here from {old.get('tree', '?')} leaf {old.get('leaf', '?')} (batch); "
+                       + old.get("reasons", ""), new, old.get("md5", ""), old.get("thumb", ""), day=day)
+    return jsonify(ok=True, stored=[d[1] for d in done])
 
 
 @app.post("/api/delete")
