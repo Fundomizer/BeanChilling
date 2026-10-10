@@ -80,18 +80,20 @@ def train(yaml_path, name):
     return OUT / "runs" / name / "weights" / "best.pt"
 
 
-def predict_boxes(weights, rows):
-    """Highest-confidence box per photo as fractions (x0, y0, x1, y1); None if nothing found."""
+def predict_boxes(weights, rows, with_conf=False):
+    """Highest-confidence box per photo as fractions (x0, y0, x1, y1); None if nothing found.
+    with_conf=True: (box, confidence) pairs instead, (None, 0.0) if nothing found."""
     from ultralytics import YOLO
     model = YOLO(str(weights))
     out = []
     for r in rows:
         res = model.predict(str(r["path"]), imgsz=SETTINGS["imgsz"], conf=0.05, verbose=False)[0]
         if len(res.boxes) == 0:
-            out.append(None)
+            out.append((None, 0.0) if with_conf else None)
             continue
-        b = res.boxes.xyxyn[int(res.boxes.conf.argmax())].tolist()
-        out.append(tuple(b))
+        k = int(res.boxes.conf.argmax())
+        b = tuple(res.boxes.xyxyn[k].tolist())
+        out.append((b, float(res.boxes.conf[k])) if with_conf else b)
     return out
 
 
@@ -177,13 +179,13 @@ def main_final():
 def main_prebox():
     data = HERE / "data_round2"
     files = [r["file"] for r in csv.DictReader(open(data / "manifest.csv", encoding="utf-8"))]
-    boxes = predict_boxes(HERE / "models" / "leaf_detector.pt", [{"path": data / f} for f in files])
+    found = predict_boxes(HERE / "models" / "leaf_detector.pt", [{"path": data / f} for f in files], with_conf=True)
     out = HERE / "annotations" / "leaf_boxes_round2_pre.csv"
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["photo", "x0", "y0", "x1", "y1"])
-        w.writerows([fl, *(f"{v:.4f}" for v in b)] for fl, b in zip(files, boxes) if b is not None)
-    print(f"{sum(b is not None for b in boxes)} of {len(files)} photos pre-boxed -> {out}")
+        w.writerow(["photo", "x0", "y0", "x1", "y1", "conf"])
+        w.writerows([fl, *(f"{v:.4f}" for v in b), f"{c:.3f}"] for fl, (b, c) in zip(files, found) if b is not None)
+    print(f"{sum(b is not None for b, _ in found)} of {len(files)} photos pre-boxed -> {out}")
 
 
 if __name__ == "__main__":

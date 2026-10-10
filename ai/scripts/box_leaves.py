@@ -78,7 +78,8 @@ if ROUND2:
     SOURCE_ROOT = HERE / "data_round2"
     OUT_CSV = HERE / "annotations" / "leaf_boxes_round2.csv"
     EXCLUDED_CSV = HERE / "annotations" / "excluded_photos_round2.csv"
-    PRE_CSV = HERE / "annotations" / "leaf_boxes_round2_pre.csv"  # detector boxes (leaf_detector.py prebox)
+    PRE_CSV = HERE / "annotations" / "leaf_boxes_round2_pre.csv"
+    REVIEW_CSV = HERE / "annotations" / "review_round2.csv"   # round2_review.py: which photos a person checks  # detector boxes (leaf_detector.py prebox)
 FLAGS = ("tip_cut", "base_cut", "object_in_box", "wet", "shadow")
 FIELDS = ["photo", "x0", "y0", "x1", "y1", *FLAGS, "status", "saved_at"] + (["from_detector"] if ROUND2 else [])
 DAY_DIR = re.compile(r"^day\s*(\d+)", re.IGNORECASE)
@@ -100,6 +101,9 @@ def find_photos():
             if day_dir.is_dir() and DAY_DIR.match(day_dir.name):
                 photos += [p.relative_to(SOURCE_ROOT).as_posix() for p in sorted(day_dir.iterdir()) if p.is_file()]
     random.Random(2026).shuffle(photos)
+    if ROUND2 and REVIEW_CSV.exists():   # only the photos picked for a person (round2_review.py); the rest are auto-accepted
+        wanted = {r["photo"] for r in csv.DictReader(open(REVIEW_CSV, encoding="utf-8"))}
+        photos = [p for p in photos if p in wanted]
     if RECHECK:
         wanted = {r["photo"] for r in csv.DictReader(open(RECHECK_LIST, encoding="utf-8"))}
         photos = [p for p in photos if p in wanted]

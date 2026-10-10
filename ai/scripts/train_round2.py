@@ -18,6 +18,10 @@ gray-world + CLAHE, ImageNet ResNet-18, last layer only, Adam 1e-3, 15 epochs).
           trees that likely also appear in the old photos, which gives "new + old" an
           unfair head start in dev -- it may have seen a test fold's trees on other days.
           The old photos also carry the day shortcut, so they must clearly help.)
+          (Fixed 2026-10-10, before the real round-2 run: "new + old" kept the held-out phone's OLD photos in training
+          -- the iPhone 15, 12 mini and XR were shot in September too -- so that phone was not unseen. Now a held-out
+          phone has none of its photos in training, new or old. The rule (+0.03) is unchanged. A pipeline test on the
+          10-09 photos alone, run with the leak, already gave "new only".)
         step 2, recipe: on the chosen data, RECIPE vs RECIPE + vertical flip + rotation
           (T-007: +0.028 on the old photos, every seed above the reference's best, but
           short of the +0.05 rule). Adopted only if its mean is higher AND its worst seed
@@ -138,6 +142,7 @@ def dev():
     imgs = tcl.load_cache(rows)
     is_new = np.array([k < len(new) for k in range(len(rows))])
     phone = np.array([r["phone"] for r in rows])
+    phone_low = np.array([p.lower() for p in phone])   # old photos say "XR", new ones "xr" (same phone)
     fold = tree_folds(new)
     f = np.array([fold.get(r["tree"], -1) for r in rows])
     y = np.array([int(r["class"] == "robusta") for r in rows])
@@ -152,7 +157,8 @@ def dev():
             for k in range(3):
                 for held in phones:
                     te = np.where(is_new & (f == k) & (phone == held))[0]
-                    tr = np.where((is_new & (f != k) & (phone != held)) | (~is_new if use_old else False))[0]
+                    # the held-out phone is unseen: none of its photos, new OR old, are in training
+                    tr = np.where((is_new & (f != k) & (phone != held)) | ((~is_new & (phone_low != held.lower())) if use_old else False))[0]
                     if len(te) == 0 or len(np.unique(y[te])) < 2:
                         continue
                     res = tcl.train_eval(imgs, rows, tr, te, recipe, seed, print)
