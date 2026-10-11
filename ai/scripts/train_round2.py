@@ -38,6 +38,20 @@ gray-world + CLAHE, ImageNet ResNet-18, last layer only, Adam 1e-3, 15 epochs).
           "balanced" = its A1 leaves 17-35 left out (mirrors the R1 split) -> 71 A + 71 R.
       Steps 1 and 2 and their rules are unchanged.
 
+  python scripts/train_round2.py dev swap3 | swap3_r4      (H-001, what-if; results in experiments/round2_<name>/)
+      Hypothesis, NOT the official labels: some labelled trees were tagged with the wrong variety in the field.
+      Found 2026-10-11 from the dev run's below-chance score: with frozen ResNet-18 features, holding out each shooting
+      pair (A_k + R_k, shot back to back), pair 3 always scored reversed (A3 0.22, R3 0.17), and swapping only its
+      labels lifted every other pair (mean 0.46 -> 0.62); after that swap R4 stayed lowest (0.34). A field check
+      (Arabica: longer trunk, spaced branches; Robusta: thick, multi-stemmed near the ground) has not been made yet.
+        swap3      A3 -> robusta, R3 -> arabica
+        swap3_r4   the same, and R4 -> arabica
+      Everything else as dev (folds recomputed from the swapped labels, as if they had been right from the start);
+      step 1 only (flip/rotation was not adopted on these photos). Decided BEFORE running: the hypothesis is
+      SUPPORTED if "new only" reaches a mean >= 0.55 (real labels: 0.444) with every held-out phone above 0.50.
+      Caveat: the swap was chosen by looking at these same photos, so the score is optimistic; only an on-site
+      check of the trees can change the official labels.
+
   python scripts/train_round2.py models
       The adviser's model comparison (M-001) repeated on the new photos, training phones
       only, with the same tree x phone splits as dev: frozen features from each model in
@@ -95,6 +109,12 @@ DROP_BALANCED = [("12mini", "A1", range(17, 36))]
 BALANCED = r2.ALL and sys.argv[2:3] == ["balanced"]
 if BALANCED:
     OUT = OUT.with_name(OUT.name + "_balanced")
+# H-001 (what-if, see the docstring): tree -> variety used instead of the folder label
+HYPOTHESES = {"swap3": {"arabica/3": "robusta", "robusta/3": "arabica"},
+              "swap3_r4": {"arabica/3": "robusta", "robusta/3": "arabica", "robusta/4": "arabica"}}
+HYPOTHESIS = sys.argv[2] if sys.argv[1:2] == ["dev"] and sys.argv[2:3] and sys.argv[2] in HYPOTHESES else None
+if HYPOTHESIS:
+    OUT = OUT.with_name(OUT.name + "_" + HYPOTHESIS)
 
 
 def dropped(r):
@@ -114,7 +134,7 @@ def new_rows():
         if b is None or b["status"] != "ok":
             missing["no box" if b is None else "unusable"] += 1
             continue
-        rows.append({**r, "class": r["variety"], "path": DATA / r["file"], "photo_key": f"round2/{r['file']}",
+        rows.append({**r, "class": HYPOTHESES.get(HYPOTHESIS, {}).get(r["tree"], r["variety"]), "path": DATA / r["file"], "photo_key": f"round2/{r['file']}",
                      "box": tuple(float(b[k]) for k in ("x0", "y0", "x1", "y1")),
                      **{f: str(b.get(f) or "") == "1" for f in cp.FLAGS}})
     return rows, dict(missing)
@@ -202,6 +222,14 @@ def dev():
     summ = {"new only": run("new only", False, RECIPE), "new + old": run("new + old", True, RECIPE)}
     data = "new + old" if summ["new + old"]["mean"] >= summ["new only"]["mean"] + 0.03 else "new only"
     print(f"step 1 (pre-declared): final model uses {data}")
+    if HYPOTHESIS:   # what-if: step 1 only, then the pre-declared verdict
+        a = summ["new only"]
+        ok = a["mean"] >= 0.55 and all(v > 0.50 for v in a["per_phone"].values())
+        print(f"H-001 {HYPOTHESIS}: new only {a['mean']:.3f} -> hypothesis {'SUPPORTED' if ok else 'NOT supported'} (pre-declared)")
+        out.update(summary=summ, hypothesis=HYPOTHESIS, relabel=HYPOTHESES[HYPOTHESIS], supported=bool(ok),
+                   total_seconds=round(time.time() - t0))
+        json.dump(out, open(OUT / "dev_results.json", "w"), indent=1)
+        return
     geo = f"{data}, + flip/rotation"
     summ[geo] = run(geo, data == "new + old", RECIPE_GEO)
     a, b = summ[data], summ[geo]
