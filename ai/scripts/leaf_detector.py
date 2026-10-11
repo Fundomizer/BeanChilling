@@ -29,7 +29,8 @@ Usage: python scripts/leaf_detector.py          (folds + evaluation; writes expe
                                                  and annotations/yolo_boxes_lopo.csv)
        python scripts/leaf_detector.py final    (one detector on all non-vivo photos -> models/leaf_detector.pt)
        python scripts/leaf_detector.py prebox   (final detector on data_round2/ -> annotations/leaf_boxes_round2_pre.csv,
-                                                 shown by box_leaves.py round2 for a person to accept or redraw)
+                                                 shown by box_leaves.py round2 for a person to accept or redraw;
+                                                 --all: data_round2_all/; photos already pre-boxed are skipped)
 """
 import csv
 import json
@@ -177,15 +178,19 @@ def main_final():
 
 
 def main_prebox():
-    data = HERE / "data_round2"
+    import round2_set as r2   # --all: the dataset with the extra phone
+    data, out = r2.DATA, r2.PRE
     files = [r["file"] for r in csv.DictReader(open(data / "manifest.csv", encoding="utf-8"))]
-    found = predict_boxes(HERE / "models" / "leaf_detector.pt", [{"path": data / f} for f in files], with_conf=True)
-    out = HERE / "annotations" / "leaf_boxes_round2_pre.csv"
+    # photos already in the output (e.g. copied over from the run without the extra phone) are not predicted again
+    done = {r["photo"]: r for r in csv.DictReader(open(out, encoding="utf-8"))} if out.exists() else {}
+    todo = [fl for fl in files if fl not in done]
+    found = predict_boxes(HERE / "models" / "leaf_detector.pt", [{"path": data / f} for f in todo], with_conf=True)
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["photo", "x0", "y0", "x1", "y1", "conf"])
-        w.writerows([fl, *(f"{v:.4f}" for v in b), f"{c:.3f}"] for fl, (b, c) in zip(files, found) if b is not None)
-    print(f"{sum(b is not None for b, _ in found)} of {len(files)} photos pre-boxed -> {out}")
+        w.writerows([r[k] for k in ("photo", "x0", "y0", "x1", "y1", "conf")] for r in done.values())
+        w.writerows([fl, *(f"{v:.4f}" for v in b), f"{c:.3f}"] for fl, (b, c) in zip(todo, found) if b is not None)
+    print(f"{sum(b is not None for b, _ in found)} of {len(todo)} photos pre-boxed ({len(done)} already in) -> {out}")
 
 
 if __name__ == "__main__":

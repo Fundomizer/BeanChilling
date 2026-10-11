@@ -27,6 +27,17 @@ gray-world + CLAHE, ImageNet ResNet-18, last layer only, Adam 1e-3, 15 epochs).
           short of the +0.05 rule). Adopted only if its mean is higher AND its worst seed
           beats RECIPE's best seed; otherwise RECIPE.
 
+  python scripts/train_round2.py dev --all [balanced]
+      The same on data_round2_all/ (round2_set.py): the tool phones' photos plus the extra phone's (iPhone 12 mini,
+      partly an iPhone XR on 10-09; shot outside the collection tool, every box checked by a person), results in
+      experiments/round2_all[_balanced]/. Decided 2026-10-11, BEFORE any training on the extra phone's photos:
+        * the XR shot 14 Arabica (A2) vs 34 Robusta (R1 leaves 17-35 + R2), so phone would stand in for variety:
+          its R1 photos are left out -> 14 A (A2) + 15 R (R2). Both trees are in fold 1, so the XR is still a
+          held-out test phone there (and only there).
+        * the 12 mini shot 90 A vs 71 R (10-09: all of A1 but only R1 leaves 1-16). Run both ways: as shot, and
+          "balanced" = its A1 leaves 17-35 left out (mirrors the R1 split) -> 71 A + 71 R.
+      Steps 1 and 2 and their rules are unchanged.
+
   python scripts/train_round2.py models
       The adviser's model comparison (M-001) repeated on the new photos, training phones
       only, with the same tree x phone splits as dev: frozen features from each model in
@@ -55,6 +66,7 @@ shot on a later date, so the old photos cannot leak into the final test.
 """
 import csv
 import json
+import re
 import sys
 import time
 from collections import defaultdict
@@ -65,24 +77,39 @@ import numpy as np
 import torch
 
 import crop_probe as cp
+import round2_set as r2
 import preprocess_probe as pp
 import train_crop_lopo as tcl
 
 HERE = Path(__file__).resolve().parent.parent
-DATA = HERE / "data_round2"
-BOXES = HERE / "annotations" / "leaf_boxes_round2.csv"
-OUT = HERE / "experiments" / "round2"
+DATA, BOXES, OUT = r2.DATA, r2.BOXES, r2.OUT   # --all: with the extra phone (round2_set.py)
 TEST = HERE / "experiments" / "vivo_test"
 SEEDS = (0, 1, 2)
 OLD_PHONES = ("XR", "12mini", "15")
 RECIPE = {"input": "crop", "train": "head", "epochs": 15, "norm": "gw_clahe"}
 RECIPE_GEO = {**RECIPE, "geo_aug": True}
+# --all: extra-phone photos left out by decision (phone, tree, leaves); extra-phone files are named <tree>_L<leaf>_...
+EXTRA_LEAF = re.compile(r"^([AR]\d+)_L(\d+)_")
+DROP_ALL = [("xr", "R1", range(17, 36))]
+DROP_BALANCED = [("12mini", "A1", range(17, 36))]
+BALANCED = r2.ALL and sys.argv[2:3] == ["balanced"]
+if BALANCED:
+    OUT = OUT.with_name(OUT.name + "_balanced")
+
+
+def dropped(r):
+    m = EXTRA_LEAF.match(Path(r["file"]).name)
+    rules = (DROP_ALL + (DROP_BALANCED if BALANCED else [])) if r2.ALL else []
+    return bool(m) and any(r["phone"] == ph and m[1] == tree and int(m[2]) in leaves for ph, tree, leaves in rules)
 
 
 def new_rows():
     boxes = {r["photo"]: r for r in csv.DictReader(open(BOXES, encoding="utf-8"))}
     rows, missing = [], defaultdict(int)
     for r in csv.DictReader(open(DATA / "manifest.csv", encoding="utf-8")):
+        if dropped(r):
+            missing["left out by decision"] += 1
+            continue
         b = boxes.get(r["file"])
         if b is None or b["status"] != "ok":
             missing["no box" if b is None else "unusable"] += 1

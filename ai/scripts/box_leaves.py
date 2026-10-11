@@ -26,6 +26,8 @@ Usage:
                                            box is shown on each new photo: Enter accepts it,
                                            drag to redraw. "from_detector" records whether the
                                            saved box is the detector's, unchanged.
+    python scripts/box_leaves.py round2 --all   the same, on the dataset with the extra phone
+                                           (data_round2_all/ -> annotations/leaf_boxes_round2_all.csv)
     python scripts/box_leaves.py recheck   only the photos in annotations/recheck_edge.csv
                                            (box reaches the photo edge, no T/B flag), with
                                            the saved box and flags shown. Question for each:
@@ -75,11 +77,8 @@ RECHECK = len(sys.argv) > 1 and sys.argv[1] == "recheck"
 RECHECK_LIST = HERE / "annotations" / "recheck_edge.csv"
 RECHECK_DONE = HERE / "annotations" / "recheck_done.csv"
 if ROUND2:
-    SOURCE_ROOT = HERE / "data_round2"
-    OUT_CSV = HERE / "annotations" / "leaf_boxes_round2.csv"
-    EXCLUDED_CSV = HERE / "annotations" / "excluded_photos_round2.csv"
-    PRE_CSV = HERE / "annotations" / "leaf_boxes_round2_pre.csv"
-    REVIEW_CSV = HERE / "annotations" / "review_round2.csv"   # round2_review.py: which photos a person checks  # detector boxes (leaf_detector.py prebox)
+    import round2_set as r2   # --all: the dataset with the extra phone
+    SOURCE_ROOT, OUT_CSV, EXCLUDED_CSV, PRE_CSV, REVIEW_CSV = r2.DATA, r2.BOXES, r2.EXCLUDED, r2.PRE, r2.REVIEW
 FLAGS = ("tip_cut", "base_cut", "object_in_box", "wet", "shadow")
 FIELDS = ["photo", "x0", "y0", "x1", "y1", *FLAGS, "status", "saved_at"] + (["from_detector"] if ROUND2 else [])
 DAY_DIR = re.compile(r"^day\s*(\d+)", re.IGNORECASE)
