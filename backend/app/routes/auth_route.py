@@ -11,13 +11,17 @@ from app.extensions import db
 from app.models import User
 from app.schemas.auth_schema import LoginSchema, RegisterSchema
 from app.services.auth_service import (
-    AccountSuspendedError,
-    EmailAlreadyRegisteredError,
-    InvalidCredentialsError,
     authenticate,
     issue_tokens,
     register_user,
 )
+
+from backend.app.exceptions.auth_exceptions import (
+    AccountSuspendedError,
+    EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
+)
+
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/api/auth")
 

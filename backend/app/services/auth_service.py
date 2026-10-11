@@ -6,6 +6,11 @@ from flask_jwt_extended import create_access_token, create_refresh_token
 from app.extensions import db
 from app.models import User
 from app.services import activity_log_service
+from backend.app.exceptions.auth_exceptions import (
+    EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
+    AccountSuspendedError
+)
 
 # Display labels for the "{role} Signup Successful" log entries shown in
 # Figures 10 and 30 -- SYSTEM_ADMINISTRATOR isn't here since that role never
@@ -13,23 +18,12 @@ from app.services import activity_log_service
 _ROLE_LABELS = {"farm_owner": "Farmer", "coffee_roaster": "Roaster"}
 
 
-class EmailAlreadyRegisteredError(Exception):
-    pass
-
-
-class InvalidCredentialsError(Exception):
-    pass
-
-
-class AccountSuspendedError(Exception):
-    pass
-
-
 def register_user(first_name: str, last_name: str, email: str, password: str, type: str) -> User:
     if User.query.filter_by(email=email).first() is not None:
         raise EmailAlreadyRegisteredError(email)
 
-    user = User(first_name=first_name, last_name=last_name, email=email, type=type)
+    user = User(first_name=first_name, last_name=last_name,
+                email=email, type=type)
     user.set_password(password)
 
     db.session.add(user)
