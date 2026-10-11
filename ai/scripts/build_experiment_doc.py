@@ -694,6 +694,137 @@ def build():
          "training of each model; three phones; and old photos with the day shortcut built in.")
     ref(doc, "“Run Log” run M-001 and sheet “Model Probe M-001”.")
 
+    r001 = load_json(EXP / "round2" / "dev_results.json")
+    doc.add_heading("3.18 Round 2: the same-session photos (R-001)", level=2)
+    para(doc, ("The photos. ", "b"),
+         "On 9 and 10 October four phones (iPhone 15, Samsung Galaxy A36, Samsung Galaxy Note 9, Xiaomi tablet) "
+         "photographed the same leaves of 10 labelled trees, 5 per variety, both varieties on both days, through the "
+         "team's collection tool (each photo checked on the phone for blur, exposure and a visible leaf before upload). "
+         "839 photos: 105 Arabica and 105 Robusta per phone (the Xiaomi 104 Arabica, one repeated leaf removed). The "
+         "leaf detector (3.15) boxed every photo; 736 confident boxes were accepted automatically and the other 103 "
+         "were checked and drawn by hand. Photos an extra iPhone took outside the tool were not used in this run. The "
+         "vivo phone did not take part: it is kept for the final test on trees never photographed before.")
+    para(doc, ("How: ", "b"), "the development check written before the shoot (3.16): every split holds out whole trees "
+                              "AND one phone, 3 seeds, the current recipe; step 1 decides whether the September photos "
+                              "help, step 2 whether flip + rotation helps.")
+    if r001:
+        short = {"15": "iPhone 15", "samsung_galaxy_a36_5g": "Galaxy A36", "samsung_sm_n960f": "Note 9",
+                 "xiaomi_2410crp4cg": "Xiaomi"}
+        table(doc, ["Setup", "Mean", "Worst / best seed"] + [short.get(h, h) for h in r001["phones"]],
+              [[k, f3(s["mean"]), f"{min(s['seed_means']):.3f} / {max(s['seed_means']):.3f}"] +
+               [f3(s["per_phone"][h]) for h in r001["phones"]] for k, s in r001["summary"].items()],
+              [1.9, 0.6, 1.0] + [0.75] * len(r001["phones"]))
+        para(doc, ("Result: below chance. ", "b"),
+             f"On trees it never saw, the classifier scores {r001['summary']['new only']['mean']:.3f} with the new photos "
+             f"and {r001['summary']['new + old']['mean']:.3f} with the September photos added (step 1 keeps them, "
+             "+0.043 against the +0.03 rule), on every phone, every seed. Flip + rotation is not adopted. A pipeline test "
+             "on the 9 October photos alone had given 0.64, but that day had only 2 trees per variety, and the earlier "
+             "scores in this document were never tested on unseen trees at all. The one-time vivo test was not run: "
+             "this model is nowhere near its 0.70 bar.")
+    ref(doc, "“Run Log” run R-001; sheet “Round 2 R-001 H-001”; experiments/round2/.")
+
+    lc = load_json(EXP / "label_check" / "results.json")
+    doc.add_heading("3.19 Why below chance: overfitting to trees, and a pair of trees that looks mislabelled (X-001)", level=2)
+    para(doc, ("Why: ", "b"), "a score below a coin flip is not just “nothing learned”; something is pointing the wrong "
+                              "way. The checks use the quick screen (frozen features + a simple classifier, the same "
+                              "model as the head-only recipe), so each takes seconds.")
+    if lc:
+        fi, nu, pa = lc["fit"], lc["null"], lc["pairs"]
+        bullet(doc, ("Overfitting, not underfitting. ", "b"),
+               f"On its own training photos the model scores {fi['train_accuracy']:.2f}; on other leaves of trees it has "
+               f"seen {fi['trees_seen']:.2f}; on unseen trees {fi['trees_unseen']:.2f}. The same features tell WHICH of the "
+               f"10 trees a photo is from {fi['which_tree']:.2f} of the time (chance 0.10) and which phone "
+               f"{fi['which_phone']:.2f} (chance 0.25): tree and phone are far easier to learn than variety from 5 trees "
+               f"each. A simpler model does not fix it: as the training score drops from 1.00 to "
+               f"{lc['reg'][-1]['training_photos']:.2f}, unseen trees only rise to {lc['reg'][-1]['unseen']:.2f}.")
+        bullet(doc, ("Worse than random labels. ", "b"),
+               f"Holding out one tree at a time, the real labels score {nu['real']:.2f}, lower than "
+               f"{1 - nu['real_beats_share']:.0%} of the {nu['n_fake']} other ways of calling 5 of the 10 trees "
+               "“Robusta”. So the labels themselves work against the model.")
+        bullet(doc, ("Trees were shot in pairs. ", "b"),
+               "Each Arabica tree was photographed right before the Robusta tree of the same number (A1 then R1, ...), "
+               "about an hour per pair, so a held-out tree's partner shares its light. Holding out whole pairs still "
+               f"gives {pa['all']:.2f} ({pa['no_colour_correction']:.2f} without colour correction), and pair 3 is "
+               f"reversed in every test (pair 3: {pa['per_pair']['3']:.2f}).")
+        sw = lc["swaps"]
+        bullet(doc, ("Pair 3 behaves as if its labels were swapped. ", "b"),
+               f"Swapping only A3 and R3 lifts every other pair (their mean {sw['3']['others_mean_as_labelled']:.2f} -> "
+               f"{sw['3']['others_mean']:.2f}); no other pair's swap does anything similar (others: "
+               + ", ".join(f"pair {k} {v['others_mean'] - v['others_mean_as_labelled']:+.2f}" for k, v in sw.items() if k != "3")
+               + "). With pair 3 swapped, R4 is the tree that agrees least with its label "
+               f"({lc['per_tree']['pair 3 swapped']['R4']:.2f}).")
+        cv = lc["curve"]
+        para(doc, ("More trees, but only with correct labels. ", "b"),
+             "Training on 2, 4, 6 and 8 trees and testing on an unseen pair and phone:")
+        table(doc, ["Labels / model", "2 trees", "4 trees", "6 trees", "8 trees"],
+              [[k.replace("swap3_r4", "A3/R3 + R4 swapped").replace("swap3", "A3/R3 swapped").replace("real", "as labelled")
+                .replace("resnet18", "ResNet-18").replace("dinov2_b14", "DINOv2-B")] + [f3(v[s]) for s in ("2", "4", "6", "8")]
+               for k, v in cv.items()], [2.6, 0.9, 0.9, 0.9, 0.9])
+        para(doc, "As labelled, more trees make no difference. With the swap, the score rises with every pair added, "
+                  "reaching about 0.64-0.70 at 8 trees.")
+    para(doc, ("Field check. ", "b"),
+         "The team had independently suspected mislabelled trees. A field rule from inspecting the trees: Arabica has a "
+         "longer trunk with spaced-out branches; Robusta is thick, with stems coming out of the trunk close to the "
+         "ground. The trees tagged A3, R3 and R4 (then A1 and A5) should be checked against it, with the adviser or the "
+         "farmer, before any label changes.")
+    para(doc, ("Limits. ", "b"),
+         "The swap was found by looking at these photos (five swaps tried, the best kept), so it is a hypothesis to check "
+         "at the farm, not a correction. The official labels are unchanged.")
+    ref(doc, "“Run Log” run X-001; sheet “Label Check X-001 X-002”; scripts/label_check.py.")
+
+    doc.add_heading("3.20 What if pair 3 (and R4) are mislabelled? (H-001)", level=2)
+    para(doc, ("How: ", "b"), "the full R-001 training repeated with only the labels changed, A3 as Robusta and R3 as "
+                              "Arabica (and in a second run also R4 as Arabica), step 1 only. Rule, written first: the "
+                              "hypothesis is supported if “new only” reaches 0.55 with every phone above 0.50.")
+    h1, h2 = load_json(EXP / "round2_swap3" / "dev_results.json"), load_json(EXP / "round2_swap3_r4" / "dev_results.json")
+    if h1 and h2 and r001:
+        table(doc, ["Labels", "New only", "Worst phone", "New + old", "Supported?"],
+              [["As labelled (R-001)", f3(r001["summary"]["new only"]["mean"]), f3(min(r001["summary"]["new only"]["per_phone"].values())),
+                f3(r001["summary"]["new + old"]["mean"]), "-"]] +
+              [[n, f3(h["summary"]["new only"]["mean"]), f3(min(h["summary"]["new only"]["per_phone"].values())),
+                f3(h["summary"]["new + old"]["mean"]), "yes" if h["supported"] else "no"]
+               for n, h in (("A3 / R3 swapped", h1), ("A3 / R3 swapped + R4 as Arabica", h2))], [2.4, 0.9, 1.0, 0.9, 0.9])
+        para(doc, ("Result: supported. ", "b"),
+             f"{h1['summary']['new only']['mean']:.3f} and {h2['summary']['new only']['mean']:.3f} against "
+             f"{r001['summary']['new only']['mean']:.3f}, consistent across phones and seeds. With these labels the "
+             "September photos no longer help (step 1 keeps “new only”). It is still below the 0.70 bar.")
+    ref(doc, "“Run Log” run H-001; sheet “Round 2 R-001 H-001”; experiments/round2_swap3/, round2_swap3_r4/.")
+
+    doc.add_heading("3.21 Are any September photos mislabelled? (X-002)", level=2)
+    para(doc, ("How: ", "b"), "the September photos have no tree IDs, so each was matched to its closest round-2 tree "
+                              "with a tree matcher (DINOv2 ViT-B/14 features). Corrections to the old labels were then "
+                              "judged the fair way: add the corrected old photos to training and score round-2 trees "
+                              "that were held out.")
+    if lc:
+        mt = lc["matcher"]
+        bullet(doc, ("The matcher works across phones. ", "b"),
+               f"It names the tree on an unseen phone {mt['unseen_phone']:.2f} of the time, and on an unseen phone AND "
+               f"unseen leaves {mt['unseen_phone_and_leaves']:.2f} (chance 0.10). Whether it works across days cannot be "
+               "tested: each round-2 tree was shot on one day only.")
+        sv = lc["sessions"]
+        bullet(doc, ("Old sessions match only loosely. ", "b"),
+               f"Between {min(s['same_variety'] for s in sv):.0%} and {max(s['same_variety'] for s in sv):.0%} of a "
+               "session's photos match a tree of its labelled variety. Some September photos may come from trees "
+               "outside these 10, which the matcher can only map to the closest one.")
+        sc = {k: v["scores"] for k, v in lc["screen"].items()}
+        dif = lambda s, v: s[v] - s["new + old (as labelled)"]
+        sess = [v for v in sc["real"] if "session" in v]
+        bullet(doc, ("No correction helps. ", "b"),
+               "Dropping or relabelling the photos matched to an opposite-variety tree changes the score by "
+               f"{min(dif(s, v) for s in sc.values() for v in ('drop mismatches', 'relabel mismatches')):+.3f} to "
+               f"{max(dif(s, v) for s in sc.values() for v in ('drop mismatches', 'relabel mismatches')):+.3f}; flipping "
+               f"or dropping any one session, {min(dif(s, v) for s in sc.values() for v in sess):+.3f} to "
+               f"{max(dif(s, v) for s in sc.values() for v in sess):+.3f}, under all three round-2 label sets. Session "
+               "“15 09-19” is slightly positive in all three, too small to call.")
+    para(doc, ("A mistake caught. ", "b"),
+         "A first version let the matcher know the trees being tested, which passed their labels into training and "
+         "made corrections look useful (+0.04 to +0.06). It was replaced, before any conclusion, by a matcher that only "
+         "knows each split's training trees.")
+    para(doc, ("What this means: ", "b"),
+         "no mislabelled September photos can be detected with these tools. Their known weakness stays the design: most "
+         "sessions are one phone, one day and one variety.")
+    ref(doc, "“Run Log” run X-002; sheet “Label Check X-001 X-002”.")
+
     # 4 ------------------------------------------------------------
     doc.add_heading("4. Concepts explained", level=1)
     qa = [
@@ -746,6 +877,22 @@ def build():
 
     # 6 ------------------------------------------------------------
     doc.add_heading("6. Recommendations for the next photo round", level=1)
+    para(doc, "Added after round 2 (3.18-3.21), most important first:")
+    for parts in [
+        (("Confirm every tree's variety before shooting. ", "b"), "Check each labelled tree against the field rule (Arabica: "
+                                                                   "longer trunk, spaced-out branches; Robusta: thick, stems "
+                                                                   "close to the ground) with the adviser or the farmer, and "
+                                                                   "take one whole-tree photo with its tag in view, so labels "
+                                                                   "can be checked later from the photos."),
+        (("More trees, fewer leaves per tree. ", "b"), "The model learns from trees, not leaves: 5-10 leaves from each of as "
+                                                       "many trees as possible beats 20-35 leaves from a few. With fewer than "
+                                                       "10 labelled trees on the farm, trees the adviser identifies (the "
+                                                       "unlabelled ones) are the main way to add more."),
+        (("Mix the order. ", "b"), "Do not shoot an Arabica tree and then a Robusta tree back to back; spread both varieties "
+                                   "over the whole session so time of day and light are not tied to a pair."),
+    ]:
+        bullet(doc, *parts)
+    para(doc, "From before round 2:")
     for parts in [
         (("Same visit, both varieties, alternating. ", "b"), "One Arabica leaf, then one Robusta leaf, on the same phone, at the same time. "
                                                              "This removes the phone, day, weather and framing shortcuts at the source."),
@@ -785,6 +932,9 @@ def build():
         ["scripts/model_probe.py", "Model comparison M-001 (eight image models)"],
         ["scripts/leaf_detector.py", "Leaf detector D-001 (and its final model: python scripts/leaf_detector.py final)"],
         ["scripts/prepare_round2.py, train_round2.py", "Next photo round: intake, development check, one-time vivo test"],
+        ["scripts/stage_round2.py, round2_review.py", "Round 2: collection-tool export to intake folder; which detector boxes a person checks"],
+        ["scripts/label_check.py", "Checks X-001 and X-002 (overfitting, tree labels, September labels)"],
+        ["experiments/round2/, round2_swap3/, round2_swap3_r4/", "Results of R-001 and H-001 (train_round2.py dev [swap3 | swap3_r4])"],
         ["scripts/build_experiment_log.py, build_experiment_doc.py", "Rebuild the spreadsheet and this document from the results"],
     ], [3.0, 3.5])
 

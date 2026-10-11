@@ -265,6 +265,118 @@ def model_probe_sheet(wb, data):
     ws.freeze_panes = "B2"
 
 
+def round2_sheet(wb):
+    """R-001 and H-001: train_round2.py dev, as labelled and with the H-001 label swaps."""
+    sets = [("R-001 as labelled", EXP / "round2"), ("H-001 A3/R3 swapped", EXP / "round2_swap3"),
+            ("H-001 A3/R3 swapped + R4 -> Arabica", EXP / "round2_swap3_r4")]
+    sets = [(n, json.load(open(d / "dev_results.json"))) for n, d in sets if (d / "dev_results.json").exists()]
+    if not sets:
+        return
+    ws = wb.create_sheet("Round 2 R-001 H-001")
+    phones = sets[0][1]["phones"]
+    short = {"15": "iPhone 15", "samsung_galaxy_a36_5g": "Galaxy A36", "samsung_sm_n960f": "Galaxy Note 9",
+             "xiaomi_2410crp4cg": "Xiaomi tablet"}
+    heads = ["Labels", "Setup", "Mean (3 seeds)", "Worst seed", "Best seed"] + [f"{short.get(h, h)} held out" for h in phones] + \
+            ["Predicts Robusta", "Runs"]
+    ws.append(heads)
+    style_header(ws, 1, len(heads))
+    ws.row_dimensions[1].height = 32
+    for name, d in sets:
+        for cfg, sm in d["summary"].items():
+            rs = [r for r in d["runs"] if r["config"] == cfg]
+            ws.append([name, cfg, sm["mean"], min(sm["seed_means"]), max(sm["seed_means"])] + [sm["per_phone"][h] for h in phones] +
+                      [sum(r["pred_robusta"] for r in rs) / len(rs), len(rs)])
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.font = Font(name=FONT, size=10)
+            if isinstance(c.value, float):
+                c.number_format = "0%" if c.column == len(heads) - 1 else "0.000"
+    ws.append([])
+    for text in ["Every split holds out whole trees (3 folds balanced by variety) AND one phone (none of its photos, new or old, in "
+                 "training); 3 seeds. Recipe: box crop + gray-world + CLAHE, ImageNet ResNet-18, last layer only, 15 epochs.",
+                 "Pre-declared: step 1 keeps the old September photos only if >= +0.03; step 2 adopts flip + rotation only if "
+                 "higher with its worst seed above the recipe's best. H-001 (step 1 only): supported if 'new only' >= 0.55 "
+                 "with every phone > 0.50.",
+                 "H-001 labels are a hypothesis found from these photos (X-001), not corrections; official labels unchanged."]:
+        ws.append([text])
+        ws.cell(ws.max_row, 1).font = Font(name=FONT, size=9, italic=True)
+    set_widths(ws, [30, 24, 11, 10, 10] + [12] * len(phones) + [11, 7])
+    ws.freeze_panes = "C2"
+
+
+def label_check_sheet(wb):
+    """X-001 and X-002 (label_check.py)."""
+    path = EXP / "label_check" / "results.json"
+    if not path.exists():
+        return
+    d = json.load(open(path, encoding="utf-8"))
+    ws = wb.create_sheet("Label Check X-001 X-002")
+
+    def block(title, heads, rows, note=None):
+        if ws.max_row > 1:
+            ws.append([])
+        ws.append([title])
+        ws.cell(ws.max_row, 1).font = Font(name=FONT, bold=True, color="1F4E3D")
+        ws.append(heads)
+        style_header(ws, ws.max_row, len(heads))
+        for r in rows:
+            ws.append(r)
+            for c in ws[ws.max_row]:
+                c.font = Font(name=FONT, size=10)
+                if isinstance(c.value, float):
+                    c.number_format = "0.000"
+        if note:
+            ws.append([note])
+            ws.cell(ws.max_row, 1).font = Font(name=FONT, size=9, italic=True)
+
+    f = d["fit"]
+    block("X-001 Fit: overfitting or underfitting?", ["Check", "Score", "Chance"],
+          [["Variety, scored on its own training photos", f["train_accuracy"], 0.5],
+           ["Variety, trees seen in training (other leaves)", f["trees_seen"], 0.5],
+           ["Variety, whole trees held out", f["trees_unseen"], 0.5],
+           ["Which of the 10 trees", f["which_tree"], 0.1], ["Which of the 4 phones", f["which_phone"], 0.25]])
+    n = d["null"]
+    block("X-001 Real labels vs fake labels (leave one tree out)", ["Labels", "Balanced accuracy"],
+          [["Real varieties", n["real"]], [f"Fake 5-vs-5 splits (n={n['n_fake']}): mean", n["fake_mean"]],
+           ["Fake: 5th percentile", n["fake_p5"]], ["Fake: 95th percentile", n["fake_p95"]]],
+          f"The real labels score lower than {1 - n['real_beats_share']:.0%} of the fake splits.")
+    block("X-001 Shooting times (PH time)", ["Tree", "Day", "From", "To", "Photos"],
+          [[r["tree"], r["day"], r["from"], r["to"], r["photos"]] for r in d["times"]],
+          "Each Arabica tree was shot right before a Robusta tree of the same number.")
+    pairs = sorted(d["pairs"]["per_pair"])
+    block("X-001 Leave one tree PAIR out (A_k + R_k held out together)",
+          ["Labels"] + [f"Pair {k}" for k in pairs] + ["Other pairs' mean"],
+          [["As labelled"] + [d["pairs"]["per_pair"][k] for k in pairs] + [""],
+           ["As labelled, no colour correction"] + [d["pairs"]["per_pair_no_colour_correction"][k] for k in pairs] + [""]] +
+          [[f"Pair {s} swapped"] + [v["per_pair"][k] for k in pairs] + [v["others_mean"]] for s, v in sorted(d["swaps"].items())],
+          "A pair's own score just flips when its labels are swapped; what matters is whether the OTHER pairs improve.")
+    pt = d["per_tree"]
+    trees = list(pt["as labelled"])
+    block("X-001 Share of each tree's photos called its labelled variety (model saw neither it nor its partner)",
+          ["Labels"] + trees, [[k] + [v[t] for t in trees] for k, v in pt.items()])
+    block("X-001 Simpler model (regularisation), dev design", ["C (smaller = simpler)", "Training photos", "Unseen trees + phone"],
+          [[r["C"], r["training_photos"], r["unseen"]] for r in d["reg"]])
+    sizes = sorted({int(k) for v in d["curve"].values() for k in v})
+    block("X-001 More trees: train on n trees, test on an unseen pair + unseen phone", ["Labels / features"] + [f"{s} trees" for s in sizes],
+          [[k] + [v[str(s)] for s in sizes] for k, v in d["curve"].items()])
+    m = d["matcher"]
+    block("X-002 Tree matcher (DINOv2 ViT-B/14), validated on round 2", ["Check", "Score"],
+          [["Tree on an unseen phone (chance 0.10)", m["unseen_phone"]],
+           ["Tree on an unseen phone + unseen leaves", m["unseen_phone_and_leaves"]]] +
+          [[f"Errors going to: {k}", v] for k, v in m["errors"].items()])
+    block("X-002 September sessions mapped to round-2 trees",
+          ["Session", "Label", "Photos", "Share mapped to labelled variety", "Matched trees"],
+          [[r["session"], r["label"], r["photos"], r["same_variety"], ", ".join(f"{k}:{v}" for k, v in r["matched"].items())]
+           for r in d["sessions"]])
+    sets = list(d["screen"])
+    variants = list(d["screen"][sets[0]]["scores"])
+    block("X-002 Corrections to the September labels, judged on round-2 held-out trees", ["Variant"] + [f"Round-2 labels: {s}" for s in sets],
+          [[v] + [d["screen"][s]["scores"][v] for s in sets] for v in variants],
+          "Mismatches = old photos the matcher (knowing only the split's training trees) puts on an opposite-variety tree "
+          "with confidence >= 0.5. swap3 / swap3_r4 = the H-001 label sets.")
+    set_widths(ws, [44, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14])
+
+
 def run_log(wb, runs):
     ws = wb.create_sheet("Run Log")
     heads = ["Run ID", "Date", "Experiment", "What changed", "Data", "Split / evaluation", "Model", "Hardware",
@@ -332,6 +444,8 @@ def main():
             training_sheet(wb, json.load(open(p)), f"Training Runs {run_id}")
     if (EXP / "model_probe" / "results.json").exists():
         model_probe_sheet(wb, json.load(open(EXP / "model_probe" / "results.json")))
+    round2_sheet(wb)
+    label_check_sheet(wb)
     parameters_sheet(wb)
     run_log(wb, load("runs.json"))
     wb.save(OUT)

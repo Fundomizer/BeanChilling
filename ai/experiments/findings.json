@@ -178,5 +178,29 @@
   "Run": "M-001",
   "Finding": "No other model beats ResNet-18 on phones it never saw: the best, DINOv2-B (86M parameters), ties it (0.590 vs 0.586) at about 38x the CPU cost. Larger and newer models separate the varieties better within one phone (ConvNeXt-T and DINOv2-B 0.85 vs 0.72) but pick up phone and day differences even more, so the advantage disappears on a new phone. BioCLIP cannot tell Arabica from Robusta without training. The paper's choice of ResNet-18 is supported on current evidence; the comparison will be repeated on the same-session photos, where a model that sees more leaf detail may pull ahead.",
   "Evidence": "Run Log M-001; Model Probe M-001 sheet"
+ },
+ {
+  "Date": "2026-10-11",
+  "Run": "R-001",
+  "Finding": "On the same-session photos, with whole trees held out, the classifier is below chance (0.44-0.49) on every phone. The earlier, higher scores were never tested on unseen trees. With only 5 trees per variety the model learns which tree (and phone) a photo is from rather than the variety.",
+  "Evidence": "Run Log R-001; sheet Round 2 R-001 H-001"
+ },
+ {
+  "Date": "2026-10-11",
+  "Run": "X-001",
+  "Finding": "It is overfitting to tree and phone, not underfitting (0.94 on training photos, 0.43 on unseen trees; a simpler model only reaches chance). Tree pair 3 (A3 / R3) behaves as if its labels were swapped: it is reversed in every test, and swapping it alone improves every other pair. The trees should be checked at the farm (field rule from the team: Arabica has a longer trunk and spaced branches; Robusta is thick and multi-stemmed close to the ground).",
+  "Evidence": "Run Log X-001; sheet Label Check X-001 X-002"
+ },
+ {
+  "Date": "2026-10-11",
+  "Run": "H-001",
+  "Finding": "With A3 / R3 swapped, full training reaches 0.570, and 0.610 with R4 also swapped (0.444 as labelled), on every phone. With correct labels the score rises as trees are added (about 0.64-0.70 at 8 trees), so correct labels and more trees are the way towards 0.70, not new training settings.",
+  "Evidence": "Run Log H-001; sheets Round 2 R-001 H-001 and Label Check X-001 X-002"
+ },
+ {
+  "Date": "2026-10-11",
+  "Run": "X-002",
+  "Finding": "No mislabelled September photos or sessions could be detected; the September photos' known weakness remains that most sessions are one phone, one day and one variety.",
+  "Evidence": "Run Log X-002; sheet Label Check X-001 X-002"
  }
 ]

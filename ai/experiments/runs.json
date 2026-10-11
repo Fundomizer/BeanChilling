@@ -271,5 +271,57 @@
   "Total time (s)": 1746,
   "Headline result": "None advances. LOPO: ResNet-18 0.586, DINOv2-B 0.590, ConvNeXt-T 0.575, EfficientNet-B0 0.556, CLIP 0.536, BioCLIP 0.517, MobileNetV3 0.525, DINOv2-S 0.504. Bigger models see the leaf better within a phone (0.85 vs 0.72) but also the session more. BioCLIP zero-shot ~0.48 (predicts Robusta 82%).",
   "Notes": "Run slowed by an unstable internet connection while downloading BioCLIP (resumed on its own). Re-run on the round-2 photos as a pre-declared step."
+ },
+ {
+  "Run ID": "R-001",
+  "Date": "2026-10-11",
+  "Experiment": "Round 2: development check on the same-session photos (train_round2.py dev)",
+  "What changed": "New photos: 4 phones shot the same leaves of 10 labelled trees (5 per variety) on 9-10 October, both varieties every day. Recipe unchanged (T-001: box crop + gray-world + CLAHE, ResNet-18 head only).",
+  "Data": "data_round2: 839 photos (iPhone 15, Galaxy A36, Galaxy Note 9, Xiaomi tablet; 105 Arabica + 105 Robusta each, Xiaomi 104 Arabica); boxes: 736 detector boxes accepted automatically (confidence >= 0.5), 103 checked by hand. Old September photos (448, XR / 12 mini / 15) for step 1. Extra iPhone 12 mini / XR photos (outside the collection tool) not used.",
+  "Split / evaluation": "Whole trees held out (3 folds balanced by variety) AND one phone held out (none of its photos, new or old, in training); 3 seeds. Pre-declared: step 1 keeps the old photos only if >= +0.03; step 2 adopts flip + rotation only if higher with its worst seed above the recipe's best.",
+  "Model": "ResNet-18 (ImageNet), last layer trained",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 14460,
+  "Headline result": "Below chance on unseen trees: new only 0.444, new + old 0.487 (step 1 keeps old), + flip/rotation 0.466 (not adopted). Every phone 0.42-0.50. Not good enough for the one-time vivo test, which was not run.",
+  "Notes": "A pipeline test on the 9 October photos alone (2 trees per variety, detector boxes unchecked) had scored 0.64; with 5 trees per variety and whole trees held out, that did not hold. Investigated in X-001."
+ },
+ {
+  "Run ID": "X-001",
+  "Date": "2026-10-11",
+  "Experiment": "Why R-001 is below chance: overfitting checks and a tree-label check (label_check.py)",
+  "What changed": "Diagnostics only, quick screen (frozen ResNet-18 features + logistic regression = the head-only model): training fit, tree / phone recognition, fake-label comparison, tree pairs held out together, label swaps per pair, regularisation sweep, learning curve over number of trees.",
+  "Data": "data_round2, 839 photos, labels as R-001",
+  "Split / evaluation": "Leave-one-tree-out, leave-one-pair-out (each Arabica tree was shot right before a Robusta tree), dev design for the sweep and curve",
+  "Model": "Frozen ResNet-18 (and DINOv2 ViT-B/14 for the curve) + logistic regression",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 228,
+  "Headline result": "Overfitting to tree and phone, not underfitting: training photos 0.94, trees seen 0.71, trees unseen 0.43; the features name the tree 0.75 (chance 0.10) and the phone 0.86 (0.25). A simpler model only reaches 0.51. Tree pair 3 scores reversed in every test (A3 0.22, R3 0.17); swapping only its labels lifts every other pair (mean 0.46 -> 0.62), no other swap does. With swapped labels, scores rise with more trees; as labelled they do not.",
+  "Notes": "The swap was found by looking at these photos, so it is a hypothesis to check at the farm, not a correction. Official labels unchanged."
+ },
+ {
+  "Run ID": "H-001",
+  "Date": "2026-10-11",
+  "Experiment": "What if tree pair 3 (and R4) were mislabelled? Full training with swapped labels",
+  "What changed": "Only the labels: swap3 = A3 -> Robusta, R3 -> Arabica; swap3_r4 = also R4 -> Arabica. Tree folds rebuilt from the swapped labels. Step 1 only.",
+  "Data": "data_round2 as R-001",
+  "Split / evaluation": "As R-001. Pre-declared: hypothesis supported if 'new only' >= 0.55 with every held-out phone > 0.50.",
+  "Model": "ResNet-18 (ImageNet), last layer trained",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 11137,
+  "Headline result": "Supported: swap3 0.570 (phones 0.56-0.59), swap3_r4 0.610 (0.59-0.65), against 0.444 as labelled. Old photos no longer help (step 1: new only in both).",
+  "Notes": "Optimistic, because the swap was chosen from the same photos. Still below the 0.70 bar for the vivo test. Needs a field check of the trees."
+ },
+ {
+  "Run ID": "X-002",
+  "Date": "2026-10-11",
+  "Experiment": "September photos: any mislabelled photos or sessions? (label_check.py)",
+  "What changed": "Each old photo matched to its closest round-2 tree with a DINOv2-B tree matcher; corrections to the old labels judged by round-2 held-out trees.",
+  "Data": "data_field_days, 505 non-vivo photos (vivo never used); round 2 for the matcher and the test",
+  "Split / evaluation": "Matcher: unseen phone, and unseen phone + unseen leaves. Corrections: dev 'new + old' design, matcher limited to each split's training trees; one session flipped / dropped at a time; under the real and both H-001 label sets.",
+  "Model": "Frozen DINOv2 ViT-B/14 (matcher), frozen ResNet-18 + logistic regression (screen)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 228,
+  "Headline result": "No detectable mislabel. Matcher names the tree on an unseen phone and unseen leaves 0.78 (chance 0.10). Old sessions match their labelled variety 35-86%. Dropping or relabelling mismatched photos: -0.03 to +0.01; flipping or dropping any one session: within +-0.03 (session 15 09-19 slightly positive under all three label sets, too small to call).",
+  "Notes": "A first version let the matcher know the test trees, which leaked their labels into training (+0.04 to +0.06); caught and replaced before any conclusion. Cross-day matching cannot be validated (each round-2 tree was shot on one day only)."
  }
 ]
