@@ -22,6 +22,7 @@ from backend.app.exceptions.auth_exceptions import (
     InvalidCredentialsError,
 )
 
+from app.utils.request import _client_address
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/api/auth")
 
@@ -42,7 +43,6 @@ def register():
         return jsonify({"error": "email_already_registered"}), 409
 
     return jsonify({"user": user.to_dict(), **issue_tokens(user)}), 201
-
 
 @auth_bp.route("/login", methods=["POST"])
 def login():
@@ -70,13 +70,6 @@ def login():
     throttle.record_success(data["email"])
 
     return jsonify({"user": user.to_dict(), **issue_tokens(user)})
-
-
-def _client_address() -> str:
-    """Behind the Cloudflare tunnel every request comes from cloudflared on this
-    machine, so use the visitor's address Cloudflare forwards instead."""
-    return request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
-
 
 @auth_bp.route("/refresh", methods=["POST"])
 @jwt_required(refresh=True)
