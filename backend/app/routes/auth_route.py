@@ -22,7 +22,7 @@ from app.exceptions.auth_exceptions import (
     InvalidCredentialsError,
 )
 
-from app.utils.request import _client_address
+from app.utils.request import client_address
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/api/auth")
 
@@ -52,7 +52,7 @@ def login():
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
     throttle = current_app.extensions["login_throttle"]
-    client = _client_address()
+    client = client_address()
     wait = throttle.retry_after(data["email"], client)
     if wait:
         response = jsonify({"error": "too_many_attempts", "retry_after": wait})

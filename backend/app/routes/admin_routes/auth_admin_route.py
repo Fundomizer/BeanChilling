@@ -6,7 +6,7 @@ from app.exceptions.auth_exceptions import InvalidCredentialsError
 from app.schemas.auth_schema import LoginSchema
 from backend.app.services.admin_services import auth_admin_service
 from app.services.auth_service import issue_tokens
-from app.utils.request import _client_address
+from app.utils.request import client_address
 
 admin_auth_bp = Blueprint("admin_auth_bp", __name__, url_prefix="/api/admin/auth")
 
