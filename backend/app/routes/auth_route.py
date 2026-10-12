@@ -16,7 +16,7 @@ from app.services.auth_service import (
     register_user,
 )
 
-from backend.app.exceptions.auth_exceptions import (
+from app.exceptions.auth_exceptions import (
     AccountSuspendedError,
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,

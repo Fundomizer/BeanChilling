@@ -1,12 +1,14 @@
-"""Business logic for registration/login. Kept separate from
+"""
+Business logic for registration/login. Kept separate from
 app/routes/auth_route.py so the HTTP layer stays thin (parse request ->
-call service -> serialize response), per the backend's module layout."""
+call service -> serialize response), per the backend's module layout.
+"""
 from flask_jwt_extended import create_access_token, create_refresh_token
 
 from app.extensions import db
 from app.models import User
 from app.services import activity_log_service
-from backend.app.exceptions.auth_exceptions import (
+from app.exceptions.auth_exceptions import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     AccountSuspendedError
@@ -66,6 +68,7 @@ def authenticate(email: str, password: str) -> User:
         description="Successful login.",
         category="login",
     )
+
     return user
 
 
