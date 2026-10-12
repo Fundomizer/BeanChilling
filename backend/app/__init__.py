@@ -41,6 +41,7 @@ def create_app(config_class: type = Config) -> Flask:
     from app.routes.photo_route import photo_bp
     from app.routes.support_ticket_route import support_ticket_bp
     from app.routes.user_route import user_bp
+    from app.routes.admin_routes.auth_admin_route import admin_auth_bp
 
     app.register_blueprint(activity_log_bp)
     app.register_blueprint(auth_bp)
@@ -55,6 +56,7 @@ def create_app(config_class: type = Config) -> Flask:
     app.register_blueprint(photo_bp)
     app.register_blueprint(support_ticket_bp)
     app.register_blueprint(user_bp)
+    app.register_blueprint(admin_auth_bp)
 
     from app.middleware.error_handlers import register_error_handlers
 
