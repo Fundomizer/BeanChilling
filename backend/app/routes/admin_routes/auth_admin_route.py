@@ -3,7 +3,7 @@ from marshmallow import ValidationError
 
 from app.exceptions.auth_exceptions import AccountSuspendedError, InvalidCredentialsError
 from app.schemas.auth_schema import LoginSchema
-from app.services.admin_services import auth_admin_service
+from app.services.admin_services.auth_admin_service import auth_adm
 from app.services.auth_service import issue_tokens
 from app.utils.request import client_address
 
@@ -28,7 +28,7 @@ def login():
         return response, 429
 
     try:
-        user = auth_admin_service(**data)
+        user = auth_adm(**data)
     except InvalidCredentialsError:
         throttle.record_failure(data["email"], client)
         return jsonify({"error": "invalid_credentials"}), 401

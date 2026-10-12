@@ -1,6 +1,6 @@
 from app.models import User, UserType
 from app.extensions import db
-from backend.app.exceptions.auth_exceptions import InvalidCredentialsError, AccountSuspendedError
+from app.exceptions.auth_exceptions import InvalidCredentialsError, AccountSuspendedError
 
 
 def auth_adm(email: str, password: str) -> User:
