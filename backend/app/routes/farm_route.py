@@ -8,8 +8,10 @@ from app.schemas.farm_schema import FarmWriteSchema
 from app.services.farm_service import (
     create_farm,
     delete_farm,
+    get_any_farm,
     get_farm_for_user,
     get_owned_farm,
+    list_all_farms,
     list_farms_for_user,
     update_farm,
     UnknownRoasterError,
@@ -41,17 +43,31 @@ def create():
     return jsonify(farm.to_dict(viewer_id=owner_id)), 201
 
 
+# Signing in is optional for reading farms: someone without an account can
+# browse every farm read-only (to_guest_dict leaves out who owns it and who it
+# is shared with). Signed-in users still see only their own and shared farms.
 @farm_bp.route("", methods=["GET"])
-@jwt_required()
+@jwt_required(optional=True)
 def list_farms():
-    user_id = int(get_jwt_identity())
+    identity = get_jwt_identity()
+    if identity is None:
+        return jsonify([farm.to_guest_dict() for farm in list_all_farms()])
+
+    user_id = int(identity)
     return jsonify([farm.to_dict(viewer_id=user_id) for farm in list_farms_for_user(user_id)])
 
 
 @farm_bp.route("/<int:farm_id>", methods=["GET"])
-@jwt_required()
+@jwt_required(optional=True)
 def get_farm(farm_id):
-    user_id = int(get_jwt_identity())
+    identity = get_jwt_identity()
+    if identity is None:
+        farm = get_any_farm(farm_id)
+        if farm is None:
+            return jsonify({"error": "not_found"}), 404
+        return jsonify(farm.to_guest_dict())
+
+    user_id = int(identity)
     farm = get_farm_for_user(farm_id, user_id)
     if farm is None:
         return jsonify({"error": "not_found"}), 404

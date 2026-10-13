@@ -29,11 +29,12 @@ export type Farm = {
     arabicaCount: string
     robustaCount: string
     trees?: CoffeeTree
-    /** "owner" may edit; "viewer" is a roaster the owner shared this farm with. */
+    /** "owner" may edit; "viewer" is a roaster the owner shared this farm with;
+     *  "guest" is someone browsing without an account. */
     access: FarmAccess
 }
 
-export type FarmAccess = 'owner' | 'viewer'
+export type FarmAccess = 'owner' | 'viewer' | 'guest'
 
 // --- Wire format -----------------------------------------------------------
 

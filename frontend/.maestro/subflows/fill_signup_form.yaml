@@ -1,0 +1,26 @@
+appId: com.frontend
+name: Open the sign up form and fill it in
+# Env: FIRST, LAST, EMAIL, PASSWORD, CONFIRM, ROLE ("Coffee Farmer" or "Coffee Roaster")
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to BeanChilling"
+    timeout: 60000
+- tapOn: "Signup"
+- extendedWaitUntil:
+    visible: "Create an Account"
+    timeout: 10000
+- tapOn: "First Name"
+- inputText: ${FIRST}
+- tapOn: "Last Name"
+- inputText: ${LAST}
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- tapOn: "Confirm Password"
+- inputText: ${CONFIRM}
+- hideKeyboard
+- tapOn: "Choose Role"
+- tapOn: ${ROLE}

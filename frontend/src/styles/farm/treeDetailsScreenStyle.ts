@@ -32,29 +32,11 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         marginHorizontal: GUTTER,
         marginTop: 16,
     },
-    // Shared by the header's Edit and the QR row's Share. Same shape; they
-    // differ only in ground, because one sits on the header and the other
-    // inside an already-tinted card and has to stay legible against it.
-    actionButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        paddingVertical: 7,
-        paddingHorizontal: 12,
-    },
-    editButton: {
-        backgroundColor: COLORS.tintedFill,
-        borderRadius: COMPONENT_STYLES.softBorderRadius,
-    },
+    // Sits inside an already-tinted card, so it takes its own ground to stay
+    // legible against it.
     shareButton: {
         backgroundColor: COLORS.mapCanvas,
         borderRadius: CHIP_RADIUS,
-    },
-    actionButtonLabel: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.inkText,
     },
     heroWrapper: {
         marginHorizontal: GUTTER,
@@ -250,12 +232,45 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.inkText,
     },
+    // A value that can run long (the leaf attributes) wraps beside its label
+    // instead of pushing past the card's edge
+    infoValueWrapping: {
+        flexShrink: 1,
+        marginLeft: 16,
+        textAlign: 'right',
+    },
     // Coordinates are set in the mono face so the two figures stay in column.
     infoValueMonospace: {
         fontFamily: TYPOGRAPHY.monoFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.arabicaGreen,
+    },
+    // Edit sits directly above Delete: the action people use most gets the
+    // reachable spot rather than the hardest corner to reach one-handed.
+    editRecordButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        // Outlined and neutral, not a second colour. A green button above a red
+        // one reads as yes/no whatever the two actions actually say; leaving
+        // Delete as the only coloured control is what makes it mean "careful".
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        // mutedInk rather than the input-border grey: a border that pale reads
+        // as a disabled control, and Edit is the action used most on this page.
+        borderColor: COLORS.mutedInk,
+        borderRadius: 24,
+        marginHorizontal: GUTTER,
+        marginTop: 22,
+        paddingVertical: 13,
+    },
+    editRecordButtonLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.inkText,
     },
     // Destructive, and tinted rather than solid so it does not shout from the
     // foot of the page.
@@ -271,7 +286,7 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         // and pillBorderRadius is 15, which would square this button off.
         borderRadius: 24,
         marginHorizontal: GUTTER,
-        marginTop: 22,
+        marginTop: 12,
         paddingVertical: 13,
     },
     deleteButtonLabel: {

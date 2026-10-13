@@ -1,0 +1,20 @@
+appId: com.frontend
+name: Log in from the welcome or login screen
+# Env: EMAIL, PASSWORD
+---
+- extendedWaitUntil:
+    visible: "Login"
+    timeout: 60000  # the first launch after a while can sit on a blank screen
+- runFlow:
+    when:
+      visible: "Welcome to BeanChilling"
+    commands:
+      - tapOn: "Login"
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Login"
+    index: -1

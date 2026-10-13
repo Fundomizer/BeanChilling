@@ -15,6 +15,7 @@ import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
 import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
 import { isFarmOwner } from "../../services/auth/session";
+import { LEAF_ATTRIBUTES, LeafAttribute } from "../../constants/leafAttributes";
 import { saveQrImage } from "../../services/qr/saveQrImage";
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { describeApiError } from "../../utils/apiErrorMessage";
@@ -33,6 +34,11 @@ const QR_EXPORT_SIZE = 640
 const QR_EXPORT_MARGIN = 48
 
 type TreeDetailsNav = StackNavigationProp<RootStackParams, 'TreeDetails'>;
+
+/** "Glossy surface, Wavy edges" for the ticked attributes, in their usual order. */
+function leafAttributeLabels(attributes: LeafAttribute[]): string {
+    return LEAF_ATTRIBUTES.filter((item) => attributes.includes(item.value)).map((item) => item.label).join(', ');
+}
 
 export default function TreeDetailsScreen() {
 
@@ -185,15 +191,6 @@ export default function TreeDetailsScreen() {
                 title={tree.name}
                 left="back"
                 onLeftPress={() => navigation.goBack()}
-                right={canEdit ? (
-                    <Pressable
-                        onPress={handleEditPress}
-                        style={[styles.actionButton, styles.editButton]}
-                    >
-                        <MaterialDesignIcons name={'pencil-outline' as never} size={14} color={COLORS.inkText} />
-                        <Text style={styles.actionButtonLabel}>Edit</Text>
-                    </Pressable>
-                ) : undefined}
             />
 
             <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: styles.scrollContent.paddingBottom + bottomSpace }]}>
@@ -353,13 +350,35 @@ export default function TreeDetailsScreen() {
                         <Text style={styles.infoValue}>{formatDate(tree.dateDocumented)}</Text>
                     </View>
 
+                    {tree.leafAttributes && tree.leafAttributes.length > 0 && (
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Leaf Attributes</Text>
+                            <Text style={[styles.infoValue, styles.infoValueWrapping]}>
+                                {leafAttributeLabels(tree.leafAttributes)}
+                            </Text>
+                        </View>
+                    )}
+
                     <View style={styles.infoRowLast}>
                         <Text style={styles.infoLabel}>Tree Age</Text>
                         <Text style={styles.infoValue}>{tree.treeAge}</Text>
                     </View>
                 </View>
 
-                {/* Delete */}
+                {/* Edit and Delete, in that order: the top-right corner is the
+                    hardest place to reach one-handed, and Edit is used far more
+                    often than Delete. Delete still confirms before it fires. */}
+                {canEdit && (
+                    <Pressable
+                        onPress={handleEditPress}
+                        disabled={deleting}
+                        style={styles.editRecordButton}
+                    >
+                        <MaterialDesignIcons name={'pencil-outline' as never} size={16} color={COLORS.inkText} />
+                        <Text style={styles.editRecordButtonLabel}>Edit Tree Record</Text>
+                    </Pressable>
+                )}
+
                 {canEdit && (
                     <Pressable
                         onPress={handleDeletePress}

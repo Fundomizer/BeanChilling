@@ -14,6 +14,8 @@ import { ServerUnreachableError } from '../../services/apiClient';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
 import { checkPhotoFoliage, NOT_A_LEAF_WARNING, NOT_A_TREE_WARNING } from '../../services/photos/foliageCheck';
 import PhotoSlot, { PhotoSource } from './PhotoSlot';
+import LeafAttributeChecklist from './LeafAttributeChecklist';
+import { LeafAttribute } from '../../constants/leafAttributes';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
@@ -120,6 +122,7 @@ export default function AddTreeSheet({
     // and the leaf photo is what the variety suggestion depends on).
     const [treePhotoUri, setTreePhotoUri] = useState<string | null>(null);
     const [leafPhotoUri, setLeafPhotoUri] = useState<string | null>(null);
+    const [leafAttributes, setLeafAttributes] = useState<LeafAttribute[]>([]);
     const [classifying, setClassifying] = useState(false);
     const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
     // Soft warnings only: the farmer can still save (Objective 3 -- they have the final say)
@@ -161,6 +164,7 @@ export default function AddTreeSheet({
         setDatePlanted(null);
         setTreePhotoUri(null);
         setLeafPhotoUri(null);
+        setLeafAttributes([]);
         setSuggestion(null);
         setLeafLooksWrong(false);
         setTreeLooksWrong(false);
@@ -306,6 +310,7 @@ export default function AddTreeSheet({
                 address: address ?? undefined,
                 treePhotoUri: treePhotoUri ?? undefined,
                 leafPhotoUri: leafPhotoUri ?? undefined,
+                leafAttributes,
             });
         } finally {
             setSaving(false);
@@ -428,6 +433,12 @@ export default function AddTreeSheet({
                         {classifyError && (
                             <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
                         )}
+
+                        {/* Leaf Attributes -- optional, what the farmer sees on the leaf */}
+                        <Text style={addTreeSheetStyles.label}>
+                            Leaf Attributes <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
+                        </Text>
+                        <LeafAttributeChecklist selected={leafAttributes} onChange={setLeafAttributes} />
 
                         {/* Coffee Type */}
                         <Text style={addTreeSheetStyles.label}>Coffee Type</Text>

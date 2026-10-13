@@ -17,6 +17,7 @@ import { useMapStyle } from "../../hooks/useMapStyle";
 import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useResource } from "../../hooks/useResource";
 import { ApiError, ServerUnreachableError } from "../../services/apiClient";
+import { isGuest } from "../../services/auth/session";
 import { getConnectivity } from "../../services/offline/connectivity";
 import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
 import { getLatestHarvestForFarm } from "../../services/harvest/getHarvests";
@@ -25,6 +26,7 @@ import { describeApiError } from "../../utils/apiErrorMessage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
+import { LeafAttribute } from "../../constants/leafAttributes";
 import { HarvestRecord } from "../../types/HarvestTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
@@ -49,6 +51,7 @@ export type OtherTreeDetails = {
     // (services/photos/photoStorage.ts); only the resulting paths go to the API.
     treePhotoUri?: string,
     leafPhotoUri?: string,
+    leafAttributes: LeafAttribute[],
 }
 
 /**
@@ -62,6 +65,8 @@ export default function MapScreen() {
     const { farmId } = route.params
     
     const { data: farm } = useFarm(farmId)
+    // Browsing without an account: the map and its trees, nothing else
+    const guest = isGuest()
 
     const loadCoffeeMarkers = useCallback(
         (signal?: AbortSignal) => getCoffeeMarkers(farmId, signal),
@@ -81,8 +86,9 @@ export default function MapScreen() {
     // harvest. Fetched unconditionally (cheap, one record) and only passed
     // to FarmMapFooter for a roaster's view, below.
     const loadLatestHarvest = useCallback(
-        (signal?: AbortSignal) => getLatestHarvestForFarm(farmId, signal),
-        [farmId],
+        // Harvests need an account, so a guest doesn't ask
+        (signal?: AbortSignal) => guest ? Promise.resolve(null) : getLatestHarvestForFarm(farmId, signal),
+        [farmId, guest],
     )
     const { data: latestHarvest, reload: reloadLatestHarvest } = useResource<HarvestRecord | null>(
         loadLatestHarvest,
@@ -168,6 +174,7 @@ export default function MapScreen() {
                     datePlanted: details.datePlanted,
                     coordinates: details.coordinates,
                     address: details.address,
+                    leafAttributes: details.leafAttributes,
                 },
                 { tree: details.treePhotoUri, leaf: details.leafPhotoUri },
             )
@@ -204,6 +211,7 @@ export default function MapScreen() {
                 datePlanted: details.datePlanted,
                 coordinates: details.coordinates,
                 address: details.address,
+                leafAttributes: details.leafAttributes,
                 treePhotoPath,
                 leafPhotoPath,
             })
@@ -281,7 +289,9 @@ export default function MapScreen() {
                     <MaterialDesignIcons name={mapStyle.icon as never} size={22} color={COLORS.arabicaGreenDeep} />
                 </Pressable>
             </View>
-            {!geotagMode && !addTreeSheetVisible &&
+            {/* Scanning a QR code looks the tree up with an account, so a
+                guest gets no menu at all */}
+            {!guest && !geotagMode && !addTreeSheetVisible &&
                 (<MapFabMenu
                     onScanQr={() => navigation.navigate('ScanQr')}
                     // A roaster the farm is shared with can only look, so all

@@ -1,4 +1,5 @@
 import type { OutboxStatus } from "../services/offline/outbox"
+import type { LeafAttribute } from "../constants/leafAttributes"
 
 export type MapStyle = {
     name: string,
@@ -29,6 +30,8 @@ export type CoffeeTree = {
     /** Relative API URLs for the photographs in Dropbox; see services/photos/photoStorage.ts. */
     treePhotoUrl?: string | null,
     leafPhotoUrl?: string | null,
+    /** What was ticked about the leaf; see constants/leafAttributes.ts. */
+    leafAttributes?: LeafAttribute[],
 }
 
 /**
@@ -49,6 +52,7 @@ export type CoffeeTreeJSON = {
     qrCode?: string;
     treePhotoUrl?: string | null;
     leafPhotoUrl?: string | null;
+    leafAttributes?: string[];
     syncState?: OutboxStatus;
     localTreePhoto?: string;
     localLeafPhoto?: string;

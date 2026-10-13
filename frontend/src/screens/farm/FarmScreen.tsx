@@ -6,7 +6,7 @@ import ListScreen from '../../components/common/ListScreen';
 import FarmCard from '../../components/farm/FarmCard';
 import ActionButton from '../../components/common/ActionButton';
 import { useFarms } from '../../hooks/useFarms';
-import { isFarmOwner } from '../../services/auth/session';
+import { isFarmOwner, isGuest } from '../../services/auth/session';
 import { Farm } from '../../types/FarmTypes';
 import { RootStackParams } from '../../types/navigationTypes';
 import { farmScreenStyles } from '../../styles/farm/farmScreenStyle';
@@ -18,6 +18,9 @@ export default function FarmScreen() {
     const { data, loading, error, reload } = useFarms()
     // Roasters browse the farms shared with them; only owners add or edit
     const canEdit = isFarmOwner()
+    // Without an account this screen is opened from the welcome screen, not a
+    // tab, so it needs a way back there
+    const guest = isGuest()
 
     /**
      * The form opens on top of this screen rather than replacing it, so coming
@@ -34,7 +37,8 @@ export default function FarmScreen() {
         <View style={farmScreenStyles.root}>
             <ListScreen<Farm>
                 title={canEdit ? 'My Farms' : 'Farms'}
-                left="none"
+                left={guest ? 'back' : 'none'}
+                onBack={guest ? () => navigation.goBack() : undefined}
                 align="left"
                 items={data}
                 loading={loading}

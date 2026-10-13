@@ -272,3 +272,46 @@ def test_cannot_delete_a_tree_under_someone_elses_farm(client):
     )
 
     assert response.status_code == 404
+
+
+def test_leaf_attributes_are_saved_in_a_fixed_order_and_can_be_edited(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    create_response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees",
+        json={**_TREE_PAYLOAD, "leaf_attributes": ["wavy_edges", "glossy_surface", "wavy_edges"]},
+        headers=_auth_headers(token),
+    )
+    assert create_response.status_code == 201
+    tree = create_response.get_json()
+    assert tree["leafAttributes"] == ["glossy_surface", "wavy_edges"]
+
+    update_response = client.patch(
+        f"/api/farms/{farm_id}/coffee-trees/{tree['id']}",
+        json={"leaf_attributes": ["spots_or_discoloration"]},
+        headers=_auth_headers(token),
+    )
+    assert update_response.status_code == 200
+    assert update_response.get_json()["leafAttributes"] == ["spots_or_discoloration"]
+
+
+def test_unknown_leaf_attributes_are_rejected(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.post(
+        f"/api/farms/{farm_id}/coffee-trees",
+        json={**_TREE_PAYLOAD, "leaf_attributes": ["sparkly"]},
+        headers=_auth_headers(token),
+    )
+    assert response.status_code == 400
+
+
+def test_a_tree_without_leaf_attributes_lists_none(client):
+    token = _register_and_get_token(client)
+    farm_id = _create_farm(client, token)
+
+    response = client.post(f"/api/farms/{farm_id}/coffee-trees", json=_TREE_PAYLOAD, headers=_auth_headers(token))
+
+    assert response.get_json()["leafAttributes"] == []

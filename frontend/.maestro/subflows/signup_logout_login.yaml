@@ -1,0 +1,13 @@
+appId: com.frontend
+name: Sign up, log out, then log back in with the same account
+# Env: FIRST, LAST, EMAIL, PASSWORD, ROLE
+---
+- runFlow:
+    file: fill_signup_form.yaml
+    env:
+      CONFIRM: ${PASSWORD}
+- runFlow: submit_signup.yaml
+- runFlow: assert_signed_in.yaml
+- runFlow: logout.yaml
+- runFlow: login.yaml
+- runFlow: assert_signed_in.yaml

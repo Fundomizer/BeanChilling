@@ -4,9 +4,9 @@ import { Image, ImageBackground, View } from "react-native";
 import { Button, Text } from "react-native-paper";
 import { landingscrnStyles } from "../../styles/auth/authLandingScreenStyle";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
-import { AuthStackParams } from "../../types/navigationTypes";
+import { AuthStackParams, RootStackParams } from "../../types/navigationTypes";
 
-type AuthLandingNavProp = StackNavigationProp<AuthStackParams, 'AuthLanding'>;
+type AuthLandingNavProp = StackNavigationProp<AuthStackParams & RootStackParams, 'AuthLanding'>;
 
 export default function AuthLandingScreen() {
     const navigation = useNavigation<AuthLandingNavProp>();
@@ -19,6 +19,11 @@ export default function AuthLandingScreen() {
     function handleSignupPress() {
         console.log("Going to signup")
         navigation.navigate('Signup')
+    }
+
+    // No account needed to look around: the farm list, maps and trees, read-only
+    function handleBrowseFarmsPress() {
+        navigation.navigate('GuestFarms')
     }
 
     return (
@@ -45,6 +50,11 @@ export default function AuthLandingScreen() {
                         style={landingscrnStyles.signupButton}
                         labelStyle={landingscrnStyles.signupButtonLabel}
                         onPress={handleSignupPress}>Signup</Button>
+                    <Text
+                        style={landingscrnStyles.guestLink}
+                        onPress={handleBrowseFarmsPress}
+                        accessibilityRole="button"
+                    >Browse farms without an account</Text>
                 </View>
             </ImageBackground>
         </View >
