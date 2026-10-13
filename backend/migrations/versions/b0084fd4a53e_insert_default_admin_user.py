@@ -9,6 +9,7 @@ from alembic import op
 import sqlalchemy as sa
 from werkzeug.security import generate_password_hash
 from datetime import date
+from app.models.user import UserType
 
 # revision identifiers, used by Alembic.
 revision = 'b0084fd4a53e'
@@ -40,7 +41,7 @@ def upgrade():
                 "hashed_password": generate_password_hash(
                     "4dm1nP455w0rd"
                 ),
-                "type": "admin",
+                "type": UserType.SYSTEM_ADMINISTRATOR,
                 "is_active": True,
                 "notifications_enabled": True,
                 "date_created": date.today(),
