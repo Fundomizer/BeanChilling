@@ -5,6 +5,7 @@ import { useState } from "react";
 import "@/styles/topbar.css"
 import { Button as AriaButton } from "react-aria-components";
 import LogOutIcon from "@/assets/icons/log-out-icon.svg?react"
+import { logoutAdmin } from "@/services/auth";
 
 
 type CrumbHandle = { crumb?: string };
@@ -24,9 +25,7 @@ export default function AppTopBar() {
     }));
 
     function handleLogout() {
-        // TODO insert other logout logic
-
-        navigate("/");
+        logoutAdmin(navigate)
     }
 
     return (
