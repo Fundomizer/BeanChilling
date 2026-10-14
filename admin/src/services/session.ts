@@ -3,7 +3,7 @@ const KEY = "admin_session";
 export interface AdminSession {
     accessToken: string;
     refreshToken: string;
-    user: { first_name: string; last_name: string; email: string } | unknown;
+    user: { first_name: string; last_name: string; email: string };
 }
 
 export function saveSession(session: AdminSession) {
