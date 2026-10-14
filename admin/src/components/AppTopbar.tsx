@@ -6,6 +6,7 @@ import "@/styles/topbar.css"
 import { Button as AriaButton } from "react-aria-components";
 import LogOutIcon from "@/assets/icons/log-out-icon.svg?react"
 import { logoutAdmin } from "@/services/auth";
+import { loadSession } from "@/services/session";
 
 
 type CrumbHandle = { crumb?: string };
@@ -15,9 +16,9 @@ export default function AppTopBar() {
     const match = useMatches();
     const crumbs = match.filter((m) => (m.handle as CrumbHandle | undefined)?.crumb)
 
-    // TODO Use a proper way to retrieve authentication information later on
-    const [username, setUsername] = useState("Kuf Reginna")
-    const [accountRole, setAccountRole] = useState("Administrator")
+    const userInfo = loadSession()?.user
+    const [username, setUsername] = useState(`${userInfo?.first_name} ${userInfo?.last_name}`)
+    const [accountRole, setAccountRole] = useState("Administrator")// Just leaving this as is for now. Modify it later on when admin access levels are added in
 
     const items = crumbs.map((m, i) => ({
         label: (m.handle as CrumbHandle).crumb!,
