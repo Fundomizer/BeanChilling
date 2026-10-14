@@ -13,12 +13,27 @@ import NotificationsPage from "@/pages/overview/NotificationsPage";
 import BackupAndResotrationPage from "@/pages/system/BackupAndRestorationPage";
 import ServerPage from "@/pages/system/ServerPage";
 import SettingsPage from "@/pages/system/SettingsPage";
-import { createBrowserRouter } from "react-router-dom";
+import { loadSession } from "@/services/session";
+import { createBrowserRouter, redirect } from "react-router-dom";
+
+
+// Functions for guarding routes
+// Prevents unauthorized access via link manipulation
+function requireSession() {
+    if (!loadSession()) throw redirect("/");
+    return null;
+}
+
+function redirectIfSignedIn() {
+    if (loadSession()) throw redirect("/admin-panel");
+    return null;
+}
 
 export const router = createBrowserRouter([
     {
         Component: AuthLayout,
         path: '/',
+        loader: redirectIfSignedIn,
         children: [
             { index: true, Component: LoginPage }
         ]
@@ -26,6 +41,7 @@ export const router = createBrowserRouter([
     {
         Component: AppLayout,
         path: '/admin-panel',
+        loader: requireSession,
         children: [
             // Overview
             { index: true, Component: DashboardPage, handle: { crumb: "Dashboard" } },
