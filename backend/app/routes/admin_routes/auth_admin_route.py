@@ -12,6 +12,7 @@ admin_auth_bp = Blueprint("admin_auth_bp", __name__,
 
 _login_schema = LoginSchema()
 
+
 @admin_auth_bp.route("/login", methods=["POST"])
 def login():
     try:
@@ -36,7 +37,18 @@ def login():
         return jsonify({"error": "account_suspended"}), 403
 
     throttle.record_success(data["email"])
-    return jsonify({"user": user.to_dict(), **issue_tokens(user)})
+    return jsonify({"user": {
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "email": user.email
+    }, **issue_tokens(user)})
+
+
+@admin_auth_bp.route("/logout", methods=["POST"])
+def logout():
+    # TODO implement this later on
+    pass
+
 
 @admin_auth_bp.route("/ping", methods=["GET"])
 def ping():
