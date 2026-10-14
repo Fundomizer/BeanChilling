@@ -1,5 +1,9 @@
+// Session handling
 const KEY = "admin_session";
 
+/**
+ * Data you can fetch from a session.
+ */
 export interface AdminSession {
     accessToken: string;
     refreshToken: string;
@@ -10,6 +14,11 @@ export function saveSession(session: AdminSession) {
     sessionStorage.setItem(KEY, JSON.stringify(session));
 }
 
+/**
+ * Use this if you want to fetch data from the session data.
+ * See @see AdminSession for the data you can get to fetch.
+ * @returns Returns the JSON format of the session storage
+ */
 export function loadSession(): AdminSession | null {
     try {
         const raw = sessionStorage.getItem(KEY);
