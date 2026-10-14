@@ -3,22 +3,56 @@ import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 
 import Logo from "@/assets/logo.svg?react";
+import { loginAdmin } from "@/services/auth";
+import { isApiError } from "@/services/client";
+import { useState } from "react";
 import { Form } from "react-aria-components";
 import { useNavigate } from "react-router-dom";
+import { saveSession } from "@/services/session";
 
 export default function LoginPage() {
     const navigate = useNavigate();
+    const [errorMessage, setErrorMessage] = useState<null | string>(null)
 
     function handleLogin(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-
         const formData = new FormData(e.currentTarget);
-        const email = formData.get("email");
-        const password = formData.get("password");
+        const email = formData.get("email") || "";
+        const password = formData.get("password") || "";
 
-        // TODO: call the actual auth API with { email, password }
+        loginAdmin(email.toString(), password.toString())
+            .then((response) => {
+                console.log("Response: ", response)
+                saveSession({
+                    accessToken: response.access_token,
+                    refreshToken: response.refresh_token,
+                    user: response.user
+                });
+                navigate("/admin-panel", { replace: true });
+            })
+            .catch((err) => {
 
-        navigate("/admin-panel");
+                if (!isApiError(err)) {
+                    setErrorMessage("Can't reach the server. Please try again.");
+                    return;
+                }
+
+                switch (err.code) {
+                    case "invalid_credentials":
+                        setErrorMessage("Invalid credentials. Please recheck your email and password")
+                        break;
+                    case "account_suspended":
+                        setErrorMessage("This account is suspended.")
+                        break;
+                    case "too_many_attempts":
+                        setErrorMessage(`Too many attempt! Retry after ${err.details ? `${err.details.retry_after} seconds/s` : "a while"}`)
+                        break;
+                    default:
+                        setErrorMessage(`Unknown error code: ${err.code}`)
+                        break
+                }
+
+            })
     }
 
     return (
@@ -52,10 +86,19 @@ export default function LoginPage() {
                     isRequired
                     errorMsg="Please enter your password"
                 />
+
+                {
+                    errorMessage &&
+                    <div>
+                        <p className="text-red-500">{errorMessage}</p>
+                    </div>
+                }
+
                 <Button color="secondary" type="submit" className="auth-submit">
                     Sign in
                 </Button>
             </Form>
+
         </AppCardWrapper>
     );
 }
