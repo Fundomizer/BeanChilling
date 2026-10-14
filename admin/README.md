@@ -78,3 +78,12 @@ For example the `import { UntitledLogo } from "@/components/foundations/logo/unt
 ```tsx
 import { UntitledLogo } from "@/components/untitled-ui/foundations/logo/untitledui-logo";
 ```
+
+## Sample admin credentials
+
+The default admin credentials when the database is setup is the following:
+
+- email" `admin@example.com`
+- password: `4dm1nP455w0rd`
+
+You can find the sample data insertion in `backend/migrations/*_insert_default_admin_user.py`
