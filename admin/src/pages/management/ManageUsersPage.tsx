@@ -35,7 +35,7 @@ export default function ManageUsersPage() {
         { key: "lastActive", label: "Date Created", render: (user) => user.dateCreated },
     ];
 
-    const { users, isLoading, refetch } = useUsers()
+    const { users, isLoading, refetch, error } = useUsers()
     const { role, setRole, filtered } = useRoleFilter<User>(users, (u) => u.role);
 
     return (
@@ -45,31 +45,45 @@ export default function ManageUsersPage() {
                 description="Add, edit, and manage access across your organization."
                 right={
                     <div className="flex gap-1">
-                        <Button color="secondary">Add User</Button>
-                        <Button iconLeading={<RefreshIcon className="size-5"></RefreshIcon>} color="secondary">Refresh</Button>
+                        <Button iconLeading={<RefreshIcon className="size-5"></RefreshIcon>}
+                            color="secondary"
+                            onPress={refetch}
+                        >Refresh</Button>
+                        <Button className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]" color="primary">Add User</Button>
                     </div>
                 }>
             </PageHeader>
 
-            <AppCardWrapper>
-                <AppTable
-                    tableLabel="Manage users"
-                    columns={userColumns}
-                    items={filtered}
-                    getRowKey={(u) => u.id}
-                    searchKeys={["fname", "lname", "role"]}
-                    searchPlaceholder="Search users..."
-                    filters={
-                        <AppDropDownFilters
-                            label="All roles"
-                            items={roleOptions}
-                            getItemLabel={(r) => (r === "All" ? "All roles" : r)}
-                            selected={role}
-                            onChange={setRole}
+            {
+                error ? (
+                    <AppCardWrapper>
+                        <p role="alert">{error}</p>
+                        <Button onPress={refetch}>Try again</Button>
+                    </AppCardWrapper>
+                ) : isLoading ? ( // ternary operator inside another ternary operator
+                    <AppCardWrapper className="px-2 py-2"><p>Loading users...</p></AppCardWrapper>
+                ) : (
+                    <AppCardWrapper>
+                        <AppTable
+                            tableLabel="Manage users"
+                            columns={userColumns}
+                            items={filtered}
+                            getRowKey={(u) => u.id}
+                            searchKeys={["fname", "lname", "role"]}
+                            searchPlaceholder="Search users..."
+                            filters={
+                                <AppDropDownFilters
+                                    label="All roles"
+                                    items={roleOptions}
+                                    getItemLabel={(r) => (r === "All" ? "All roles" : r)}
+                                    selected={role}
+                                    onChange={setRole}
+                                />
+                            }
                         />
-                    }
-                />
-            </AppCardWrapper>
+                    </AppCardWrapper>
+                )
+            }
         </div>
     )
 }

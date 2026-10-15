@@ -13,17 +13,25 @@ export function useUsers() {
 
     useEffect(() => {
 
+        let cancelled = false; // To stop results if page is unmounted mid-request
 
         setIsLoading(true);
         setError(null);
 
         getUsers()
             .then((response) => {
-                setUser(response)
+                if (!cancelled) setUser(response)
             })
             .catch((err) => {
-                console.log("Error in trying to get the users: ", err)
+                setError(`Error Loading: ${err}`)
             })
+            .finally(() => {
+                if (!cancelled) setIsLoading(false)
+            })
+
+        return () => {
+            cancelled = true;
+        };
     }, [reloadKey])
 
     const refetch = useCallback(() => setReloadKey((k) => k + 1), []);
