@@ -5,10 +5,10 @@ import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import Logo from "@/assets/logo.svg?react";
 import { loginAdmin } from "@/services/auth";
 import { isApiError } from "@/services/client";
+import { saveSession } from "@/services/session";
 import { useState } from "react";
 import { Form } from "react-aria-components";
 import { useNavigate } from "react-router-dom";
-import { saveSession } from "@/services/session";
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -22,7 +22,6 @@ export default function LoginPage() {
 
         loginAdmin(email.toString(), password.toString())
             .then((response) => {
-                console.log("Response: ", response)
                 saveSession({
                     accessToken: response.access_token,
                     refreshToken: response.refresh_token,
