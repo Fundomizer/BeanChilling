@@ -7,10 +7,9 @@ import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { roleOptions } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
-import { sampleUsers } from "@/services/sampleData";
+import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
-
-import { useState } from "react";
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function ManageUsersPage() {
 
@@ -28,28 +27,35 @@ export default function ManageUsersPage() {
                     case "Suspended":
                         color = "error"
                         break;
-                    case "Inactive":
-                        color = "warning"
-                        break;
                 }
 
                 return <Badge type="pill-color" color={color} size="lg">{user.status}</Badge>
             }
         },
-        { key: "lastActive", label: "Last active", render: (user) => user.lastActive },
+        { key: "lastActive", label: "Date Created", render: (user) => user.dateCreated },
     ];
 
-    const [users, setUsers] = useState(sampleUsers);
-    const { role, setRole, filtered: roleFiltered } = useRoleFilter<User>(users, (u) => u.role);
+    const { users, isLoading, refetch } = useUsers()
+    const { role, setRole, filtered } = useRoleFilter<User>(users, (u) => u.role);
 
     return (
         <div>
-            <PageHeader header="Manage users" description="Add, edit, and manage access across your organization." right={<Button color="secondary">Add User</Button>}></PageHeader>
+            <PageHeader
+                header="Manage users"
+                description="Add, edit, and manage access across your organization."
+                right={
+                    <div className="flex gap-1">
+                        <Button color="secondary">Add User</Button>
+                        <Button iconLeading={<RefreshIcon className="size-5"></RefreshIcon>} color="secondary">Refresh</Button>
+                    </div>
+                }>
+            </PageHeader>
+
             <AppCardWrapper>
                 <AppTable
                     tableLabel="Manage users"
                     columns={userColumns}
-                    items={roleFiltered}
+                    items={filtered}
                     getRowKey={(u) => u.id}
                     searchKeys={["fname", "lname", "role"]}
                     searchPlaceholder="Search users..."

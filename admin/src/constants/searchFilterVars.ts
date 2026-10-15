@@ -1,7 +1,7 @@
 import type { RoleDropDownOptions } from "@/types/monitoring";
 import type { DateRangeOption, SeverityFilter } from "@/types/searchFilters";
 
-export const roleOptions: RoleDropDownOptions[] = ["All", "Farmer", "Roaster", "Admin"];
+export const roleOptions: RoleDropDownOptions[] = ["All", "Farmer", "Admin"];
 export const dateRangeOptions: DateRangeOption[] = [
     { value: "7d", label: "Last 7 days" },
     { value: "30d", label: "Last 30 days" },
