@@ -1,4 +1,3 @@
-# app/services/admin_services/farm_management_service.py
 from app.extensions import db
 from app.models.farm import Farm
 from app.models.user import User
