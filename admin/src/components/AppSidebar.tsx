@@ -1,25 +1,22 @@
+import logo from "@/assets/logo.svg";
+import "@/styles/sidebar.css";
+import { useLocation } from "react-router-dom";
 import { SidebarNavigationSectionsSubheadings } from "./untitled-ui/application/app-navigation/base-components/sidebar-section-divider";
 import type { NavItemType } from "./untitled-ui/application/app-navigation/config";
-import "@/styles/sidebar.css"
-import logo from "@/assets/logo.svg"
-import { useLocation } from "react-router-dom";
 
 // TODO there's probably a better way to import all these lmao...
-import dashboardIcon from "@/assets/icons/dashboard-icon.svg?react"
-import notificationsIcon from "@/assets/icons/bell-icon.svg?react"
-import userActivityIcon from "@/assets/icons/activity-icon.svg?react"
-import failedLoginIcon from "@/assets/icons/lock-icon.svg?react"
-import inactiveAccountsIcon from "@/assets/icons/clock-icon.svg?react"
-import serverErrorsIcon from "@/assets/icons/errors-icon.svg?react"
-import suspendedAccountsIcon from "@/assets/icons/suspend-icon.svg?react"
-import manageUsersIcon from "@/assets/icons/users-icon.svg?react"
-import farmsIcon from "@/assets/icons/farms-icon.svg?react"
-import serverIcon from "@/assets/icons/server-icon.svg?react"
-import settingsIcon from "@/assets/icons/gear-icon.svg?react"
-import backupRestorationIcon from "@/assets/icons/backup-restoration-icon.svg?react"
+import userActivityIcon from "@/assets/icons/activity-icon.svg?react";
+import backupRestorationIcon from "@/assets/icons/backup-restoration-icon.svg?react";
+import notificationsIcon from "@/assets/icons/bell-icon.svg?react";
+import dashboardIcon from "@/assets/icons/dashboard-icon.svg?react";
+import serverErrorsIcon from "@/assets/icons/errors-icon.svg?react";
+import farmsIcon from "@/assets/icons/farms-icon.svg?react";
+import settingsIcon from "@/assets/icons/gear-icon.svg?react";
+import serverIcon from "@/assets/icons/server-icon.svg?react";
+import manageUsersIcon from "@/assets/icons/users-icon.svg?react";
 import { ArrowLeft, ArrowRight } from "@untitledui/icons";
-import { Button } from "react-aria-components";
 import { useState } from "react";
+import { Button } from "react-aria-components";
 
 const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
@@ -32,11 +29,8 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
     {
         label: "Monitoring",
         items: [
-            { label: "User Activity Logs", href: "/admin-panel/user-activity-logs", icon: userActivityIcon },
-            { label: "Failed Login Attempts", href: "/admin-panel/failed-login-attempts", icon: failedLoginIcon },
-            { label: "Inactive Accounts", href: "/admin-panel/inactive-accounts", icon: inactiveAccountsIcon },
+            { label: "Activity Logs", href: "/admin-panel/user-activity-logs", icon: userActivityIcon },
             { label: "Server Errors", href: "/admin-panel/server-errors", icon: serverErrorsIcon },
-            { label: "Suspended Accounts", href: "/admin-panel/suspended-accounts", icon: suspendedAccountsIcon },
         ]
     },
     {
