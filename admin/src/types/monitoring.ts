@@ -4,10 +4,16 @@ import type { User } from "./user";
 export interface ActivityLog {
     id: string;
     action: string,
-    username: string,
-    userRole: UserRoles,
-    resource: string,
-    timestamp: string
+export interface ActivityLogDto {
+    log_id: number,
+    date: string,
+    time: string
+    title: string,
+    description: string,
+    category: string,
+    user_id: number | null | undefined,
+    user_name: string | null | undefined,
+    user_type: string | null | undefined
 }
 
 export type RoleDropDownOptions = "All" | UserRoles
