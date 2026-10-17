@@ -1,5 +1,5 @@
 // This file fetches and tracks the users
-// Mainly used to in the "user management"
+// Mainly used in the "user management"
 
 import { getUsers } from "@/services/users"
 import type { User } from "@/types/user"
