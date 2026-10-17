@@ -131,9 +131,10 @@ export async function apiFetch<T>(
 
     if (response.status === 401 && auth) {
         // Use one refresh instead of firing up multiple refreshes
-        refreshing ??= refreshAccessToken().finally(() => {
-            refreshing = null;
-        });
+        refreshing ??= refreshAccessToken()
+            .finally(() => {
+                refreshing = null;
+            });
         const newToken = await refreshing;
 
         if (!newToken) {

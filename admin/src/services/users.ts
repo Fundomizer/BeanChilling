@@ -22,7 +22,6 @@ export async function getUsers(): Promise<User[]> {
     const res = await apiFetch<{ users: UserDto[] }>(
         "/admin/management/users",
         { method: "GET" },
-        { auth: false },
     );
     return res.users.map(toUser);
 }

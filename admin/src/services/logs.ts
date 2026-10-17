@@ -18,7 +18,7 @@ function toActivityLog(dto: ActivityLogDto): ActivityLog {
         userId: dto.user_id,
         username: dto.user_name,
         userRole: dto.user_type ? USER_TYPE[dto.user_type] : undefined,
-        
+
     }
 }
 
@@ -26,7 +26,6 @@ export async function getLogs() {
     const response = await apiFetch<{ logs: ActivityLogDto[] }>(
         "/admin/monitoring/act-logs",
         { method: "GET" },
-        { auth: false },
     )
     return response.logs.map(toActivityLog)
 }

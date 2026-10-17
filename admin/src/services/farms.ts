@@ -18,7 +18,6 @@ export async function getFarms(): Promise<Farm[]> {
     const response = await apiFetch<{ farms: FarmDto[] }>(
         "/admin/management/farms",
         { method: "GET" },
-        { auth: false }
     )
 
     return response.farms.map(toFarm)
