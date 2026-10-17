@@ -9,10 +9,12 @@ def auth_adm(email: str, password: str) -> User:
 
     # Check email
     if user is None:
+        print("Checking email")
         activity_log_service.record(
             title="Failed Login Attempt",
             description=f"Unknown admin email, {email}",
             category="failed_login",
+            user_id=None
         )
         raise InvalidCredentialsError()
 
