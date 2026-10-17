@@ -9,7 +9,7 @@ import { useMemo, useState } from "react";
  * @param getRole Function on how to access the "role" property
  * @returns {role, setRole, filtered} `role` is the current role. `setRole` setter function for that role. `filtered` filtered list of items.
  */
-export function useRoleFilter<T>(items: T[], getRole: (item: T) => string) {
+export function useRoleFilter<T>(items: T[], getRole: (item: T) => string | null | undefined) {
     const [role, setRole] = useState<RoleDropDownOptions>("All");
 
     const filtered = useMemo(
