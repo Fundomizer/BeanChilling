@@ -63,7 +63,7 @@ interface AppTableProps<T> {
      *
      * @param item - The row to derive a key from.
      */
-    getRowKey: (item: T) => string;
+    getRowKey: (item: T) => string | number;
     /** 
      * Enables the built-in search box, matched against these fields (keys).
      * Omit to hide search entirely. 

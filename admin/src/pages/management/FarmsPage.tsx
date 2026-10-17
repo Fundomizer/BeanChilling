@@ -3,9 +3,8 @@ import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { sampleFarms } from "@/services/sampleData";
+import { useFarms } from "@/hooks/useFarms";
 import type { Farm } from "@/types/farms";
-import { useState } from "react";
 
 export default function FarmsPage() {
 
@@ -24,21 +23,38 @@ export default function FarmsPage() {
         },
     ]
 
-    const [farms, setFarms] = useState(sampleFarms)
+    const { farms, isLoading, error, refetch } = useFarms();
 
     return (
         <div>
-            <PageHeader header="Farms" description="Browse registered farms and open a record for full details."></PageHeader>
-            <AppCardWrapper>
-                <AppTable
-                    tableLabel="Farms"
-                    columns={farmColumns}
-                    items={farms}
-                    getRowKey={(f) => f.id}
-                    searchKeys={["name", "ownerName"]}
-                    searchPlaceholder="Search farms..."
-                />
-            </AppCardWrapper>
-        </div>
+            <PageHeader
+                header="Farms"
+                description="Browse registered farms and open a record for full details."
+            >
+            </PageHeader>
+            {
+                error ? (
+                    <AppCardWrapper>
+                        <p role="alert">{error}</p>
+                        <Button onPress={refetch}>Try again</Button>
+                    </AppCardWrapper>
+                ) : isLoading ? (
+                    <AppCardWrapper className="px-2 py-2">
+                        <p>Loading users...</p>
+                    </AppCardWrapper>
+                ) : (
+                    <AppCardWrapper>
+                        <AppTable
+                            tableLabel="Farms"
+                            columns={farmColumns}
+                            items={farms}
+                            getRowKey={(f) => f.id}
+                            searchKeys={["name", "ownerName"]}
+                            searchPlaceholder="Search farms..."
+                        />
+                    </AppCardWrapper >
+                )
+            }
+        </div >
     )
 }
