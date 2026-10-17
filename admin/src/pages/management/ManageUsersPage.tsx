@@ -10,6 +10,7 @@ import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
 import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
+import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
 
 export default function ManageUsersPage() {
 
@@ -57,12 +58,13 @@ export default function ManageUsersPage() {
             {
                 error ? (
                     <AppCardWrapper>
-                        <p role="alert">{error}</p>
-                        <Button onPress={refetch}>Try again</Button>
+                        <ErrorTable message={error} onPress={refetch}></ErrorTable>
                     </AppCardWrapper>
                 ) : isLoading ? ( // ternary operator inside another ternary operator
-                    <AppCardWrapper className="px-2 py-2"><p>Loading users...</p></AppCardWrapper>
-                ) : (
+                    <AppCardWrapper>
+                        <LoadingTable></LoadingTable>
+                    </AppCardWrapper>
+                ) : users.length > 0 ? (
                     <AppCardWrapper>
                         <AppTable
                             tableLabel="Manage users"
@@ -81,6 +83,10 @@ export default function ManageUsersPage() {
                                 />
                             }
                         />
+                    </AppCardWrapper>
+                ) : (
+                    <AppCardWrapper>
+                        <EmptyTable></EmptyTable>
                     </AppCardWrapper>
                 )
             }

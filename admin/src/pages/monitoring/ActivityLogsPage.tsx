@@ -1,6 +1,7 @@
 import RefreshIcon from "@/assets/icons/refresh-icon.svg?react";
 import AppDropDownFilters from "@/components/AppDropDownFilter";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
+import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
@@ -36,12 +37,13 @@ export default function UserActivityLogsPage() {
             {
                 error ? (
                     <AppCardWrapper>
-                        <p role="alert">{error}</p>
-                        <Button onPress={refetch}>Try again</Button>
+                        <ErrorTable message={error} onPress={refetch}></ErrorTable>
                     </AppCardWrapper>
                 ) : isLoading ? (
-                    <AppCardWrapper className="px-2 py-2"><p>Loading users...</p></AppCardWrapper>
-                ) : (
+                    <AppCardWrapper>
+                        <LoadingTable></LoadingTable>
+                    </AppCardWrapper>
+                ) : activityLogs.length > 0 ? (
                     <AppCardWrapper>
                         <AppTable
                             tableLabel="activityLogs"
@@ -59,6 +61,10 @@ export default function UserActivityLogsPage() {
                                 />
                             }
                         />
+                    </AppCardWrapper>
+                ) : (
+                    <AppCardWrapper>
+                        <EmptyTable></EmptyTable>
                     </AppCardWrapper>
                 )
             }

@@ -1,5 +1,6 @@
 import MapIcon from "@/assets/icons/map-icon.svg?react";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
+import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
@@ -35,14 +36,13 @@ export default function FarmsPage() {
             {
                 error ? (
                     <AppCardWrapper>
-                        <p role="alert">{error}</p>
-                        <Button onPress={refetch}>Try again</Button>
+                        <ErrorTable message={error} onPress={refetch}></ErrorTable>
                     </AppCardWrapper>
                 ) : isLoading ? (
-                    <AppCardWrapper className="px-2 py-2">
-                        <p>Loading users...</p>
+                    <AppCardWrapper>
+                        <LoadingTable></LoadingTable>
                     </AppCardWrapper>
-                ) : (
+                ) : farms.length > 0 ? (
                     <AppCardWrapper>
                         <AppTable
                             tableLabel="Farms"
@@ -53,6 +53,10 @@ export default function FarmsPage() {
                             searchPlaceholder="Search farms..."
                         />
                     </AppCardWrapper >
+                ) : (
+                    <AppCardWrapper>
+                        <EmptyTable></EmptyTable>
+                    </AppCardWrapper>
                 )
             }
         </div >
