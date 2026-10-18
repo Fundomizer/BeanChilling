@@ -23,6 +23,19 @@ npm install
 }
 ```
 
+4. After setting up your VSCode's environment and installing the packages. Run `npm run dev` in the `./admin` directory. You can access the site through the link.
+
+## Sample admin credentials
+
+The default admin credentials when the database is setup is the following:
+
+- email" `admin@example.com`
+- password: `4dm1nP455w0rd`
+
+You can find the sample data insertion in `backend/migrations/*_insert_default_admin_user.py`
+
+# Dev notes
+
 ## Installing Untitled UI components
 
 This React Project uses [Unititled UI](https://www.untitledui.com/) Components. To properly install components you have to run their `npx` command which is usually inside the documentation. Or you can manually add it in but that takes some time. For an example installation, let's install the sidebar:
@@ -78,12 +91,3 @@ For example the `import { UntitledLogo } from "@/components/foundations/logo/unt
 ```tsx
 import { UntitledLogo } from "@/components/untitled-ui/foundations/logo/untitledui-logo";
 ```
-
-## Sample admin credentials
-
-The default admin credentials when the database is setup is the following:
-
-- email" `admin@example.com`
-- password: `4dm1nP455w0rd`
-
-You can find the sample data insertion in `backend/migrations/*_insert_default_admin_user.py`
