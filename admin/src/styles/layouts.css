@@ -10,8 +10,9 @@
 
 .app-content {
   flex: 1;
-  overflow-y: scroll;
+  max-height: 100%;
   padding-bottom: 2rem;
+  margin-bottom: 2rem;
 }
 
 .content {
