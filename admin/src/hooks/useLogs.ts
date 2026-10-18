@@ -1,4 +1,4 @@
-import { getLogs } from "@/services/logs";
+import { getLogs } from "@/services/logs_services";
 import type { ActivityLog } from "@/types/monitoring";
 import { useCallback, useEffect, useState } from "react";
 

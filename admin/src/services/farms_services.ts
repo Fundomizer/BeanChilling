@@ -1,5 +1,5 @@
 import type { Farm, FarmDto } from "@/types/farms";
-import { apiFetch } from "./client";
+import { apiFetch } from "./client_services";
 
 
 function toFarm(dto: FarmDto): Farm {

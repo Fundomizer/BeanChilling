@@ -10,7 +10,7 @@ import NotificationsPage from "@/pages/overview/NotificationsPage";
 import BackupAndResotrationPage from "@/pages/system/BackupAndRestorationPage";
 import ServerPage from "@/pages/system/ServerPage";
 import SettingsPage from "@/pages/system/SettingsPage";
-import { loadSession } from "@/services/session";
+import { loadSession } from "@/services/session_services";
 import { createBrowserRouter, redirect } from "react-router-dom";
 
 

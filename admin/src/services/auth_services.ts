@@ -1,6 +1,6 @@
 import { type NavigateFunction } from "react-router-dom";
-import { apiFetch } from "./client";
-import { clearSession } from "./session";
+import { apiFetch } from "./client_services";
+import { clearSession } from "./session_services";
 
 export interface AdminUser {
     first_name: string;

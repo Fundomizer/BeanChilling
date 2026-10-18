@@ -3,9 +3,9 @@ import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 
 import Logo from "@/assets/logo.svg?react";
-import { loginAdmin } from "@/services/auth";
-import { isApiError } from "@/services/client";
-import { saveSession } from "@/services/session";
+import { loginAdmin } from "@/services/auth_services";
+import { isApiError } from "@/services/client_services";
+import { saveSession } from "@/services/session_services";
 import { useState } from "react";
 import { Form } from "react-aria-components";
 import { useNavigate } from "react-router-dom";

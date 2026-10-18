@@ -1,6 +1,6 @@
 import type { UserRoles } from "@/types/searchFilters";
 import type { User, UserDto } from "@/types/user";
-import { apiFetch } from "./client";
+import { apiFetch } from "./client_services";
 
 const ROLE_LABELS: Record<string, UserRoles> = {
     farm_owner: "Farmer",

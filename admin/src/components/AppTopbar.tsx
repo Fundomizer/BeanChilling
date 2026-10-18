@@ -5,8 +5,8 @@ import { useState } from "react";
 import "@/styles/topbar.css"
 import { Button as AriaButton } from "react-aria-components";
 import LogOutIcon from "@/assets/icons/log-out-icon.svg?react"
-import { logoutAdmin } from "@/services/auth";
-import { loadSession } from "@/services/session";
+import { logoutAdmin } from "@/services/auth_services";
+import { loadSession } from "@/services/session_services";
 
 
 type CrumbHandle = { crumb?: string };

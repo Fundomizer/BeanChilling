@@ -1,5 +1,5 @@
 import type { ActivityLog, ActivityLogDto } from "@/types/monitoring";
-import { apiFetch } from "./client";
+import { apiFetch } from "./client_services";
 import type { UserRoles } from "@/types/searchFilters";
 
 const USER_TYPE: Record<string, UserRoles> = {

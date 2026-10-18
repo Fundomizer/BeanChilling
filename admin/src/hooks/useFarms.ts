@@ -1,4 +1,4 @@
-import { getFarms } from "@/services/farms";
+import { getFarms } from "@/services/farms_services";
 import type { Farm } from "@/types/farms";
 import { useCallback, useEffect, useState } from "react";
 

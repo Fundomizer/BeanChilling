@@ -1,7 +1,7 @@
 // This file fetches and tracks the users
 // Mainly used in the "user management"
 
-import { getUsers } from "@/services/users"
+import { getUsers } from "@/services/users_services"
 import type { User } from "@/types/user"
 import { useCallback, useEffect, useState } from "react"
 
