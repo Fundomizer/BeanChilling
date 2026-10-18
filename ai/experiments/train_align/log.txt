@@ -1,0 +1,68 @@
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); device cuda; torch threads 10
+cached in 10s
+overfit check (32 photos, 60 steps): train accuracy 1.000, final loss 0.0001 -> OK
+
+== B leaf crop, gw+clahe (GPU reference) ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.709 -> 0.483  (141 img/s)
+      balanced acc 0.540   predicted Robusta 46%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.693 -> 0.444  (159 img/s)
+      balanced acc 0.498   predicted Robusta 30%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.718 -> 0.437  (156 img/s)
+      balanced acc 0.597   predicted Robusta 41%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.738 -> 0.494  (163 img/s)
+      balanced acc 0.530   predicted Robusta 41%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.739 -> 0.506  (154 img/s)
+      balanced acc 0.478   predicted Robusta 22%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.706 -> 0.478  (151 img/s)
+      balanced acc 0.605   predicted Robusta 61%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.702 -> 0.445  (150 img/s)
+      balanced acc 0.570   predicted Robusta 47%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.762 -> 0.430  (132 img/s)
+      balanced acc 0.529   predicted Robusta 25%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.742 -> 0.439  (106 img/s)
+      balanced acc 0.595   predicted Robusta 63%
+
+== A1 aligned box crop (tip up) ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.681 -> 0.459  (55 img/s)
+      balanced acc 0.550   predicted Robusta 41%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.723 -> 0.471  (58 img/s)
+      balanced acc 0.513   predicted Robusta 27%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.707 -> 0.442  (54 img/s)
+      balanced acc 0.613   predicted Robusta 63%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.744 -> 0.506  (55 img/s)
+      balanced acc 0.520   predicted Robusta 52%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.735 -> 0.493  (58 img/s)
+      balanced acc 0.534   predicted Robusta 21%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.732 -> 0.453  (55 img/s)
+      balanced acc 0.585   predicted Robusta 72%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.713 -> 0.467  (56 img/s)
+      balanced acc 0.490   predicted Robusta 59%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.764 -> 0.503  (55 img/s)
+      balanced acc 0.556   predicted Robusta 19%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.737 -> 0.445  (49 img/s)
+      balanced acc 0.641   predicted Robusta 68%
+
+== summary (mean over 3 held-out phones, per seed) ==
+B leaf crop, gw+clahe (GPU reference) mean 0.549  seeds [np.float64(0.545), np.float64(0.538), np.float64(0.565)]  per phone {'XR': 0.547, '12mini': 0.502, '15': 0.599}  pred Robusta 42%  params 1,026  146 img/s
+A1 aligned box crop (tip up) mean 0.556  seeds [np.float64(0.559), np.float64(0.546), np.float64(0.562)]  per phone {'XR': 0.52, '12mini': 0.535, '15': 0.613}  pred Robusta 47%  params 1,026  55 img/s
+A1 vs B: +0.007  -> does not beat (pre-declared rule)
+
+done in 1068s

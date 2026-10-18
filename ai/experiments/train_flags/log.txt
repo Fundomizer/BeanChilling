@@ -1,0 +1,130 @@
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); device cuda; torch threads 10
+cached in 11s
+overfit check (32 photos, 60 steps): train accuracy 1.000, final loss 0.0001 -> OK
+
+== B leaf crop, gw+clahe (GPU reference) ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.709 -> 0.483  (178 img/s)
+      balanced acc 0.540   predicted Robusta 46%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.693 -> 0.444  (147 img/s)
+      balanced acc 0.498   predicted Robusta 30%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.718 -> 0.437  (146 img/s)
+      balanced acc 0.597   predicted Robusta 41%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.738 -> 0.494  (135 img/s)
+      balanced acc 0.530   predicted Robusta 41%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.739 -> 0.506  (141 img/s)
+      balanced acc 0.478   predicted Robusta 22%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.706 -> 0.478  (143 img/s)
+      balanced acc 0.605   predicted Robusta 61%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.702 -> 0.445  (145 img/s)
+      balanced acc 0.570   predicted Robusta 47%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.762 -> 0.430  (149 img/s)
+      balanced acc 0.529   predicted Robusta 25%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.742 -> 0.439  (145 img/s)
+      balanced acc 0.595   predicted Robusta 63%
+
+== F1 train without tip-cut photos ==
+   seed 0, test XR (train 81, test 100)
+      loss/epoch 0.719 -> 0.555  (154 img/s)
+      balanced acc 0.580   predicted Robusta 24%
+   seed 0, test 12mini (train 86, test 239)
+      loss/epoch 0.743 -> 0.485  (147 img/s)
+      balanced acc 0.475   predicted Robusta 54%
+   seed 0, test 15 (train 11, test 109)
+      loss/epoch 0.735 -> 0.399  (128 img/s)
+      balanced acc 0.521   predicted Robusta 71%
+   seed 1, test XR (train 81, test 100)
+      loss/epoch 0.790 -> 0.547  (156 img/s)
+      balanced acc 0.610   predicted Robusta 39%
+   seed 1, test 12mini (train 86, test 239)
+      loss/epoch 0.763 -> 0.470  (143 img/s)
+      balanced acc 0.515   predicted Robusta 20%
+   seed 1, test 15 (train 11, test 109)
+      loss/epoch 0.696 -> 0.392  (128 img/s)
+      balanced acc 0.520   predicted Robusta 82%
+   seed 2, test XR (train 81, test 100)
+      loss/epoch 0.775 -> 0.538  (151 img/s)
+      balanced acc 0.540   predicted Robusta 20%
+   seed 2, test 12mini (train 86, test 239)
+      loss/epoch 0.756 -> 0.420  (132 img/s)
+      balanced acc 0.492   predicted Robusta 20%
+   seed 2, test 15 (train 11, test 109)
+      loss/epoch 0.832 -> 0.402  (139 img/s)
+      balanced acc 0.521   predicted Robusta 69%
+
+== F2 train without object-in-box photos ==
+   seed 0, test XR (train 246, test 100)
+      loss/epoch 0.741 -> 0.515  (143 img/s)
+      balanced acc 0.520   predicted Robusta 34%
+   seed 0, test 12mini (train 144, test 239)
+      loss/epoch 0.714 -> 0.399  (140 img/s)
+      balanced acc 0.521   predicted Robusta 48%
+   seed 0, test 15 (train 270, test 109)
+      loss/epoch 0.723 -> 0.495  (133 img/s)
+      balanced acc 0.547   predicted Robusta 90%
+   seed 1, test XR (train 246, test 100)
+      loss/epoch 0.724 -> 0.457  (141 img/s)
+      balanced acc 0.490   predicted Robusta 11%
+   seed 1, test 12mini (train 144, test 239)
+      loss/epoch 0.702 -> 0.464  (143 img/s)
+      balanced acc 0.548   predicted Robusta 43%
+   seed 1, test 15 (train 270, test 109)
+      loss/epoch 0.711 -> 0.475  (131 img/s)
+      balanced acc 0.631   predicted Robusta 76%
+   seed 2, test XR (train 246, test 100)
+      loss/epoch 0.711 -> 0.495  (123 img/s)
+      balanced acc 0.490   predicted Robusta 11%
+   seed 2, test 12mini (train 144, test 239)
+      loss/epoch 0.759 -> 0.468  (132 img/s)
+      balanced acc 0.525   predicted Robusta 24%
+   seed 2, test 15 (train 270, test 109)
+      loss/epoch 0.742 -> 0.477  (118 img/s)
+      balanced acc 0.593   predicted Robusta 82%
+
+== F3 train without wet photos ==
+   seed 0, test XR (train 343, test 100)
+      loss/epoch 0.701 -> 0.475  (128 img/s)
+      balanced acc 0.520   predicted Robusta 36%
+   seed 0, test 12mini (train 144, test 239)
+      loss/epoch 0.703 -> 0.414  (125 img/s)
+      balanced acc 0.499   predicted Robusta 48%
+   seed 0, test 15 (train 271, test 109)
+      loss/epoch 0.724 -> 0.430  (120 img/s)
+      balanced acc 0.566   predicted Robusta 77%
+   seed 1, test XR (train 343, test 100)
+      loss/epoch 0.733 -> 0.498  (123 img/s)
+      balanced acc 0.530   predicted Robusta 11%
+   seed 1, test 12mini (train 144, test 239)
+      loss/epoch 0.736 -> 0.451  (141 img/s)
+      balanced acc 0.528   predicted Robusta 40%
+   seed 1, test 15 (train 271, test 109)
+      loss/epoch 0.706 -> 0.441  (128 img/s)
+      balanced acc 0.576   predicted Robusta 69%
+   seed 2, test XR (train 343, test 100)
+      loss/epoch 0.698 -> 0.456  (136 img/s)
+      balanced acc 0.520   predicted Robusta 20%
+   seed 2, test 12mini (train 144, test 239)
+      loss/epoch 0.757 -> 0.403  (130 img/s)
+      balanced acc 0.513   predicted Robusta 27%
+   seed 2, test 15 (train 271, test 109)
+      loss/epoch 0.708 -> 0.442  (128 img/s)
+      balanced acc 0.595   predicted Robusta 63%
+
+== summary (mean over 3 held-out phones, per seed) ==
+B leaf crop, gw+clahe (GPU reference) mean 0.549  seeds [np.float64(0.545), np.float64(0.538), np.float64(0.565)]  per phone {'XR': 0.547, '12mini': 0.502, '15': 0.599}  pred Robusta 42%  params 1,026  148 img/s
+F1 train without tip-cut photos mean 0.530  seeds [np.float64(0.525), np.float64(0.548), np.float64(0.518)]  per phone {'XR': 0.577, '12mini': 0.494, '15': 0.521}  pred Robusta 44%  params 1,026  142 img/s
+F2 train without object-in-box photos mean 0.541  seeds [np.float64(0.529), np.float64(0.556), np.float64(0.536)]  per phone {'XR': 0.5, '12mini': 0.531, '15': 0.59}  pred Robusta 47%  params 1,026  134 img/s
+F3 train without wet photos  mean 0.539  seeds [np.float64(0.529), np.float64(0.545), np.float64(0.543)]  per phone {'XR': 0.523, '12mini': 0.514, '15': 0.579}  pred Robusta 43%  params 1,026  129 img/s
+F1 vs B: -0.019  -> reported only, not judged (decided before running)
+F2 vs B: -0.009  -> does not beat (pre-declared rule)
+F3 vs B: -0.010  -> does not beat (pre-declared rule)
+
+done in 875s
