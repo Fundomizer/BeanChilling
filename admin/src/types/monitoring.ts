@@ -1,6 +1,29 @@
 import type { UserRoles } from "./searchFilters";
 import type { User } from "./user";
 
+// Dashboard specific
+
+export interface DashboardStats {
+    totalFarms: number;
+    totalUsers: number;
+    farmers: number;
+    roasters: number;
+    suspendedUsers: number;
+}
+
+export interface DashboardActivity {
+    id: string;
+    title: string;
+    description: string;
+    timestamp: string;
+}
+
+export interface DashboardSummary {
+    stats: DashboardStats;
+    recentActivity: DashboardActivity[];
+}
+
+// Page specific
 export interface ActivityLog {
     id: string | number;
     date: string | Date,
