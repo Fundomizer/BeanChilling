@@ -1,0 +1,46 @@
+@baseUrl = http://127.0.0.1:5000
+
+### Check the blueprint is registered
+GET {{baseUrl}}/api/admin/auth/ping
+
+### Log in (the name lets later requests read this response)
+# @name login
+POST {{baseUrl}}/api/admin/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "4dm1nP455w0rd"
+}
+
+### List users
+@token = {{login.response.body.access_token}}
+
+GET {{baseUrl}}/api/admin/management/users
+Authorization: Bearer {{token}}
+
+### List farms
+
+GET {{baseUrl}}/api/admin/management/farms
+Authorization: Bearer {{token}}
+
+### List activity logs
+GET {{baseUrl}}/api/admin/monitoring/act-logs
+Authorization: Bearer {{token}}
+
+### Create a user
+POST {{baseUrl}}/api/admin/management/create_user 
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Test1",
+  "last_name": "Farmer",
+  "email": "test1.farmer@example.com",
+  "password": "password123",
+  "type": "farm_owner"
+}
+
+### Get dashboard stuff
+GET {{baseUrl}}/api/admin/dashboard/summary
+Authorization: Bearer {{token}}
