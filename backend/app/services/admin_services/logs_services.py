@@ -3,9 +3,10 @@ from datetime import datetime, timedelta, timezone
 from app.extensions import db
 from app.models.activity_log import ActivityLog
 from app.models.user import User
+from app.models.farm import Farm
 
 DEFAULT_LIMIT = 100
-MAX_LIMIT = 500
+MAX_LIMIT = 1000
 
 
 def get_activity_logs(
@@ -14,7 +15,7 @@ def get_activity_logs(
     role: str | None = None,
     search: str | None = None,
     since_days: int | None = None,
-    limit: int = DEFAULT_LIMIT,
+    limit: int = DEFAULT_LIMIT, #TODO Activity logs stack up fast, this will limit the number of logs being returned
     offset: int = 0,
 ) -> list[dict]:
     full_name = db.func.concat(User.first_name, " ", User.last_name)
@@ -30,9 +31,12 @@ def get_activity_logs(
             User.user_id,
             full_name.label("user_name"),
             User.type.label("user_type"),
+            Farm.farm_id.label("farm_id"),
+            Farm.name.label("farm_name")
         )
         .select_from(ActivityLog)
         .outerjoin(User, User.user_id == ActivityLog.user_id)
+        .outerjoin(Farm, Farm.farm_id == ActivityLog.farm_id)
         .order_by(ActivityLog.date.desc(), ActivityLog.time.desc(), ActivityLog.log_id.desc())
         .limit(limit)
         .offset(offset)
@@ -62,7 +66,8 @@ def get_activity_logs(
     return [
         {
             "log_id": row["log_id"],
-            "user_id": row["user_id"],          # None for system events / unknown emails
+            # None for system events / unknown emails
+            "user_id": row["user_id"],
             "user_name": row["user_name"],      # None when there is no user
             "user_type": row["user_type"],
             "category": row["category"],
@@ -70,6 +75,8 @@ def get_activity_logs(
             "description": row["description"],
             "date": row["date"].isoformat() if row["date"] else None,
             "time": row["time"].strftime("%H:%M:%S") if row["time"] else "00:00:00",
+            "farm_id": row["farm_id"],
+            "farm_name": row["farm_name"]
         }
         for row in rows
     ]

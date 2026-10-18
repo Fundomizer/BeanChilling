@@ -18,7 +18,8 @@ function toActivityLog(dto: ActivityLogDto): ActivityLog {
         userId: dto.user_id,
         username: dto.user_name,
         userRole: dto.user_type ? USER_TYPE[dto.user_type] : undefined,
-
+        resourceId: dto.farm_id,
+        resource: dto.farm_name,
     }
 }
 

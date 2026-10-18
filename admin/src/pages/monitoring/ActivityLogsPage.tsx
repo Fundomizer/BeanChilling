@@ -19,7 +19,7 @@ export default function UserActivityLogsPage() {
         { key: "description", label: "Description", render: (log) => log.actionDescription },
         { key: "date", label: "Date", render: (log) => `${log.date}` },
         { key: "time", label: "Time", render: (log) => `${log.time}` },
-
+        { key: "farm", label: "Farm Accessed", render: (log) => log.resource },
     ];
 
     const { logs: activityLogs, isLoading, error, refetch } = useLogs();

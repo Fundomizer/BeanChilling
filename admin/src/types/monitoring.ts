@@ -11,8 +11,8 @@ export interface ActivityLog {
     userId: string | number | null | undefined
     username: string | null | undefined,
     userRole: UserRoles | null | undefined,
-    resource?: string, // TODO might remove this
-    timestamp?: string, // TODO Remove this later on
+    resource?: string | null,
+    resourceId?: number | null | undefined,
 }
 
 export interface ActivityLogDto {
@@ -24,7 +24,9 @@ export interface ActivityLogDto {
     category: string,
     user_id: number | null | undefined,
     user_name: string | null | undefined,
-    user_type: string | null | undefined
+    user_type: string | null | undefined,
+    farm_id: number | null | undefined,
+    farm_name: string | undefined | null,
 }
 
 export type RoleDropDownOptions = "All" | UserRoles
