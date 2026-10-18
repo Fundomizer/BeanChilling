@@ -25,3 +25,25 @@ export async function getUsers(): Promise<User[]> {
     );
     return res.users.map(toUser);
 }
+
+export interface NewUserInput {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+    role: string;
+}
+
+export async function addUser(input: NewUserInput): Promise<User> {
+    const res = await apiFetch<{ user: UserDto }>("/admin/management/create_user", {
+        method: "POST",
+        body: JSON.stringify({
+            first_name: input.firstName,
+            last_name: input.lastName,
+            email: input.email,
+            password: input.password,
+            type: input.role,
+        }),
+    });
+    return toUser(res.user);
+}

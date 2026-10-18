@@ -1,5 +1,8 @@
+import RefreshIcon from "@/assets/icons/refresh-icon.svg?react";
 import AppDropDownFilters from "@/components/AppDropDownFilter";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
+import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
+import AddUserModal from "@/components/modals/AddUserModal";
 import PageHeader from "@/components/PageHeader";
 import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-types";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
@@ -9,8 +12,6 @@ import { roleOptions } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
-import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
-import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
 
 export default function ManageUsersPage() {
 
@@ -50,7 +51,7 @@ export default function ManageUsersPage() {
                             color="secondary"
                             onPress={refetch}
                         >Refresh</Button>
-                        <Button className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]" color="primary">Add User</Button>
+                        <AddUserModal></AddUserModal>
                     </div>
                 }>
             </PageHeader>
@@ -93,3 +94,4 @@ export default function ManageUsersPage() {
         </div>
     )
 }
+
