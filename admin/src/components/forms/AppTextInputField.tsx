@@ -21,7 +21,7 @@ interface AppTextFieldProps {
     className?: string;
 }
 
-export default function AppTextField({
+export default function AppTextInputField({
     name,
     label,
     placeholder,

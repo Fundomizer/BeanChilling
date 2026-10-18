@@ -1,4 +1,4 @@
-import AppTextField from "@/components/forms/AppInputField";
+import AppTextInputField from "@/components/forms/AppTextInputField";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 
@@ -69,7 +69,7 @@ export default function LoginPage() {
             </div>
 
             <Form className="auth-form" onSubmit={handleLogin}>
-                <AppTextField
+                <AppTextInputField
                     name="email"
                     label="Email address"
                     type="email"
@@ -77,7 +77,7 @@ export default function LoginPage() {
                     isRequired
                     errorMsg="Please enter your email address"
                 />
-                <AppTextField
+                <AppTextInputField
                     name="password"
                     label="Password"
                     type="password"
