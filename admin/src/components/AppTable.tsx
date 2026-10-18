@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import { Table } from "./untitled-ui/application/table/table";
-import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { Input } from "./untitled-ui/base/input/input";
 
 
@@ -79,10 +78,14 @@ interface AppTableProps<T> {
      * These filter components are rendered after the search bar
      */
     filters?: ReactNode;
+    /**
+     * Placeholder for empty cells, defaults to rendering `<p>----</p>`
+     */
+    emptyCellPlaceholder?: ReactNode;
 }
 
 function TableFilterBar({ children }: { children: ReactNode }) {
-    return <div className="flex flex-wrap items-center gap-3 border-b border-secondary px-6 py-4">{children}</div>;
+    return <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-secondary px-6 py-4">{children}</div>;
 }
 
 /**
@@ -160,6 +163,7 @@ export function AppTable<T>({
     searchKeys,
     searchPlaceholder = "Search...",
     filters,
+    emptyCellPlaceholder = <p>----</p>,
 }: AppTableProps<T>) {
     const [query, setQuery] = useState("");
 
@@ -179,7 +183,7 @@ export function AppTable<T>({
     const hasFilterBar = Boolean(searchKeys) || Boolean(filters);
 
     return (
-        <AppCardWrapper>
+        <>
             {hasFilterBar && (
                 <TableFilterBar>
                     {searchKeys && (
@@ -193,23 +197,39 @@ export function AppTable<T>({
                     {filters}
                 </TableFilterBar>
             )}
-
-            <Table aria-label={tableLabel}>
+            <Table
+                aria-label={tableLabel}
+                containerClassname="max-h-[90%]"
+            >
                 <Table.Header>
                     {columns.map((column) => (
                         <Table.Head key={column.key} id={column.key} label={column.label} isRowHeader />
                     ))}
                 </Table.Header>
                 <Table.Body>
-                    {sortedItems.map((item) => (
-                        <Table.Row key={getRowKey(item)}>
-                            {columns.map((column) => (
-                                <Table.Cell key={column.key}>{column.render(item)}</Table.Cell>
-                            ))}
+                    {sortedItems.map((item) => {
+                        return < Table.Row key={getRowKey(item)} >
+                            {
+                                columns.map((column) => {
+                                    return (
+                                        <Table.Cell key={column.key}>
+                                            <CellValue value={column.render(item)} placeholder={emptyCellPlaceholder} />
+                                        </Table.Cell>
+                                    )
+                                })
+                            }
                         </Table.Row>
-                    ))}
+                    })}
                 </Table.Body>
             </Table>
-        </AppCardWrapper>
+        </ >
     );
+}
+
+function isEmptyValue(value: ReactNode): boolean {
+    return value === null || value === undefined || value === false || (typeof value === "string" && value.trim() === "");
+}
+
+function CellValue({ value, placeholder }: { value: ReactNode; placeholder: ReactNode }) {
+    return isEmptyValue(value) ? <span className="text-quaternary">{placeholder}</span> : <>{value}</>;
 }
