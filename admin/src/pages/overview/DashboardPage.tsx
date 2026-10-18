@@ -58,7 +58,7 @@ export default function DashboardPage() {
                     className="activity-card"
                     header={{
                         title: "Recent activity",
-                        description: "Latest activity accorss all users"
+                        description: "Latest activity across all users"
                     }}>
                     <AppList>
                         {
