@@ -27,7 +27,7 @@ export default function FarmsPage() {
     const { farms, isLoading, error, refetch } = useFarms();
 
     return (
-        <div>
+        <>
             <PageHeader
                 header="Farms"
                 description="Browse registered farms and open a record for full details."
@@ -59,6 +59,6 @@ export default function FarmsPage() {
                     </AppCardWrapper>
                 )
             }
-        </div >
+        </>
     )
 }

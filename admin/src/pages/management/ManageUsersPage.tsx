@@ -35,13 +35,14 @@ export default function ManageUsersPage() {
             }
         },
         { key: "lastActive", label: "Date Created", render: (user) => user.dateCreated },
+        {key: "actions", label: "Action", render: (user) => <Button onPress={() => {user.id}}>Ban</Button>}
     ];
 
     const { users, isLoading, refetch, error } = useUsers()
     const { role, setRole, filtered } = useRoleFilter<User>(users, (u) => u.role);
 
     return (
-        <div>
+        <>
             <PageHeader
                 header="Manage users"
                 description="Add, edit, and manage access across your organization."
@@ -91,7 +92,7 @@ export default function ManageUsersPage() {
                     </AppCardWrapper>
                 )
             }
-        </div>
+        </>
     )
 }
 
