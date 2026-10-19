@@ -64,7 +64,6 @@ export default function AddUserModal({ onCreated }: { onCreated?: () => void }) 
             }}
         >
             <Button
-                className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
                 color="primary"
             >
                 Add User
@@ -90,7 +89,6 @@ export default function AddUserModal({ onCreated }: { onCreated?: () => void }) 
                                     <Button
                                         slot="close"
                                         color="primary"
-                                        className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
                                     >
                                         Done
                                     </Button>
@@ -126,7 +124,6 @@ export default function AddUserModal({ onCreated }: { onCreated?: () => void }) 
                                             type="submit"
                                             color="primary"
                                             isDisabled={isSubmitting}
-                                            className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
                                         >
                                             {isSubmitting ? "Adding..." : "Add User"}
                                         </Button>
