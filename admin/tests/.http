@@ -44,3 +44,57 @@ Content-Type: application/json
 ### Get dashboard stuff
 GET {{baseUrl}}/api/admin/dashboard/summary
 Authorization: Bearer {{token}}
+
+### Suspend a user (reason is optional)
+@userId = 27
+
+POST {{baseUrl}}/api/admin/management/ban/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "reason": "Repeated failed logins"
+}
+
+
+### Suspend again: should return 200 with is_active false and add no second log entry
+POST {{baseUrl}}/api/admin/management/ban/{{userId}}
+Authorization: Bearer {{token}}
+
+### Suspended users can't sign in: expect 403 account_suspended
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test1.farmer@example.com",
+  "password": "password123"
+}
+
+### Reactivate
+POST {{baseUrl}}/api/admin/management/unban/{{userId}}
+Authorization: Bearer {{token}}
+
+### Expect 404 user_not_found
+POST {{baseUrl}}/api/admin/management/ban/999999
+Authorization: Bearer {{token}}
+
+### Expect 403 cannot_suspend_admin (use the admin's own user_id)
+POST {{baseUrl}}/api/admin/management/ban/1
+Authorization: Bearer {{token}}
+
+### Expect 401: no token
+POST {{baseUrl}}/api/admin/management/ban/{{userId}}
+
+### Expect 403: a farmer's token must not work on admin routes
+# @name farmerLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test1.farmer@example.com",
+  "password": "password123"
+}
+
+###
+POST {{baseUrl}}/api/admin/management/ban/{{userId}}
+Authorization: Bearer {{farmerLogin.response.body.access_token}}
