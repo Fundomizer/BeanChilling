@@ -26,7 +26,7 @@ export async function getUsers(): Promise<User[]> {
     return res.users.map(toUser);
 }
 
-export interface NewUserInput {
+export interface NewUserForm {
     firstName: string;
     lastName: string;
     email: string;
@@ -34,7 +34,7 @@ export interface NewUserInput {
     role: string;
 }
 
-export async function addUser(input: NewUserInput): Promise<User> {
+export async function addUser(input: NewUserForm): Promise<User> {
     const res = await apiFetch<{ user: UserDto }>("/admin/management/create_user", {
         method: "POST",
         body: JSON.stringify({
