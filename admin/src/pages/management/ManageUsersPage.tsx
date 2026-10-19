@@ -12,8 +12,25 @@ import { roleOptions } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
+import SuspendIcon from "@/assets/icons/suspend-icon.svg?react"
+import { banUser, unbanUser } from "@/services/users_services";
+import { DialogTrigger } from "react-aria-components";
+import RevertIcon from "@/assets/icons/revert-icon.svg?react"; // TODO idk if this is the right icon
+import { AppDialog } from "@/components/modals/AppDialog";
+import type { ReactNode } from "react";
+import { styles } from "@/components/untitled-ui/base/buttons/button"
 
 export default function ManageUsersPage() {
+
+    function handleBanUser(user: User) {
+        banUser(parseInt(user.id))
+        refetch()
+    }
+
+    function handleUnbanUser(user: User) {
+        unbanUser(parseInt(user.id))
+        refetch()
+    }
 
     const userColumns: AppTableColumn<User>[] = [
         { key: "name", label: "User", render: (user) => `${user.fname} ${user.lname}` },
@@ -35,7 +52,33 @@ export default function ManageUsersPage() {
             }
         },
         { key: "lastActive", label: "Date Created", render: (user) => user.dateCreated },
-        {key: "actions", label: "Action", render: (user) => <Button onPress={() => {user.id}}>Ban</Button>}
+        {
+            key: "actions", label: "Action", render: (user) => {
+                if (user.status == "Active") {
+                    return ActionRender({
+                        title: "Ban user",
+                        label: `Are you sure you want to ban ${user.fname} ${user.lname}?`,
+                        confirmHandler: () => handleBanUser(user),
+                        icon: <SuspendIcon />,
+                        confirmLabel: "Ban user",
+                        confirmColor: "primary-destructive",
+                    });
+                }
+
+                if (user.status == "Suspended") {
+                    return ActionRender({
+                        title: "Unban user",
+                        label: `Are you sure you want to unban ${user.fname} ${user.lname}?`,
+                        confirmHandler: () => handleUnbanUser(user),
+                        icon: <RevertIcon className="w-5" />,
+                        confirmLabel: "Unban user",
+                        confirmColor: "primary",
+                    });
+                }
+
+                return "Oh No, something's wrong with rendering the actions"
+            }
+        }
     ];
 
     const { users, isLoading, refetch, error } = useUsers()
@@ -96,3 +139,50 @@ export default function ManageUsersPage() {
     )
 }
 
+interface ActionRenderProps {
+    label: string;
+    confirmHandler: () => void | Promise<void>;
+    icon: ReactNode;
+    title?: string;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    confirmColor?: keyof typeof styles.colors;
+}
+
+function ActionRender({
+    label,
+    confirmHandler,
+    icon,
+    title = "Confirm action",
+    confirmLabel = "Confirm",
+    cancelLabel = "Cancel",
+    confirmColor = "primary",
+}: ActionRenderProps) {
+    return (
+        <DialogTrigger>
+            <Button color="tertiary" aria-label={title}>
+                {icon}
+            </Button>
+
+            <AppDialog title={title}>
+                <p className="mb-6 text-sm leading-6 text-secondary">
+                    {label}
+                </p>
+
+                <div className="flex justify-end gap-3">
+                    <Button color="secondary" slot="close">
+                        {cancelLabel}
+                    </Button>
+
+                    <Button
+                        color={confirmColor}
+                        slot="close"
+                        onPress={confirmHandler}
+                    >
+                        {confirmLabel}
+                    </Button>
+                </div>
+            </AppDialog>
+        </DialogTrigger>
+    );
+}

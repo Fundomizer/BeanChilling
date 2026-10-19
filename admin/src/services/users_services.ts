@@ -47,3 +47,21 @@ export async function addUser(input: NewUserForm): Promise<User> {
     });
     return toUser(res.user);
 }
+
+export async function banUser(userId: number): Promise<User> {
+    const response = await apiFetch<{ user: UserDto }>(
+        `/admin/management/ban/${userId}`,
+        { method: "POST" },
+    )
+
+    return toUser(response.user)
+}
+
+export async function unbanUser(userId: number): Promise<User> {
+    const response = await apiFetch<{ user: UserDto }>(
+        `/admin/management/unban/${userId}`,
+        { method: "POST" },
+    )
+
+    return toUser(response.user)
+}
