@@ -1,9 +1,9 @@
-import type { FC, ReactElement, ReactNode } from "react";
-import React, { isValidElement } from "react";
-import type { ButtonProps as AriaButtonProps, LinkProps as AriaLinkProps } from "react-aria-components";
-import { Button as AriaButton, Link as AriaLink } from "react-aria-components";
 import { cx, sortCx } from "@/utils/cx";
 import { isReactComponent } from "@/utils/is-react-component";
+import type { FC, ReactElement, ReactNode } from "react";
+import { isValidElement } from "react";
+import type { ButtonProps as AriaButtonProps, LinkProps as AriaLinkProps } from "react-aria-components";
+import { Button as AriaButton, Link as AriaLink, Tooltip, TooltipTrigger } from "react-aria-components";
 
 export const styles = sortCx({
     common: {
@@ -151,12 +151,14 @@ export interface CommonProps {
 
     children?: ReactNode;
     className?: string;
+    tooltip?: boolean;
+    tip?: string;
 }
 
 /**
  * Props for the button variant (non-link)
  */
-export interface ButtonProps extends CommonProps, Omit<AriaButtonProps, "children" | "className"> {}
+export interface ButtonProps extends CommonProps, Omit<AriaButtonProps, "children" | "className"> { }
 /**
  * Props for the link variant (anchor tag)
  */
@@ -181,77 +183,112 @@ export const Button: {
     isDisabled: disabled,
     isLoading: loading,
     showTextWhileLoading,
+    tooltip = false,
+    tip,
     ...props
 }) => {
-    const href = "href" in props ? props.href : undefined;
+        const href = "href" in props ? props.href : undefined;
 
-    const isIcon = (IconLeading || IconTrailing) && !children;
-    const isLinkType = ["link-gray", "link-color", "link-destructive"].includes(color);
+        const isIcon = (IconLeading || IconTrailing) && !children;
+        const isLinkType = ["link-gray", "link-color", "link-destructive"].includes(color);
 
-    noTextPadding = isLinkType || noTextPadding;
+        noTextPadding = isLinkType || noTextPadding;
 
-    const commonChildren = (
-        <>
-            {/* Leading icon */}
-            {isValidElement(IconLeading) && IconLeading}
-            {isReactComponent(IconLeading) && <IconLeading data-icon="leading" className={styles.common.icon} />}
+        const commonChildren = (
+            <>
+                {/* Leading icon */}
+                {isValidElement(IconLeading) && IconLeading}
+                {isReactComponent(IconLeading) && <IconLeading data-icon="leading" className={styles.common.icon} />}
 
-            {loading && (
-                <svg
-                    fill="none"
-                    data-icon="loading"
-                    viewBox="0 0 20 20"
-                    className={cx(styles.common.icon, !showTextWhileLoading && "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2")}
-                >
-                    {/* Background circle */}
-                    <circle className="stroke-current opacity-30" cx="10" cy="10" r="8" fill="none" strokeWidth="2" />
-                    {/* Spinning circle */}
-                    <circle
-                        className="origin-center animate-spin stroke-current"
-                        cx="10"
-                        cy="10"
-                        r="8"
+                {loading && (
+                    <svg
                         fill="none"
-                        strokeWidth="2"
-                        strokeDasharray="12.5 50"
-                        strokeLinecap="round"
-                    />
-                </svg>
-            )}
+                        data-icon="loading"
+                        viewBox="0 0 20 20"
+                        className={cx(styles.common.icon, !showTextWhileLoading && "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2")}
+                    >
+                        {/* Background circle */}
+                        <circle className="stroke-current opacity-30" cx="10" cy="10" r="8" fill="none" strokeWidth="2" />
+                        {/* Spinning circle */}
+                        <circle
+                            className="origin-center animate-spin stroke-current"
+                            cx="10"
+                            cy="10"
+                            r="8"
+                            fill="none"
+                            strokeWidth="2"
+                            strokeDasharray="12.5 50"
+                            strokeLinecap="round"
+                        />
+                    </svg>
+                )}
 
-            {children && (
-                <span data-text className={cx("transition-inherit-all", !noTextPadding && "px-0.5")}>
-                    {children}
-                </span>
-            )}
+                {children && (
+                    <span data-text className={cx("transition-inherit-all", !noTextPadding && "px-0.5")}>
+                        {children}
+                    </span>
+                )}
 
-            {/* Trailing icon */}
-            {isValidElement(IconTrailing) && IconTrailing}
-            {isReactComponent(IconTrailing) && <IconTrailing data-icon="trailing" className={styles.common.icon} />}
-        </>
-    );
+                {/* Trailing icon */}
+                {isValidElement(IconTrailing) && IconTrailing}
+                {isReactComponent(IconTrailing) && <IconTrailing data-icon="trailing" className={styles.common.icon} />}
+            </>
+        );
 
-    const commonProps = {
-        "data-loading": loading ? true : undefined,
-        "data-icon-only": isIcon ? true : undefined,
-        ...props,
-        isDisabled: disabled,
-        className: cx(
-            styles.common.root,
-            styles.sizes[size].root,
-            styles.colors[color].root,
-            isLinkType && styles.sizes[size].linkRoot,
-            (loading || (href && (disabled || loading))) && "pointer-events-none",
-            // If in `loading` state, hide everything except the loading icon (and text if `showTextWhileLoading` is true).
-            loading && (showTextWhileLoading ? "[&>*:not([data-icon=loading]):not([data-text])]:hidden" : "[&>*:not([data-icon=loading])]:invisible"),
-            className,
-        ),
-        children: commonChildren,
+        const commonProps = {
+            "data-loading": loading ? true : undefined,
+            "data-icon-only": isIcon ? true : undefined,
+            ...props,
+            isDisabled: disabled,
+            className: cx(
+                styles.common.root,
+                styles.sizes[size].root,
+                styles.colors[color].root,
+                isLinkType && styles.sizes[size].linkRoot,
+                (loading || (href && (disabled || loading))) && "pointer-events-none",
+                // If in `loading` state, hide everything except the loading icon (and text if `showTextWhileLoading` is true).
+                loading && (showTextWhileLoading ? "[&>*:not([data-icon=loading]):not([data-text])]:hidden" : "[&>*:not([data-icon=loading])]:invisible"),
+                className,
+            ),
+            children: commonChildren,
+        };
+
+        if ("href" in commonProps) {
+            return <AriaLink {...commonProps} href={disabled ? undefined : href} />;
+        }
+
+        const button = ( // NOTE will not render tooltips with link type button
+            <AriaButton
+                {...commonProps}
+                type={commonProps.type || "button"}
+                isPending={loading}
+            />
+        );
+
+        // Tooltip is optional.
+        if (!tooltip || !tip) {
+            return button;
+        }
+
+        return (
+            <TooltipTrigger delay={500}>
+                {button}
+                <Tooltip
+                    placement="top"
+                    offset={8}
+                    className={cx(
+                        "z-50 max-w-xs rounded-lg",
+                        "bg-gray-900 px-3 py-2",
+                        "text-sm font-medium text-white",
+                        "shadow-lg",
+                        "animate-in fade-in-0 zoom-in-95",
+                        "data-[entering]:animate-in",
+                        "data-[exiting]:animate-out",
+                        "data-[exiting]:fade-out-0"
+                    )}
+                >
+                    {tip}
+                </Tooltip>
+            </TooltipTrigger>
+        );
     };
-
-    if ("href" in commonProps) {
-        return <AriaLink {...commonProps} href={disabled ? undefined : href} />;
-    }
-
-    return <AriaButton {...commonProps} type={commonProps.type || "button"} isPending={loading} />;
-};
