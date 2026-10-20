@@ -1,7 +1,0 @@
-Remove this file later
-
-This directory is for containing routers `loginRoute.ts`
-
-These files are for importing page components from pages/ and maps them to paths
-
-It will also contain route guards

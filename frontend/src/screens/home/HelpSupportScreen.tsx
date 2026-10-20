@@ -80,7 +80,6 @@ export default function HelpSupportScreen() {
                     placeholder="Describe the issue in more detail..."
                     mode="flat"
                     multiline
-                    numberOfLines={5}
                     style={formControlStyles.textArea}
                 />
             </FormField>

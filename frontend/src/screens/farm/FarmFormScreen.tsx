@@ -203,24 +203,8 @@ export default function FarmFormScreen() {
                     </Text>
                 </FormField>
 
-                <FormField
-                    label="Farm Address / Location"
-                    hint="Street, barangay, municipality, province"
-                    required
-                    error={errors.address}
-                >
-                    <View style={formControlStyles.withTrailing}>
-                        <AppTextInput
-                            value={data?.address ?? ''}
-                            onChangeText={(text) => change('address', text)}
-                            placeholder="Enter farm address"
-                            mode="flat"
-                            style={formControlStyles.grow}
-                        />
-
-                    </View>
-                </FormField>
-
+                {/* Location comes first: setting it fills in the address below,
+                    which the farmer then only needs to check or correct */}
                 <FormField label="Location" required error={errors.coordinates}>
                     <View style={formControlStyles.withTrailing}>
                         <TouchableOpacity
@@ -257,6 +241,24 @@ export default function FarmFormScreen() {
                     </View>
                 </FormField>
 
+                <FormField
+                    label="Farm Address"
+                    hint="Street, barangay, municipality, province"
+                    required
+                    error={errors.address}
+                >
+                    <View style={formControlStyles.withTrailing}>
+                        <AppTextInput
+                            value={data?.address ?? ''}
+                            onChangeText={(text) => change('address', text)}
+                            placeholder="Enter farm address"
+                            mode="flat"
+                            style={formControlStyles.grow}
+                        />
+
+                    </View>
+                </FormField>
+
                 <FormField label="Farming Practices">
                     <AppTextInput
                         value={data?.farmingPractices ?? ''}
@@ -264,7 +266,6 @@ export default function FarmFormScreen() {
                         placeholder="Describe your farming practices (e.g., irrigation, fertilization, pest control, harvesting methods)..."
                         mode="flat"
                         multiline
-                        numberOfLines={5}
                         style={formControlStyles.textArea}
                     />
                 </FormField>

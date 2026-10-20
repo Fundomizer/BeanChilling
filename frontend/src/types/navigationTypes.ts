@@ -25,6 +25,8 @@ export type HomeTabParams = {
 
 export type RootStackParams = {
     Auth: undefined,
+    // The farm list for someone browsing without an account
+    GuestFarms: undefined,
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
     Notifications: undefined,

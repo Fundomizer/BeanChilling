@@ -1,0 +1,25 @@
+appId: com.frontend
+name: "Account extremes - shortest allowed names, email and password"
+tags:
+  - auth
+  - edge
+---
+# 1-character names and an 8-character password are the backend minimums.
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "A"
+      CASE_LAST: "B"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "Abcdef1!"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "Accepted: 1-letter names, 8-character password; logs out and back in"
+- runFlow:
+    file: ../../subflows/signup_logout_login.yaml
+    env:
+      FIRST: "A"
+      LAST: "B"
+      EMAIL: ${output.email}
+      PASSWORD: "Abcdef1!"
+      ROLE: "Coffee Farmer"

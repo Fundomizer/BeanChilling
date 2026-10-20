@@ -126,7 +126,9 @@ describe('Save Tree', () => {
         await press(tree, 'Save Tree');
 
         // No photo has been taken, so its automatic location lookup never ran either
-        expect(textOf(tree)).toContain('Add the tree photo and the leaf photo and the location before saving.');
+        expect(textOf(tree)).toContain(
+            'Add the tree photo and the leaf photo and the location and the date planted before saving.',
+        );
         expect(onSave).not.toHaveBeenCalled();
     });
 

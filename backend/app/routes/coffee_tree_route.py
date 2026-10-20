@@ -13,7 +13,7 @@ from app.services.coffee_tree_service import (
     list_trees_for_farm,
     update_tree,
 )
-from app.services.farm_service import get_farm_for_user, get_owned_farm
+from app.services.farm_service import get_any_farm, get_farm_for_user, get_owned_farm
 
 coffee_tree_bp = Blueprint("coffee_tree_bp", __name__, url_prefix="/api/farms/<int:farm_id>/coffee-trees")
 
@@ -53,9 +53,17 @@ def create(farm_id):
 
 
 @coffee_tree_bp.route("", methods=["GET"])
-@jwt_required()
+@jwt_required(optional=True)
 def list_trees(farm_id):
-    if get_farm_for_user(farm_id, int(get_jwt_identity())) is None:
+    # Without an account any farm's trees can be browsed, minus their photos
+    # (see farm_route.list_farms)
+    identity = get_jwt_identity()
+    if identity is None:
+        if get_any_farm(farm_id) is None:
+            return jsonify({"error": "not_found"}), 404
+        return jsonify([tree.to_guest_dict() for tree in list_trees_for_farm(farm_id)])
+
+    if get_farm_for_user(farm_id, int(identity)) is None:
         return jsonify({"error": "not_found"}), 404
 
     trees = list_trees_for_farm(farm_id)

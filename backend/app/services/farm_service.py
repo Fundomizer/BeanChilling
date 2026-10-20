@@ -79,6 +79,16 @@ def get_farm_for_user(farm_id: int, user_id: int) -> Farm | None:
     )
 
 
+def list_all_farms() -> list[Farm]:
+    """Every farm, for browsing without an account (read-only)."""
+    return Farm.query.options(*_EAGER_LOAD).order_by(Farm.farm_id).all()
+
+
+def get_any_farm(farm_id: int) -> Farm | None:
+    """Any farm by id, for browsing without an account (read-only)."""
+    return Farm.query.filter_by(farm_id=farm_id).options(*_EAGER_LOAD).first()
+
+
 def get_owned_farm(farm_id: int, user_id: int) -> Farm | None:
     """A farm the user owns -- for anything that changes it or its records."""
     return Farm.query.filter_by(farm_id=farm_id, farm_owner_id=user_id).first()

@@ -9,6 +9,7 @@ import { useOutbox } from '../../hooks/useOutbox';
 import { OutboxEntry } from '../../services/offline/outbox';
 import { fileUri } from '../../services/offline/photoFiles';
 import { confirmTreeVariety, discardChange, retryChange } from '../../services/offline/sync';
+import { NOT_A_LEAF_WARNING } from '../../services/photos/foliageCheck';
 import { pendingChangesStyles as styles } from '../../styles/home/pendingChangesStyle';
 import { COLORS } from '../../styles/theme';
 import { confirmDestructive } from '../../utils/confirmDestructive';
@@ -162,6 +163,7 @@ function ConfirmVariety({
                         + `(${Math.round(suggestion.confidence * 100)}% confidence). Confirm or correct it:`
                     : "A variety couldn't be suggested from the leaf photo. Choose it yourself:"}
             </Text>
+            {suggestion?.looksLikeLeaf === false && <Text style={styles.problem}>{NOT_A_LEAF_WARNING}</Text>}
 
             <OptionPills options={VARIETIES} selected={variety} onSelect={setVariety} />
 

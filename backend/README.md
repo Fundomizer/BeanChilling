@@ -52,6 +52,14 @@ SQLALCHEMY_DATABASE_URI = os.environ.get(
     )
 ```
 
+Or using an `.env.local` file make sure to add the following:
+
+```
+DATABASE_URL=mysql+pymysql://root:@localhost:3306/beanchilling
+```
+
+See `.env.example` in the root of the backend project.
+
 ## Running the server
 
 ### Method A

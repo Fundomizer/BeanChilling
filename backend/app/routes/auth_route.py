@@ -11,13 +11,18 @@ from app.extensions import db
 from app.models import User
 from app.schemas.auth_schema import LoginSchema, RegisterSchema
 from app.services.auth_service import (
-    AccountSuspendedError,
-    EmailAlreadyRegisteredError,
-    InvalidCredentialsError,
     authenticate,
     issue_tokens,
     register_user,
 )
+
+from app.exceptions.auth_exceptions import (
+    AccountSuspendedError,
+    EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
+)
+
+from app.utils.request import client_address
 
 auth_bp = Blueprint("auth_bp", __name__, url_prefix="/api/auth")
 
@@ -39,7 +44,6 @@ def register():
 
     return jsonify({"user": user.to_dict(), **issue_tokens(user)}), 201
 
-
 @auth_bp.route("/login", methods=["POST"])
 def login():
     try:
@@ -48,7 +52,7 @@ def login():
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
     throttle = current_app.extensions["login_throttle"]
-    client = _client_address()
+    client = client_address()
     wait = throttle.retry_after(data["email"], client)
     if wait:
         response = jsonify({"error": "too_many_attempts", "retry_after": wait})
@@ -66,13 +70,6 @@ def login():
     throttle.record_success(data["email"])
 
     return jsonify({"user": user.to_dict(), **issue_tokens(user)})
-
-
-def _client_address() -> str:
-    """Behind the Cloudflare tunnel every request comes from cloudflared on this
-    machine, so use the visitor's address Cloudflare forwards instead."""
-    return request.headers.get("CF-Connecting-IP") or request.remote_addr or "unknown"
-
 
 @auth_bp.route("/refresh", methods=["POST"])
 @jwt_required(refresh=True)

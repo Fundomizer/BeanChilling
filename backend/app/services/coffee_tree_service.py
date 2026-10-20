@@ -2,6 +2,7 @@ from datetime import date
 
 from app.extensions import db
 from app.models import CoffeeTree, Farm
+from app.models.coffee_tree import LEAF_ATTRIBUTES
 from app.services import activity_log_service
 from app.services.farm_service import visible_to
 
@@ -16,6 +17,7 @@ def create_tree(
     address: str | None = None,
     tree_photo_path: str | None = None,
     leaf_photo_path: str | None = None,
+    leaf_attributes: list[str] | None = None,
 ) -> CoffeeTree:
     tree = CoffeeTree(
         farm_id=farm_id,
@@ -27,6 +29,9 @@ def create_tree(
         address=address,
         tree_photo_path=tree_photo_path,
         leaf_photo_path=leaf_photo_path,
+        # Kept in LEAF_ATTRIBUTES order with duplicates dropped, so the same
+        # ticks always read the same
+        leaf_attributes=_ordered_attributes(leaf_attributes),
     )
     db.session.add(tree)
     db.session.commit()
@@ -40,6 +45,11 @@ def create_tree(
         category="tree",
     )
     return tree
+
+
+def _ordered_attributes(attributes: list[str] | None) -> list[str]:
+    ticked = set(attributes or [])
+    return [attribute for attribute in LEAF_ATTRIBUTES if attribute in ticked]
 
 
 def list_trees_for_farm(farm_id: int) -> list[CoffeeTree]:
@@ -73,6 +83,8 @@ def update_tree(tree: CoffeeTree, lat: float | None = None, lng: float | None = 
         # Both arrive together from CoffeeTreeWriteSchema (lat/lng, not a
         # combined pair), so an edit that moves the pin always sends both.
         tree.coordinate = f"{lat},{lng}"
+    if "leaf_attributes" in fields:
+        fields["leaf_attributes"] = _ordered_attributes(fields["leaf_attributes"])
     for key, value in fields.items():
         setattr(tree, key, value)
     db.session.commit()

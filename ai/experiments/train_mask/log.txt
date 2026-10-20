@@ -1,0 +1,100 @@
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); device cuda; torch threads 10
+cached in 16s
+overfit check (32 photos, 60 steps): train accuracy 1.000, final loss 0.0001 -> OK
+
+== B leaf crop, gw+clahe (GPU reference) ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.709 -> 0.483  (124 img/s)
+      balanced acc 0.540   predicted Robusta 46%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.693 -> 0.444  (114 img/s)
+      balanced acc 0.498   predicted Robusta 30%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.718 -> 0.437  (116 img/s)
+      balanced acc 0.597   predicted Robusta 41%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.738 -> 0.494  (122 img/s)
+      balanced acc 0.530   predicted Robusta 41%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.739 -> 0.506  (119 img/s)
+      balanced acc 0.478   predicted Robusta 22%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.706 -> 0.478  (118 img/s)
+      balanced acc 0.605   predicted Robusta 61%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.702 -> 0.445  (116 img/s)
+      balanced acc 0.570   predicted Robusta 47%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.762 -> 0.430  (120 img/s)
+      balanced acc 0.529   predicted Robusta 25%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.742 -> 0.439  (113 img/s)
+      balanced acc 0.595   predicted Robusta 63%
+
+== M1 padded mask (accepted) / box (rejected) ==
+   seed 0, test XR (train 348, test 100)
+masks loaded: 344 of 448 photos masked
+      loss/epoch 0.662 -> 0.469  (103 img/s)
+      balanced acc 0.450   predicted Robusta 37%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.728 -> 0.449  (107 img/s)
+      balanced acc 0.469   predicted Robusta 27%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.707 -> 0.437  (124 img/s)
+      balanced acc 0.586   predicted Robusta 62%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.711 -> 0.502  (111 img/s)
+      balanced acc 0.510   predicted Robusta 49%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.702 -> 0.517  (106 img/s)
+      balanced acc 0.488   predicted Robusta 20%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.687 -> 0.491  (101 img/s)
+      balanced acc 0.557   predicted Robusta 74%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.730 -> 0.427  (123 img/s)
+      balanced acc 0.530   predicted Robusta 51%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.735 -> 0.454  (135 img/s)
+      balanced acc 0.502   predicted Robusta 21%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.750 -> 0.477  (131 img/s)
+      balanced acc 0.511   predicted Robusta 84%
+
+== M2 padded mask, rejected masks left out of training ==
+   seed 0, test XR (train 265, test 100)
+      loss/epoch 0.674 -> 0.501  (127 img/s)
+      balanced acc 0.530   predicted Robusta 75%
+   seed 0, test 12mini (train 163, test 239)
+      loss/epoch 0.766 -> 0.541  (132 img/s)
+      balanced acc 0.463   predicted Robusta 28%
+   seed 0, test 15 (train 260, test 109)
+      loss/epoch 0.701 -> 0.541  (122 img/s)
+      balanced acc 0.588   predicted Robusta 44%
+   seed 1, test XR (train 265, test 100)
+      loss/epoch 0.683 -> 0.449  (107 img/s)
+      balanced acc 0.560   predicted Robusta 38%
+   seed 1, test 12mini (train 163, test 239)
+      loss/epoch 0.734 -> 0.485  (111 img/s)
+      balanced acc 0.424   predicted Robusta 34%
+   seed 1, test 15 (train 260, test 109)
+      loss/epoch 0.703 -> 0.455  (108 img/s)
+      balanced acc 0.511   predicted Robusta 81%
+   seed 2, test XR (train 265, test 100)
+      loss/epoch 0.740 -> 0.444  (110 img/s)
+      balanced acc 0.480   predicted Robusta 46%
+   seed 2, test 12mini (train 163, test 239)
+      loss/epoch 0.780 -> 0.504  (110 img/s)
+      balanced acc 0.479   predicted Robusta 28%
+   seed 2, test 15 (train 260, test 109)
+      loss/epoch 0.738 -> 0.480  (108 img/s)
+      balanced acc 0.566   predicted Robusta 83%
+
+== summary (mean over 3 held-out phones, per seed) ==
+B leaf crop, gw+clahe (GPU reference) mean 0.549  seeds [np.float64(0.545), np.float64(0.538), np.float64(0.565)]  per phone {'XR': 0.547, '12mini': 0.502, '15': 0.599}  pred Robusta 42%  params 1,026  118 img/s
+M1 padded mask (accepted) / box (rejected) mean 0.511  seeds [np.float64(0.502), np.float64(0.519), np.float64(0.514)]  per phone {'XR': 0.497, '12mini': 0.486, '15': 0.551}  pred Robusta 47%  params 1,026  116 img/s
+M2 padded mask, rejected masks left out of training mean 0.511  seeds [np.float64(0.527), np.float64(0.498), np.float64(0.508)]  per phone {'XR': 0.523, '12mini': 0.455, '15': 0.555}  pred Robusta 51%  params 1,026  115 img/s
+M1 vs B: -0.038  -> does not beat (pre-declared rule)
+M2 vs B: -0.038  -> does not beat (pre-declared rule)
+
+done in 1045s

@@ -212,13 +212,24 @@ export const addTreeSheetStyles = StyleSheet.create({
         borderRadius: 12,
         paddingVertical: 14,
         paddingHorizontal: 14,
-        marginBottom: 22,
+        marginBottom: 6,
     },
     dateText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
         color: COLORS.inkText,
+    },
+    datePlaceholder: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.faintInk,
+    },
+    hintText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.xSmall,
+        color: COLORS.mutedInk,
+        marginBottom: 22,
     },
     saveButton: {
         // A pill at this height; COMPONENT_STYLES.pillBorderRadius (15) would

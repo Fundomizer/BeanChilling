@@ -1,7 +1,0 @@
-Remove this file later
-This directory is for containing helper files in the typescript format `.ts` e.g.:
-```ts
-function strToNum(str: String){
-    // Code here
-}
-```

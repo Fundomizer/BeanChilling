@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { STYLE_BUTTON_LIFT, STYLE_BUTTON_RIGHT, STYLE_BUTTON_SIZE } from './mapFabMenuStyle';
 
 /**
- * A full-bleed map with two things floating over it: the style switcher pinned
- * under the header, and the geotag prompt that rises from the footer.
+ * A full-bleed map with two things floating over it: the style switcher in the
+ * right gutter under the + button, and the geotag prompt that rises from the
+ * footer.
  */
 export const mapScreenStyles = StyleSheet.create({
     parentView: {
@@ -13,22 +15,36 @@ export const mapScreenStyles = StyleSheet.create({
         // flashes against the app's cream.
         backgroundColor: COLORS.background,
     },
-    // Hand-tuned to sit clear of the header and of the Cancel action, so these
-    // two offsets are a design decision rather than steps on the spacing scale.
-    menu: {
-        flexDirection: "row",
-        gap: SPACING.container.elementSpacing,
+    // Centred under the + button (mapFabMenuStyle.ts lifts the + to make
+    // room); the name chip, when shown, grows out to its left
+    styleButtonSlot: {
         position: "absolute",
-        top: 80,
-        right: 60,
+        right: STYLE_BUTTON_RIGHT,
+        bottom: STYLE_BUTTON_LIFT,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
     },
+    // Same cream round button and outline as the + menu's action buttons
     styleButton: {
+        width: STYLE_BUTTON_SIZE,
+        height: STYLE_BUTTON_SIZE,
+        borderRadius: STYLE_BUTTON_SIZE / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: COLORS.mapCanvas,
+        borderWidth: 1,
+        borderColor: COLORS.cardBorder,
+        elevation: 3,
+    },
+    // Names the style for a moment after a tap, since an icon alone can be ambiguous
+    styleNameChip: {
         backgroundColor: COLORS.mapControlSurface,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
-        paddingVertical: 8,
-        paddingHorizontal: 14,
+        paddingVertical: 6,
+        paddingHorizontal: 12,
     },
-    styleButtonLabel: {
+    styleNameLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
         color: COLORS.onTabBar,
         fontSize: TYPOGRAPHY.sizes.xSmall,

@@ -1,7 +1,8 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Pressable, Text, View } from "react-native";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Snackbar } from "react-native-paper";
 import type { CameraRef } from "@maplibre/maplibre-react-native";
 import ScreenHeader from "../../components/common/ScreenHeader";
@@ -10,11 +11,13 @@ import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
 import TreeListSheet from "../../components/farm/TreeListSheet";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { useFarm } from "../../hooks/useFarm";
 import { useMapStyle } from "../../hooks/useMapStyle";
 import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useResource } from "../../hooks/useResource";
 import { ApiError, ServerUnreachableError } from "../../services/apiClient";
+import { isGuest } from "../../services/auth/session";
 import { getConnectivity } from "../../services/offline/connectivity";
 import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
 import { getLatestHarvestForFarm } from "../../services/harvest/getHarvests";
@@ -23,6 +26,7 @@ import { describeApiError } from "../../utils/apiErrorMessage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
+import { LeafAttribute } from "../../constants/leafAttributes";
 import { HarvestRecord } from "../../types/HarvestTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 
@@ -47,6 +51,7 @@ export type OtherTreeDetails = {
     // (services/photos/photoStorage.ts); only the resulting paths go to the API.
     treePhotoUri?: string,
     leafPhotoUri?: string,
+    leafAttributes: LeafAttribute[],
 }
 
 /**
@@ -60,6 +65,8 @@ export default function MapScreen() {
     const { farmId } = route.params
     
     const { data: farm } = useFarm(farmId)
+    // Browsing without an account: the map and its trees, nothing else
+    const guest = isGuest()
 
     const loadCoffeeMarkers = useCallback(
         (signal?: AbortSignal) => getCoffeeMarkers(farmId, signal),
@@ -79,8 +86,9 @@ export default function MapScreen() {
     // harvest. Fetched unconditionally (cheap, one record) and only passed
     // to FarmMapFooter for a roaster's view, below.
     const loadLatestHarvest = useCallback(
-        (signal?: AbortSignal) => getLatestHarvestForFarm(farmId, signal),
-        [farmId],
+        // Harvests need an account, so a guest doesn't ask
+        (signal?: AbortSignal) => guest ? Promise.resolve(null) : getLatestHarvestForFarm(farmId, signal),
+        [farmId, guest],
     )
     const { data: latestHarvest, reload: reloadLatestHarvest } = useResource<HarvestRecord | null>(
         loadLatestHarvest,
@@ -89,6 +97,17 @@ export default function MapScreen() {
     useRefreshOnFocus(reloadLatestHarvest)
 
     const { mapStyle, cycleStyle } = useMapStyle()
+    // The style button sits just above the footer, which grows by this much
+    const bottomSpace = useBottomSafeSpace()
+    // The button only shows an icon, so a tap names the new style briefly
+    const styleNameOpacity = useRef(new Animated.Value(0)).current
+
+    function handleCycleStyle() {
+        cycleStyle()
+        styleNameOpacity.stopAnimation()
+        styleNameOpacity.setValue(1)
+        Animated.timing(styleNameOpacity, { toValue: 0, delay: 1200, duration: 300, useNativeDriver: true }).start()
+    }
 
     // Add Coffee Tree flow. The sheet reads its own location from the phone's
     // GPS the moment the tree photo is taken (see AddTreeSheet); geotagMode
@@ -155,6 +174,7 @@ export default function MapScreen() {
                     datePlanted: details.datePlanted,
                     coordinates: details.coordinates,
                     address: details.address,
+                    leafAttributes: details.leafAttributes,
                 },
                 { tree: details.treePhotoUri, leaf: details.leafPhotoUri },
             )
@@ -191,6 +211,7 @@ export default function MapScreen() {
                 datePlanted: details.datePlanted,
                 coordinates: details.coordinates,
                 address: details.address,
+                leafAttributes: details.leafAttributes,
                 treePhotoPath,
                 leafPhotoPath,
             })
@@ -247,12 +268,30 @@ export default function MapScreen() {
                 </View>
             )}
 
-            <View style={mapScreenStyles.menu}>
-                <Pressable onPress={cycleStyle} style={mapScreenStyles.styleButton}>
-                    <Text style={mapScreenStyles.styleButtonLabel}>{mapStyle.name}</Text>
+            <View
+                style={[mapScreenStyles.styleButtonSlot, { bottom: mapScreenStyles.styleButtonSlot.bottom + bottomSpace }]}
+                pointerEvents="box-none"
+            >
+                <Animated.View
+                    style={[mapScreenStyles.styleNameChip, { opacity: styleNameOpacity }]}
+                    pointerEvents="none"
+                    importantForAccessibility="no-hide-descendants"
+                >
+                    <Text style={mapScreenStyles.styleNameLabel}>{mapStyle.name}</Text>
+                </Animated.View>
+                <Pressable
+                    onPress={handleCycleStyle}
+                    style={mapScreenStyles.styleButton}
+                    hitSlop={4}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Map style: ${mapStyle.name}. Tap to change it`}
+                >
+                    <MaterialDesignIcons name={mapStyle.icon as never} size={22} color={COLORS.arabicaGreenDeep} />
                 </Pressable>
             </View>
-            {!geotagMode && !addTreeSheetVisible &&
+            {/* Scanning a QR code looks the tree up with an account, so a
+                guest gets no menu at all */}
+            {!guest && !geotagMode && !addTreeSheetVisible &&
                 (<MapFabMenu
                     onScanQr={() => navigation.navigate('ScanQr')}
                     // A roaster the farm is shared with can only look, so all

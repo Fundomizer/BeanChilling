@@ -1,75 +1,93 @@
-# React + TypeScript + Vite
+# Details
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+BeanChilling Admin Panel for system administration and monitoring
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Install npm packages, run the following in your command line (make sure you're in the correct directory `/admin`):
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2. Install the [Tailwind CSS intellisense](https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss) extension so that VSCode can detect Tailwind related code.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+3. After installing the Tailwind extension add the following to your `.vscode/settings.json` file so that VSCode will treat plain CSS files as Tailwind CSS files
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```json
+{
+  // Other configurations
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}
+```
 
+4. After setting up your VSCode's environment and installing the packages. Run `npm run dev` in the `./admin` directory. You can access the site through the link.
+
+## Sample admin credentials
+
+The default admin credentials when the database is setup is the following:
+
+- email" `admin@example.com`
+- password: `4dm1nP455w0rd`
+
+You can find the sample data insertion in `backend/migrations/*_insert_default_admin_user.py`
+
+# Dev notes
+
+## Installing Untitled UI components
+
+This React Project uses [Unititled UI](https://www.untitledui.com/) Components. To properly install components you have to run their `npx` command which is usually inside the documentation. Or you can manually add it in but that takes some time. For an example installation, let's install the sidebar:
+
+```bash
+npx untitledui@latest add sidebar-navigation-base
+```
+
+This only installs the base code for it.
+
+Once you run the command it will ask you where to add the component.
+
+```bash
+PS D:\Code\Capstone\admin> npx untitledui@latest add sidebar-navigation-base
+? Where would you like to add the components? » components
+```
+
+For this project we'll install it in `components/untitled-ui`, for the sake of organisation. Make sure you follow this as to not dirty the project's file structure.
+
+Do note that it will also generate some utility files:
+
+- `providers/route-provider.tsx`
+- `providers/theme-provider.tsx`
+- `utils/cx.ts`.
+- `utils/is-react-component.ts`
+
+Those files already exist so make sure to not change those files and their file.
+The command will look for those files, if it does not exist it will make them.
+But if it does it will give you the choice to overwrite or not.
+
+Now that we've got the base code, let's say we want to install a variation of the sidebar. Let's go with the "Sections dividers" variation. We've gotta make a new tsx file under `components/untitled-ui/application/app-navigation/`.
+Name it the same file name as it is in the documentation. Then paste in the code ex:
+
+```tsx
+import { UntitledLogo } from "@/components/foundations/logo/untitledui-logo";
+import { MobileNavigationHeader } from "../base-components/mobile-header";
+import { NavAccountCard } from "../base-components/nav-account-card";
+import { NavItemBase } from "../base-components/nav-item";
+import type { NavItemType } from "../config";
+
+// Interfaces etc.
+
+export const SidebarNavigationSectionsSubheadings = ({
+  activeUrl = "/",
+  items,
+}: SidebarNavigationSectionsSubheadingsProps) => {
+  // Sidebar code
+};
+```
+
+For example the `import { UntitledLogo } from "@/components/foundations/logo/untitledui-logo";` does not know where the file is since its in `untitiled-ui`. Change it to:
+
+```tsx
+import { UntitledLogo } from "@/components/untitled-ui/foundations/logo/untitledui-logo";
 ```

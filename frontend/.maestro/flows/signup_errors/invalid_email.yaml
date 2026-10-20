@@ -1,0 +1,30 @@
+appId: com.frontend
+name: "Sign up rejected - email without a domain"
+tags:
+  - auth
+  - edge
+---
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.firstName}"
+      CASE_LAST: "${output.lastName}"
+      CASE_EMAIL: "not-an-email"
+      CASE_PASSWORD: "${output.password}"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "Rejected: 'Email: Not a valid email address.'"
+- runFlow:
+    file: ../../subflows/fill_signup_form.yaml
+    env:
+      FIRST: ${output.firstName}
+      LAST: ${output.lastName}
+      EMAIL: "not-an-email"
+      PASSWORD: ${output.password}
+      CONFIRM: ${output.password}
+      ROLE: "Coffee Farmer"
+- runFlow: ../../subflows/submit_signup.yaml
+- extendedWaitUntil:
+    visible: "Email: Not a valid email address.*"
+    timeout: 15000
+- assertVisible: "Create an Account"

@@ -10,6 +10,7 @@ import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
 import HelpSupportScreen from "../screens/home/HelpSupportScreen";
 import ServerConnectionScreen from "../screens/home/ServerConnectionScreen";
 import FarmFormScreen from "../screens/farm/FarmFormScreen";
+import FarmScreen from "../screens/farm/FarmScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import MapScreen from "../screens/farm/MapScreen";
@@ -70,6 +71,7 @@ export default function RootNav() {
         }}>
             <Stack.Screen name="Auth" component={AuthStackNav}></Stack.Screen>
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
+            <Stack.Screen name="GuestFarms" component={FarmScreen}></Stack.Screen>
         
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
             <Stack.Screen name="Notifications" component={NotificationsScreen}></Stack.Screen>

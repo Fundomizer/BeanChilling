@@ -34,6 +34,5 @@ $RECYCLE.BIN/
 # Logs
 *.log
 
-# AI training pipeline: code only, never the raw/prepared datasets or checkpoints
-# (multi-GB image datasets don't belong in git; see ai/ for local setup)
-ai/
+# AI training pipeline (ai/): code, experiment records and annotations are tracked;
+# ai/.gitignore keeps the photo datasets, checkpoints and environment out.

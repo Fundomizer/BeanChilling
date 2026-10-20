@@ -84,6 +84,14 @@ class Farm(db.Model):
         return data
 
 
+    def to_guest_dict(self) -> dict:
+        """What someone browsing without an account sees: the farm itself, but
+        not who owns it or who it is shared with."""
+        data = self.to_dict(viewer_id=-1)
+        data.update(access="guest", farm_owner_id=None, owner_name=None, permissions=[])
+        return data
+
+
 def _tree_count_subquery(*filters):
     # A correlated subquery, not a Python loop over self.trees: MySQL/SQLite
     # compute the count directly as part of the same query that fetches the

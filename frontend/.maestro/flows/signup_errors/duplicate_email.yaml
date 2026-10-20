@@ -1,0 +1,36 @@
+appId: com.frontend
+name: "Sign up rejected - email already registered"
+tags:
+  - auth
+  - edge
+env:
+  API_URL: http://127.0.0.1:5000
+---
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.firstName}"
+      CASE_LAST: "${output.lastName}"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "${output.password}"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "Rejected: 'An account with that email already exists.'"
+- runScript:
+    file: ../../scripts/create_account.js
+    env:
+      EMAIL: ${output.email}
+- runFlow:
+    file: ../../subflows/fill_signup_form.yaml
+    env:
+      FIRST: ${output.firstName}
+      LAST: ${output.lastName}
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
+      CONFIRM: ${output.password}
+      ROLE: "Coffee Farmer"
+- runFlow: ../../subflows/submit_signup.yaml
+- extendedWaitUntil:
+    visible: "An account with that email already exists."
+    timeout: 15000
+- assertVisible: "Create an Account"

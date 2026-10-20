@@ -1,0 +1,29 @@
+appId: com.frontend
+name: "Sign up rejected - terms box left unticked"
+tags:
+  - auth
+  - edge
+---
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.firstName}"
+      CASE_LAST: "${output.lastName}"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "${output.password}"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "Rejected: 'Please agree to the Terms and Privacy Policy.'"
+- runFlow:
+    file: ../../subflows/fill_signup_form.yaml
+    env:
+      FIRST: ${output.firstName}
+      LAST: ${output.lastName}
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
+      CONFIRM: ${output.password}
+      ROLE: "Coffee Farmer"
+- tapOn:
+    text: " ?Sign up"
+- assertVisible: "Please agree to the Terms and Privacy Policy."
+- assertVisible: "Create an Account"

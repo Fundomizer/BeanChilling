@@ -28,6 +28,7 @@ export default function AppTextInput({
     leftIconWrapperStyle,
     leftIconImageStyle,
     rightIconWrapperStyle,
+    contentStyle,
     ...textInputProps
 }: AppTextInputProps) {
     const [isHidden, setIsHidden] = useState(isSensitive);
@@ -62,7 +63,15 @@ export default function AppTextInput({
     return (
         <TextInput
             {...textInputProps}
-            style={[TEXT_INPUT_STYLE.base.input, style]}
+            style={[
+                TEXT_INPUT_STYLE.base.input,
+                textInputProps.multiline && TEXT_INPUT_STYLE.base.multilineInput,
+                style,
+            ]}
+            contentStyle={[
+                textInputProps.multiline && TEXT_INPUT_STYLE.base.multilineContent,
+                contentStyle,
+            ]}
             secureTextEntry={isSensitive && isHidden}
             cursorColor="black"
             underlineColor="transparent"

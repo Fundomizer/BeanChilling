@@ -1,0 +1,245 @@
+/* Desktop wrapper: hidden on mobile, pinned on large screens */
+.sidebar-desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-desktop {
+    display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+  }
+}
+
+.app-sidebar {
+  /* Constant variables */
+  --sidebar-width: 280px;
+  --group-label-text-color: #90796a;
+  --text-inactive-color: #c3b4a8;
+  --text-active-color: #ffffff;
+  --item-hover-bg: rgba(255, 255, 255, 0.05);
+  --item-active-bg: rgba(255, 255, 255, 0.09);
+  --item-active-bar: #d9a066;
+  --item-radius: 10px;
+
+  background-color: var(--main-accent-color);
+  width: var(--sidebar-width);
+  max-width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 20px 0 0;
+  gap: 5px;
+  transition: width 0.3s ease-in-out;
+  color: var(--text-inactive-color);
+  overflow-x: hidden;
+  hr {
+    color: #ffffff13;
+  }
+}
+
+.sidebar-logo-wrapper {
+  padding: 0 10px;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+/* Groups */
+.group-wrapper {
+  flex: 1;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-label-container {
+  padding: 0 20px 6px;
+}
+
+.group-label-container p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--group-label-text-color);
+  text-align: left;
+}
+
+.group-container {
+  margin: 0;
+  padding: 0 12px 18px;
+  list-style: none;
+}
+
+.group-item {
+  padding: 2px 0;
+  background-color: transparent;
+}
+
+/* NavItemBase returns an 'a' */
+.group-item a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--item-radius);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+
+  background-color: transparent;
+  transition: 0.15s;
+}
+
+.group-item a svg {
+  color: var(--text-inactive-color);
+  flex-shrink: 0;
+}
+
+.group-item a:hover {
+  background-color: var(--item-hover-bg);
+  span {
+    stroke: var(--text-active-color);
+  }
+}
+
+.group-item a span {
+  color: var(--text-inactive-color);
+  text-align: left;
+  opacity: 1;
+  max-width: 200px;
+  transform: translateX(0);
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    opacity 0.2s ease,
+    max-width 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* Active item. Verify which attribute your DOM uses (see below) */
+.group-item a[aria-current="page"],
+.group-item a[data-current="true"] {
+  background-color: var(--item-active-bg);
+  color: var(--text-active-color);
+  box-shadow: inset 3px 0 0 var(--item-active-bar);
+  svg {
+    color: var(--text-active-color);
+  }
+}
+
+/* Footer slot: collapse button, account card, etc. */
+.sidebar-account-card {
+  color: var(--text-inactive-color);
+}
+
+.image-logo-container {
+  display: flex;
+  gap: 5px;
+}
+
+.image-logo {
+  display: inline-block;
+  aspect-ratio: 1 / 1;
+  width: auto;
+  min-height: 3em;
+  width: 3em;
+}
+
+.image-logo-container p {
+  font-size: 2em;
+  font-weight: bold;
+  color: #ffffff;
+  span {
+    color: #d6ad88;
+  }
+  /* For transition */
+  opacity: 1;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: translateX(0);
+  transition:
+    opacity 0.2s ease,
+    max-width 0.3s ease,
+    transform 0.3s ease;
+}
+
+.side-bar-footer-container {
+  display: flex;
+  justify-content: center;
+}
+
+.side-bar-footer-container button {
+  margin-top: auto;
+  padding: 12px;
+  display: flex;
+  width: fit-content;
+  transition: 0.15s;
+}
+
+.side-bar-footer-container button:hover {
+  color: var(--text-active-color);
+  cursor: pointer;
+}
+
+.sidebar-collapsed {
+  width: 72px;
+  overflow: hidden;
+  transition: width 0.3s ease-in-out;
+}
+
+.sidebar-collapsed .group-label-container {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  transition:
+    opacity 0.2s ease,
+    max-height 0.3s ease;
+}
+
+.sidebar-collapsed .group-item a span {
+  opacity: 0;
+  max-width: 0;
+  transform: translateX(-8px);
+}
+
+.sidebar-collapsed .group-item a svg {
+  display: flex;
+  visibility: visible;
+  flex-shrink: 0;
+}
+
+.sidebar-collapsed .group-item a {
+  justify-content: center;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* Hide logo text */
+.sidebar-collapsed .image-logo-container p {
+  opacity: 0;
+  max-width: 0;
+  transform: translateX(-8px);
+}
+
+/* Center logo */
+.sidebar-collapsed .sidebar-logo-wrapper {
+  padding: 0;
+}
+
+.sidebar-collapsed .image-logo-container {
+  justify-content: center;
+}
+
+/* Footer */
+.sidebar-collapsed .side-bar-footer-container button span {
+  display: none;
+}

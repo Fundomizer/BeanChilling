@@ -9,9 +9,11 @@ import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import OptionPills, { PillOption } from '../../components/common/OptionPills';
 import AppTextInput from '../../components/wrappers/AppTextInput';
+import LeafAttributeChecklist from '../../components/farm/LeafAttributeChecklist';
 import { useEditableRecord } from '../../hooks/useEditableRecord';
 import { saveTreeEdit } from '../../services/gis/getCoffeeMarkers';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import { checkPhotoFoliage, NOT_A_LEAF_WARNING, NOT_A_TREE_WARNING } from '../../services/photos/foliageCheck';
 import { PhotoSource } from '../../components/farm/PhotoSlot';
 import { PhotoKind, photoSource } from '../../services/photos/photoStorage';
 import { classifyLeaf } from '../../services/scanner/classifyLeaf';
@@ -34,7 +36,12 @@ const NAME_REQUIRED = 'Tree name is required'
 type TreeFormRoute = RouteProp<RootStackParams, 'TreeForm'>;
 type TreeFormNav = StackNavigationProp<RootStackParams, 'TreeForm'>;
 
-type Suggestion = { variety: CoffeeTree['coffeeType']; confidence: number; changedFrom?: CoffeeTree['coffeeType'] }
+type Suggestion = {
+    variety: CoffeeTree['coffeeType']
+    confidence: number
+    changedFrom?: CoffeeTree['coffeeType']
+    looksLikeLeaf?: boolean
+}
 
 /**
  * Edits a tree that is already documented (thesis Figure 15: "editing
@@ -58,6 +65,9 @@ export default function TreeFormScreen() {
     const [classifying, setClassifying] = useState(false)
     const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
     const [classifyError, setClassifyError] = useState<string | null>(null)
+    // Soft warning from the on-phone check of a retaken tree photo
+    const [treeLooksWrong, setTreeLooksWrong] = useState(false)
+    const latestTreeRetake = useRef<string | null>(null)
     // The tree as the details screen should show it next: as the server saved
     // it (its photo URLs change with a retake), or -- saved offline -- the
     // edit itself, marked as waiting to upload
@@ -93,6 +103,16 @@ export default function TreeFormScreen() {
         setPhotoError(null)
         setRetaken((current) => ({ ...current, [kind]: photo.uri }))
         if (kind === 'leaf') suggestVariety(photo.uri)
+        if (kind === 'tree') checkTreePhoto(photo.uri)
+    }
+
+    async function checkTreePhoto(uri: string) {
+        latestTreeRetake.current = uri
+        setTreeLooksWrong(false)
+        const result = await checkPhotoFoliage(uri)
+        // A later retake (or an Undo) has replaced this photo since
+        if (latestTreeRetake.current !== uri) return
+        setTreeLooksWrong(result?.looksLikeFoliage === false)
     }
 
     /**
@@ -112,6 +132,7 @@ export default function TreeFormScreen() {
                 variety: result.variety,
                 confidence: result.confidence,
                 changedFrom: current && current !== result.variety ? current : undefined,
+                looksLikeLeaf: result.plausible_leaf,
             })
             change('coffeeType', result.variety)
         } catch (cause) {
@@ -125,6 +146,10 @@ export default function TreeFormScreen() {
 
     function handleUndoRetake(kind: PhotoKind) {
         setRetaken((current) => ({ ...current, [kind]: undefined }))
+        if (kind === 'tree') {
+            latestTreeRetake.current = null
+            setTreeLooksWrong(false)
+        }
         if (kind === 'leaf') {
             // The variety goes back to what it was before this leaf suggested one
             if (suggestion?.changedFrom) change('coffeeType', suggestion.changedFrom)
@@ -178,6 +203,7 @@ export default function TreeFormScreen() {
                     onUndo={() => handleUndoRetake('tree')}
                     disabled={saving}
                 />
+                {treeLooksWrong && retaken.tree && <Text style={treeFormStyles.errorText}>{NOT_A_TREE_WARNING}</Text>}
             </FormField>
 
             <FormField label="Leaf Photo">
@@ -203,10 +229,21 @@ export default function TreeFormScreen() {
                         Confirm or correct the coffee type below.
                     </Text>
                 )}
+                {suggestion?.looksLikeLeaf === false && !classifying && (
+                    <Text style={treeFormStyles.errorText}>{NOT_A_LEAF_WARNING}</Text>
+                )}
                 {classifyError && <Text style={treeFormStyles.errorText}>{classifyError}</Text>}
             </FormField>
 
             {photoError && <Text style={treeFormStyles.errorText}>{photoError}</Text>}
+
+            <FormField label="Leaf Attributes">
+                <LeafAttributeChecklist
+                    selected={data?.leafAttributes ?? []}
+                    onChange={(value) => change('leafAttributes', value)}
+                    disabled={saving}
+                />
+            </FormField>
 
             <FormField label="Coffee Type">
                 <OptionPills

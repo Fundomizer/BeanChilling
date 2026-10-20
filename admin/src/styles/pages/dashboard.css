@@ -1,0 +1,16 @@
+.activity-card {
+  flex: 3;
+  min-width: 0;
+}
+
+.overview-card {
+  flex: 2;
+  min-width: 0;
+}
+
+.progress-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 24px;
+}

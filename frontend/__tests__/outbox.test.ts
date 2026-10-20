@@ -12,6 +12,7 @@ import { HarvestRecord } from '../src/types/HarvestTypes';
 import { CoffeeTree } from '../src/types/GISTypes';
 import { deleteCoffeeTree, getCoffeeMarkers, queueNewTree, saveTreeEdit } from '../src/services/gis/getCoffeeMarkers';
 import { copyFile } from '@dr.pogodin/react-native-fs';
+import { getAddressForCoordinates } from '../src/services/gis/geocoding';
 
 jest.mock('../src/utils/loadEnv', () => ({ API_BASE: 'http://api.test' }));
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -27,6 +28,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     };
 });
 jest.mock('../src/services/scanner/classifyLeaf', () => ({ classifyLeaf: jest.fn() }));
+jest.mock('../src/services/gis/geocoding', () => ({ getAddressForCoordinates: jest.fn(async () => null) }));
 jest.mock('../src/services/photos/photoStorage', () => ({
     uploadTreePhoto: jest.fn(async (farmId: string, _uri: string, kind: string) => `/farms/${farmId}/${kind}-1.jpg`),
     photoSource: jest.fn(),
@@ -269,6 +271,52 @@ describe('a tree added offline', () => {
             leaf_photo_path: '/farms/3/leaf-1.jpg',
         });
         expect(await getOutbox()).toEqual([]);
+    });
+
+    async function confirmAndCaptureUpload() {
+        (classifyLeaf as jest.Mock).mockResolvedValue({ variety: 'arabica', confidence: 0.8 });
+        await syncOutbox();
+        let body: Record<string, unknown> = {};
+        fetchMock.mockImplementationOnce(async (url: string, init: { method?: string; body?: string } = {}) => {
+            body = JSON.parse(init.body ?? '{}');
+            requests.push(`${init.method} ${url}`);
+            return reply(201, {});
+        });
+        const [entry] = await getOutbox();
+        await confirmTreeVariety(entry, 'arabica');
+        await syncOutbox();
+        return body;
+    }
+
+    test('looks up its address from the saved GPS coordinates before uploading', async () => {
+        await queueTree();
+        (getAddressForCoordinates as jest.Mock).mockResolvedValueOnce('Kennon Road, Benguet');
+
+        const body = await confirmAndCaptureUpload();
+
+        expect(getAddressForCoordinates).toHaveBeenCalledWith([120.6, 16.4]);
+        expect(body).toMatchObject({ lat: 16.4, lng: 120.6, address: 'Kennon Road, Benguet' });
+    });
+
+    test('still uploads without an address if the lookup fails', async () => {
+        await queueTree();
+        (getAddressForCoordinates as jest.Mock).mockRejectedValueOnce(new Error('offline again'));
+
+        const body = await confirmAndCaptureUpload();
+
+        expect(body).toMatchObject({ name: 'Arabica 9', lat: 16.4 });
+        expect(body).not.toHaveProperty('address');
+        expect(await getOutbox()).toEqual([]);
+    });
+
+    test('keeps the server saying the leaf photo does not look like a leaf', async () => {
+        await queueTree();
+        (classifyLeaf as jest.Mock).mockResolvedValue({ variety: 'robusta', confidence: 0.6, plausible_leaf: false });
+
+        await syncOutbox();
+
+        const [entry] = await getOutbox();
+        expect(entry).toMatchObject({ suggestion: { variety: 'robusta', looksLikeLeaf: false } });
     });
 
     test('with no suggestion possible, still asks the farmer rather than guessing', async () => {

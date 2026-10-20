@@ -1,0 +1,76 @@
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); device cuda; torch threads 10
+cached in 15s
+overfit check (32 photos, 60 steps): train accuracy 1.000, final loss 0.0001 -> OK
+
+== B leaf crop, gw+clahe (GPU reference) ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.709 -> 0.483  (124 img/s)
+      balanced acc 0.540   predicted Robusta 46%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.693 -> 0.444  (128 img/s)
+      balanced acc 0.498   predicted Robusta 30%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.718 -> 0.437  (114 img/s)
+      balanced acc 0.597   predicted Robusta 41%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.738 -> 0.494  (122 img/s)
+      balanced acc 0.530   predicted Robusta 41%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.739 -> 0.506  (116 img/s)
+      balanced acc 0.478   predicted Robusta 22%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.706 -> 0.478  (116 img/s)
+      balanced acc 0.605   predicted Robusta 61%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.702 -> 0.445  (121 img/s)
+      balanced acc 0.570   predicted Robusta 47%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.762 -> 0.430  (121 img/s)
+      balanced acc 0.529   predicted Robusta 25%
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.742 -> 0.439  (118 img/s)
+      balanced acc 0.595   predicted Robusta 63%
+
+== V1 vertical flip + rotation +/-30 deg ==
+   seed 0, test XR (train 348, test 100)
+      loss/epoch 0.713 -> 0.543  (78 img/s)
+      balanced acc 0.600   predicted Robusta 76%
+   seed 0, test 12mini (train 209, test 239)
+      loss/epoch 0.714 -> 0.559  (77 img/s)
+      balanced acc 0.517   predicted Robusta 41%
+   seed 0, test 15 (train 339, test 109)
+      loss/epoch 0.717 -> 0.556  (76 img/s)
+      balanced acc 0.614   predicted Robusta 52%
+   seed 1, test XR (train 348, test 100)
+      loss/epoch 0.754 -> 0.545  (77 img/s)
+      balanced acc 0.650   predicted Robusta 69%
+   seed 1, test 12mini (train 209, test 239)
+      loss/epoch 0.759 -> 0.639  (78 img/s)
+      balanced acc 0.527   predicted Robusta 20%
+   seed 1, test 15 (train 339, test 109)
+      loss/epoch 0.718 -> 0.585  (76 img/s)
+      balanced acc 0.560   predicted Robusta 47%
+   seed 2, test XR (train 348, test 100)
+      loss/epoch 0.733 -> 0.527  (76 img/s)
+      balanced acc 0.570   predicted Robusta 73%
+   seed 2, test 12mini (train 209, test 239)
+      loss/epoch 0.756 -> 0.552  (77 img/s)
+      balanced acc 0.550   predicted Robusta 18%
+   seed 2, test 15 (train 339, test 109)
+448 photos on ('XR', '12mini', '15') (dropped {'out of focus': 3, 'unusable': 2}); device cuda; torch threads 10
+cached in 13s
+resuming: 17 runs already saved
+
+== B leaf crop, gw+clahe (GPU reference) ==
+
+== V1 vertical flip + rotation +/-30 deg ==
+   seed 2, test 15 (train 339, test 109)
+      loss/epoch 0.726 -> 0.535  (103 img/s)
+      balanced acc 0.605   predicted Robusta 55%
+
+== summary (mean over 3 held-out phones, per seed) ==
+B leaf crop, gw+clahe (GPU reference) mean 0.549  seeds [np.float64(0.545), np.float64(0.538), np.float64(0.565)]  per phone {'XR': 0.547, '12mini': 0.502, '15': 0.599}  pred Robusta 42%  params 1,026  120 img/s
+V1 vertical flip + rotation +/-30 deg mean 0.577  seeds [np.float64(0.577), np.float64(0.579), np.float64(0.575)]  per phone {'XR': 0.607, '12mini': 0.531, '15': 0.593}  pred Robusta 50%  params 1,026  80 img/s
+V1 vs B: +0.028  -> does not beat (pre-declared rule)
+
+done in 63s

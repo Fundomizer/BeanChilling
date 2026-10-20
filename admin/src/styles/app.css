@@ -1,0 +1,13 @@
+#root {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  text-align: left;
+  background-color: #f8f7f5;
+}
+
+button:hover {
+  cursor: pointer;
+}

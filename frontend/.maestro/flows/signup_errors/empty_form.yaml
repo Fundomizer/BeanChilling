@@ -1,0 +1,26 @@
+appId: com.frontend
+name: "Sign up rejected - every field left empty"
+tags:
+  - auth
+  - edge
+---
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: ""
+      CASE_LAST: ""
+      CASE_EMAIL: "(empty)"
+      CASE_PASSWORD: ""
+      CASE_ROLE: ""
+      CASE_EXPECTED: "Rejected: 'Please fill in every field and choose a role.'"
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to BeanChilling"
+    timeout: 60000
+- tapOn: "Signup"
+- tapOn: "I agree to all Terms and Policies"
+- tapOn:
+    text: " ?Sign up"
+- assertVisible: "Please fill in every field and choose a role."
+- assertVisible: "Create an Account"

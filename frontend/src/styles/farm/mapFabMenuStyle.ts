@@ -7,17 +7,27 @@ import { COLORS, TYPOGRAPHY } from '../theme';
  * style, so those live as direct COLORS references in MapFabMenu.tsx instead
  * of fake keys here.
  */
+// The map style button sits in the right gutter just above the footer
+// (mapScreenStyles.styleButtonSlot); the FAB stacks above it, one button's
+// height plus a gap higher.
+export const STYLE_BUTTON_LIFT = 100;
+export const STYLE_BUTTON_SIZE = 44;
+const FAB_SIZE = 56;
+const FAB_LIFT = STYLE_BUTTON_LIFT + STYLE_BUTTON_SIZE + 12;
+// Right offset that centres the style button under the FAB (16dp gutter)
+export const STYLE_BUTTON_RIGHT = 16 + (FAB_SIZE - STYLE_BUTTON_SIZE) / 2;
+
 export const mapFabMenuStyles = StyleSheet.create({
     fab: {
         backgroundColor: COLORS.arabicaGreenDeep,
-        marginBottom: 100, // Use this to control the position
+        marginBottom: FAB_LIFT,
     },
     // The lone button a roaster gets: sits where the menu's FAB would (right
     // gutter, same lift above the footer) but outside FAB.Group's own layout.
     singleFab: {
         position: 'absolute',
         right: 16,
-        bottom: 100,
+        bottom: FAB_LIFT,
         backgroundColor: COLORS.arabicaGreenDeep,
     },
     actionButton: {

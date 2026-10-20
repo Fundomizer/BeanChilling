@@ -1,0 +1,60 @@
+appId: com.frontend
+name: "Log in locked after 5 wrong passwords, even with the right one"
+# Excluded by default (tag: lockout): each run adds 6 failed logins from this
+# device, and the server blocks a device after 20 failures in 15 minutes.
+# Run it on its own: .\run.ps1 flows\login_errors\lockout_after_five_failures.yaml
+tags:
+  - auth
+  - edge
+  - lockout
+env:
+  API_URL: http://127.0.0.1:5000
+---
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.firstName}"
+      CASE_LAST: "${output.lastName}"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "Wrong123! x6 then ${output.password}"
+      CASE_ROLE: "Coffee Farmer"
+      CASE_EXPECTED: "After 5 wrong passwords, login is blocked even with the right one"
+- runScript:
+    file: ../../scripts/create_account.js
+    env:
+      EMAIL: ${output.email}
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.email}
+      PASSWORD: "Wrong123!"
+- extendedWaitUntil:
+    visible: "Incorrect email or password."
+    timeout: 15000
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          text: "Login"
+          index: -1
+      - waitForAnimationToEnd
+- tapOn:
+    text: "Login"
+    index: -1
+- extendedWaitUntil:
+    visible: "Too many failed attempts.*"
+    timeout: 15000
+# The right password is refused too while locked
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
+- extendedWaitUntil:
+    visible: "Too many failed attempts.*"
+    timeout: 15000

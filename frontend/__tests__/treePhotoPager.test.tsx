@@ -115,6 +115,61 @@ test('tapping a pill slides the pager to that photo', () => {
     expect(pill(rendered, 'Tree').selected).toBe(true)
 })
 
+describe('the swipe hint arrow', () => {
+    // Arrows labelled `label` on the page itself, not inside the full-size viewer
+    function pageArrows(rendered: ReactTestRenderer.ReactTestRenderer, label: string) {
+        const modal = rendered.root.findByType(Modal)
+        const inModal = new Set(modal.findAll(() => true))
+        return rendered.root.findAll((node) =>
+            node.props.accessibilityLabel === label && typeof node.props.onPress === 'function' && !inModal.has(node))
+    }
+
+    test('points right, at the leaf photo, while the tree photo shows', () => {
+        const rendered = renderScreen()
+
+        expect(pageArrows(rendered, 'Show the leaf photo')).toHaveLength(1)
+        expect(pageArrows(rendered, 'Show the tree photo')).toHaveLength(0)
+    })
+
+    test('tapping it slides to the leaf photo, and it then points back left', () => {
+        const rendered = renderScreen()
+
+        ReactTestRenderer.act(() => { pageArrows(rendered, 'Show the leaf photo')[0].props.onPress() })
+
+        expect(scrollTo).toHaveBeenLastCalledWith({ x: HERO_WIDTH, animated: true })
+        expect(pill(rendered, 'Leaf').selected).toBe(true)
+        expect(pageArrows(rendered, 'Show the leaf photo')).toHaveLength(0)
+        expect(pageArrows(rendered, 'Show the tree photo')).toHaveLength(1)
+    })
+
+    test('it follows a swipe too', () => {
+        const rendered = renderScreen()
+
+        ReactTestRenderer.act(() => {
+            pager(rendered).props.onMomentumScrollEnd({ nativeEvent: { contentOffset: { x: HERO_WIDTH, y: 0 } } })
+        })
+
+        expect(pageArrows(rendered, 'Show the tree photo')).toHaveLength(1)
+    })
+
+    test('the full-size viewer has one too, and tapping it moves the photo behind as well', () => {
+        const rendered = renderScreen()
+        const open = rendered.root.findAll((node) =>
+            node.props.accessibilityLabel === 'View the tree photo full size' && typeof node.props.onPress === 'function')[0]
+        ReactTestRenderer.act(() => { open.props.onPress() })
+        const modal = rendered.root.findByType(Modal)
+        const viewerArrow = (label: string) => modal.findAll((node) =>
+            node.props.accessibilityLabel === label && typeof node.props.onPress === 'function')
+
+        expect(viewerArrow('Show the leaf photo')).toHaveLength(1)
+        ReactTestRenderer.act(() => { viewerArrow('Show the leaf photo')[0].props.onPress() })
+
+        expect(viewerArrow('Show the tree photo')).toHaveLength(1)
+        expect(modal.findAllByType(Text).some((node) => node.props.children === 'Leaf photo')).toBe(true)
+        expect(pill(rendered, 'Leaf').selected).toBe(true)
+    })
+})
+
 describe('tapping a photo opens it full size', () => {
     function viewer(rendered: ReactTestRenderer.ReactTestRenderer) {
         return rendered.root.findByType(Modal)
