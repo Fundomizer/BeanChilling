@@ -35,21 +35,18 @@ export default function DashboardPage() {
                         <AppMetricsCard
                             label="total farmers"
                             data={stats?.farmers ?? "ERROR"}
-                            subtitle="vs last month"
                             icon={<UserIcon />}
                             color="amber"
                         />
                         <AppMetricsCard
                             label="Total farms"
                             data={stats?.totalFarms ?? "ERROR"}
-                            subtitle="vs last month"
                             icon={<FarmsIcon />}
                             color="green"
                         />
                         <AppMetricsCard
                             label="Suspended accounts"
                             data={stats?.suspendedUsers ?? "ERROR"}
-                            subtitle="vs last month"
                             icon={<SuspendedIcon />}
                             color="red"
                         />
