@@ -50,12 +50,11 @@ export function useAuth() {
         lastName: string,
         email: string,
         password: string,
-        role: SelfRegisterableRole,
     ): Promise<boolean> => {
         setSubmitting(true)
         setError(null)
         try {
-            await signupRequest(firstName, lastName, email, password, role)
+            await signupRequest(firstName, lastName, email, password, "farm_owner")
             return true
         } catch (cause) {
             setError(toMessage(cause))

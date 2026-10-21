@@ -6,39 +6,23 @@ import { AuthStackParams } from "../../types/navigationTypes";
 import { useState } from "react";
 import { Button, Text } from "react-native-paper";
 import AppCheckbox from "../../components/wrappers/AppCheckbox";
-import AppDropdown from "../../components/wrappers/AppDropdown";
 import AppTextInput from "../../components/wrappers/AppTextInput";
+import { useAuth } from "../../hooks/useAuth";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
-import { useAuth } from "../../hooks/useAuth";
-import { SelfRegisterableRole } from "../../types/AuthTypes";
 
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
-
-// Matches the backend's UserType.SELF_REGISTERABLE -- System Administrator
-// isn't offered here, since those accounts are provisioned separately (the
-// `flask create-admin` CLI command), not self-registered. Also drops the
-// "Both" option the mockup/placeholder list had: the schema stores one role
-// per account, so "Both" has nothing to actually register as.
-const ROLES: { label: string, value: SelfRegisterableRole }[] = [
-    { label: 'Coffee Farmer', value: 'farm_owner' },
-    { label: 'Coffee Roaster', value: 'coffee_roaster' },
-]
 
 export default function SignupScreen() {
 
     const navigation = useNavigation<SignupNavProp>();
     const { signup, submitting, error: apiError } = useAuth();
-    // The Figure 7 mockup only shows Email/Password/Confirm Password/Role,
-    // but the `user` table requires first_name and last_name (NOT NULL) --
-    // so these two fields are added here rather than sending blank names.
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
-    const [role, setRole] = useState<SelfRegisterableRole | undefined>(undefined)
     const [agreeTermsCons, setAgreeTermsCons] = useState(false)
     const [formError, setFormError] = useState<string | null>(null)
 
@@ -47,8 +31,8 @@ export default function SignupScreen() {
     }
 
     async function handleSignup() {
-        if (!firstName || !lastName || !email || !password || !role) {
-            setFormError('Please fill in every field and choose a role.')
+        if (!firstName || !lastName || !email || !password) {
+            setFormError('Please fill in every field and agree to the terms and policies.')
             return
         }
         if (password !== confirmPassword) {
@@ -61,7 +45,7 @@ export default function SignupScreen() {
         }
 
         setFormError(null)
-        const ok = await signup(firstName, lastName, email, password, role)
+        const ok = await signup(firstName, lastName, email, password)
         if (ok) navigation.navigate('Home')
     }
 
@@ -106,16 +90,6 @@ export default function SignupScreen() {
                             onChangeText={setConfirmPassword}
                             leftIcon={require('../../assets/icons/lockIcon.png')}
                         ></AppTextInput>
-                        <AppDropdown
-                            // These first 4 fields are needed
-                            labelField='label'
-                            valueField='value'
-                            data={ROLES}
-                            value={role}
-                            onChange={(item) => setRole(item.value)}
-                            placeholder='Choose Role'
-                            leftIcon={require('../../assets/icons/personCheckIcon.png')}
-                        />
 
                         <View>
                             <AppCheckbox
