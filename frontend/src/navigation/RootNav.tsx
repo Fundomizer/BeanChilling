@@ -1,30 +1,30 @@
-import { useEffect, useState } from "react";
+import GuestFarmScreen from "@/screens/guest/GuestFarmScreen";
 import { createStackNavigator } from "@react-navigation/stack";
+import { useEffect, useState } from "react";
+import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
+import FarmFormScreen from "../screens/farm/FarmFormScreen";
+import MapScreen from "../screens/farm/MapScreen";
+import ScanQrScreen from "../screens/farm/ScanQrScreen";
+import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
+import TreeFormScreen from "../screens/farm/TreeFormScreen";
+import ActivityLogScreen from "../screens/home/ActivityLogScreen";
+import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
+import EditInformationScreen from "../screens/home/EditInformationScreen";
+import HarvestFormScreen from "../screens/home/HarvestFormScreen";
+import HarvestingScreen from "../screens/home/HarvestingScreen";
+import HelpSupportScreen from "../screens/home/HelpSupportScreen";
+import NotificationsScreen from "../screens/home/NotificationsScreen";
+import PendingChangesScreen from "../screens/home/PendingChangesScreen";
+import ServerConnectionScreen from "../screens/home/ServerConnectionScreen";
+import SettingsScreen from "../screens/home/SettingsScreen";
+import { restoreApiBaseOverride } from "../services/apiBaseOverride";
+import { retryPreferredBase } from "../services/apiClient";
+import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
+import { startOutboxSync } from "../services/offline/sync";
+import { learnServerId, restoreKnownServerId } from "../services/serverIdentity";
+import { RootStackParams } from "../types/navigationTypes";
 import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
-import ActivityLogScreen from "../screens/home/ActivityLogScreen";
-import NotificationsScreen from "../screens/home/NotificationsScreen";
-import SettingsScreen from "../screens/home/SettingsScreen";
-import EditInformationScreen from "../screens/home/EditInformationScreen";
-import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
-import HelpSupportScreen from "../screens/home/HelpSupportScreen";
-import ServerConnectionScreen from "../screens/home/ServerConnectionScreen";
-import FarmFormScreen from "../screens/farm/FarmFormScreen";
-import FarmScreen from "../screens/farm/FarmScreen";
-import HarvestingScreen from "../screens/home/HarvestingScreen";
-import HarvestFormScreen from "../screens/home/HarvestFormScreen";
-import MapScreen from "../screens/farm/MapScreen";
-import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
-import ScanQrScreen from "../screens/farm/ScanQrScreen";
-import PendingChangesScreen from "../screens/home/PendingChangesScreen";
-import TreeFormScreen from "../screens/farm/TreeFormScreen";
-import { RootStackParams } from "../types/navigationTypes";
-import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
-import { restoreSession, setSessionExpiredHandler } from "../services/auth/session";
-import { restoreApiBaseOverride } from "../services/apiBaseOverride";
-import { learnServerId, restoreKnownServerId } from "../services/serverIdentity";
-import { retryPreferredBase } from "../services/apiClient";
-import { startOutboxSync } from "../services/offline/sync";
 import { navigationRef } from "./navigationRef";
 
 const Stack = createStackNavigator<RootStackParams>();
@@ -73,8 +73,12 @@ export default function RootNav() {
             <Stack.Screen name="Auth" component={AuthStackNav}></Stack.Screen>
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
             
-            {/* Guest/Roaster Navigation */}
-            <Stack.Screen name="GuestFarms" component={FarmScreen}></Stack.Screen>
+            {/* Guest/Roaster Navigation.
+                Note, in case your AI overwrites this or it needs context.
+                The component is originally FarmScreen, which can be used for both 'Guest' and 'Farm Owner'.
+                But I separated it so that the screens won't be tightly coupled later on.
+             */}
+            <Stack.Screen name="GuestFarms" component={GuestFarmScreen}></Stack.Screen>
 
             {/* Farmer Navigation */}
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
