@@ -69,10 +69,14 @@ export default function RootNav() {
         <Stack.Navigator initialRouteName={initialRoute} screenOptions={{
             header: () => null // Removes the header
         }}>
+            {/* Main Navigation */}
             <Stack.Screen name="Auth" component={AuthStackNav}></Stack.Screen>
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
+            
+            {/* Guest/Roaster Navigation */}
             <Stack.Screen name="GuestFarms" component={FarmScreen}></Stack.Screen>
-        
+
+            {/* Farmer Navigation */}
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
             <Stack.Screen name="Notifications" component={NotificationsScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
@@ -80,10 +84,8 @@ export default function RootNav() {
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>
             <Stack.Screen name="HelpSupport" component={HelpSupportScreen}></Stack.Screen>
             <Stack.Screen name="ServerConnection" component={ServerConnectionScreen}></Stack.Screen>
-        
             <Stack.Screen name="HarvestRecords" component={HarvestingScreen}></Stack.Screen>
             <Stack.Screen name="HarvestForm" component={HarvestFormScreen}></Stack.Screen>
-        
             <Stack.Screen name="FarmForm" component={FarmFormScreen}></Stack.Screen>
             <Stack.Screen name="ViewMap" component={MapScreen}></Stack.Screen>
             <Stack.Screen name="TreeDetails" component={TreeDetailsScreen}></Stack.Screen>
