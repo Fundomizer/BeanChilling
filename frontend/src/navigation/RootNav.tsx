@@ -26,6 +26,7 @@ import { RootStackParams } from "../types/navigationTypes";
 import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
 import { navigationRef } from "./navigationRef";
+import GuestFarmDetailsScreen from "@/screens/guest/GuestFarmDetailsScreen";
 
 const Stack = createStackNavigator<RootStackParams>();
 
@@ -72,13 +73,14 @@ export default function RootNav() {
             {/* Main Navigation */}
             <Stack.Screen name="Auth" component={AuthStackNav}></Stack.Screen>
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>
-            
+
             {/* Guest/Roaster Navigation.
                 Note, in case your AI overwrites this or it needs context.
                 The component is originally FarmScreen, which can be used for both 'Guest' and 'Farm Owner'.
                 But I separated it so that the screens won't be tightly coupled later on.
              */}
             <Stack.Screen name="GuestFarms" component={GuestFarmScreen}></Stack.Screen>
+            <Stack.Screen name="GuestFarmDetails" component={GuestFarmDetailsScreen}></Stack.Screen>
 
             {/* Farmer Navigation */}
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>

@@ -1,6 +1,7 @@
 import ActionButton from "@/components/common/ActionButton";
 import ListScreen from "@/components/common/ListScreen";
 import FarmCard from "@/components/farm/FarmCard";
+import { useBottomSafeSpace } from "@/hooks/useBottomSafeSpace";
 import { useFarms } from "@/hooks/useFarms";
 import { farmScreenStyles } from "@/styles/farm/farmScreenStyle";
 import { Farm } from "@/types/FarmTypes";
@@ -12,13 +13,13 @@ import { Pressable, View } from "react-native";
 type GuestNav = StackNavigationProp<RootStackParams>;
 
 export default function GuestFarmScreen() {
-
+    const paddingBottom = useBottomSafeSpace()
     const { data, loading, error, reload } = useFarms()
     const navigation = useNavigation<GuestNav>()
 
 
     return (
-        <View style={farmScreenStyles.root}>
+        <View style={[farmScreenStyles.root, { paddingBottom: paddingBottom }]}>
             <ListScreen<Farm>
                 title="Discover farms"
                 items={data}
@@ -39,7 +40,7 @@ export default function GuestFarmScreen() {
                 }
                 renderItem={(item) => {
                     return (
-                        <Pressable onPress={() => navigation.navigate('ViewMap', { farmId: item.id })}>
+                        <Pressable onPress={() => navigation.navigate('GuestFarmDetails', { farmId: item.id })}>
                             <FarmCard
                                 farm={item}
                                 hideButtons={true}
