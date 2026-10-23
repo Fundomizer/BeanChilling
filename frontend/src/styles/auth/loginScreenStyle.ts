@@ -45,5 +45,12 @@ export const loginscrnStyle = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.normal,
         textAlign: 'center',
     },
+    guestLink: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: 'black',
+        textAlign: 'center',
+        textDecorationLine: 'underline',
+    },
 
 })

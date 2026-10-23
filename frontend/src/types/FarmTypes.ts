@@ -68,6 +68,34 @@ export type FarmDto = {
     coordinates?: [number, number]
 }
 
+// Viewing shape/format. Used for the guests
+
+export interface FarmView {
+    id: string,
+    name: string,
+    coordinates?: [number, number],
+    address: string,
+    treeCount: string,
+    arabicaCount: string,
+    robustaCount: string,
+    ownerName: string,
+    email: string,
+    contactNo: string,
+}
+
+export interface FarmViewDto {
+    id: string,
+    name: string,
+    coordinates: [number, number],
+    address: string,
+    tree_count: string,
+    arabica_count: string,
+    robusta_count: string,
+    owner_name: string,
+    email: string,
+    phone_number: string,
+}
+
 /** Sent when saving. The id is absent when the farm is new. */
 export type FarmWriteDto = {
     farm_id?: number

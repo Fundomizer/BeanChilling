@@ -27,6 +27,7 @@ export type RootStackParams = {
     Auth: undefined,
     // The farm list for someone browsing without an account
     GuestFarms: undefined,
+    GuestFarmDetails: { farmId: string },
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
     Notifications: undefined,
@@ -47,6 +48,7 @@ export type RootStackParams = {
     ScanQr: undefined,
     // Changes saved on the phone that haven't reached the server yet
     PendingChanges: undefined,
+
 }
 
 /**

@@ -7,9 +7,10 @@ import { farmCardStyles } from '../../styles/farm/farmCardStyle';
 
 interface FarmCardProps {
     farm: Farm;
-    onViewMap: () => void;
+    onViewMap?: () => void;
     /** Omitted for a farm the user only has view access to. */
     onEdit?: () => void;
+    hideButtons?: boolean;
 }
 
 /**
@@ -32,26 +33,26 @@ const STATS: { key: keyof Farm; label: string; tint?: string }[] = [
  * with a leading and a trailing slot, and this is a card with its own grid and
  * a button row.
  */
-export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
+export default function FarmCard({ farm, onViewMap, onEdit, hideButtons = false }: FarmCardProps) {
     return (
         <View style={farmCardStyles.card}>
             <View style={farmCardStyles.identity}>
                 <Text style={farmCardStyles.name}>{farm.name}</Text>
 
-            {farm.access === 'viewer' && farm.ownerName ? (
-                <Text style={farmCardStyles.location}>Owned by {farm.ownerName}</Text>
-            ) : null}
+                {farm.access === 'viewer' && farm.ownerName ? (
+                    <Text style={farmCardStyles.location}>Owned by {farm.ownerName}</Text>
+                ) : null}
 
-            {farm.address ? (
-                <View style={farmCardStyles.locationRow}>
-                    <MaterialDesignIcons
-                        name={'map-marker-outline' as never}
-                        size={13}
-                        color={COLORS.cardMeta}
-                    />
-                    <Text style={farmCardStyles.location}>{farm.address}</Text>
-                </View>
-            ) : null}
+                {farm.address ? (
+                    <View style={farmCardStyles.locationRow}>
+                        <MaterialDesignIcons
+                            name={'map-marker-outline' as never}
+                            size={13}
+                            color={COLORS.cardMeta}
+                        />
+                        <Text style={farmCardStyles.location}>{farm.address}</Text>
+                    </View>
+                ) : null}
             </View>
 
             <View style={farmCardStyles.statRow}>
@@ -71,29 +72,36 @@ export default function FarmCard({ farm, onViewMap, onEdit }: FarmCardProps) {
                 ))}
             </View>
 
-            <View style={farmCardStyles.actions}>
-                {/* Wrapped so the two buttons share the row evenly: ActionButton
+
+            {
+                !hideButtons &&
+                (
+                    <View style={farmCardStyles.actions}>
+                        {/* Wrapped so the two buttons share the row evenly: ActionButton
                     sizes itself and carries no flex of its own. */}
-                <View style={farmCardStyles.action}>
-                    <ActionButton
-                        label="View Map"
-                        icon="eye-outline"
-                        tone="accent"
-                        shape="pill"
-                        onPress={onViewMap}
-                    />
-                </View>
-                {onEdit && (
-                    <View style={farmCardStyles.action}>
-                        <ActionButton
-                            label="Edit"
-                            icon="pencil-outline"
-                            shape="pill"
-                            onPress={onEdit}
-                        />
+                        {onViewMap && (<View style={farmCardStyles.action}>
+                            <ActionButton
+                                label="View Map"
+                                icon="eye-outline"
+                                tone="accent"
+                                shape="pill"
+                                onPress={onViewMap}
+                            />
+                        </View>
+                        )}
+                        {onEdit && (
+                            <View style={farmCardStyles.action}>
+                                <ActionButton
+                                    label="Edit"
+                                    icon="pencil-outline"
+                                    shape="pill"
+                                    onPress={onEdit}
+                                />
+                            </View>
+                        )}
                     </View>
-                )}
-            </View>
+                )
+            }
         </View>
     )
 }

@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
-import { Farm } from '../types/FarmTypes';
-import { deleteFarm, getFarm, saveFarm } from '../services/farms/getFarms';
+import { Farm, FarmView } from '../types/FarmTypes';
+import { deleteFarm, getFarm, getGuestFarm, saveFarm } from '../services/farms/getFarms';
 import { describeApiError } from '../utils/apiErrorMessage';
 import { useEditableRecord } from './useEditableRecord';
+import { useResource } from './useResource';
 
 /**
  * The server checks each email in Roaster Access against real roaster
@@ -29,4 +30,16 @@ export function useFarm(id: string) {
         loadError: 'Could not load this farm',
         saveError: describeSaveFailure,
     })
+}
+
+export function useGuestFarm(id: string) {
+    const fetchFarmDetails = useCallback(
+        (signal?: AbortSignal) => getGuestFarm(id, signal),
+        [id],
+    );
+
+    return useResource<FarmView>(
+        fetchFarmDetails,
+        'Could not load farm details',
+    );
 }

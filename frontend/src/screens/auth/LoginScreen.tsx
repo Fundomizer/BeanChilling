@@ -62,6 +62,10 @@ export default function LoginScreen() {
         if (ok) navigation.navigate('Home')
     }
 
+    function handleBrowseFarmsPress() {
+        navigation.navigate('GuestFarms')
+    }
+
     return (
         <View
             style={authSharedStyles.rootView}
@@ -124,13 +128,18 @@ export default function LoginScreen() {
                             style={authSharedStyles.goToOtherText}
                         > Sign up</Text>
                     </Text>
-                    <Text
+                    <Text // TODO remove this later
                         onPress={handleServerConnectionPress}
                         style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.serverLink]}
                     >Server connection</Text>
                     <Text style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.versionText]}>
                         {getAppVersionLabel()}
                     </Text>
+                    <Text
+                        style={loginscrnStyle.guestLink}
+                        onPress={handleBrowseFarmsPress}
+                        accessibilityRole="button"
+                    >Browse farms without an account</Text>
                 </View>
             </ImageBackground>
         </View>

@@ -17,7 +17,7 @@ export async function signup(
     lastName: string,
     email: string,
     password: string,
-    role: SelfRegisterableRole,
+    role: SelfRegisterableRole = "farm_owner",
 ): Promise<AuthUser> {
     const body: RegisterRequest = {
         first_name: firstName,

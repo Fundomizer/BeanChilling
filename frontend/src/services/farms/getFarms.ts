@@ -1,5 +1,5 @@
 import { getJson, sendJson } from '../apiClient';
-import { emptyFarm, Farm, FarmDto, FarmWriteDto } from '../../types/FarmTypes';
+import { emptyFarm, Farm, FarmDto, FarmView, FarmViewDto, FarmWriteDto } from '../../types/FarmTypes';
 
 /**
  * Fetches the farms the signed-in user owns, plus any an owner has shared with them
@@ -22,6 +22,22 @@ export async function getFarm(id: string, signal?: AbortSignal): Promise<Farm> {
     if (!id) return emptyFarm()
 
     return toFarm(await getJson<FarmDto>(`/api/farms/${id}`, signal))
+}
+
+export async function getGuestFarm(id: string, signal?: AbortSignal): Promise<FarmView> {
+    if (!id) return {
+        id: "",
+        name: "",
+        coordinates: [0, 0],
+        address: "",
+        treeCount: "",
+        arabicaCount: "",
+        robustaCount: "",
+        ownerName: "",
+        email: "",
+        contactNo: "",
+    };
+    return toFarmView(await getJson<FarmViewDto>(`/api/farms/info/${id}`, signal))
 }
 
 /**
@@ -68,6 +84,21 @@ function toFarm(dto: FarmDto): Farm {
         arabicaCount: numberOrBlank(dto.arabica_count),
         robustaCount: numberOrBlank(dto.robusta_count),
         access: dto.access ?? 'owner',
+    }
+}
+
+function toFarmView(dto: FarmViewDto): FarmView {
+    return {
+        id: dto.id,
+        name: dto.name,
+        coordinates: dto.coordinates,
+        address: dto.address,
+        treeCount: dto.tree_count,
+        arabicaCount: dto.arabica_count,
+        robustaCount: dto.robusta_count,
+        ownerName: dto.owner_name,
+        email: dto.email,
+        contactNo: dto.phone_number,
     }
 }
 

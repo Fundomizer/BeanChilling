@@ -79,6 +79,51 @@ def get_farm_for_user(farm_id: int, user_id: int) -> Farm | None:
     )
 
 
+def get_farm_details(farm_id: int):
+    """
+    Gets the details of the farm along with the owner's name and contact information
+
+    Args:
+        farm_id (int): The farm's id
+    """
+    stmt = (
+        db.select(
+            Farm.farm_id,
+            Farm.name,
+            Farm.coordinate,
+            Farm.address,
+            Farm.tree_count,
+            Farm.arabica_count,
+            Farm.robusta_count,
+            db.func.concat(User.first_name, " ",
+                           User.last_name).label("owner_name"),
+            User.email,
+            User.phone_number,
+        )
+        .select_from(Farm)
+        .join(User, User.user_id == Farm.farm_owner_id)
+        .where(Farm.farm_id == farm_id)
+    )
+
+    row = db.session.execute(stmt).mappings().first()
+
+    if row is None:
+        return None
+
+    return {
+        "id": row["farm_id"],
+        "name": row["name"],
+        "coordinates": _parse_coordinate(row["coordinate"]),
+        "address": row["address"],
+        "tree_count": row["tree_count"],
+        "arabica_count": row["arabica_count"],
+        "robusta_count": row["robusta_count"],
+        "owner_name": row["owner_name"],
+        "email": row["email"],
+        "phone_number": row["phone_number"],
+    }
+
+
 def list_all_farms() -> list[Farm]:
     """Every farm, for browsing without an account (read-only)."""
     return Farm.query.options(*_EAGER_LOAD).order_by(Farm.farm_id).all()
@@ -114,7 +159,8 @@ def _resolve_roasters(emails: list[str] | None) -> list[User]:
         User.type == UserType.COFFEE_ROASTER,
         User.is_active.is_(True),
     ).all()
-    missing = [original for lowered, original in wanted.items() if lowered not in {u.email.lower() for u in found}]
+    missing = [original for lowered, original in wanted.items() if lowered not in {
+        u.email.lower() for u in found}]
     if missing:
         raise UnknownRoasterError(missing)
     return found
@@ -127,15 +173,20 @@ def _apply_roasters(farm: Farm, roasters: list[User]) -> None:
 
     for user_id, user in wanted.items():
         if user_id not in current:
-            db.session.add(FarmUser(farm_id=farm.farm_id, user_id=user_id, permissions=FarmUser.VIEW))
-            _log_access(farm, "Farm access granted", f"{user.first_name} {user.last_name} can now view {farm.name}.")
-            _notify_roaster(farm, user, f"Farm shared with you - {farm.name}", f"{_owner_name(farm)} shared {farm.name} with you.")
+            db.session.add(FarmUser(farm_id=farm.farm_id,
+                           user_id=user_id, permissions=FarmUser.VIEW))
+            _log_access(farm, "Farm access granted",
+                        f"{user.first_name} {user.last_name} can now view {farm.name}.")
+            _notify_roaster(
+                farm, user, f"Farm shared with you - {farm.name}", f"{_owner_name(farm)} shared {farm.name} with you.")
     for user_id, grant in current.items():
         if user_id not in wanted:
             who = grant.user
             db.session.delete(grant)
-            _log_access(farm, "Farm access removed", f"{who.first_name} {who.last_name} can no longer view {farm.name}.")
-            _notify_roaster(farm, who, f"Farm access removed - {farm.name}", f"{farm.name} is no longer shared with you.")
+            _log_access(farm, "Farm access removed",
+                        f"{who.first_name} {who.last_name} can no longer view {farm.name}.")
+            _notify_roaster(
+                farm, who, f"Farm access removed - {farm.name}", f"{farm.name} is no longer shared with you.")
     db.session.commit()
     db.session.refresh(farm)
 
@@ -173,7 +224,8 @@ def _log_access(farm: Farm, title: str, description: str) -> None:
 
 
 def update_farm(farm: Farm, **fields) -> Farm:
-    roasters = _resolve_roasters(fields.pop("permissions")) if "permissions" in fields else None
+    roasters = _resolve_roasters(fields.pop(
+        "permissions")) if "permissions" in fields else None
     if "coordinates" in fields:
         farm.coordinate = Farm.encode_coordinates(fields.pop("coordinates"))
     for key, value in fields.items():
@@ -206,3 +258,13 @@ def delete_farm(farm: Farm) -> None:
         description=f"{name} and its records were deleted.",
         category="farm",
     )
+
+
+def _parse_coordinate(raw: str | None) -> list[float] | None:
+    if not raw:
+        return None
+    try:
+        lat, lng = (float(v) for v in raw.split(","))
+    except ValueError:
+        return None  # In case of malformed value
+    return [lng, lat]
