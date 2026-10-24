@@ -16,6 +16,9 @@ export const treeMarkerStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    pinRobusta: {
+        borderColor: COLORS.robustaBrown,
+    },
     pinPending: {
         borderColor: COLORS.amber,
         borderStyle: 'dashed',
@@ -25,5 +28,8 @@ export const treeMarkerStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.body,
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.arabicaGreen,
+    },
+    labelRobusta: {
+        color: COLORS.robustaBrown,
     },
 });
