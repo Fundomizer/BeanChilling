@@ -13,6 +13,7 @@ import AddTreeSheet from '../src/components/farm/AddTreeSheet';
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
     useNavigation: () => ({ navigate: mockNavigate }),
+    useIsFocused: () => true,
 }));
 
 jest.mock('../src/hooks/useBottomSafeSpace', () => ({ useBottomSafeSpace: () => 0 }));
@@ -24,6 +25,7 @@ jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker');
 jest.mock('../src/services/photos/capturePhoto', () => ({
     takePhoto: jest.fn(async () => ({ status: 'taken', uri: 'file:///leaf.jpg' })),
     choosePhoto: jest.fn(async () => ({ status: 'taken', uri: 'file:///leaf.jpg' })),
+    requestCameraAccess: jest.fn(async () => ({ status: 'granted' })),
 }));
 
 jest.mock('../src/hooks/useLeafScanner', () => ({
@@ -63,7 +65,12 @@ describe('Scanner after a result', () => {
         await act(async () => {
             tree = ReactTestRenderer.create(<ScannerScreen />);
         });
-        await press(tree, 'Choose from Gallery');
+        const gallery = tree.root.findAll(
+            (node) => node.props.accessibilityLabel === 'Choose from gallery' && node.props.onPress,
+        )[0];
+        await act(async () => {
+            await gallery.props.onPress();
+        });
         return tree;
     }
 
@@ -97,7 +104,7 @@ describe('Scanner after a result', () => {
         await press(tree, 'Done');
 
         expect(mockNavigate).toHaveBeenCalledWith('Home');
-        expect(textOf(tree)).toContain('Scan a coffee leaf');
+        expect(textOf(tree)).toContain('Point the camera at a coffee leaf');
     });
 });
 

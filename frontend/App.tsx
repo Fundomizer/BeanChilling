@@ -7,6 +7,7 @@ import {
 } from 'react-native-safe-area-context';
 import RootNav from './src/navigation/RootNav';
 import ConnectionBanner from './src/components/common/ConnectionBanner';
+import CameraHost from './src/components/camera/CameraHost';
 import { navigationRef } from './src/navigation/navigationRef';
 import { PaperProvider } from 'react-native-paper';
 import { COLORS, PAPER_THEME } from './src/styles/theme';
@@ -24,6 +25,7 @@ function App() {
 			    one - cover the whole screen rather than stopping at the inset. */}
 			<PaperProvider theme={PAPER_THEME}>
 				<AppContent />
+				<CameraHost />
 			</PaperProvider>
 		</SafeAreaProvider>
 	);
