@@ -1,9 +1,10 @@
-import { Camera, MapView, type CameraRef } from "@maplibre/maplibre-react-native";
+import { Camera, MapView, type CameraRef, type MapViewRef } from "@maplibre/maplibre-react-native";
 import { ReactNode, forwardRef, useRef } from "react";
 import { CoffeeTree, MapStyle } from "../../types/GISTypes";
 import { mapViewStyles } from "../../styles/farm/mapViewStyle";
 import TreeMarker from "./TreeMarker";
 import { installMapLogging } from "../../services/gis/mapLogging";
+import { PIN_HIT_RADIUS, metersBetween, nearestOnScreen } from "../../utils/pinHitTest";
 
 // Once, before any map loads: keeps MapLibre's harmless noise out of LogBox
 installMapLogging();
@@ -80,6 +81,44 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
     children,
 }, cameraRef) {
 
+    const mapRef = useRef<MapViewRef>(null)
+
+    /**
+     * Pin taps are worked out from the map's own tap, not a press handler on
+     * each pin. On Android the map claims the touch as soon as the finger
+     * moves at all (MLRNMapView.onTouchEvent), which cancelled a pin's press
+     * on most real taps -- only a perfectly still one got through. Giving the
+     * pin its own press again hides every tap on it from the map, and a quick
+     * double tap is the map's zoom, which it reports no tap for.
+     */
+    async function treeAt(feature: GeoJSON.Feature): Promise<CoffeeTree | null> {
+        const map = mapRef.current
+        if (!map || !coffeeMarkers?.length || feature.geometry.type !== 'Point') return null
+        const tap = feature.geometry.coordinates as [number, number]
+        try {
+            // Screen points from getPointInView are in dp, like PIN_HIT_RADIUS
+            const [x, y] = await map.getPointInView(tap)
+            const edge = await map.getCoordinateFromView([x + PIN_HIT_RADIUS, y])
+            // Only trees near the tap are measured on screen; the margin covers a
+            // tilted map, where a dp spans more ground towards the horizon
+            const reach = metersBetween(tap, [edge[0], edge[1]]) * 3
+            const nearby = coffeeMarkers.filter((tree) => metersBetween(tap, tree.coordinates) <= reach)
+            const onScreen = await Promise.all(nearby.map(async (tree) => ({
+                item: tree,
+                point: await map.getPointInView(tree.coordinates),
+            })))
+            return nearestOnScreen(onScreen, [x, y], PIN_HIT_RADIUS)
+        } catch {
+            return null
+        }
+    }
+
+    async function handlePress(feature: GeoJSON.Feature) {
+        const tree = onPinPress ? await treeAt(feature) : null
+        if (tree) onPinPress?.(tree)
+        else onMapPress?.(feature)
+    }
+
     function handleRegionDidChange(feature: any) {
         const { geometry, properties } = feature
         onRegionChange?.([geometry.coordinates[0], geometry.coordinates[1]], properties.zoomLevel)
@@ -99,13 +138,14 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
 
     return (
         <MapView
+            ref={mapRef}
             style={mapViewStyles.mapView}
             zoomEnabled={true}
             pitchEnabled={true}
             scrollEnabled={true}
             rotateEnabled={true}
             mapStyle={mapStyle.URL}
-            onPress={onMapPress}
+            onPress={handlePress}
             attributionEnabled={false}
             logoEnabled={false}
             compassEnabled={showCompass}
@@ -126,7 +166,6 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
                     <TreeMarker
                         key={tree.id}
                         coffeeTree={tree}
-                        onPress={onPinPress && (() => onPinPress(tree))}
                     ></TreeMarker>
                 )
             })}

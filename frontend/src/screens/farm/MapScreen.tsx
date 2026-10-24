@@ -253,7 +253,8 @@ export default function MapScreen() {
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera
                         coffeeMarkers={coffeeMarkers ?? []}
-                        onPinPress={handleTreePress}
+                        // While placing a new tree, a tap near an existing one places the pin
+                        onPinPress={geotagMode ? undefined : handleTreePress}
                         onMapPress={handleGeotagMapPress}
                     />
                 ) : (
