@@ -4,12 +4,18 @@ import { Pressable, Text } from 'react-native';
 import { CoffeeTree } from '../../types/GISTypes';
 import { treeMarkerStyles } from '../../styles/farm/treeMarkerStyle';
 
+export const VARIETY_LETTER: Record<CoffeeTree['coffeeType'], string> = {
+    arabica: 'A',
+    robusta: 'R',
+};
+
 type TreeMarkerProps = {
     coffeeTree: CoffeeTree;
     onPress?: () => void;
 }
 
 export default function TreeMarker({ coffeeTree, onPress }: TreeMarkerProps) {
+    const robusta = coffeeTree.coffeeType === 'robusta';
 
     return (
         <MarkerView
@@ -22,12 +28,14 @@ export default function TreeMarker({ coffeeTree, onPress }: TreeMarkerProps) {
                 pointerEvents={onPress ? 'auto' : 'none'}
                 // Dashed amber while it's only saved on the phone, so a tree that
                 // isn't on the server yet can't pass for one that is
-                style={[treeMarkerStyles.pin, coffeeTree.syncState && treeMarkerStyles.pinPending]}
+                style={[
+                    treeMarkerStyles.pin,
+                    robusta && treeMarkerStyles.pinRobusta,
+                    coffeeTree.syncState && treeMarkerStyles.pinPending,
+                ]}
             >
-                <Text style={treeMarkerStyles.label}>
-                    {
-                        coffeeTree.name.charAt(0).toUpperCase()
-                    }
+                <Text style={[treeMarkerStyles.label, robusta && treeMarkerStyles.labelRobusta]}>
+                    {VARIETY_LETTER[coffeeTree.coffeeType]}
                 </Text>
             </Pressable>
         </MarkerView>

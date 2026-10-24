@@ -15,6 +15,10 @@ export const mapScreenStyles = StyleSheet.create({
         // flashes against the app's cream.
         backgroundColor: COLORS.background,
     },
+    // Its own box so overlays like the legend sit on the map, below the header
+    mapArea: {
+        flex: 1,
+    },
     // Centred under the + button (mapFabMenuStyle.ts lifts the + to make
     // room); the name chip, when shown, grows out to its left
     styleButtonSlot: {

@@ -10,6 +10,7 @@ import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
 import MapFabMenu from "../../components/farm/MapFabMenu";
+import MapLegend from "../../components/farm/MapLegend";
 import TreeListSheet from "../../components/farm/TreeListSheet";
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { useFarm } from "../../hooks/useFarm";
@@ -242,31 +243,35 @@ export default function MapScreen() {
                 onLeftPress={() => navigation.goBack()}
             />
 
-            {farm ? (
-                <Map
-                    ref={cameraRef}
-                    mapStyle={mapStyle}
-                    centre={farm.coordinates}
-                    zoom={FARM_ZOOM}
-                    minZoom={FARM_MIN_ZOOM}
-                    uncontrolledCamera
-                    coffeeMarkers={coffeeMarkers ?? []}
-                    onPinPress={handleTreePress}
-                    onMapPress={handleGeotagMapPress}
-                />
-            ) : (
-                // Not just cosmetic: mounting the map before the farm's real
-                // coordinates are known would open it on the map's own
-                // placeholder centre, which used to need a forced jump once
-                // the real one arrived. Interacting with the map right as
-                // that jump landed could leave the gesture recognizer
-                // desynced -- the map looked "stuck" until the screen was
-                // reopened. Waiting here means the camera is never moved out
-                // from under a gesture in progress.
-                <View style={mapScreenStyles.mapLoading}>
-                    <ActivityIndicator size="large" color={COLORS.arabicaGreen} />
-                </View>
-            )}
+            <View style={mapScreenStyles.mapArea}>
+                {farm ? (
+                    <Map
+                        ref={cameraRef}
+                        mapStyle={mapStyle}
+                        centre={farm.coordinates}
+                        zoom={FARM_ZOOM}
+                        minZoom={FARM_MIN_ZOOM}
+                        uncontrolledCamera
+                        coffeeMarkers={coffeeMarkers ?? []}
+                        onPinPress={handleTreePress}
+                        onMapPress={handleGeotagMapPress}
+                    />
+                ) : (
+                    // Not just cosmetic: mounting the map before the farm's real
+                    // coordinates are known would open it on the map's own
+                    // placeholder centre, which used to need a forced jump once
+                    // the real one arrived. Interacting with the map right as
+                    // that jump landed could leave the gesture recognizer
+                    // desynced -- the map looked "stuck" until the screen was
+                    // reopened. Waiting here means the camera is never moved out
+                    // from under a gesture in progress.
+                    <View style={mapScreenStyles.mapLoading}>
+                        <ActivityIndicator size="large" color={COLORS.arabicaGreen} />
+                    </View>
+                )}
+                {/* The "Tap map to place tree" banner floats over this corner */}
+                {farm && !geotagMode && <MapLegend trees={coffeeMarkers ?? []} />}
+            </View>
 
             <View
                 style={[mapScreenStyles.styleButtonSlot, { bottom: mapScreenStyles.styleButtonSlot.bottom + bottomSpace }]}

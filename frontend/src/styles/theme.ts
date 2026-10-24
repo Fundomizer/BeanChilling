@@ -86,6 +86,7 @@ export const COLORS = {
     mutedInk: '#8A8578',             // Secondary labels and glyphs
     tintedFill: '#EFE9DA',           // Soft filled chips, note boxes, quiet buttons
     arabicaGreen: '#4C7A57',         // Arabica badges and figures
+    robustaBrown: '#573B23',         // Robusta tree pins and their legend badge
     arabicaGreenDeep: '#3C5A45',     // The map's primary action
     healthSurface: '#E3ECE4',        // Ground behind a health pill
     imagePlaceholder: '#DDD6C4',     // Empty photo well
