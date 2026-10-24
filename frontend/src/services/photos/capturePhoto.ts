@@ -1,22 +1,21 @@
 import { PermissionsAndroid, Platform } from 'react-native';
-import { ImagePickerResponse, launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { ImagePickerResponse, launchImageLibrary } from 'react-native-image-picker';
 
 /**
- * Taking a photo with the camera, or choosing one from the gallery.
+ * Taking a photo with the in-app camera, or choosing one from the gallery.
  *
- * AndroidManifest declares android.permission.CAMERA, and that declaration is
- * exactly what makes asking for it compulsory: react-native-image-picker
- * checks the permission itself when the manifest asks for one, and returns
- * without opening anything if it hasn't been granted. Nothing requested it, so
- * "Take Photo" did nothing at all on a fresh install -- no camera, no error.
+ * The camera opens inside the app (CameraHost, mounted in App.tsx) rather than
+ * handing off to the phone's camera app. It shows only a black preview without
+ * android.permission.CAMERA, so takePhoto() asks for it before opening.
  *
- * Both call sites (the Add Coffee Tree sheet and the Scanner) go through here
- * so the request and the refusal wording only exist once.
+ * Every call site (the Add Coffee Tree sheet, the tree form and the Scanner)
+ * goes through here so the request and the refusal wording only exist once.
  */
 
-// maxWidth/maxHeight cut a typical multi-MB phone photo down to a few
+// maxWidth/maxHeight cut a typical multi-MB gallery photo down to a few
 // hundred KB before it ever reaches Dropbox -- quality alone doesn't touch
-// pixel dimensions (see photoStorage.ts's uploadTreePhoto()).
+// pixel dimensions (see photoStorage.ts's uploadTreePhoto()). In-app camera
+// photos skip this cap: react-native-camera-kit has no output size option.
 const PICKER_OPTIONS = { mediaType: 'photo', quality: 0.8, maxWidth: 1600, maxHeight: 1600 } as const;
 
 const PERMISSION_DENIED = 'Camera access is needed to take a photo.';
@@ -29,6 +28,15 @@ export type PhotoResult =
     | { status: 'taken'; uri: string }
     | { status: 'cancelled' }
     | { status: 'failed'; reason: string };
+
+type CameraHost = (resolve: (result: PhotoResult) => void) => void;
+
+let cameraHost: CameraHost | null = null;
+
+/** Called by CameraHost on mount (and with null on unmount). */
+export function registerCameraHost(host: CameraHost | null) {
+    cameraHost = host;
+}
 
 /**
  * Keeps the two refusals apart: a plain denial can be asked about again next
@@ -63,13 +71,30 @@ function toResult(response: ImagePickerResponse, failed: string): PhotoResult {
     return uri ? { status: 'taken', uri } : { status: 'failed', reason: failed };
 }
 
-/** Asks for the camera if it doesn't have it yet, then opens it. */
-export async function takePhoto(): Promise<PhotoResult> {
-    const permission = await requestCamera();
-    if (permission === 'blocked') return { status: 'failed', reason: PERMISSION_BLOCKED };
-    if (permission === 'denied') return { status: 'failed', reason: PERMISSION_DENIED };
+export type CameraAccess = { status: 'granted' } | { status: 'denied' | 'blocked'; reason: string };
 
-    return toResult(await launchCamera(PICKER_OPTIONS), CAMERA_FAILED);
+/** Asks for the camera if needed; 'blocked' means only Settings can turn it back on. */
+export async function requestCameraAccess(): Promise<CameraAccess> {
+    const permission = await requestCamera();
+    if (permission === 'blocked') return { status: 'blocked', reason: PERMISSION_BLOCKED };
+    if (permission === 'denied') return { status: 'denied', reason: PERMISSION_DENIED };
+    return { status: 'granted' };
+}
+
+/** Checks without asking, so it never opens the system permission screen. */
+export async function hasCameraPermission(): Promise<boolean> {
+    if (Platform.OS !== 'android') return true;
+    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA);
+}
+
+/** Asks for the camera if it doesn't have it yet, then opens the in-app camera. */
+export async function takePhoto(): Promise<PhotoResult> {
+    const access = await requestCameraAccess();
+    if (access.status !== 'granted') return { status: 'failed', reason: access.reason };
+
+    const host = cameraHost;
+    if (!host) return { status: 'failed', reason: CAMERA_FAILED };
+    return new Promise((resolve) => host(resolve));
 }
 
 /** The gallery needs no permission of its own -- the picker runs out of process. */
