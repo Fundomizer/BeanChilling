@@ -1,6 +1,6 @@
 import { MarkerView } from '@maplibre/maplibre-react-native';
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { CoffeeTree } from '../../types/GISTypes';
 import { treeMarkerStyles } from '../../styles/farm/treeMarkerStyle';
 
@@ -11,21 +11,20 @@ export const VARIETY_LETTER: Record<CoffeeTree['coffeeType'], string> = {
 
 type TreeMarkerProps = {
     coffeeTree: CoffeeTree;
-    onPress?: () => void;
 }
 
-export default function TreeMarker({ coffeeTree, onPress }: TreeMarkerProps) {
+/** Only draws the pin: Map.tsx works out which pin a tap meant from the map's own tap. */
+export default function TreeMarker({ coffeeTree }: TreeMarkerProps) {
     const robusta = coffeeTree.coffeeType === 'robusta';
 
     return (
         <MarkerView
             coordinate={coffeeTree.coordinates}
         >
-            <Pressable
-                onPress={onPress}
-                // A tree the screen doesn't react to (the location picker)
-                // shouldn't block taps meant for the map underneath it
-                pointerEvents={onPress ? 'auto' : 'none'}
+            <View
+                // A pin that handles its own touches hides them from the map, and
+                // the map's tap is what tells Map.tsx which tree was tapped
+                pointerEvents="none"
                 // Dashed amber while it's only saved on the phone, so a tree that
                 // isn't on the server yet can't pass for one that is
                 style={[
@@ -37,7 +36,7 @@ export default function TreeMarker({ coffeeTree, onPress }: TreeMarkerProps) {
                 <Text style={[treeMarkerStyles.label, robusta && treeMarkerStyles.labelRobusta]}>
                     {VARIETY_LETTER[coffeeTree.coffeeType]}
                 </Text>
-            </Pressable>
+            </View>
         </MarkerView>
     );
 }
