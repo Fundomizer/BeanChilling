@@ -1,21 +1,20 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import GetLocation, { isLocationError, LocationErrorCode } from 'react-native-get-location';
 import { Snackbar, Text } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
-import ChipInput from '../../components/common/ChipInput';
 import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useFarm } from '../../hooks/useFarm';
-import { confirmDestructive } from '../../utils/confirmDestructive';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { formControlStyles } from '../../styles/common/formControlStyle';
+import { COLORS } from '../../styles/theme';
 import { Farm, FarmErrors, validateFarm } from '../../types/FarmTypes';
 import { RootStackParams } from '../../types/navigationTypes';
-import { useEffect, useState } from 'react';
-import { COLORS } from '../../styles/theme';
+import { confirmDestructive } from '../../utils/confirmDestructive';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 
 const LOCATION_TIMEOUT_MS = 60000
@@ -177,30 +176,6 @@ export default function FarmFormScreen() {
                         placeholder="Enter farm name"
                         mode="flat"
                     />
-                </FormField>
-
-                <FormField label="Farm Owner" required error={errors.ownerName}>
-                    <AppTextInput
-                        value={data?.ownerName ?? ''}
-                        onChangeText={(text) => change('ownerName', text)}
-                        placeholder="Enter farm owner"
-                        mode="flat"
-                    />
-                </FormField>
-
-                <FormField label="Roaster Access">
-                    <ChipInput
-                        values={data?.permissions ?? []}
-                        onAdd={(entry) => change('permissions', [...(data?.permissions ?? []), entry])}
-                        onRemove={(entry) =>
-                            change('permissions', (data?.permissions ?? []).filter((v) => v !== entry))
-                        }
-                        placeholder="Add a roaster's email"
-                        keyboardType="email-address"
-                    />
-                    <Text style={formControlStyles.hint}>
-                        Coffee roasters with these emails can view this farm's map, trees and harvests. They cannot change anything.
-                    </Text>
                 </FormField>
 
                 {/* Location comes first: setting it fills in the address below,

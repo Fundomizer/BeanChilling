@@ -30,7 +30,7 @@ class UnknownRoasterError(Exception):
 def create_farm(owner_id: int, name: str, coordinates=None, permissions=None, **fields) -> Farm:
     # Resolve the roasters before writing anything, so a typo'd email doesn't
     # leave a half-created farm behind.
-    roasters = _resolve_roasters(permissions)
+
     farm = Farm(
         farm_owner_id=owner_id,
         name=name,
@@ -47,7 +47,7 @@ def create_farm(owner_id: int, name: str, coordinates=None, permissions=None, **
         description=f"{name} was registered.",
         category="farm",
     )
-    _apply_roasters(farm, roasters)
+
     return farm
 
 
@@ -139,93 +139,8 @@ def get_owned_farm(farm_id: int, user_id: int) -> Farm | None:
     return Farm.query.filter_by(farm_id=farm_id, farm_owner_id=user_id).first()
 
 
-def _resolve_roasters(emails: list[str] | None) -> list[User]:
-    """The active coffee-roaster accounts behind a farm's Permissions emails.
-
-    Raises UnknownRoasterError naming every email that doesn't match one, so the
-    owner can fix them all at once (and never grants access to the wrong kind of
-    account by typo -- farm owners and admins can't be added this way).
-    """
-    wanted: dict[str, str] = {}
-    for raw in emails or []:
-        email = raw.strip()
-        if email:
-            wanted.setdefault(email.lower(), email)
-    if not wanted:
-        return []
-
-    found = User.query.filter(
-        func.lower(User.email).in_(wanted),
-        User.type == UserType.COFFEE_ROASTER,
-        User.is_active.is_(True),
-    ).all()
-    missing = [original for lowered, original in wanted.items() if lowered not in {
-        u.email.lower() for u in found}]
-    if missing:
-        raise UnknownRoasterError(missing)
-    return found
-
-
-def _apply_roasters(farm: Farm, roasters: list[User]) -> None:
-    """Make the farm's view grants exactly `roasters`, logging who was added/removed."""
-    current = {grant.user_id: grant for grant in farm.access_grants}
-    wanted = {user.user_id: user for user in roasters}
-
-    for user_id, user in wanted.items():
-        if user_id not in current:
-            db.session.add(FarmUser(farm_id=farm.farm_id,
-                           user_id=user_id, permissions=FarmUser.VIEW))
-            _log_access(farm, "Farm access granted",
-                        f"{user.first_name} {user.last_name} can now view {farm.name}.")
-            _notify_roaster(
-                farm, user, f"Farm shared with you - {farm.name}", f"{_owner_name(farm)} shared {farm.name} with you.")
-    for user_id, grant in current.items():
-        if user_id not in wanted:
-            who = grant.user
-            db.session.delete(grant)
-            _log_access(farm, "Farm access removed",
-                        f"{who.first_name} {who.last_name} can no longer view {farm.name}.")
-            _notify_roaster(
-                farm, who, f"Farm access removed - {farm.name}", f"{farm.name} is no longer shared with you.")
-    db.session.commit()
-    db.session.refresh(farm)
-
-
-def _owner_name(farm: Farm) -> str:
-    owner = db.session.get(User, farm.farm_owner_id)
-    return f"{owner.first_name} {owner.last_name}" if owner else "The owner"
-
-
-def _notify_roaster(farm: Farm, roaster: User, title: str, description: str) -> None:
-    """The roaster's own record of being given or losing a farm.
-
-    The owner's "Farm access granted" entry names the roaster, so it must not
-    reach anyone else the farm is shared with; this one is about, and only
-    visible to, the roaster it concerns. It is what their notifications show
-    (services/notification_service.py).
-    """
-    activity_log_service.record(
-        user_id=roaster.user_id,
-        farm_id=farm.farm_id,
-        title=title,
-        description=description,
-        category="access",
-    )
-
-
-def _log_access(farm: Farm, title: str, description: str) -> None:
-    activity_log_service.record(
-        user_id=farm.farm_owner_id,
-        farm_id=farm.farm_id,
-        title=f"{title} - {farm.name}",
-        description=description,
-        category="farm",
-    )
-
-
 def update_farm(farm: Farm, **fields) -> Farm:
-    roasters = _resolve_roasters(fields.pop(
-        "permissions")) if "permissions" in fields else None
+
     if "coordinates" in fields:
         farm.coordinate = Farm.encode_coordinates(fields.pop("coordinates"))
     for key, value in fields.items():
@@ -239,8 +154,7 @@ def update_farm(farm: Farm, **fields) -> Farm:
         description="Farm details were modified.",
         category="farm",
     )
-    if roasters is not None:
-        _apply_roasters(farm, roasters)
+    
     return farm
 
 

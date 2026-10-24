@@ -136,11 +136,10 @@ export function emptyFarm(): Farm {
  */
 const REQUIRED_TEXT_FIELDS: Record<RequiredTextField, string> = {
     name: 'Farm name',
-    ownerName: 'Farm owner',
     address: 'Address',
 }
 
-type RequiredTextField = 'name' | 'ownerName' | 'address'
+type RequiredTextField = 'name' | 'address'
 
 /** The message to show under each field that is missing, keyed by field. */
 export type FarmErrors = Partial<Record<RequiredTextField | 'coordinates', string>>
