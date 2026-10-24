@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Linking, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
 import { Button } from 'react-native-paper';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { COLORS } from '../../styles/theme';
 import { scannerScreenStyles } from '../../styles/home/scannerScreenStyle';
 import { useLeafScanner } from '../../hooks/useLeafScanner';
-import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
+import InAppCamera from '../../components/camera/InAppCamera';
+import { choosePhoto, hasCameraPermission, requestCameraAccess } from '../../services/photos/capturePhoto';
 import { NOT_A_LEAF_WARNING } from '../../services/photos/foliageCheck';
 import { LeafClassification } from '../../types/ScannerTypes';
 import { HomeTabParams } from '../../types/navigationTypes';
@@ -43,28 +44,56 @@ export default function ScannerScreen() {
     const [photoUri, setPhotoUri] = useState<string | null>(null);
     const [selectedVariety, setSelectedVariety] = useState<LeafClassification['variety'] | null>(null);
     const [confirmed, setConfirmed] = useState(false);
-    // Why the camera or gallery didn't open, shown before there is a photo to scan
+    // Why the camera or gallery couldn't be used, shown before there is a photo to scan
     const [photoError, setPhotoError] = useState<string | null>(null);
+    const [cameraAccess, setCameraAccess] = useState<'checking' | 'granted' | 'denied' | 'blocked'>('checking');
+    // Tabs stay mounted, so the camera only runs while this tab is the one on screen
+    const isFocused = useIsFocused();
     const { scan, reset, submitting, error, result } = useLeafScanner();
 
     useEffect(() => {
         if (result) setSelectedVariety(result.variety);
     }, [result]);
 
-    async function pickPhoto(fromCamera: boolean) {
-        const photo = fromCamera ? await takePhoto() : await choosePhoto();
+    useEffect(() => {
+        if (isFocused && cameraAccess === 'checking') askForCamera();
+    }, [isFocused, cameraAccess]);
+
+    // Once blocked, only Settings can turn the camera back on, so check on returning from there.
+    // Only a check: a request opens the permission screen, and returning from it fires 'active' again.
+    useEffect(() => {
+        if (cameraAccess !== 'blocked') return;
+        const subscription = AppState.addEventListener('change', async (state) => {
+            if (state === 'active' && (await hasCameraPermission())) {
+                setPhotoError(null);
+                setCameraAccess('granted');
+            }
+        });
+        return () => subscription.remove();
+    }, [cameraAccess]);
+
+    async function askForCamera() {
+        const access = await requestCameraAccess();
+        setPhotoError(access.status === 'granted' ? null : access.reason);
+        setCameraAccess(access.status);
+    }
+
+    function scanPhoto(uri: string) {
+        setPhotoError(null);
+        setPhotoUri(uri);
+        reset();
+        setSelectedVariety(null);
+        setConfirmed(false);
+        scan(uri);
+    }
+
+    async function pickFromGallery() {
+        const photo = await choosePhoto();
         if (photo.status === 'failed') {
             setPhotoError(photo.reason);
             return;
         }
-        if (photo.status !== 'taken') return;
-
-        setPhotoError(null);
-        setPhotoUri(photo.uri);
-        reset();
-        setSelectedVariety(null);
-        setConfirmed(false);
-        scan(photo.uri);
+        if (photo.status === 'taken') scanPhoto(photo.uri);
     }
 
     function scanAnother() {
@@ -79,6 +108,46 @@ export default function ScannerScreen() {
     function done() {
         scanAnother();
         navigation.navigate('Home');
+    }
+
+    if (!photoUri) {
+        return (
+            <View style={scannerScreenStyles.root}>
+                <ScreenHeader title="Scanner" left="none" />
+
+                {cameraAccess === 'granted' && isFocused && (
+                    <InAppCamera
+                        hint="Point the camera at a coffee leaf"
+                        notice={photoError}
+                        onCapture={scanPhoto}
+                        onPickFromGallery={pickFromGallery}
+                    />
+                )}
+
+                {(cameraAccess === 'denied' || cameraAccess === 'blocked') && (
+                    <View style={scannerScreenStyles.body}>
+                        <MaterialDesignIcons
+                            name={'camera-off-outline' as never}
+                            size={64}
+                            color={COLORS.mutedText}
+                        />
+                        {photoError && <Text style={scannerScreenStyles.errorText}>{photoError}</Text>}
+                        {cameraAccess === 'blocked' ? (
+                            <Button mode="contained" onPress={() => Linking.openSettings()}>
+                                Open Settings
+                            </Button>
+                        ) : (
+                            <Button mode="contained" onPress={askForCamera}>
+                                Allow Camera
+                            </Button>
+                        )}
+                        <Button mode="outlined" onPress={pickFromGallery}>
+                            Choose from Gallery
+                        </Button>
+                    </View>
+                )}
+            </View>
+        );
     }
 
     return (
@@ -96,28 +165,6 @@ export default function ScannerScreen() {
                     if (confirmed) scrollRef.current?.scrollToEnd({ animated: true });
                 }}
             >
-                {!photoUri && (
-                    <>
-                        <MaterialDesignIcons
-                            name={'line-scan' as never}
-                            size={64}
-                            color={COLORS.mutedText}
-                        />
-                        <Text style={scannerScreenStyles.title}>Scan a coffee leaf</Text>
-                        <Text style={scannerScreenStyles.caption}>
-                            Take a photo or choose one from your gallery to check its variety.
-                        </Text>
-                        <Button mode="contained" onPress={() => pickPhoto(true)}>
-                            Take Photo
-                        </Button>
-                        <Button mode="outlined" onPress={() => pickPhoto(false)}>
-                            Choose from Gallery
-                        </Button>
-
-                        {photoError && <Text style={scannerScreenStyles.errorText}>{photoError}</Text>}
-                    </>
-                )}
-
                 {photoUri && (
                     <>
                         <Image source={{ uri: photoUri }} style={scannerScreenStyles.preview} />
