@@ -1,6 +1,7 @@
 import { HarvestRecordDto, HarvestRecordWriteDto } from '../../types/HarvestTypes';
 import { CoffeeTreeJSON } from '../../types/GISTypes';
 import { toIsoDate } from '../../utils/isoDate';
+import { ageFrom } from '../../utils/treeAge';
 import { localIdOf, OutboxEntry } from './outbox';
 
 /**
@@ -123,14 +124,3 @@ function treeList(farmId: string, list: CoffeeTreeJSON[], entries: OutboxEntry[]
     return [...kept, ...created]
 }
 
-/** Same wording as the backend's CoffeeTree age, e.g. "2 years, 6 months". */
-export function ageFrom(isoDatePlanted: string, today = new Date()): string {
-    const [year, month] = isoDatePlanted.split('-').map(Number)
-    if (!year || !month) return 'unknown'
-    const months = Math.max((today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month), 0)
-    const unit = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
-    if (months < 12) return unit(months, 'month')
-    const years = Math.floor(months / 12)
-    const rest = months % 12
-    return rest ? `${unit(years, 'year')}, ${unit(rest, 'month')}` : unit(years, 'year')
-}

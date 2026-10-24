@@ -11,6 +11,7 @@ import PendingNotice from "../../components/common/PendingNotice";
 import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
 import SwipeHintArrow from "../../components/farm/SwipeHintArrow";
 import { formatDate } from "../../utils/dateFormatter";
+import { treeAge } from "../../utils/treeAge";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
 import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
@@ -361,7 +362,9 @@ export default function TreeDetailsScreen() {
 
                     <View style={styles.infoRowLast}>
                         <Text style={styles.infoLabel}>Tree Age</Text>
-                        <Text style={styles.infoValue}>{tree.treeAge}</Text>
+                        {/* Worked out here rather than shown as the server sent it: the server's
+                            text is frozen when the tree is fetched or saved offline */}
+                        <Text style={styles.infoValue}>{treeAge(tree.datePlanted)}</Text>
                     </View>
                 </View>
 
