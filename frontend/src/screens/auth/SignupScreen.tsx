@@ -10,6 +10,7 @@ import AppTextInput from "../../components/wrappers/AppTextInput";
 import { useAuth } from "../../hooks/useAuth";
 import { authSharedStyles } from "../../styles/auth/authSharedStyle";
 import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
+import TermsModal from "@/components/forms/TermsModal";
 
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
@@ -25,6 +26,7 @@ export default function SignupScreen() {
     const [confirmPassword, setConfirmPassword] = useState('')
     const [agreeTermsCons, setAgreeTermsCons] = useState(false)
     const [formError, setFormError] = useState<string | null>(null)
+    const [termsVisible, setTermsVisible] = useState(false)
 
     function handleGoToLoginPress() {
         navigation.navigate("Login")
@@ -47,6 +49,24 @@ export default function SignupScreen() {
         setFormError(null)
         const ok = await signup(firstName, lastName, email, password)
         if (ok) navigation.navigate('Home')
+    }
+
+    function handleCheckboxPress() {
+        // Unchecking is instant; checking has to go through the terms first
+        if (agreeTermsCons) {
+            setAgreeTermsCons(false)
+            return
+        }
+        setTermsVisible(true)
+    }
+
+    function handleAcceptTerms() {
+        setAgreeTermsCons(true)
+        setTermsVisible(false)
+    }
+
+    function handleDeclineTerms() {
+        setTermsVisible(false)
     }
 
     const displayedError = formError ?? apiError
@@ -94,12 +114,16 @@ export default function SignupScreen() {
                         <View>
                             <AppCheckbox
                                 status={agreeTermsCons ? 'checked' : 'unchecked'}
-                                onPress={() => { setAgreeTermsCons(!agreeTermsCons) }}
+                                onPress={handleCheckboxPress}
                                 label="I agree to all Terms and Policies"
                                 position="leading"
                                 labelStyle={authSharedStyles.nonFormText}
-                            >
-                            </AppCheckbox>
+                            />
+                            <TermsModal
+                                visible={termsVisible}
+                                onAgree={handleAcceptTerms}
+                                onDecline={handleDeclineTerms}
+                            />
                         </View>
 
                         {displayedError && <Text style={authSharedStyles.errorText}>{displayedError}</Text>}
