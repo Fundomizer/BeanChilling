@@ -38,10 +38,15 @@ def test_the_owner_can_look_up_their_own_tree_by_id(client):
     assert body["farm"] == "Highland Farm"
 
 
-def test_a_granted_roaster_can_look_up_a_tree_on_the_shared_farm(client):
+def test_a_granted_roaster_can_look_up_a_tree_on_the_shared_farm(client, db):
+    from app.models import FarmUser, User
+
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
+    roaster_id = User.query.filter_by(email=_ROASTER["email"]).one().user_id
+    db.session.add(FarmUser(farm_id=farm["farm_id"], user_id=roaster_id, permissions=FarmUser.VIEW))
+    db.session.commit()
     tree = _tree(client, owner, farm["farm_id"])
 
     response = client.get(f"/api/coffee-trees/{tree['id']}", headers=_headers(roaster))

@@ -1,5 +1,5 @@
 """Integration tests for the rest of the farm profile: the form fields that are
-persisted (address, farming practices, permissions, map pin) and editing or
+persisted (address, farming practices, map pin) and editing or
 deleting a farm the signed-in owner actually owns.
 """
 _FARM_OWNER = {
@@ -35,20 +35,17 @@ def _create_farm(client, token, **body):
 
 def test_farm_form_fields_are_persisted_and_listed(client):
     token = _token(client)
-    _token(client, _ROASTER)
 
     created = _create_farm(
         client,
         token,
         address="Baguio City",
         farming_practices="Shade grown",
-        permissions=[_ROASTER["email"]],
         coordinates=[120.596, 16.4023],
     )
 
     assert created["address"] == "Baguio City"
     assert created["farming_practices"] == "Shade grown"
-    assert created["permissions"] == [_ROASTER["email"]]
     assert created["coordinates"] == [120.596, 16.4023]
 
     listed = client.get("/api/farms", headers=_headers(token)).get_json()[0]

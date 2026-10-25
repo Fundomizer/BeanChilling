@@ -66,7 +66,7 @@ def test_upload_sessions_are_owner_only_and_per_farm(client, dropbox):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
     other_owner = _token(client, {**_OWNER, "email": "someone.else@samcis.test"})
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
     url = f"/api/farms/{farm['farm_id']}/photo-upload-sessions"
 
     assert client.post(url).status_code == 401
@@ -192,10 +192,15 @@ def _tree_with_photos(client, owner, fid, roaster_emails=()):
     ).get_json()
 
 
-def test_the_owner_and_a_granted_roaster_are_sent_to_a_temporary_link(client, dropbox):
+def test_the_owner_and_a_granted_roaster_are_sent_to_a_temporary_link(client, db, dropbox):
+    from app.models import FarmUser, User
+
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
+    roaster_id = User.query.filter_by(email=_ROASTER["email"]).one().user_id
+    db.session.add(FarmUser(farm_id=farm["farm_id"], user_id=roaster_id, permissions=FarmUser.VIEW))
+    db.session.commit()
     tree = _tree_with_photos(client, owner, farm["farm_id"])
 
     for who in (owner, roaster):

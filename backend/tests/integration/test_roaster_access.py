@@ -1,7 +1,10 @@
 """Integration tests for roaster access (thesis Objective 4 / section 2.4.4): a
-farm owner names coffee roasters in the farm form's Permissions field, which
-grants them read-only access to that farm's map and tree profiles through the
-farm_user junction table.
+farm_user row gives a coffee roaster read-only access to that farm's map and
+tree profiles.
+
+The farm form's Permissions field no longer creates or removes these rows (the
+roaster role was taken out of sign up and the farm form), so the tests seed
+them directly. What a roaster with an existing grant can see is still served.
 """
 _OWNER = {
     "first_name": "Robe",
@@ -46,20 +49,34 @@ def _tree(client, owner_token, farm_id):
     return response.get_json()
 
 
-def _setup(client, permissions):
+def _grant(db, farm, *users):
+    """Gives roasters read-only access the way existing farm_user rows do; the
+    farm form no longer grants it."""
+    from app.models import FarmUser, User
+
+    for user in users:
+        user_id = User.query.filter_by(email=user["email"]).one().user_id
+        db.session.add(FarmUser(farm_id=farm["farm_id"], user_id=user_id, permissions=FarmUser.VIEW))
+    db.session.commit()
+
+
+def _setup(client, db, granted=True):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=permissions)
+    farm = _farm(client, owner)
+    if granted:
+        _grant(db, farm, _ROASTER)
     return owner, roaster, farm
 
 
 # --- what a granted roaster can see ----------------------------------------
 
 
-def test_a_roaster_sees_farms_they_were_granted_and_not_others(client):
+def test_a_roaster_sees_farms_they_were_granted_and_not_others(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    granted = _farm(client, owner, name="Shared Farm", permissions=[_ROASTER["email"]])
+    granted = _farm(client, owner, name="Shared Farm")
+    _grant(db, granted, _ROASTER)
     _farm(client, owner, name="Private Farm")
 
     farms = client.get("/api/farms", headers=_headers(roaster)).get_json()
@@ -69,8 +86,8 @@ def test_a_roaster_sees_farms_they_were_granted_and_not_others(client):
     assert farms[0]["access"] == "viewer"
 
 
-def test_a_roaster_can_open_a_granted_farm_and_list_its_trees(client):
-    owner, roaster, farm = _setup(client, [_ROASTER["email"]])
+def test_a_roaster_can_open_a_granted_farm_and_list_its_trees(client, db):
+    owner, roaster, farm = _setup(client, db)
     tree = _tree(client, owner, farm["farm_id"])
 
     assert client.get(f"/api/farms/{farm['farm_id']}", headers=_headers(roaster)).status_code == 200
@@ -89,11 +106,12 @@ def test_a_roaster_cannot_see_a_farm_that_was_not_shared_with_them(client):
     assert client.get(f"/api/farms/{private['farm_id']}/coffee-trees", headers=_headers(roaster)).status_code == 404
 
 
-def test_a_roaster_does_not_learn_who_else_has_access(client):
+def test_a_roaster_does_not_learn_who_else_has_access(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
     _token(client, _OTHER_ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"], _OTHER_ROASTER["email"]])
+    farm = _farm(client, owner)
+    _grant(db, farm, _ROASTER, _OTHER_ROASTER)
 
     as_roaster = client.get(f"/api/farms/{farm['farm_id']}", headers=_headers(roaster)).get_json()
     as_owner = client.get(f"/api/farms/{farm['farm_id']}", headers=_headers(owner)).get_json()
@@ -103,8 +121,8 @@ def test_a_roaster_does_not_learn_who_else_has_access(client):
     assert as_owner["access"] == "owner"
 
 
-def test_the_roaster_dashboard_summarizes_the_farms_they_can_see(client):
-    owner, roaster, farm = _setup(client, [_ROASTER["email"]])
+def test_the_roaster_dashboard_summarizes_the_farms_they_can_see(client, db):
+    owner, roaster, farm = _setup(client, db)
     _tree(client, owner, farm["farm_id"])
     _farm(client, owner, name="Private Farm")
 
@@ -136,10 +154,11 @@ def _harvest(client, owner_token, farm_id, quantity=25):
     return response.get_json()
 
 
-def test_a_roaster_sees_harvests_only_on_farms_shared_with_them(client):
+def test_a_roaster_sees_harvests_only_on_farms_shared_with_them(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    shared = _farm(client, owner, name="Shared Farm", permissions=[_ROASTER["email"]])
+    shared = _farm(client, owner, name="Shared Farm")
+    _grant(db, shared, _ROASTER)
     private = _farm(client, owner, name="Private Farm")
     visible = _harvest(client, owner, shared["farm_id"], 25)
     hidden = _harvest(client, owner, private["farm_id"], 99)
@@ -153,8 +172,8 @@ def test_a_roaster_sees_harvests_only_on_farms_shared_with_them(client):
     assert client.get(f"/api/harvests/{hidden['harvest_id']}", headers=_headers(roaster)).status_code == 404
 
 
-def test_a_granted_roaster_cannot_change_the_farm_or_its_records(client):
-    owner, roaster, farm = _setup(client, [_ROASTER["email"]])
+def test_a_granted_roaster_cannot_change_the_farm_or_its_records(client, db):
+    owner, roaster, farm = _setup(client, db)
     farm_id = farm["farm_id"]
     harvest = _harvest(client, owner, farm_id)
 
@@ -170,110 +189,20 @@ def test_a_granted_roaster_cannot_change_the_farm_or_its_records(client):
     assert unchanged["name"] == "Highland Farm"
 
 
-def test_a_farm_owner_cannot_edit_another_owners_farm_even_by_role(client):
-    _, _, farm = _setup(client, [])
+def test_a_farm_owner_cannot_edit_another_owners_farm_even_by_role(client, db):
+    _, _, farm = _setup(client, db, granted=False)
     other_owner = _token(client, {**_OWNER, "email": "someone.else@samcis.test"})
 
     assert client.patch(f"/api/farms/{farm['farm_id']}", json={"name": "x"}, headers=_headers(other_owner)).status_code == 404
 
 
-# --- how the owner grants and revokes --------------------------------------
-
-
-def test_the_owner_can_add_and_remove_roasters_by_editing_the_farm(client):
-    owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner)
-    url = f"/api/farms/{farm['farm_id']}"
-    assert client.get(url, headers=_headers(roaster)).status_code == 404
-
-    client.patch(url, json={"permissions": [_ROASTER["email"]]}, headers=_headers(owner))
-    assert client.get(url, headers=_headers(roaster)).status_code == 200
-
-    revoked = client.patch(url, json={"permissions": []}, headers=_headers(owner))
-    assert revoked.get_json()["permissions"] == []
-    assert client.get(url, headers=_headers(roaster)).status_code == 404
-
-
-def test_an_edit_that_does_not_mention_permissions_keeps_the_existing_grants(client):
-    owner, roaster, farm = _setup(client, [_ROASTER["email"]])
-    url = f"/api/farms/{farm['farm_id']}"
-
-    client.patch(url, json={"name": "Renamed"}, headers=_headers(owner))
-
-    assert client.get(url, headers=_headers(roaster)).status_code == 200
-
-
-def test_granting_the_same_roaster_twice_or_in_another_case_makes_one_grant(client, db):
-    from app.models import FarmUser
-
-    _, _, farm = _setup(client, [_ROASTER["email"], _ROASTER["email"].upper(), f" {_ROASTER['email']} "])
-
-    assert FarmUser.query.filter_by(farm_id=farm["farm_id"]).count() == 1
-
-
-def test_permissions_must_be_existing_coffee_roaster_accounts(client):
-    owner = _token(client, _OWNER)
-    _token(client, {**_OWNER, "email": "another.owner@samcis.test"})
-
-    response = client.post(
-        "/api/farms",
-        json={"name": "Typo Farm", "permissions": ["nobody@samcis.test", "another.owner@samcis.test"]},
-        headers=_headers(owner),
-    )
-
-    assert response.status_code == 400
-    messages = response.get_json()["details"]["permissions"]
-    assert len(messages) == 2 and "nobody@samcis.test" in messages[0]
-    # Nothing was half-created.
-    assert client.get("/api/farms", headers=_headers(owner)).get_json() == []
-
-
-def test_a_bad_email_on_edit_changes_nothing(client):
-    owner, roaster, farm = _setup(client, [_ROASTER["email"]])
-    url = f"/api/farms/{farm['farm_id']}"
-
-    response = client.patch(url, json={"name": "New name", "permissions": ["nobody@samcis.test"]}, headers=_headers(owner))
-
-    assert response.status_code == 400
-    after = client.get(url, headers=_headers(owner)).get_json()
-    assert after["name"] == "Highland Farm"
-    assert after["permissions"] == [_ROASTER["email"]]
-
-
-def test_a_suspended_roaster_cannot_be_granted_access(client, db):
-    from app.models import User
-
-    owner = _token(client, _OWNER)
-    _token(client, _ROASTER)
-    User.query.filter_by(email=_ROASTER["email"]).one().is_active = False
-    db.session.commit()
-
-    response = client.post("/api/farms", json={"name": "F", "permissions": [_ROASTER["email"]]}, headers=_headers(owner))
-
-    assert response.status_code == 400
-
-
-def test_granting_and_revoking_are_logged_for_the_owner(client):
-    owner = _token(client, _OWNER)
-    _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
-    client.patch(f"/api/farms/{farm['farm_id']}", json={"permissions": []}, headers=_headers(owner))
-
-    titles = [log["title"] for log in client.get("/api/activity-logs", headers=_headers(owner)).get_json()]
-
-    assert titles[:4] == [
-        "Farm access removed - Highland Farm",
-        "Farm info updated - Highland Farm",
-        "Farm access granted - Highland Farm",
-        "Farm added - Highland Farm",
-    ]
+# --- grants and farm deletion ---------------------------------------------
 
 
 def test_deleting_a_farm_removes_its_grants(client, db):
     from app.models import FarmUser
 
-    owner, roaster, farm = _setup(client, [_ROASTER["email"]])
+    owner, roaster, farm = _setup(client, db)
 
     assert client.delete(f"/api/farms/{farm['farm_id']}", headers=_headers(owner)).status_code == 204
 

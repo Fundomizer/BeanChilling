@@ -21,9 +21,6 @@ _ROASTER = {
     "type": "coffee_roaster",
 }
 
-_OTHER_ROASTER = {**_ROASTER, "first_name": "Other", "last_name": "Roaster", "email": "other.roaster@samcis.test"}
-
-
 def _token(client, user):
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
@@ -61,6 +58,17 @@ def _harvest(client, owner_token, farm_id):
         headers=_headers(owner_token),
     )
     assert response.status_code == 201, response.get_json()
+
+
+def _grant(db, farm, *users):
+    """Gives roasters read-only access the way existing farm_user rows do; the
+    farm form no longer grants it."""
+    from app.models import FarmUser, User
+
+    for user in users:
+        user_id = User.query.filter_by(email=user["email"]).one().user_id
+        db.session.add(FarmUser(farm_id=farm["farm_id"], user_id=user_id, permissions=FarmUser.VIEW))
+    db.session.commit()
 
 
 def _notifications(client, token):
@@ -120,22 +128,11 @@ def test_changing_the_password_is_an_alert(client):
 # --- roasters -------------------------------------------------------------
 
 
-def test_a_roaster_is_told_when_a_farm_is_shared_with_them(client):
+def test_a_roaster_is_told_what_the_owner_records_on_a_shared_farm(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    _farm(client, owner, permissions=[_ROASTER["email"]])
-
-    items = _notifications(client, roaster)["items"]
-
-    assert [item["title"] for item in items] == ["Farm shared with you - Highland Farm"]
-    assert items[0]["description"] == "Robe Abadecio shared Highland Farm with you."
-    assert items[0]["topic"] == "farm"
-
-
-def test_a_roaster_is_told_what_the_owner_records_on_a_shared_farm(client):
-    owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
+    _grant(db, farm, _ROASTER)
     _tree(client, owner, farm["farm_id"], name="Tree A")
     _harvest(client, owner, farm["farm_id"])
 
@@ -148,26 +145,15 @@ def test_a_roaster_is_told_what_the_owner_records_on_a_shared_farm(client):
     assert harvest["topic"] == "harvest"
 
 
-def test_the_newest_notification_comes_first(client):
+def test_the_newest_notification_comes_first(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
+    _grant(db, farm, _ROASTER)
     _tree(client, owner, farm["farm_id"], name="Tree A")
     _tree(client, owner, farm["farm_id"], name="Tree B")
 
-    titles = _titles(client, roaster)
-
-    assert titles[:2] == ["New plant added - Tree B", "New plant added - Tree A"]
-    assert titles[-1] == "Farm shared with you - Highland Farm"
-
-
-def test_a_roaster_is_told_when_a_farm_stops_being_shared(client):
-    owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
-    client.patch(f"/api/farms/{farm['farm_id']}", json={"permissions": []}, headers=_headers(owner))
-
-    assert "Farm access removed - Highland Farm" in _titles(client, roaster)
+    assert _titles(client, roaster) == ["New plant added - Tree B", "New plant added - Tree A"]
 
 
 def test_a_roaster_hears_nothing_about_a_farm_that_is_not_shared_with_them(client):
@@ -180,39 +166,26 @@ def test_a_roaster_hears_nothing_about_a_farm_that_is_not_shared_with_them(clien
     assert _notifications(client, roaster)["items"] == []
 
 
-def test_another_roasters_access_is_not_leaked_to_a_roaster_on_the_same_farm(client):
-    owner = _token(client, _OWNER)
-    first = _token(client, _ROASTER)
-    other = _token(client, _OTHER_ROASTER)
-    farm = _farm(client, owner, permissions=[_ROASTER["email"]])
-    client.patch(
-        f"/api/farms/{farm['farm_id']}",
-        json={"permissions": [_ROASTER["email"], _OTHER_ROASTER["email"]]},
-        headers=_headers(owner),
-    )
-
-    assert _titles(client, first) == ["Farm shared with you - Highland Farm"]
-    assert _titles(client, other) == ["Farm shared with you - Highland Farm"]
-    everything = " ".join(item["description"] for item in _notifications(client, first)["items"])
-    assert "Other Roaster" not in everything
-
-
-def test_a_roasters_own_activity_is_not_a_notification_to_them(client):
+def test_a_roasters_own_activity_is_not_a_notification_to_them(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
+    _grant(db, farm, _ROASTER)
+    _tree(client, owner, farm["farm_id"], name="Tree A")
     client.post("/api/auth/login", json={"email": _ROASTER["email"], "password": _ROASTER["password"]})
 
-    assert _titles(client, roaster) == ["Farm shared with you - Highland Farm"]
+    assert _titles(client, roaster) == ["New plant added - Tree A"]
 
 
 # --- the switch -----------------------------------------------------------
 
 
-def test_turning_notifications_off_hides_them(client):
+def test_turning_notifications_off_hides_them(client, db):
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
-    _farm(client, owner, permissions=[_ROASTER["email"]])
+    farm = _farm(client, owner)
+    _grant(db, farm, _ROASTER)
+    _tree(client, owner, farm["farm_id"])
     assert _notifications(client, roaster)["items"]
 
     client.patch("/api/settings/notifications", json={"enabled": False}, headers=_headers(roaster))
