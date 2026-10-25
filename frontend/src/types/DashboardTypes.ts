@@ -13,7 +13,7 @@
  */
 
 /** Mirrors `UserType` in the admin client. */
-export type UserType = 'farm_owner' | 'coffee_roaster'
+export type UserType = 'farm_owner' | 'coffee_roaster' | 'system_administrator'
 
 export type TrendDirection = 'up' | 'down' | 'neutral'
 

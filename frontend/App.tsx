@@ -1,5 +1,5 @@
 import { NavigationContainer } from '@react-navigation/native';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SystemBars } from 'react-native-edge-to-edge';
 import {
 	SafeAreaProvider,
@@ -13,11 +13,8 @@ import { PaperProvider } from 'react-native-paper';
 import { COLORS, PAPER_THEME } from './src/styles/theme';
 
 function App() {
-	const isDarkMode = useColorScheme() === 'dark';
-
 	return (
 		<SafeAreaProvider>
-			{/* <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} /> */}
 			{/* The app has no dark theme, so the bar icons are always dark. 'auto' followed
 			    the phone's dark mode and drew pale icons on this light background. */}
 			<SystemBars style='dark'></SystemBars>

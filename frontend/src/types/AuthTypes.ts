@@ -12,7 +12,7 @@ import { UserType } from './DashboardTypes';
 
 /** Only the two roles a person can self-register as -- System Administrator
  * accounts are provisioned separately (see the backend's UserType). */
-export type SelfRegisterableRole = UserType
+export type SelfRegisterableRole = Exclude<UserType, 'system_administrator'>
 
 export type AuthUser = {
     user_id: number

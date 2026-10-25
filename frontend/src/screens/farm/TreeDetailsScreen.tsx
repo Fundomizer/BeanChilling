@@ -4,7 +4,6 @@ import { StackNavigationProp } from "@react-navigation/stack";
 import { useRef, useState } from "react";
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import QRCode from 'react-native-qrcode-svg';
-import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import PendingNotice from "../../components/common/PendingNotice";

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { BUTTON_STYLES, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from "../theme";
+import { BUTTON_STYLES, COLORS, SPACING, TYPOGRAPHY } from "../theme";
 
 export const landingscrnStyles = StyleSheet.create({
     messageWrapper: {

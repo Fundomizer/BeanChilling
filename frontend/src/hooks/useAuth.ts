@@ -3,7 +3,6 @@ import { describeApiError } from '../utils/apiErrorMessage';
 import { login as loginRequest } from '../services/auth/login';
 import { startOutboxSync } from '../services/offline/sync';
 import { signup as signupRequest } from '../services/auth/signup';
-import { SelfRegisterableRole } from '../types/AuthTypes';
 
 /** Human copy for each non-validation error code the backend can send back.
  * "validation_error" is handled separately, from the backend's actual
