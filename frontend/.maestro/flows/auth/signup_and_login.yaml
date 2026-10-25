@@ -14,31 +14,17 @@ tags:
       CASE_PASSWORD: "${output.password}"
       CASE_ROLE: "Coffee Farmer"
       CASE_EXPECTED: "Signs up, logs out, logs back in"
-- launchApp:
-    clearState: true
 
 # --- Sign up ---
-- extendedWaitUntil:
-    visible: "Welcome to BeanChilling"
-    timeout: 60000
-- tapOn: "Signup"
-- extendedWaitUntil:
-    visible: "Create an Account"
-    timeout: 10000
-- tapOn: "First Name"
-- inputText: ${output.firstName}
-- tapOn: "Last Name"
-- inputText: ${output.lastName}
-- tapOn: "Email"
-- inputText: ${output.email}
-- tapOn: "Password"
-- inputText: ${output.password}
-- tapOn: "Confirm Password"
-- inputText: ${output.password}
-- hideKeyboard
-- tapOn: "I agree to all Terms and Policies"
-- tapOn:
-    text: " ?Sign up"  # button label has a leading space
+- runFlow:
+    file: ../../subflows/fill_signup_form.yaml
+    env:
+      FIRST: ${output.firstName}
+      LAST: ${output.lastName}
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
+      CONFIRM: ${output.password}
+- runFlow: ../../subflows/submit_signup.yaml
 - extendedWaitUntil:
     notVisible: "Create an Account"
     timeout: 20000
@@ -47,26 +33,13 @@ tags:
 # --- Log out ---
 - runFlow: ../../subflows/logout.yaml
 
-# --- Log in (from the welcome screen, if logout lands there) ---
-- extendedWaitUntil:
-    visible: "Login"
-    timeout: 15000
+# --- Log in (logout lands on the login screen) ---
 - runFlow:
-    when:
-      visible: "Welcome to BeanChilling"
-    commands:
-      - tapOn: "Login"
-- tapOn: "Email"
-- inputText: ${output.email}
-- tapOn: "Password"
-- inputText: ${output.password}
-- hideKeyboard
-- tapOn:
-    text: "Login"
-    index: -1
+    file: ../../subflows/login.yaml
+    env:
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
 - extendedWaitUntil:
     notVisible: "Don't have an Account?.*"
     timeout: 20000
 - takeScreenshot: screenshots/after_login
-
-

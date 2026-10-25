@@ -12,15 +12,8 @@ tags:
       CASE_EMAIL: "(empty)"
       CASE_PASSWORD: ""
       CASE_ROLE: ""
-      CASE_EXPECTED: "Rejected: 'Please fill in every field.'"
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Welcome to BeanChilling"
-    timeout: 60000
-- tapOn: "Signup"
-- tapOn: "I agree to all Terms and Policies"
-- tapOn:
-    text: " ?Sign up"
-- assertVisible: "Please fill in every field."
+      CASE_EXPECTED: "Rejected: 'Please fill in every field and agree to the terms and policies.'"
+- runFlow: ../../subflows/open_signup.yaml
+- runFlow: ../../subflows/submit_signup.yaml
+- assertVisible: "Please fill in every field and agree to the terms and policies."
 - assertVisible: "Create an Account"

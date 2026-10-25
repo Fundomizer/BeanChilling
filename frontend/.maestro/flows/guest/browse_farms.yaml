@@ -1,5 +1,5 @@
 appId: com.frontend
-name: "Browse farms without an account, then go back to the welcome screen"
+name: "Browse farms without an account, then go back to the login screen"
 tags:
   - guest
 ---
@@ -11,17 +11,17 @@ tags:
       CASE_EMAIL: "(no account)"
       CASE_PASSWORD: ""
       CASE_ROLE: "Guest"
-      CASE_EXPECTED: "Farm list opens without signing in; back returns to the welcome screen"
+      CASE_EXPECTED: "Farm list opens without signing in; Sign out returns to the login screen"
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Welcome to BeanChilling"
+    visible: "Don't have an Account?.*"
     timeout: 60000
 - tapOn: "Browse farms without an account"
 - extendedWaitUntil:
-    visible: "Farms"
+    visible: "Discover farms"
     timeout: 10000
 # Guests can't add farms
 - assertNotVisible: "Add Farm"
-- tapOn: "Go back"
-- assertVisible: "Welcome to BeanChilling"
+- tapOn: "Sign out"
+- assertVisible: "Don't have an Account?.*"

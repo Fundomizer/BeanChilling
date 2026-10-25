@@ -1,0 +1,15 @@
+appId: com.frontend
+name: Open the sign up form from the login screen
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Don't have an Account?.*"
+    timeout: 60000  # the first launch after a while can sit on a blank screen
+# "Sign up" is a link at the end of that sentence, not its own element
+- tapOn:
+    text: "Don't have an Account?.*"
+    point: "90%,50%"
+- extendedWaitUntil:
+    visible: "Create an Account"
+    timeout: 10000

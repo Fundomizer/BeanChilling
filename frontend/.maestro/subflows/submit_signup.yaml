@@ -1,6 +1,6 @@
 appId: com.frontend
-name: Tick the terms box and submit the sign up form
+name: Agree to the terms and submit the sign up form
 ---
-- tapOn: "I agree to all Terms and Policies"
+- runFlow: agree_to_terms.yaml
 - tapOn:
     text: " ?Sign up"  # button label has a leading space

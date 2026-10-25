@@ -35,7 +35,8 @@ The lockout test (5 wrong passwords) is skipped by default because each run adds
 
 ## Gotchas
 
-- The app opens on a "Welcome to BeanChilling" screen with Login and Signup buttons.
+- The app opens on the login screen. "Sign up" is a link at the end of "Don't have an Account? Sign up", so `subflows/open_signup.yaml` taps 90% of the way along that sentence.
+- Ticking "I agree to all Terms and Policies" opens the terms sheet. "I Agree" stays disabled until the terms are scrolled to the end; `subflows/agree_to_terms.yaml` does that.
 - The Sign up button label has a leading space, so the flow matches it with `" ?Sign up"`.
 - If Gboard's stylus popup blocks typing, run `adb shell settings put secure stylus_handwriting_enabled 0`.
 - The first cold launch can hit an ANR; relaunch and rerun.

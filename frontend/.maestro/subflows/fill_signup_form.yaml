@@ -2,15 +2,7 @@ appId: com.frontend
 name: Open the sign up form and fill it in
 # Env: FIRST, LAST, EMAIL, PASSWORD, CONFIRM (every account signs up as a Coffee Farmer)
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Welcome to BeanChilling"
-    timeout: 60000
-- tapOn: "Signup"
-- extendedWaitUntil:
-    visible: "Create an Account"
-    timeout: 10000
+- runFlow: open_signup.yaml
 - tapOn: "First Name"
 - inputText: ${FIRST}
 - tapOn: "Last Name"
