@@ -1,13 +1,9 @@
-import { useBottomSafeSpace } from "@/hooks/useBottomSafeSpace";
 import { StyleSheet } from "react-native";
-
-const bottomSpace = useBottomSafeSpace();
 
 export const guestFarmDetailsStyle = StyleSheet.create({
     screen: {
         flex: 1,
         backgroundColor: '#F3EEE3',
-        paddingBottom: bottomSpace,
     },
     scrollContent: {
         paddingHorizontal: 16,

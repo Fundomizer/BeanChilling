@@ -1,5 +1,6 @@
 import AsyncState from '@/components/common/AsyncState';
 import { InfoGroup, InfoRow } from '@/components/forms/InfoGroup';
+import { useBottomSafeSpace } from '@/hooks/useBottomSafeSpace';
 import { useGuestFarm } from '@/hooks/useFarm';
 import { guestFarmDetailsStyle } from '@/styles/guest/guestStyles';
 import { formatCoordinates } from '@/utils/coordinatesFormatter';
@@ -24,6 +25,7 @@ export default function GuestFarmDetailsScreen() {
     const { farmId } = useRoute<FarmDetailsRoute>().params;
 
     const { data: farm, loading, error } = useGuestFarm(farmId)
+    const bottomSpace = useBottomSafeSpace();
 
 
     function handleViewMap() {
@@ -31,7 +33,7 @@ export default function GuestFarmDetailsScreen() {
     }
 
     return (
-        <View style={guestFarmDetailsStyle.screen}
+        <View style={[guestFarmDetailsStyle.screen, { paddingBottom: bottomSpace }]}
         >
             <ScreenHeader
                 title="Farm details"
