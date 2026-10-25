@@ -1,4 +1,4 @@
-import { env } from "@/config/env.ts";
+import { forgetApiBase, getApiBase } from "./server_address_services";
 import { clearSession, loadSession, saveSession } from "./session_services";
 
 let refreshing: Promise<string | null> | null = null;
@@ -37,11 +37,21 @@ export function isApiError(err: unknown): err is ApiError {
     return err instanceof ApiError || (err instanceof Error && err.name === "ApiError");
 }
 
-function request(path: string, options: RequestInit, token?: string) {
+async function request(path: string, options: RequestInit, token?: string) {
     const headers = new Headers(options.headers);
     if (options.body) headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    return fetch(`${env.apiBaseUrl}/api${path}`, { ...options, headers });
+
+    const base = await getApiBase();
+    try {
+        return await fetch(`${base}/api${path}`, { ...options, headers });
+    } catch (err) {
+        // The tunnel may have restarted under a new address; look it up again once
+        forgetApiBase();
+        const fresh = await getApiBase();
+        if (fresh === base) throw err;
+        return fetch(`${fresh}/api${path}`, { ...options, headers });
+    }
 }
 
 /**
@@ -50,8 +60,10 @@ function request(path: string, options: RequestInit, token?: string) {
  * base URL, auth header, token refresh, and error handling live in one place.
  *
  * What it does on each call:
- * 1. Builds the URL as `{VITE_API_BASE_URL}/api{path}`. Pass only the part after
- *    `/api`, e.g. `"/admin/users"`.
+ * 1. Builds the URL as `{server address}/api{path}`. Pass only the part after
+ *    `/api`, e.g. `"/admin/users"`. The address comes from `getApiBase()`
+ *    (server_address_services.ts): the team Gist when `VITE_TUNNEL_DISCOVERY_URL`
+ *    is set, otherwise `VITE_API_BASE_URL`.
  * 2. Attaches `Authorization: Bearer <access token>` from the stored session when
  *    `auth` is true (the default) and a session exists.
  * 3. Sets `Content-Type: application/json` only when the request has a body.

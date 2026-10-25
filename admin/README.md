@@ -25,6 +25,26 @@ npm install
 
 4. After setting up your VSCode's environment and installing the packages. Run `npm run dev` in the `./admin` directory. You can access the site through the link.
 
+## Hosted panel
+
+The panel is hosted on Cloudflare Pages at https://beanchilling-admin.pages.dev and talks to the home server.
+
+The home server's address changes whenever its Cloudflare tunnel restarts, so the hosted panel doesn't use a fixed `VITE_API_BASE_URL`. It reads the current address from the team Gist instead (`VITE_TUNNEL_DISCOVERY_URL`, the same `beanchilling-tunnel.json` the mobile app reads), and looks it up again if the server stops answering. See `src/services/server_address_services.ts`.
+
+To redeploy:
+
+1. Create `admin/.env.production.local` (it isn't committed) with:
+
+```
+VITE_API_BASE_URL=
+VITE_TUNNEL_DISCOVERY_URL=<raw URL of beanchilling-tunnel.json in the team Gist>
+```
+
+2. Log in to Cloudflare once with `npx wrangler@4.138.0 login`, on an account with access to the `beanchilling-admin` Pages project.
+3. Run `npm run deploy`. The `--branch=main` in that script is what updates the main URL; any other branch only gets a preview URL.
+
+For local development nothing changes: leave `VITE_TUNNEL_DISCOVERY_URL` blank and `npm run dev` uses `VITE_API_BASE_URL` or the Vite `/api` proxy.
+
 ## Sample admin credentials
 
 The default admin credentials when the database is setup is the following:
