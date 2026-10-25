@@ -1,5 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import { ImagePickerResponse, launchImageLibrary } from 'react-native-image-picker';
+import ImageResizer from '@bam.tech/react-native-image-resizer';
 
 /**
  * Taking a photo with the in-app camera, or choosing one from the gallery.
@@ -12,11 +13,14 @@ import { ImagePickerResponse, launchImageLibrary } from 'react-native-image-pick
  * goes through here so the request and the refusal wording only exist once.
  */
 
-// maxWidth/maxHeight cut a typical multi-MB gallery photo down to a few
-// hundred KB before it ever reaches Dropbox -- quality alone doesn't touch
-// pixel dimensions (see photoStorage.ts's uploadTreePhoto()). In-app camera
-// photos skip this cap: react-native-camera-kit has no output size option.
-const PICKER_OPTIONS = { mediaType: 'photo', quality: 0.8, maxWidth: 1600, maxHeight: 1600 } as const;
+// maxWidth/maxHeight cut a typical multi-MB photo down to a few hundred KB
+// before it ever reaches Dropbox -- quality alone doesn't touch pixel
+// dimensions (see photoStorage.ts's uploadTreePhoto()). The gallery picker
+// applies them itself; react-native-camera-kit has no output size option, so
+// in-app camera shots go through shrinkCameraPhoto() instead.
+const MAX_PHOTO_SIDE = 1600;
+const PHOTO_QUALITY = 0.8;
+const PICKER_OPTIONS = { mediaType: 'photo', quality: PHOTO_QUALITY, maxWidth: MAX_PHOTO_SIDE, maxHeight: MAX_PHOTO_SIDE } as const;
 
 const PERMISSION_DENIED = 'Camera access is needed to take a photo.';
 const PERMISSION_BLOCKED =
@@ -95,6 +99,24 @@ export async function takePhoto(): Promise<PhotoResult> {
     const host = cameraHost;
     if (!host) return { status: 'failed', reason: CAMERA_FAILED };
     return new Promise((resolve) => host(resolve));
+}
+
+/**
+ * Scales an in-app camera shot down to the same size and quality as a gallery
+ * pick. The resizer also turns the pixels upright from the camera's EXIF
+ * orientation, so the smaller copy doesn't depend on viewers reading the tag.
+ * If it fails, the full-size original is kept rather than losing the photo.
+ */
+export async function shrinkCameraPhoto(uri: string): Promise<string> {
+    try {
+        const resized = await ImageResizer.createResizedImage(
+            uri, MAX_PHOTO_SIDE, MAX_PHOTO_SIDE, 'JPEG', PHOTO_QUALITY * 100, 0, undefined, false,
+            { mode: 'contain', onlyScaleDown: true },
+        );
+        return resized.uri;
+    } catch {
+        return uri;
+    }
 }
 
 /** The gallery needs no permission of its own -- the picker runs out of process. */

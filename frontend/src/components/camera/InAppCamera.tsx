@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Camera, CameraApi } from 'react-native-camera-kit';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
+import { shrinkCameraPhoto } from '../../services/photos/capturePhoto';
 import { COLORS } from '../../styles/theme';
 import { inAppCameraStyles as styles } from '../../styles/camera/inAppCameraStyle';
 
@@ -28,7 +29,7 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
         setError(null);
         try {
             const photo = await cameraRef.current.capture();
-            onCapture(photo.uri);
+            onCapture(await shrinkCameraPhoto(photo.uri));
         } catch {
             setError('Could not take the photo. Try again.');
             setCapturing(false);

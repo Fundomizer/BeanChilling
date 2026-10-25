@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import CameraHost from '../src/components/camera/CameraHost';
+import ImageResizer from '@bam.tech/react-native-image-resizer';
 import { PhotoResult, takePhoto } from '../src/services/photos/capturePhoto';
 
 const mockCapture = jest.fn(async () => ({ uri: 'file:///cache/ckcap1.jpg', name: 'ckcap1.jpg', width: 4000, height: 3000 }));
@@ -55,6 +56,29 @@ describe('in-app camera', () => {
 
         await expect(result).resolves.toEqual({ status: 'taken', uri: 'file:///cache/ckcap1.jpg' });
         expect(tree.root.findAll((node) => node.props.accessibilityLabel === 'Take photo')).toHaveLength(0);
+    });
+
+    test('the shot is scaled down to the same 1600 px cap as a gallery pick', async () => {
+        const resize = ImageResizer.createResizedImage as jest.Mock;
+        resize.mockResolvedValueOnce({ uri: 'file:///cache/resized.jpg' });
+        const { tree, result } = await openCamera();
+
+        await pressLabelled(tree, 'Take photo');
+
+        await expect(result).resolves.toEqual({ status: 'taken', uri: 'file:///cache/resized.jpg' });
+        expect(resize).toHaveBeenLastCalledWith(
+            'file:///cache/ckcap1.jpg', 1600, 1600, 'JPEG', 80, 0, undefined, false,
+            { mode: 'contain', onlyScaleDown: true },
+        );
+    });
+
+    test('a failed resize keeps the full-size photo instead of losing it', async () => {
+        (ImageResizer.createResizedImage as jest.Mock).mockRejectedValueOnce(new Error('out of memory'));
+        const { tree, result } = await openCamera();
+
+        await pressLabelled(tree, 'Take photo');
+
+        await expect(result).resolves.toEqual({ status: 'taken', uri: 'file:///cache/ckcap1.jpg' });
     });
 
     test('Cancel closes the camera without a photo', async () => {

@@ -27,6 +27,12 @@ jest.mock('react-native-get-location', () => ({
     isLocationError: () => false,
 }));
 
+// Hands the photo back unchanged, so tests see the camera's own uri
+jest.mock('@bam.tech/react-native-image-resizer', () => ({
+    __esModule: true,
+    default: { createResizedImage: jest.fn(async (uri) => ({ uri })) },
+}));
+
 jest.mock('react-native-camera-kit', () => ({
     Camera: 'Camera',
 }));
