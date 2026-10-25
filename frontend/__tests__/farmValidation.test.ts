@@ -10,10 +10,9 @@ function completeFarm() {
     };
 }
 
-test('a blank Add Farm screen is missing all four required fields', () => {
+test('a blank Add Farm screen is missing all three required fields', () => {
     expect(validateFarm(emptyFarm())).toEqual({
         name: 'Farm name is required',
-        ownerName: 'Farm owner is required',
         address: 'Address is required',
         coordinates: 'Location is required',
     });
@@ -46,5 +45,5 @@ test('a farm with no coordinates is the one the fixture farms hit', () => {
 test('reports every missing field at once, not just the first', () => {
     const half = { ...emptyFarm(), name: 'Sagada Plot' };
 
-    expect(Object.keys(validateFarm(half)).sort()).toEqual(['address', 'coordinates', 'ownerName']);
+    expect(Object.keys(validateFarm(half)).sort()).toEqual(['address', 'coordinates']);
 });
