@@ -410,6 +410,97 @@ def findings_sheet(wb, findings):
     ws.freeze_panes = "A2"
 
 
+def public_sheet(wb):
+    """E-001 to E-004: public leaves as extra training data (train_round2.py public)."""
+    p1, p2 = EXP / "public_round2" / "probe.json", EXP / "public_round2_composite" / "probe.json"
+    if not p1.exists():
+        return
+    ws = wb.create_sheet("Public Data E-001 to E-004")
+    short = {"15": "iPhone 15", "samsung_galaxy_a36_5g": "Galaxy A36", "samsung_sm_n960f": "Galaxy Note 9",
+             "xiaomi_2410crp4cg": "Xiaomi tablet"}
+
+    def block(title, heads, rows, note=None):
+        if ws.max_row > 1:
+            ws.append([])
+        ws.append([title])
+        ws.cell(ws.max_row, 1).font = Font(name=FONT, bold=True, color="1F4E3D")
+        ws.append(heads)
+        style_header(ws, ws.max_row, len(heads))
+        for r in rows:
+            ws.append(r)
+            for c in ws[ws.max_row]:
+                c.font = Font(name=FONT, size=10)
+                if isinstance(c.value, float):
+                    c.number_format = "0%" if heads[c.column - 1] == "Predicts Robusta" else "0.000"
+        if note:
+            ws.append([note])
+            ws.cell(ws.max_row, 1).font = Font(name=FONT, size=9, italic=True)
+
+    for run, path in (("E-001", p1), ("E-002", p2)):
+        if not path.exists():
+            continue
+        d = json.load(open(path))
+        phones = list(next(iter(d["label_sets"]["real"].values()))["per_phone"])
+        block(f"{run} probe (frozen ResNet-18 features + logistic regression)",
+              ["Labels", "Arm", "Mean"] + [f"{short.get(h, h)} held out" for h in phones] + ["Predicts Robusta"],
+              [[ls, arm, r["mean"]] + [r["per_phone"][h] for h in phones] + [r["pred_robusta"]]
+               for ls, arms in d["label_sets"].items() for arm, r in arms.items()],
+              f"Gate (pre-declared): full training unless 'new + public' is > 0.02 worse than 'new only' averaged over "
+              f"label sets. Result: {'go' if d['full_training'] else 'stop'} "
+              f"({', '.join(f'{k} {v:+.3f}' for k, v in d['gain_vs_new_only'].items())}).")
+    full = [(ls, EXP / f"public_round2_composite{s}" / "results.json") for ls, s in
+            (("real", ""), ("swap3", "_swap3"), ("swap3_r4", "_swap3_r4"))]
+    full = [(ls, json.load(open(p))) for ls, p in full if p.exists()]
+    if full:
+        phones = list(full[0][1]["summary"]["new + public"]["per_phone"])
+        block("E-002 full training (ResNet-18, last layer, 3 seeds)",
+              ["Labels", "Setup", "Mean", "Worst seed", "Best seed"] + [f"{short.get(h, h)} held out" for h in phones] +
+              ["Predicts Robusta", "Helps?"],
+              [[ls, cfg, s["mean"], min(s["seed_means"]), max(s["seed_means"])] + [s["per_phone"][h] for h in phones] +
+               [s["pred_robusta"], ("yes" if d["helps"] else "no") if cfg == "new + public" else ""]
+               for ls, d in full for cfg, s in d["summary"].items()],
+              "'new only (dev)' = R-001 / H-001's runs, reused after an exact spot-check reproduction. Helps (pre-declared): "
+              ">= +0.05, worst seed above the reference's best, better on every phone.")
+        d = full[0][1]
+        block("E-002 'public only' (trained on no round-2 photo): tree-level checks, mean of 3 seeds",
+              ["Labels", "Tree AUC", "Within-day tree AUC"],
+              [[k, d["public_only_tree_auc"][k], d["public_only_within_day_auc"][k]] for k in d["public_only_tree_auc"]],
+              f"Pre-declared: real labels supported over H-001 if within-day >= 0.85 (real) and <= 0.60 (swap3). "
+              f"Result: {d['labels_supported']}.")
+    p3 = EXP / "public_round2_extra" / "probe.json"
+    if p3.exists():
+        d = json.load(open(p3))
+        phones = list(next(iter(d["results"].values()))["per_phone"])
+        block("E-003 probe: more public leaves (rust) and other backbones",
+              ["Backbone", "Data", "Arm", "Labels", "Mean"] + [f"{short.get(h, h)} held out" for h in phones] +
+              ["Predicts Robusta", "Within-day tree AUC"],
+              [k.split(" | ") + [r["mean"]] + [r["per_phone"][h] for h in phones] + [r["pred_robusta"], r.get("within_day_auc", "")]
+               for k, r in d["results"].items()],
+              f"Pre-declared: rust adopted if 'public only' (real labels) >= +0.03 and no swap drops > 0.02 -> "
+              f"{d['rust_adopted']}; a backbone beats ResNet-18 at >= +0.05 and every phone better -> {d['backbone_beats_resnet18']}.")
+    p4 = EXP / "public_round2_onlyfull" / "results.json"
+    if p4.exists():
+        d = json.load(open(p4))
+        phones = list(next(iter(d["summary"].values()))["per_phone"])
+        block("E-004 'public only' full training: last layer vs + layer4 (3 seeds)",
+              ["Setup", "Labels", "Mean", "Worst seed", "Best seed"] + [f"{short.get(h, h)} held out" for h in phones] +
+              ["Predicts Robusta", "Within-day tree AUC"],
+              [k.split(" | ") + [s["mean"], min(s["seed_means"]), max(s["seed_means"])] + [s["per_phone"][h] for h in phones] +
+               [s["pred_robusta"], s["within_day_auc"]] for k, s in d["summary"].items()],
+              f"Pre-declared (real labels): layer4 adopted at >= +0.05, worst seed above the last-layer recipe's best, every "
+              f"phone better -> {'adopted' if d['layer4_adopted'] else 'not adopted'}.")
+    ws.append([])
+    for text in ["Public data (CC BY 4.0, Mendeley Data): RoCoLe, Parraga-Alava et al. 2019, doi:10.17632/c5yvn32dzg.2 (Robusta, "
+                 "Ecuador, on the plant); Coffee leaf dataset by phytosanitary class, Santa Maria Pinedo 2026, "
+                 "doi:10.17632/mfpxg4y65r.2 (Arabica, Peru, on white paper). Only ever used for training; every score is on "
+                 "round-2 photos with whole trees and the phone held out.",
+                 "E-002 / E-003 composites: each public leaf cut out and pasted onto a random RoCoLe photo, so both varieties "
+                 "share backgrounds (public_data.py)."]:
+        ws.append([text])
+        ws.cell(ws.max_row, 1).font = Font(name=FONT, size=9, italic=True)
+    set_widths(ws, [14, 16, 14, 10, 10, 11, 11, 11, 11, 11, 11])
+
+
 def load(name):
     return json.load(open(EXP / name, encoding="utf-8")) if (EXP / name).exists() else []
 
@@ -446,6 +537,7 @@ def main():
         model_probe_sheet(wb, json.load(open(EXP / "model_probe" / "results.json")))
     round2_sheet(wb)
     label_check_sheet(wb)
+    public_sheet(wb)
     parameters_sheet(wb)
     run_log(wb, load("runs.json"))
     wb.save(OUT)

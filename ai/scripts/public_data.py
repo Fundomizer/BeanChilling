@@ -38,6 +38,12 @@ out and pasted onto the SAME pool of field backgrounds, so background and pastin
     place fully inside it. One composite per leaf, seed 0. The new box is where the leaf was put.
 
   python scripts/public_data.py composite    -> data_public/composite/*.jpg + data_public/manifest_composite.csv
+
+E-003 adds rust-infected leaves, the one disease both sources have (RoCoLe rust levels 1-4: 602; peru "Roya": 500),
+through the same steps (duplicates also checked against the source's healthy photos), kept apart from the healthy
+files so E-001 / E-002 stay as they were:
+  python scripts/public_data.py rust             -> data_public/<source>_rust/ + manifest_rust.csv
+  python scripts/public_data.py composite rust   -> data_public/composite_rust/ + manifest_composite_rust.csv (seed 1)
 """
 import csv
 import json
@@ -52,11 +58,20 @@ from prepare_field_days import convert
 HERE = Path(__file__).resolve().parent.parent
 RAW = HERE / "raw_public"
 OUT = HERE / "data_public"
-SOURCES = {
-    "rocole": {"variety": "robusta", "files": lambda: sorted((RAW / "rocole" / "healthy").glob("*.jpg"))},
-    "peru": {"variety": "arabica", "files": lambda: sorted(p for p in (RAW / "peru" / "healthy").rglob("*")
-                                                          if p.suffix.lower() in (".jpg", ".jpeg", ".png"))},
-}
+VARIETY = {"rocole": "robusta", "peru": "arabica"}
+CONDITIONS = ("healthy", "rust")   # E-003 adds rust: present in both sources (mites only in RoCoLe, leaf spot only in peru)
+
+
+def raw_files(src, cond):
+    return sorted(p for p in (RAW / src / cond).glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
+
+
+def folder(src, cond):
+    return src if cond == "healthy" else f"{src}_{cond}"
+
+
+def manifest(cond, composite=False):
+    return OUT / f"manifest{'_composite' if composite else ''}{'' if cond == 'healthy' else '_' + cond}.csv"
 DUP_CORR = 0.98
 # EXIF orientation -> the transpose exif_transpose applies
 ORIENT = {2: Image.FLIP_LEFT_RIGHT, 3: Image.ROTATE_180, 4: Image.FLIP_TOP_BOTTOM, 5: Image.TRANSPOSE,
@@ -107,16 +122,23 @@ def signature(path):
     return a / (np.linalg.norm(a) + 1e-6)
 
 
-def main():
+def main(cond="healthy"):
     outlines = rocole_outlines()
     rows = []
-    for src, spec in SOURCES.items():
-        files = spec["files"]()
-        print(f"{src}: {len(files)} healthy photos")
-        kept, sigs, dups = [], [], 0
+    for src in VARIETY:
+        files = raw_files(src, cond)
+        print(f"{src}: {len(files)} {cond} photos")
+        kept, sigs, dups, unreadable = [], [], 0, 0
+        if cond != "healthy":   # duplicates are also looked for among the source's healthy photos
+            sigs = [signature(OUT / r["file"]) for r in csv.DictReader(open(manifest("healthy"), encoding="utf-8"))
+                    if r["source"] == src and r["status"] == "ok"]
         for f in files:
-            dest = OUT / src / (f.stem.replace(" ", "_").replace("(", "").replace(")", "") + ".jpg")
-            convert(f, dest)
+            dest = OUT / folder(src, cond) / (f.stem.replace(" ", "_").replace("(", "").replace(")", "") + ".jpg")
+            try:
+                convert(f, dest)
+            except OSError:   # a damaged file in the download (one in peru's rust folder)
+                unreadable += 1
+                continue
             s = signature(dest)
             if sigs and max(np.stack(sigs) @ s) > DUP_CORR:
                 dest.unlink()
@@ -126,7 +148,7 @@ def main():
             kept.append((f, dest))
         boxes = ld.predict_boxes(HERE / "models" / "leaf_detector.pt", [{"path": d} for _, d in kept], with_conf=True)
         for (f, dest), (box, conf) in zip(kept, boxes):
-            r = {"file": dest.relative_to(OUT).as_posix(), "source": src, "variety": spec["variety"],
+            r = {"file": dest.relative_to(OUT).as_posix(), "source": src, "variety": VARIETY[src],
                  "original": f.name, "conf": round(conf, 3), "turned": 0, "check_iou": ""}
             if src == "rocole":   # the hand outline, carried into the upright frame the detector saw
                 raw = Image.open(f)
@@ -154,7 +176,7 @@ def main():
             r.update(status="ok", **{k: f"{v:.4f}" for k, v in zip(("x0", "y0", "x1", "y1"), box)})
             rows.append(r)
         ok = [r for r in rows if r["source"] == src and r["status"] == "ok"]
-        print(f"  near-duplicates dropped {dups}; boxed {len(ok)}, no box {len(kept) - len(ok)}; turned upright "
+        print(f"  unreadable {unreadable}; near-duplicates dropped {dups}; boxed {len(ok)}, no box {len(kept) - len(ok)}; turned upright "
               f"{sum(r['turned'] for r in ok)}; median detector confidence {np.median([r['conf'] for r in ok]):.2f}")
         if src == "rocole":
             ious = np.array([r["check_iou"] for r in ok])
@@ -165,11 +187,11 @@ def main():
             print(f"  colour-threshold box vs detector: median IoU {np.median(ious):.3f}; below 0.8 (to look at): "
                   f"{[r['file'] for r in ok if r['check_iou'] < 0.8]}")
     fields = ["file", "source", "variety", "status", "x0", "y0", "x1", "y1", "conf", "turned", "check_iou", "original"]
-    with open(OUT / "manifest.csv", "w", newline="", encoding="utf-8") as fh:
+    with open(manifest(cond), "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, restval="")
         w.writeheader()
         w.writerows(rows)
-    print(f"-> {OUT / 'manifest.csv'}")
+    print(f"-> {manifest(cond)}")
 
 
 def leaf_mask(r, raw_outlines):
@@ -177,7 +199,7 @@ def leaf_mask(r, raw_outlines):
     from scipy import ndimage
     im = Image.open(OUT / r["file"])
     if r["source"] == "rocole":
-        raw = Image.open(RAW / "rocole" / "healthy" / r["original"])
+        raw = Image.open(RAW / "rocole" / ("rust" if r["file"].startswith("rocole_rust/") else "healthy") / r["original"])
         m = Image.new("L", raw.size)
         ImageDraw.Draw(m).polygon(raw_outlines[r["original"]], fill=255)
         o = raw.getexif().get(274, 1)
@@ -195,15 +217,19 @@ def leaf_mask(r, raw_outlines):
     return m.filter(ImageFilter.GaussianBlur(2))
 
 
-def composite():
+def composite(cond="healthy"):
+    """Composites of one condition's leaves; backgrounds always from the healthy RoCoLe photos. Seed 0 for healthy
+    (E-002's composites, unchanged), 1 for rust."""
     c = json.load(open(RAW / "rocole" / "RoCoLE-coco.json", encoding="utf-8"))
     ann = {a["image_id"]: a for a in c["annotations"]}
     polys = {im["file_name"].rsplit("-", 1)[-1]: [tuple(p) for p in np.reshape(ann[im["id"]]["segmentation"][0], (-1, 2))]
              for im in c["images"]}
-    rows = [r for r in csv.DictReader(open(OUT / "manifest.csv", encoding="utf-8")) if r["status"] == "ok"]
-    backgrounds = [r["file"] for r in rows if r["source"] == "rocole"]
-    rng = np.random.default_rng(0)
-    (OUT / "composite").mkdir(exist_ok=True)
+    rows = [r for r in csv.DictReader(open(manifest(cond), encoding="utf-8")) if r["status"] == "ok"]
+    backgrounds = [r["file"] for r in csv.DictReader(open(manifest("healthy"), encoding="utf-8"))
+                   if r["source"] == "rocole" and r["status"] == "ok"]
+    rng = np.random.default_rng(CONDITIONS.index(cond))
+    comp = OUT / folder("composite", cond)
+    comp.mkdir(exist_ok=True)
     out = []
     for r in rows:
         im = Image.open(OUT / r["file"]).convert("RGB")
@@ -226,18 +252,19 @@ def composite():
         bb = np.array(lm).astype(np.float32) > 127
         ys, xs = np.where(bb)
         box = ((px + xs.min()) / BW, (py + ys.min()) / BH, (px + xs.max() + 1) / BW, (py + ys.max() + 1) / BH)
-        dest = OUT / "composite" / f"{r['source']}_{Path(r['file']).stem}.jpg"
+        dest = comp / f"{r['source']}_{Path(r['file']).stem}.jpg"
         bg.save(dest, "JPEG", quality=95)
         out.append({"file": dest.relative_to(OUT).as_posix(), "source": r["source"], "variety": r["variety"],
                     "status": "ok", **{k: f"{v:.4f}" for k, v in zip(("x0", "y0", "x1", "y1"), box)},
                     "leaf_from": r["file"], "background": bg_file})
-    with open(OUT / "manifest_composite.csv", "w", newline="", encoding="utf-8") as fh:
+    with open(manifest(cond, composite=True), "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
         w.writeheader()
         w.writerows(out)
-    print(f"{len(out)} composites -> {OUT / 'manifest_composite.csv'}")
+    print(f"{len(out)} composites -> {manifest(cond, composite=True)}")
 
 
 if __name__ == "__main__":
     import sys
-    composite() if sys.argv[1:2] == ["composite"] else main()
+    cond = "rust" if "rust" in sys.argv else "healthy"
+    composite(cond) if "composite" in sys.argv else main(cond)

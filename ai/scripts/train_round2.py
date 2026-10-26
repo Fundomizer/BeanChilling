@@ -92,6 +92,31 @@ gray-world + CLAHE, ImageNet ResNet-18, last layer only, Adam 1e-3, 15 epochs).
       P(Robusta) per tree, the 4 + 9 Arabica-Robusta pairs that share a shooting day, mean of the 3 seeds) under each
       label set; the real labels are SUPPORTED over H-001 if it is >= 0.85 under the real labels and <= 0.60 under
       swap3; H-001 is supported if the reverse holds; otherwise undecided.
+      E-002 result: helps under no label set (real 0.444 -> 0.487, swap3 0.570 -> 0.571, swap3_r4 0.610 -> 0.590);
+      "public only" 0.570 under the real labels (0.541 / 0.532 under the swaps); within-day AUC real 0.87, swap3
+      0.80, swap3_r4 0.61 -> undecided.
+
+  python scripts/train_round2.py public probe extra                 (E-003: more public leaves, other backbones)
+      The E-002 composites, frozen features + the logistic probe, "public only" and "new + public" on the dev
+      splits, every label set. Data: healthy composites vs healthy + rust composites (rust: the one disease in both
+      sources; manifest_composite_rust.csv). Backbones: ResNet-18 vs DINOv2-B/14 vs ConvNeXt-T (M-001's best
+      leaf-seers). Results in experiments/public_round2_extra/. Decided 2026-10-26, before running:
+        rust     with ResNet-18, adopted if "public only" under the real labels gains >= 0.03 and drops no more than
+                 0.02 under either swap; the same rule decides for "new + public".
+        backbone on the adopted data, a backbone beats ResNet-18 if "public only" under the real labels is >= +0.05
+                 AND better on every held-out phone (M-001's rule); a switch changes the paper -> adviser first.
+        Every arm also reports the within-day tree AUC per label set (informational; the rule above is E-002's).
+      E-003 result: rust not adopted (public only 0.551 -> 0.542); no backbone beats ResNet-18 (DINOv2-B 0.497,
+      ConvNeXt-T 0.514). The public-only models disagree on the labels: ResNet-18 and ConvNeXt-T score best with the
+      real labels, DINOv2-B with the swaps -> E-002's lean towards the real labels does not hold across backbones.
+
+  python scripts/train_round2.py public onlyfull                    (E-004: deeper fine-tuning on public leaves)
+      "Public only" full training on the healthy composites (no round-2 photo in training): RECIPE (last layer) vs
+      RECIPE with layer4 also trained (AdamW 1e-4 / 1e-3, cosine; train_crop_lopo's "layer4" mode). One model per
+      seed, 3 seeds, scored on the dev splits' test sets under every label set. Results in
+      experiments/public_round2_onlyfull/. Decided 2026-10-26, before running: layer4 is adopted if, under the real
+      labels, its mean is >= the last-layer recipe's + 0.05, its worst seed beats that recipe's best seed and it is
+      better on every held-out phone (swaps reported, not part of the rule).
 
   python scripts/train_round2.py models
       The adviser's model comparison (M-001) repeated on the new photos, training phones
@@ -293,10 +318,10 @@ def dev():
     json.dump(out, open(OUT / "dev_results.json", "w"), indent=1)
 
 
-def public_rows(n=N_PUBLIC, seed=0):
+def public_rows(n=N_PUBLIC, seed=0, manifest=None):
     """data_public/ photos with a box (public_data.py): n per source (None = all), a fixed seeded order, so the
     n-photo sample is always the start of the full list. Only ever used for training."""
-    rows = [r for r in csv.DictReader(open(PUBLIC_MANIFEST, encoding="utf-8")) if r["status"] == "ok"]
+    rows = [r for r in csv.DictReader(open(manifest or PUBLIC_MANIFEST, encoding="utf-8")) if r["status"] == "ok"]
     rng = np.random.default_rng(seed)
     out = []
     for src in sorted({r["source"] for r in rows}):
@@ -505,6 +530,143 @@ def public():
     json.dump(out, open(OUT / "results.json", "w"), indent=1)
 
 
+def public_extra_probe():
+    """E-003 probe (see the docstring): healthy vs healthy + rust composites, ResNet-18 vs DINOv2-B vs ConvNeXt-T."""
+    import model_probe as mp
+    out_dir = HERE / "experiments" / "public_round2_extra"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    new = [r for r in new_rows()[0] if r["role"] == "train"]  # vivo never loaded here
+    healthy = public_rows(None, manifest=PUBLIC / "manifest_composite.csv")
+    rust = public_rows(None, manifest=PUBLIC / "manifest_composite_rust.csv")
+    rows = new + healthy + rust
+    kind = np.array(["new"] * len(new) + ["healthy"] * len(healthy) + ["rust"] * len(rust))
+    norm = pp.compose(pp.gray_world, pp.clahe)
+    crops = []
+    for r in rows:
+        x, reg = cp.leaf_crop(r["path"], r["box"])
+        crops.append(cp.leaf_only(norm, reg)(x))
+    crops = np.stack(crops).astype(np.float32)
+    is_new, phone = kind == "new", np.array([r["phone"] for r in rows])
+    phones = sorted({r["phone"] for r in new})
+    days = {r["tree"]: r["date"] for r in new}
+    print(f"new {len(new)}; healthy composites {len(healthy)}; rust composites {len(rust)} "
+          f"({ {s: int(((kind == 'rust') & (phone == s)).sum()) for s in ('peru', 'rocole')} })")
+    labels = {"real": None, "swap3": "swap3", "swap3_r4": "swap3_r4"}
+    data = {"healthy": kind == "healthy", "healthy + rust": kind != "new"}
+    out = {"n_new": len(new), "n_healthy": len(healthy), "n_rust": len(rust), "results": {}}
+    for bb in ("resnet18", "dinov2_b14", "convnext_tiny"):
+        m, nrm, _ = mp.load(bb)
+        E = mp.embed(m.eval().to(mp.DEV), nrm, crops)
+        del m
+        torch.cuda.empty_cache()
+        for dname, pub in data.items():
+            y_pub = np.array([int(r["class"] == "robusta") for r in rows])
+            p_all = pp.clf().fit(E[pub], y_pub[pub]).predict_proba(E[is_new])[:, 1]   # "public only": no fold needed
+            mean_p = {t: float(np.mean([p for p, r in zip(p_all, new) if r["tree"] == t])) for t in days}
+            for lname, hyp in labels.items():
+                y = np.array([int((label_as(r, hyp) if k < len(new) else r["class"]) == "robusta") for k, r in enumerate(rows)])
+                fold = tree_folds([dict(r, **{"class": label_as(r, hyp)}) for r in new])
+                f = np.array([fold.get(r["tree"], -1) for r in rows])
+                for arm in ("public only", "new + public"):
+                    scores = defaultdict(list)
+                    for k in range(3):
+                        for held in phones:
+                            te = is_new & (f == k) & (phone == held)
+                            if not te.sum() or len(np.unique(y[te])) < 2:
+                                continue
+                            if arm == "public only":
+                                pred = (p_all[te[is_new]] > 0.5).astype(int)
+                            else:
+                                tr = (is_new & (f != k) & (phone != held)) | pub
+                                pred = pp.clf().fit(E[tr], y[tr]).predict(E[te])
+                            scores[held].append((pp.bal_acc(pred, y[te]), float(pred.mean())))
+                    res = {"mean": float(np.mean([b for v in scores.values() for b, _ in v])),
+                           "pred_robusta": float(np.mean([p for v in scores.values() for _, p in v])),
+                           "per_phone": {h: float(np.mean([b for b, _ in v])) for h, v in scores.items()}}
+                    if arm == "public only":
+                        res["within_day_auc"] = within_day_auc(mean_p, new, hyp)
+                    out["results"][f"{bb} | {dname} | {arm} | {lname}"] = res
+                    print(f"{bb:<13} {dname:<15} {arm:<13} [{lname:<8}] mean {res['mean']:.3f}  Robusta {res['pred_robusta']:.0%}  "
+                          + (f"within-day {res['within_day_auc']:.2f}  " if arm == "public only" else "")
+                          + f"per phone {({h: round(v, 3) for h, v in res['per_phone'].items()})}", flush=True)
+    R = out["results"]
+    g = lambda bb, d, arm, l: R[f"{bb} | {d} | {arm} | {l}"]["mean"]
+    rust_ok = {arm: bool(g("resnet18", "healthy + rust", arm, "real") >= g("resnet18", "healthy", arm, "real") + 0.03
+                         and all(g("resnet18", "healthy + rust", arm, l) >= g("resnet18", "healthy", arm, l) - 0.02
+                                 for l in ("swap3", "swap3_r4"))) for arm in ("public only", "new + public")}
+    d = "healthy + rust" if rust_ok["public only"] else "healthy"
+    ref = R[f"resnet18 | {d} | public only | real"]
+    bb_ok = {bb: bool(g(bb, d, "public only", "real") >= ref["mean"] + 0.05 and
+                      all(R[f"{bb} | {d} | public only | real"]["per_phone"][h] > ref["per_phone"][h] for h in phones))
+             for bb in ("dinov2_b14", "convnext_tiny")}
+    out.update(rust_adopted=rust_ok, data_for_backbones=d, backbone_beats_resnet18=bb_ok, total_seconds=round(time.time() - t0))
+    print(f"rust (pre-declared): {rust_ok}; backbones vs ResNet-18 on '{d}' (pre-declared): {bb_ok}")
+    json.dump(out, open(out_dir / "probe.json", "w"), indent=1)
+
+
+def public_only_full():
+    """E-004 (see the docstring): public-only models, last layer vs + layer4, scored on round-2 photos."""
+    out_dir = HERE / "experiments" / "public_round2_onlyfull"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    new = [r for r in new_rows()[0] if r["role"] == "train"]  # vivo never loaded here
+    pub = public_rows(None, manifest=PUBLIC / "manifest_composite.csv")
+    rows = new + pub
+    imgs = tcl.load_cache(rows)
+    new_idx, pub_idx = np.arange(len(new)), np.arange(len(new), len(rows))
+    phone = np.array([r["phone"] for r in new])
+    phones = sorted(set(phone))
+    labels = {"real": None, "swap3": "swap3", "swap3_r4": "swap3_r4"}
+    splits = {}
+    for name, hyp in labels.items():
+        y = np.array([int(label_as(r, hyp) == "robusta") for r in new])
+        fold = tree_folds([dict(r, **{"class": label_as(r, hyp)}) for r in new])
+        f = np.array([fold[r["tree"]] for r in new])
+        splits[name] = (y, [(k, h, (f == k) & (phone == h)) for k in range(3) for h in phones])
+    configs = {"last layer (RECIPE)": RECIPE, "+ layer4": {**RECIPE, "train": "layer4"}}
+    out = {"n_new": len(new), "n_public": len(pub), "runs": [], "trees": []}
+    for cname, cfg in configs.items():
+        for seed in SEEDS:
+            m, info = tcl.fit(imgs, rows, pub_idx, cfg, seed)
+            p, _ = tcl.predict_proba(m, imgs, rows, new_idx, cfg, seed)
+            p = p[:, 1].numpy()
+            pred = (p > 0.5).astype(int)
+            mean_p = {t: float(np.mean(p[[r["tree"] == t for r in new]])) for t in sorted({r["tree"] for r in new})}
+            for name, (y, sp) in splits.items():
+                for k, h, te in sp:
+                    if te.sum() and len(np.unique(y[te])) == 2:
+                        out["runs"].append({"config": cname, "labels": name, "seed": seed, "fold": k, "held_out": h,
+                                            "bacc": pp.bal_acc(pred[te], y[te]), "pred_robusta": float(pred[te].mean())})
+            out["trees"].append({"config": cname, "seed": seed, "mean_p_robusta": mean_p, "losses": info["losses"],
+                                 "within_day_auc": {n: within_day_auc(mean_p, new, h) for n, h in labels.items()}})
+            print(f"{cname:<20} seed {seed}: " + "  ".join(
+                f"{n} {np.mean([r['bacc'] for r in out['runs'] if r['config'] == cname and r['labels'] == n and r['seed'] == seed]):.3f}"
+                for n in labels) + f"  loss {info['losses'][0]:.3f} -> {info['losses'][-1]:.3f}", flush=True)
+            del m
+            torch.cuda.empty_cache()
+    summ = {}
+    for cname in configs:
+        for name in labels:
+            rs = [r for r in out["runs"] if r["config"] == cname and r["labels"] == name]
+            summ[f"{cname} | {name}"] = {
+                "mean": float(np.mean([r["bacc"] for r in rs])),
+                "seed_means": [float(np.mean([r["bacc"] for r in rs if r["seed"] == s])) for s in SEEDS],
+                "pred_robusta": float(np.mean([r["pred_robusta"] for r in rs])),
+                "per_phone": {h: float(np.mean([r["bacc"] for r in rs if r["held_out"] == h])) for h in phones},
+                "within_day_auc": float(np.mean([t["within_day_auc"][name] for t in out["trees"] if t["config"] == cname]))}
+            s = summ[f"{cname} | {name}"]
+            print(f"{cname:<20} [{name:<8}] mean {s['mean']:.3f}  seeds {[round(v, 3) for v in s['seed_means']]}  "
+                  f"Robusta {s['pred_robusta']:.0%}  within-day {s['within_day_auc']:.2f}  "
+                  f"per phone {({h: round(v, 3) for h, v in s['per_phone'].items()})}")
+    a, b = summ["last layer (RECIPE) | real"], summ["+ layer4 | real"]
+    adopted = bool(b["mean"] >= a["mean"] + 0.05 and min(b["seed_means"]) > max(a["seed_means"])
+                   and all(b["per_phone"][h] > a["per_phone"][h] for h in phones))
+    out.update(summary=summ, layer4_adopted=adopted, total_seconds=round(time.time() - t0))
+    print(f"layer4 {b['mean'] - a['mean']:+.3f} under the real labels -> {'ADOPTED' if adopted else 'not adopted'} (pre-declared)")
+    json.dump(out, open(out_dir / "results.json", "w"), indent=1)
+
+
 MODEL_NAMES = ("resnet18", "efficientnet_b0", "mobilenet_v3_l", "convnext_tiny", "dinov2_s14", "dinov2_b14",
                "clip_b16", "bioclip")
 
@@ -588,7 +750,11 @@ def test():
 
 if __name__ == "__main__":
     TEST.mkdir(parents=True, exist_ok=True)
-    if sys.argv[1:3] == ["public", "probe"]:
+    if sys.argv[1:4] == ["public", "probe", "extra"]:
+        public_extra_probe()
+    elif sys.argv[1:3] == ["public", "onlyfull"]:
+        public_only_full()
+    elif sys.argv[1:3] == ["public", "probe"]:
         public_probe()
     else:
         {"dev": dev, "models": models, "test": test, "public": public}[sys.argv[1]]()

@@ -206,7 +206,19 @@
  {
   "Date": "2026-10-26",
   "Run": "E-002",
-  "Finding": "A model trained only on public leaves (never on our photos or labels) scores 0.57 on the round-2 trees under the official labels, better than any model trained on our own photos under those labels (0.44); within each shooting day it ranks Arabica trees below Robusta trees under the official labels more often than under the H-001 swaps (0.87 vs 0.79 / 0.61), so the R4 swap in particular is not supported.",
+  "Finding": "A model trained only on public leaves (never on our photos or labels) scores 0.57 on the round-2 trees under the official labels, better than any model trained on our own photos under those labels (0.44); within each shooting day it ranks Arabica trees below Robusta trees under the official labels more often than under the H-001 swaps (0.87 vs 0.79 / 0.61), which leaned against the R4 swap; E-003 showed this lean depends on the backbone (DINOv2-B leans the other way), so it is not evidence either way.",
   "Evidence": "Run Log E-002; experiments/public_round2_composite*/results.json"
+ },
+ {
+  "Date": "2026-10-26",
+  "Run": "E-003",
+  "Finding": "Adding rust-infected public leaves or switching the backbone (DINOv2-B, ConvNeXt-T) does not improve the public-leaf model; different backbones disagree on which label set fits best, so the public leaves cannot settle the tree-label question -- only the farm check can.",
+  "Evidence": "Run Log E-003; experiments/public_round2_extra/probe.json"
+ },
+ {
+  "Date": "2026-10-26",
+  "Run": "E-004",
+  "Finding": "Training deeper on the public leaves makes the public-only model worse (0.50 vs 0.57): it learns to tell the two datasets apart. Public leaves are only usable through the last layer, where they give a small signal (about 0.57), below the 0.70 bar.",
+  "Evidence": "Run Log E-004; experiments/public_round2_onlyfull/results.json"
  }
 ]

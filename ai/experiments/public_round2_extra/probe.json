@@ -1,0 +1,395 @@
+{
+ "n_new": 839,
+ "n_healthy": 1258,
+ "n_rust": 1078,
+ "results": {
+  "resnet18 | healthy | public only | real": {
+   "mean": 0.5512765409193979,
+   "pred_robusta": 0.7814331501831503,
+   "per_phone": {
+    "15": 0.5617532467532467,
+    "samsung_galaxy_a36_5g": 0.5586796536796536,
+    "samsung_sm_n960f": 0.5108225108225107,
+    "xiaomi_2410crp4cg": 0.5738507524221811
+   },
+   "within_day_auc": 1.0
+  },
+  "resnet18 | healthy | new + public | real": {
+   "mean": 0.4807591218305504,
+   "pred_robusta": 0.4166056166056165,
+   "per_phone": {
+    "15": 0.5036940836940836,
+    "samsung_galaxy_a36_5g": 0.46041125541125544,
+    "samsung_sm_n960f": 0.46565656565656566,
+    "xiaomi_2410crp4cg": 0.4932745825602969
+   }
+  },
+  "resnet18 | healthy | public only | swap3": {
+   "mean": 0.53234126984127,
+   "pred_robusta": 0.7781113943704822,
+   "per_phone": {
+    "15": 0.5802308802308803,
+    "samsung_galaxy_a36_5g": 0.5286435786435787,
+    "samsung_sm_n960f": 0.48997113997113995,
+    "xiaomi_2410crp4cg": 0.5305194805194805
+   },
+   "within_day_auc": 0.9230769230769231
+  },
+  "resnet18 | healthy | new + public | swap3": {
+   "mean": 0.5824655282988614,
+   "pred_robusta": 0.5153634987078476,
+   "per_phone": {
+    "15": 0.5724025974025974,
+    "samsung_galaxy_a36_5g": 0.5759740259740259,
+    "samsung_sm_n960f": 0.5652597402597402,
+    "xiaomi_2410crp4cg": 0.6162257495590829
+   }
+  },
+  "resnet18 | healthy | public only | swap3_r4": {
+   "mean": 0.5280573593073593,
+   "pred_robusta": 0.7757410351527999,
+   "per_phone": {
+    "15": 0.5616089466089466,
+    "samsung_galaxy_a36_5g": 0.522994227994228,
+    "samsung_sm_n960f": 0.47683261183261183,
+    "xiaomi_2410crp4cg": 0.5507936507936507
+   },
+   "within_day_auc": 0.75
+  },
+  "resnet18 | healthy | new + public | swap3_r4": {
+   "mean": 0.6029471300304633,
+   "pred_robusta": 0.40374138844727075,
+   "per_phone": {
+    "15": 0.5525974025974026,
+    "samsung_galaxy_a36_5g": 0.5867316017316018,
+    "samsung_sm_n960f": 0.6021067821067821,
+    "xiaomi_2410crp4cg": 0.670352733686067
+   }
+  },
+  "resnet18 | healthy + rust | public only | real": {
+   "mean": 0.5420310245310246,
+   "pred_robusta": 0.6928952991452991,
+   "per_phone": {
+    "15": 0.5344372294372295,
+    "samsung_galaxy_a36_5g": 0.5243001443001444,
+    "samsung_sm_n960f": 0.5383910533910533,
+    "xiaomi_2410crp4cg": 0.5709956709956711
+   },
+   "within_day_auc": 0.9230769230769231
+  },
+  "resnet18 | healthy + rust | new + public | real": {
+   "mean": 0.4913991960420532,
+   "pred_robusta": 0.4491758241758242,
+   "per_phone": {
+    "15": 0.5231024531024531,
+    "samsung_galaxy_a36_5g": 0.47992784992784987,
+    "samsung_sm_n960f": 0.505995670995671,
+    "xiaomi_2410crp4cg": 0.45657081014223877
+   }
+  },
+  "resnet18 | healthy + rust | public only | swap3": {
+   "mean": 0.5409872534872534,
+   "pred_robusta": 0.6877984277356385,
+   "per_phone": {
+    "15": 0.5573953823953824,
+    "samsung_galaxy_a36_5g": 0.5614718614718615,
+    "samsung_sm_n960f": 0.5294372294372294,
+    "xiaomi_2410crp4cg": 0.5156445406445407
+   },
+   "within_day_auc": 1.0
+  },
+  "resnet18 | healthy + rust | new + public | swap3": {
+   "mean": 0.5693322109988777,
+   "pred_robusta": 0.5360868067576593,
+   "per_phone": {
+    "15": 0.5766955266955266,
+    "samsung_galaxy_a36_5g": 0.5524891774891775,
+    "samsung_sm_n960f": 0.5615440115440116,
+    "xiaomi_2410crp4cg": 0.586600128266795
+   }
+  },
+  "resnet18 | healthy + rust | public only | swap3_r4": {
+   "mean": 0.5477910052910052,
+   "pred_robusta": 0.6973803214979686,
+   "per_phone": {
+    "15": 0.5466883116883117,
+    "samsung_galaxy_a36_5g": 0.5669769119769119,
+    "samsung_sm_n960f": 0.517049062049062,
+    "xiaomi_2410crp4cg": 0.5604497354497354
+   },
+   "within_day_auc": 0.9166666666666666
+  },
+  "resnet18 | healthy + rust | new + public | swap3_r4": {
+   "mean": 0.615880631713965,
+   "pred_robusta": 0.45238827062356474,
+   "per_phone": {
+    "15": 0.5791053391053391,
+    "samsung_galaxy_a36_5g": 0.6406493506493506,
+    "samsung_sm_n960f": 0.5636796536796537,
+    "xiaomi_2410crp4cg": 0.6800881834215167
+   }
+  },
+  "dinov2_b14 | healthy | public only | real": {
+   "mean": 0.4966287878787879,
+   "pred_robusta": 0.6156135531135531,
+   "per_phone": {
+    "15": 0.4931168831168831,
+    "samsung_galaxy_a36_5g": 0.5147330447330448,
+    "samsung_sm_n960f": 0.45734487734487733,
+    "xiaomi_2410crp4cg": 0.5213203463203463
+   },
+   "within_day_auc": 0.5384615384615384
+  },
+  "dinov2_b14 | healthy | new + public | real": {
+   "mean": 0.467428107606679,
+   "pred_robusta": 0.4096764346764347,
+   "per_phone": {
+    "15": 0.4361111111111111,
+    "samsung_galaxy_a36_5g": 0.5122871572871572,
+    "samsung_sm_n960f": 0.43525974025974024,
+    "xiaomi_2410crp4cg": 0.48605442176870745
+   }
+  },
+  "dinov2_b14 | healthy | public only | swap3": {
+   "mean": 0.5759750280583614,
+   "pred_robusta": 0.64877752599167,
+   "per_phone": {
+    "15": 0.6002886002886002,
+    "samsung_galaxy_a36_5g": 0.5698773448773449,
+    "samsung_sm_n960f": 0.5552308802308802,
+    "xiaomi_2410crp4cg": 0.5785032868366202
+   },
+   "within_day_auc": 0.7692307692307693
+  },
+  "dinov2_b14 | healthy | new + public | swap3": {
+   "mean": 0.5935225268558603,
+   "pred_robusta": 0.45972987197375836,
+   "per_phone": {
+    "15": 0.5923881673881674,
+    "samsung_galaxy_a36_5g": 0.6184343434343434,
+    "samsung_sm_n960f": 0.5790404040404041,
+    "xiaomi_2410crp4cg": 0.5842271925605259
+   }
+  },
+  "dinov2_b14 | healthy | public only | swap3_r4": {
+   "mean": 0.5722971781305114,
+   "pred_robusta": 0.6254566331036919,
+   "per_phone": {
+    "15": 0.542950937950938,
+    "samsung_galaxy_a36_5g": 0.595122655122655,
+    "samsung_sm_n960f": 0.5689105339105339,
+    "xiaomi_2410crp4cg": 0.5822045855379189
+   },
+   "within_day_auc": 0.9166666666666666
+  },
+  "dinov2_b14 | healthy | new + public | swap3_r4": {
+   "mean": 0.5261580086580087,
+   "pred_robusta": 0.3142792792792793,
+   "per_phone": {
+    "15": 0.5258585858585859,
+    "samsung_galaxy_a36_5g": 0.5757431457431458,
+    "samsung_sm_n960f": 0.5260461760461761,
+    "xiaomi_2410crp4cg": 0.476984126984127
+   }
+  },
+  "dinov2_b14 | healthy + rust | public only | real": {
+   "mean": 0.4926589878375592,
+   "pred_robusta": 0.38367673992673995,
+   "per_phone": {
+    "15": 0.4882972582972583,
+    "samsung_galaxy_a36_5g": 0.4535858585858586,
+    "samsung_sm_n960f": 0.4742640692640692,
+    "xiaomi_2410crp4cg": 0.5544887652030509
+   },
+   "within_day_auc": 0.5384615384615384
+  },
+  "dinov2_b14 | healthy + rust | new + public | real": {
+   "mean": 0.46277700474129047,
+   "pred_robusta": 0.4037240537240538,
+   "per_phone": {
+    "15": 0.43950937950937946,
+    "samsung_galaxy_a36_5g": 0.49676767676767675,
+    "samsung_sm_n960f": 0.39218614718614714,
+    "xiaomi_2410crp4cg": 0.5226448155019584
+   }
+  },
+  "dinov2_b14 | healthy + rust | public only | swap3": {
+   "mean": 0.589088303671637,
+   "pred_robusta": 0.40397970673912525,
+   "per_phone": {
+    "15": 0.589105339105339,
+    "samsung_galaxy_a36_5g": 0.5637806637806638,
+    "samsung_sm_n960f": 0.5861832611832611,
+    "xiaomi_2410crp4cg": 0.6172839506172839
+   },
+   "within_day_auc": 0.8461538461538461
+  },
+  "dinov2_b14 | healthy + rust | new + public | swap3": {
+   "mean": 0.5947941718775053,
+   "pred_robusta": 0.46395489531642875,
+   "per_phone": {
+    "15": 0.5918470418470418,
+    "samsung_galaxy_a36_5g": 0.6097763347763349,
+    "samsung_sm_n960f": 0.5660533910533911,
+    "xiaomi_2410crp4cg": 0.6114999198332531
+   }
+  },
+  "dinov2_b14 | healthy + rust | public only | swap3_r4": {
+   "mean": 0.5937203383036715,
+   "pred_robusta": 0.4054504504504504,
+   "per_phone": {
+    "15": 0.5688023088023088,
+    "samsung_galaxy_a36_5g": 0.5923304473304474,
+    "samsung_sm_n960f": 0.5982106782106782,
+    "xiaomi_2410crp4cg": 0.6155379188712522
+   },
+   "within_day_auc": 0.9166666666666666
+  },
+  "dinov2_b14 | healthy + rust | new + public | swap3_r4": {
+   "mean": 0.5426358826358827,
+   "pred_robusta": 0.3229570747217806,
+   "per_phone": {
+    "15": 0.5538383838383839,
+    "samsung_galaxy_a36_5g": 0.5633189033189033,
+    "samsung_sm_n960f": 0.5236507936507936,
+    "xiaomi_2410crp4cg": 0.5297354497354497
+   }
+  },
+  "convnext_tiny | healthy | public only | real": {
+   "mean": 0.5138030818387961,
+   "pred_robusta": 0.568215811965812,
+   "per_phone": {
+    "15": 0.47584415584415574,
+    "samsung_galaxy_a36_5g": 0.5581096681096681,
+    "samsung_sm_n960f": 0.5291125541125541,
+    "xiaomi_2410crp4cg": 0.49214594928880634
+   },
+   "within_day_auc": 0.6153846153846154
+  },
+  "convnext_tiny | healthy | new + public | real": {
+   "mean": 0.45980493712636566,
+   "pred_robusta": 0.40179334554334556,
+   "per_phone": {
+    "15": 0.44422799422799425,
+    "samsung_galaxy_a36_5g": 0.44955988455988455,
+    "samsung_sm_n960f": 0.46380952380952384,
+    "xiaomi_2410crp4cg": 0.4816223459080602
+   }
+  },
+  "convnext_tiny | healthy | public only | swap3": {
+   "mean": 0.4663099246432579,
+   "pred_robusta": 0.5459267477278053,
+   "per_phone": {
+    "15": 0.4805194805194805,
+    "samsung_galaxy_a36_5g": 0.5125901875901876,
+    "samsung_sm_n960f": 0.4677849927849927,
+    "xiaomi_2410crp4cg": 0.404345037678371
+   },
+   "within_day_auc": 0.5384615384615384
+  },
+  "convnext_tiny | healthy | new + public | swap3": {
+   "mean": 0.5667688792688793,
+   "pred_robusta": 0.43604012141685633,
+   "per_phone": {
+    "15": 0.5454906204906206,
+    "samsung_galaxy_a36_5g": 0.6015873015873016,
+    "samsung_sm_n960f": 0.5693362193362194,
+    "xiaomi_2410crp4cg": 0.5506613756613756
+   }
+  },
+  "convnext_tiny | healthy | public only | swap3_r4": {
+   "mean": 0.4514163459996794,
+   "pred_robusta": 0.5441724077018194,
+   "per_phone": {
+    "15": 0.4725180375180375,
+    "samsung_galaxy_a36_5g": 0.4823088023088023,
+    "samsung_sm_n960f": 0.4430519480519481,
+    "xiaomi_2410crp4cg": 0.4077865961199294
+   },
+   "within_day_auc": 0.3333333333333333
+  },
+  "convnext_tiny | healthy | new + public | swap3_r4": {
+   "mean": 0.6115864999198332,
+   "pred_robusta": 0.3399902844020491,
+   "per_phone": {
+    "15": 0.6175685425685425,
+    "samsung_galaxy_a36_5g": 0.5940692640692641,
+    "samsung_sm_n960f": 0.606948051948052,
+    "xiaomi_2410crp4cg": 0.6277601410934744
+   }
+  },
+  "convnext_tiny | healthy + rust | public only | real": {
+   "mean": 0.511017316017316,
+   "pred_robusta": 0.42922008547008544,
+   "per_phone": {
+    "15": 0.4934559884559884,
+    "samsung_galaxy_a36_5g": 0.533946608946609,
+    "samsung_sm_n960f": 0.5299422799422798,
+    "xiaomi_2410crp4cg": 0.4867243867243867
+   },
+   "within_day_auc": 0.6923076923076923
+  },
+  "convnext_tiny | healthy + rust | new + public | real": {
+   "mean": 0.49413419913419904,
+   "pred_robusta": 0.38550061050061046,
+   "per_phone": {
+    "15": 0.46795093795093795,
+    "samsung_galaxy_a36_5g": 0.5018686868686868,
+    "samsung_sm_n960f": 0.5147258297258297,
+    "xiaomi_2410crp4cg": 0.491991341991342
+   }
+  },
+  "convnext_tiny | healthy + rust | public only | swap3": {
+   "mean": 0.5114698573031906,
+   "pred_robusta": 0.39835150040040984,
+   "per_phone": {
+    "15": 0.51010101010101,
+    "samsung_galaxy_a36_5g": 0.5486291486291486,
+    "samsung_sm_n960f": 0.4934343434343434,
+    "xiaomi_2410crp4cg": 0.49371492704826037
+   },
+   "within_day_auc": 0.5384615384615384
+  },
+  "convnext_tiny | healthy + rust | new + public | swap3": {
+   "mean": 0.5708523729357063,
+   "pred_robusta": 0.4329846795147523,
+   "per_phone": {
+    "15": 0.5698051948051948,
+    "samsung_galaxy_a36_5g": 0.5953823953823953,
+    "samsung_sm_n960f": 0.5521284271284271,
+    "xiaomi_2410crp4cg": 0.5660934744268078
+   }
+  },
+  "convnext_tiny | healthy + rust | public only | swap3_r4": {
+   "mean": 0.4843197851531184,
+   "pred_robusta": 0.40683271506800917,
+   "per_phone": {
+    "15": 0.5033766233766235,
+    "samsung_galaxy_a36_5g": 0.5066810966810967,
+    "samsung_sm_n960f": 0.457106782106782,
+    "xiaomi_2410crp4cg": 0.47011463844797174
+   },
+   "within_day_auc": 0.5
+  },
+  "convnext_tiny | healthy + rust | new + public | swap3_r4": {
+   "mean": 0.6190864999198332,
+   "pred_robusta": 0.36410793146087267,
+   "per_phone": {
+    "15": 0.6211327561327561,
+    "samsung_galaxy_a36_5g": 0.6198484848484848,
+    "samsung_sm_n960f": 0.6198268398268398,
+    "xiaomi_2410crp4cg": 0.6155379188712522
+   }
+  }
+ },
+ "rust_adopted": {
+  "public only": false,
+  "new + public": false
+ },
+ "data_for_backbones": "healthy",
+ "backbone_beats_resnet18": {
+  "dinov2_b14": false,
+  "convnext_tiny": false
+ },
+ "total_seconds": 169
+}

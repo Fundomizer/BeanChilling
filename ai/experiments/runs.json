@@ -349,5 +349,31 @@
   "Total time (s)": 19170,
   "Headline result": "Does not pass in any label set: real 0.444 -> 0.487, swap3 0.570 -> 0.571, swap3_r4 0.610 -> 0.590. 'Public only' (none of our photos) scores 0.570 under the real labels.",
   "Notes": "Background shortcut removed (public only predicts Robusta ~70%, was 100% in E-001). Within-day tree AUC of 'public only': real 0.87, swap3 0.79, swap3_r4 0.61 -> undecided by the rule; leans to the real labels and against R4 being Arabica. Probe: shortcut removed, gate +0.009."
+ },
+ {
+  "Run ID": "E-003",
+  "Date": "2026-10-26",
+  "Experiment": "More public leaves (rust, the one disease in both sources) and other backbones for the public composites (probe)",
+  "What changed": "Data: healthy composites vs healthy + rust composites (+579 RoCoLe rust, +499 Peru rust). Backbone: ResNet-18 vs DINOv2-B/14 vs ConvNeXt-T, frozen features.",
+  "Data": "data_round2 (839) + 1,258 healthy and 1,078 rust composites",
+  "Split / evaluation": "R-001's splits, every label set; 'public only' and 'new + public'. Pre-declared: rust adopted if 'public only' (real labels) >= +0.03 and no swap drops > 0.02; a backbone beats ResNet-18 at >= +0.05 and every phone better.",
+  "Model": "Frozen features + logistic regression (probe)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 169,
+  "Headline result": "Nothing adopted. Rust: public only 0.551 -> 0.542. DINOv2-B 0.497, ConvNeXt-T 0.514 vs ResNet-18 0.551.",
+  "Notes": "The public-only models disagree on the labels: ResNet-18 and ConvNeXt-T score best with the real labels, DINOv2-B with the swaps (real 0.497, swap3 0.576, swap3_r4 0.572; within-day 0.54 / 0.77 / 0.92). E-002's lean to the real labels depends on the backbone."
+ },
+ {
+  "Run ID": "E-004",
+  "Date": "2026-10-26",
+  "Experiment": "Public leaves only: train ResNet-18's layer4 too, not only the last layer",
+  "What changed": "Recipe for the public-only model: + layer4 trained (AdamW 1e-4 / 1e-3, cosine), on the 1,258 healthy composites; no round-2 photo in training.",
+  "Data": "1,258 healthy composites (training); round-2 training-phone photos (scoring only)",
+  "Split / evaluation": "One model per seed (3 seeds), scored on R-001's test sets under every label set. Pre-declared (real labels): +0.05, worst seed above the last-layer recipe's best, every phone better.",
+  "Model": "ResNet-18 (ImageNet), last layer vs + layer4",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 824,
+  "Headline result": "Not adopted: 0.570 last layer vs 0.501 with layer4 under the real labels; layer4 predicts Robusta for 93% of round-2 photos.",
+  "Notes": "Training loss falls to ~0.001 with layer4: the extra capacity separates the two datasets (light, photo style) rather than the leaves. The last-layer model reproduces E-002's public-only seeds exactly."
  }
 ]

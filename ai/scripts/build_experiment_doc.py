@@ -825,6 +825,84 @@ def build():
          "sessions are one phone, one day and one variety.")
     ref(doc, "“Run Log” run X-002; sheet “Label Check X-001 X-002”.")
 
+    doc.add_heading("3.22 Can public leaf photos help? (E-001 to E-004)", level=2)
+    para(doc, ("Why: ", "b"),
+         "round 2 has only five trees per variety, and the models learn the trees, phones and light instead of the "
+         "leaf. Public datasets add leaves from many other trees. They were used before (September) and failed, because "
+         "each holds one variety from one place, so “which dataset” gave the answer away. This time the public photos "
+         "were only ever added to training: every score is on the round-2 photos, with whole trees and the phone held "
+         "out, so a model that only learns “which dataset” cannot gain anything.")
+    para(doc, ("Data: ", "b"),
+         "healthy leaves from RoCoLe (Robusta, Ecuador, photographed on the plant; 759 after removing 32 exact copies) "
+         "and from a Peruvian dataset (Arabica, Saposoa, picked and photographed on white paper; 499). Both are CC BY "
+         "4.0 on Mendeley Data. JMuBEN2, the Arabica set used in September, turned out to be about 12 distinct close-ups "
+         "of a leaf surface, each repeated 1,400 to 1,800 times, which also explains September’s 100%. Only healthy "
+         "leaves were used, so a disease could not stand in for a variety.")
+    e1 = load_json(EXP / "public_round2" / "probe.json")
+    if e1:
+        g = e1["gain_vs_new_only"]
+        para(doc, ("E-001, the photos as they are: stopped at the quick check. ", "b"),
+             f"Adding them lowered the score ({g['200']:+.3f} with 200 per dataset, {g['all']:+.3f} with all). A model "
+             "trained on the public photos alone called every round-2 leaf Robusta: it had learned “leaf on a plant” "
+             "(RoCoLe) versus “leaf on paper” (Peru), and every round-2 photo is a leaf on a plant.")
+    e2 = {ls: load_json(EXP / f"public_round2_composite{s}" / "results.json")
+          for ls, s in (("As labelled", ""), ("A3 / R3 swapped", "_swap3"), ("A3 / R3 swapped + R4", "_swap3_r4"))}
+    para(doc, ("E-002, the same leaves on shared backgrounds: ", "b"),
+         "every public leaf was cut out (RoCoLe has hand-drawn outlines; the Peruvian leaves separate cleanly from the "
+         "paper) and pasted onto a random RoCoLe field photo, so both varieties have the same backgrounds and the same "
+         "pasting edges. The quick check passed (the public-only model now called about 70% of round-2 leaves Robusta "
+         "instead of 100%), and the full training ran under all three label sets.")
+    if all(e2.values()):
+        table(doc, ["Labels", "Round-2 photos only", "+ public leaves", "Public leaves only", "Helps?"],
+              [[n, f3(d["summary"]["new only (dev)"]["mean"]), f3(d["summary"]["new + public"]["mean"]),
+                f3(d["summary"]["public only"]["mean"]), "yes" if d["helps"] else "no"] for n, d in e2.items()],
+              [2.0, 1.3, 1.2, 1.3, 0.7])
+        d = e2["As labelled"]
+        w = d["public_only_within_day_auc"]
+        para(doc, ("Result: does not pass the rule in any label set. ", "b"),
+             "The rule (written first) asks for +0.05, every seed above the reference’s best and every phone better. "
+             f"With the official labels the public leaves add {d['summary']['new + public']['mean'] - d['summary']['new only (dev)']['mean']:+.3f}, "
+             "close but one phone is not better; with the H-001 swaps they add nothing.")
+        para(doc, ("The surprise: a model that never saw a round-2 photo. ", "b"),
+             f"Trained on public leaves only, it scores {d['summary']['public only']['mean']:.3f} on the round-2 trees "
+             "under the official labels, better than any model trained on our own photos under those labels. Our own "
+             "photos teach the model our ten trees, phones and light; the public leaves, from hundreds of other trees, "
+             "teach something that carries over.")
+        para(doc, ("What it says about the labels. ", "b"),
+             "Because this model never saw our labels, it is an independent check of H-001. Within each shooting day "
+             "(the second day’s photos all look more “Robusta” to it, a day effect), it ranked the Robusta trees above "
+             f"the Arabica trees in {w['real']:.0%} of pairs with the official labels, {w['swap3']:.0%} with A3 / R3 "
+             f"swapped and {w['swap3_r4']:.0%} with R4 also swapped. By the rule written first that is undecided (the "
+             "swap would have to fall to 60% or below). It leaned to the official labels, but E-003 below shows that "
+             "lean depends on the feature extractor, so it is not evidence either way: the farm check still decides.")
+    e3 = load_json(EXP / "public_round2_extra" / "probe.json")
+    if e3:
+        R3 = e3["results"]
+        g3 = lambda k: R3[k]["mean"]
+        para(doc, ("E-003, more public leaves and other feature extractors: nothing adopted. ", "b"),
+             "Rust is the one disease both datasets have, so adding rust-infected leaves (579 RoCoLe, 499 Peruvian) "
+             "gives more leaves without making a disease stand for a variety. It did not help: "
+             f"{g3('resnet18 | healthy | public only | real'):.3f} without, {g3('resnet18 | healthy + rust | public only | real'):.3f} "
+             "with. DINOv2-B and ConvNeXt-T (the M-001 models that saw leaf detail best) did worse than ResNet-18 "
+             f"({g3('dinov2_b14 | healthy | public only | real'):.3f} and {g3('convnext_tiny | healthy | public only | real'):.3f} "
+             f"against {g3('resnet18 | healthy | public only | real'):.3f}). They also disagree on the labels: "
+             "ResNet-18 and ConvNeXt-T fit the official labels best, DINOv2-B fits the swapped ones best "
+             f"({g3('dinov2_b14 | healthy | public only | swap3'):.3f} with A3 / R3 swapped).")
+    e4 = load_json(EXP / "public_round2_onlyfull" / "results.json")
+    if e4:
+        S4 = e4["summary"]
+        a4, b4 = S4["last layer (RECIPE) | real"], S4["+ layer4 | real"]
+        para(doc, ("E-004, training deeper on the public leaves: ", "b"),
+             "with 1,258 public leaves there may be enough data to also train ResNet-18’s last block (layer4), not "
+             f"only its last layer. Public-only model, official labels: {a4['mean']:.3f} last layer, {b4['mean']:.3f} with "
+             f"layer4 -> {'adopted' if e4['layer4_adopted'] else 'not adopted'} by the rule written first (+0.05, every "
+             "seed and phone better).")
+    para(doc, ("What this means: ", "b"),
+         "public leaves, once their background is neutralised, carry a small real signal about the variety, but not "
+         "enough to reach the 0.70 bar, and adding them to our photos does not pass the rule. The limit is still our "
+         "own data: ten trees, and an open question about the labels of some of them.")
+    ref(doc, "“Run Log” runs E-001 to E-004; sheet “Public Data E-001 to E-004”; scripts/public_data.py, train_round2.py public.")
+
     # 4 ------------------------------------------------------------
     doc.add_heading("4. Concepts explained", level=1)
     qa = [
@@ -935,6 +1013,8 @@ def build():
         ["scripts/stage_round2.py, round2_review.py", "Round 2: collection-tool export to intake folder; which detector boxes a person checks"],
         ["scripts/label_check.py", "Checks X-001 and X-002 (overfitting, tree labels, September labels)"],
         ["experiments/round2/, round2_swap3/, round2_swap3_r4/", "Results of R-001 and H-001 (train_round2.py dev [swap3 | swap3_r4])"],
+        ["scripts/public_data.py", "Prepares the public leaf photos and the composites on shared backgrounds (E-001 to E-004)"],
+        ["experiments/public_round2*/", "Results of E-001 to E-004 (train_round2.py public ...)"],
         ["scripts/build_experiment_log.py, build_experiment_doc.py", "Rebuild the spreadsheet and this document from the results"],
     ], [3.0, 3.5])
 
