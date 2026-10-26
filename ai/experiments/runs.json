@@ -401,5 +401,18 @@
   "Total time (s)": 651,
   "Headline result": "STOP. Averaged over label sets: masked new only 0.518 vs box 0.534; masked new + public 0.527 vs box + composites 0.548; masked public only 0.500, predicting Robusta for 100% of round-2 leaves.",
   "Notes": "Without any background the public-only model still tells the two datasets apart from the leaf itself (light on the leaf, colour, outline) and calls every round-2 leaf Robusta. SAM masks: median leaf share of the box 0.57; a 30-photo visual check found 1 partial mask. Masking our own photos is again slightly worse than the box crop (as T-003)."
+ },
+ {
+  "Run ID": "K-001",
+  "Date": "2026-10-27",
+  "Experiment": "Blocking phone / day / tree fingerprints: phone-like augmentation, adversarial training, leaf shape only; plus per-tree voting (probe)",
+  "What changed": "aug: 4 copies per training photo with blur/sharpen, noise, JPEG 30-95. mlp / adv_*: 512-128-2 network on frozen features, adversaries (gradient reversal) on phone + day, on training tree, or all. shape: 20 outline measurements from the SAM masks (no colour or light).",
+  "Data": "data_round2, 839 training-phone photos (vivo never loaded)",
+  "Split / evaluation": "R-001's splits, every label set; frozen ResNet-18 features. Pre-declared: an arm passes if its mean over label sets >= the logistic reference + 0.03 and no label set below the reference - 0.02. Voting informational.",
+  "Model": "Frozen ResNet-18 + logistic regression / small network (probe)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 181,
+  "Headline result": "Nothing passes. Averaged over label sets: reference 0.546; adv_pd 0.557, adv_t 0.552, adv_all 0.551, mlp 0.538, shape 0.539, shape+ 0.534, aug 0.529.",
+  "Notes": "Shape only: 0.480 / 0.610 / 0.529 (real / swap3 / swap3_r4) vs reference 0.434 / 0.577 / 0.627: by outline alone R4 looks Robusta. Voting all of a tree's leaves: 0.375 / 0.725 / 0.688 (1 leaf: 0.423 / 0.581 / 0.592); 10 trees only, rough."
  }
 ]

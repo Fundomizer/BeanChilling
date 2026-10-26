@@ -232,5 +232,11 @@
   "Run": "E-005",
   "Finding": "Removing the background entirely (leaf-only input for our photos and the public leaves) does not remove the shortcut: a model trained on public leaves alone still separates the datasets from the leaf itself and calls every round-2 leaf Robusta. The confounds live on the leaf (light, phone processing, tree), so cleaner crops cannot fix them; data collected with both varieties under the same conditions can.",
   "Evidence": "Run Log E-005; experiments/leaf_only/probe.json"
+ },
+ {
+  "Date": "2026-10-27",
+  "Run": "K-001",
+  "Finding": "Training tricks that hide the phone, day or tree (adversarial training, phone-like augmentation) or use the leaf outline only add at most +0.01 on average, below the rule. Deciding per tree by voting over its leaves helps a lot where the model has a real signal (swap3 labels: 0.58 per leaf to 0.72 per tree) but not under the official labels, where it gets whole trees wrong.",
+  "Evidence": "Run Log K-001; experiments/shortcut_probe/probe.json"
  }
 ]

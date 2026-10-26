@@ -15,6 +15,15 @@ PARAMETERS = [
         ("Photos used", "448 (iPhone XR, 12 mini, 15: the phones with both varieties) for training runs; "
                         "505 (plus iPhone 16 Pro Max, Arabica only) for probes and the leaf detector"),
     ]),
+    ("7.1b Round-2 photos (2026-10-09 and 10; collection tool, prepare_round2.py)", [
+        ("Trees", "10 labelled trees: Arabica A1-A5, Robusta R1-R5 (A1 35, A2 15, R1 35, R2 15 leaves on 10-09; "
+                  "A3 15, A4 20, A5 20, R3 15, R4 20, R5 20 on 10-10)"),
+        ("Phones", "iPhone 15, Samsung Galaxy A36, Samsung Galaxy Note 9, Xiaomi tablet: every leaf by every phone; "
+                   "vivo kept for the final test only"),
+        ("Conversion", "As 7.1: EXIF rotation applied, 1024 px shorter side, JPEG quality 95, EXIF removed"),
+        ("Leaf boxes", "Pre-drawn by the leaf detector (7.5), doubtful ones checked and redrawn by a person"),
+        ("Photos used", "839 training-phone photos"),
+    ]),
     ("7.2 Current best classifier (T-001, train_crop_lopo.py)", [
         ("Model", "ResNet-18 (torchvision), ImageNet-1K weights"),
         ("What is trained", "Last layer only: 512 -> 2 (1,026 numbers). All other layers frozen, "
@@ -34,8 +43,13 @@ PARAMETERS = [
     ]),
     ("7.3 How results are measured", [
         ("Main measure", "Balanced accuracy: the average of the Arabica and Robusta hit rates (0.50 = coin flip)"),
-        ("Split", "Leave-one-phone-out over XR / 12 mini / 15: train on two phones, test on the third; "
-                  "x 3 seeds = 9 runs per setup"),
+        ("Split (September photos)", "Leave-one-phone-out over XR / 12 mini / 15: train on two phones, test on the "
+                                     "third; x 3 seeds = 9 runs per setup"),
+        ("Split (round 2, train_round2.py)", "Whole trees in 3 groups balanced by variety x each of the 4 phones held "
+                                             "out: train on the other trees' photos from the other phones, test on the "
+                                             "held-out trees' photos from the held-out phone; x 3 seeds = 36 runs"),
+        ("Label sets (round 2)", "Official labels, and two hypotheses reported alongside: A3/R3 swapped; A3/R3 "
+                                 "swapped + R4 as Arabica (H-001). Official labels are never changed by a script"),
         ("Pass rule (training runs)", "Mean at least 0.05 above the reference AND its worst seed above the "
                                       "reference's best seed; written into the script before running"),
         ("Quick screens (probes)", "Frozen features + logistic regression (standardised, C = 0.1, balanced class "
@@ -61,6 +75,17 @@ PARAMETERS = [
                                 "scale +/-50%, shift +/-10%, hue / saturation / value 0.015 / 0.7 / 0.4"),
         ("Photos", "505 non-vivo photos with hand-drawn boxes"),
         ("Use", "Highest-confidence box (confidence >= 0.05); the crop then adds the usual 8% margin"),
+    ]),
+    ("7.5b Settings added in later experiments", [
+        ("Deeper training (T-001 C, E-004)", "Last block (layer4) also trained: AdamW, learning rate 0.0001 "
+                                             "(layer4) / 0.001 (last layer), weight decay 0.01, cosine schedule"),
+        ("Leaf masks (T-003, E-005)", "Segment Anything ViT-B inside the leaf box; largest piece kept, holes "
+                                      "filled, grown by 3% of the box's longer side; outside set to grey after "
+                                      "colour correction"),
+        ("Public data (E-001 to E-005)", "Healthy leaves: RoCoLe (Robusta, 759) and a Peruvian set (Arabica, "
+                                         "499), CC BY 4.0; training only, never scored on"),
+        ("Composites (E-002, E-003)", "Each public leaf cut out and pasted on a random RoCoLe photo at 45-75% of "
+                                      "its height, edges softened (2 px blur)"),
     ]),
     ("7.6 Software and hardware", [
         ("Software", "Python 3.13.7, PyTorch 2.14.0 (CUDA 13.0), torchvision 0.29.0, scikit-learn 1.9.0, "
