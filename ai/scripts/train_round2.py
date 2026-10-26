@@ -52,6 +52,47 @@ gray-world + CLAHE, ImageNet ResNet-18, last layer only, Adam 1e-3, 15 epochs).
       Caveat: the swap was chosen by looking at these same photos, so the score is optimistic; only an on-site
       check of the trees can change the official labels.
 
+  python scripts/train_round2.py public probe                       (E-001: do public photos help?)
+  python scripts/train_round2.py public [swap3 | swap3_r4]
+      Public photos (data_public/, public_data.py): healthy RoCoLe leaves (all Robusta, Ecuador, on the plant) and
+      healthy leaves of a Peruvian set (all Arabica, Saposoa; picked and laid on white paper -- JMuBEN2 was planned but
+      turned out to be ~12 distinct close-ups). Only ever added to TRAINING; every score is on the round-2 photos with the
+      dev splits (whole trees and the phone held out), so a model that only learned "which dataset" gains nothing
+      there. The September photos are not used (H-001: "new only" in every label set). Results in
+      experiments/public_round2[_<label set>]/. Decided 2026-10-26, BEFORE any training on the public photos:
+        arms   "new only"       the reference (dev's numbers are reused after a spot check that they reproduce)
+               "new + public"   + N_PUBLIC photos per source, a fixed seeded sample
+               "public only"    no round-2 photo in training: it never sees our labels, so it is an independent
+                                check of the label sets (H-001)
+        probe  frozen ResNet-18 features of the crops + the logistic probe, every label set, N_PUBLIC = 200 and all.
+               Full training goes ahead unless "new + public" is worse than "new only" by more than 0.02 in the
+               probe, averaged over the three label sets; the full run uses the N with the higher probe mean
+               (chosen on the dev splits: slightly optimistic).
+        full   RECIPE, 3 seeds, one label set per run. "new + public" HELPS under a label set if its mean is
+               >= "new only"'s + 0.05, its worst seed beats "new only"'s best seed, and it is better on every
+               held-out phone. Which label set counts is settled by the on-site check of the trees, not here.
+        check  "public only": per round-2 tree, the mean P(Robusta) over its photos; the tree-level AUC against
+               each label set. It agrees with a label set if that AUC is >= 0.80 and >= every other set's + 0.10.
+      Using public photos in the final model is a change to the paper's method: agreed with the adviser first.
+      E-001 result (2026-10-26): probe gate STOP ("new + public" -0.04 / -0.05); "public only" called every round-2
+      photo Robusta -- it learned the background (RoCoLe on the plant, peru on white paper), not the leaf.
+
+  python scripts/train_round2.py public probe composite             (E-002: the public leaves on one background pool)
+  python scripts/train_round2.py public composite [swap3 | swap3_r4]
+      As E-001, with data_public/manifest_composite.csv (public_data.py composite): every public leaf cut out and
+      pasted onto a random RoCoLe photo, so both varieties share backgrounds and pasting artefacts. Results in
+      experiments/public_round2_composite[_<label set>]/. Decided 2026-10-26, before any training on composites:
+      the same arms, probe gate, full-training rule and tree-AUC check as E-001; in addition, the background shortcut
+      counts as removed only if "public only" predicts Robusta for 20-80% of the round-2 photos in the probe.
+      Probe result: shortcut removed (72% / 78% Robusta); gate passed (+0.009 averaged; real +0.04 / +0.05, swap3 ~0,
+      swap3_r4 -0.01 / -0.02) -> full training with all composites. Seen in the probe, NOT pre-declared: within each
+      shooting day, "public only" put every Arabica tree below every Robusta tree under the REAL labels (10-09: A1, A2 <
+      R1, R2; 10-10: A3, A4, A5 < R3, R4, R5), while all 10-10 trees scored higher than 10-09's (a day shift).
+      Pre-declared for the full runs (written before them, 2026-10-26): within-day tree AUC of "public only" (mean
+      P(Robusta) per tree, the 4 + 9 Arabica-Robusta pairs that share a shooting day, mean of the 3 seeds) under each
+      label set; the real labels are SUPPORTED over H-001 if it is >= 0.85 under the real labels and <= 0.60 under
+      swap3; H-001 is supported if the reverse holds; otherwise undecided.
+
   python scripts/train_round2.py models
       The adviser's model comparison (M-001) repeated on the new photos, training phones
       only, with the same tree x phone splits as dev: frozen features from each model in
@@ -112,9 +153,22 @@ if BALANCED:
 # H-001 (what-if, see the docstring): tree -> variety used instead of the folder label
 HYPOTHESES = {"swap3": {"arabica/3": "robusta", "robusta/3": "arabica"},
               "swap3_r4": {"arabica/3": "robusta", "robusta/3": "arabica", "robusta/4": "arabica"}}
-HYPOTHESIS = sys.argv[2] if sys.argv[1:2] == ["dev"] and sys.argv[2:3] and sys.argv[2] in HYPOTHESES else None
+HYPOTHESIS = sys.argv[2] if sys.argv[1:2] in (["dev"], ["public"]) and sys.argv[2:3] and sys.argv[2] in HYPOTHESES else None
 if HYPOTHESIS:
     OUT = OUT.with_name(OUT.name + "_" + HYPOTHESIS)
+# E-001: public photos (public_data.py); the dev results above are its "new only" reference
+PUBLIC = HERE / "data_public"
+N_PUBLIC = 200
+COMPOSITE = sys.argv[1:2] == ["public"] and "composite" in sys.argv   # E-002
+if COMPOSITE:
+    sys.argv.remove("composite")
+    HYPOTHESIS = sys.argv[2] if sys.argv[2:3] and sys.argv[2] in HYPOTHESES else None
+    OUT = r2.OUT.with_name(r2.OUT.name + (f"_{HYPOTHESIS}" if HYPOTHESIS else ""))
+PUBLIC_SET = "public_round2" + ("_composite" if COMPOSITE else "")
+PUBLIC_MANIFEST = PUBLIC / ("manifest_composite.csv" if COMPOSITE else "manifest.csv")
+REF = OUT
+if sys.argv[1:2] == ["public"]:
+    OUT = HERE / "experiments" / (PUBLIC_SET + (f"_{HYPOTHESIS}" if HYPOTHESIS else ""))
 
 
 def dropped(r):
@@ -239,6 +293,218 @@ def dev():
     json.dump(out, open(OUT / "dev_results.json", "w"), indent=1)
 
 
+def public_rows(n=N_PUBLIC, seed=0):
+    """data_public/ photos with a box (public_data.py): n per source (None = all), a fixed seeded order, so the
+    n-photo sample is always the start of the full list. Only ever used for training."""
+    rows = [r for r in csv.DictReader(open(PUBLIC_MANIFEST, encoding="utf-8")) if r["status"] == "ok"]
+    rng = np.random.default_rng(seed)
+    out = []
+    for src in sorted({r["source"] for r in rows}):
+        rs = [r for r in rows if r["source"] == src]
+        rng.shuffle(rs)
+        out += [{"class": r["variety"], "path": PUBLIC / r["file"], "photo_key": f"public/{r['file']}", "phone": src,
+                 "tree": f"public {src}", "rank": i, "box": tuple(float(r[k]) for k in ("x0", "y0", "x1", "y1")),
+                 **{f: False for f in cp.FLAGS}} for i, r in enumerate(rs[:n])]
+    return out
+
+
+def label_as(r, hyp):
+    """A round-2 photo's variety under a label set (None = the real labels)."""
+    return HYPOTHESES.get(hyp, {}).get(r["tree"], r["variety"])
+
+
+def tree_auc(p_robusta, rows, hyp):
+    """Tree-level AUC: each round-2 tree's mean P(Robusta) against its variety under a label set."""
+    from sklearn.metrics import roc_auc_score
+    trees = sorted({r["tree"] for r in rows})
+    mean_p = {t: float(np.mean([p for p, r in zip(p_robusta, rows) if r["tree"] == t])) for t in trees}
+    auc = roc_auc_score([int(label_as({"tree": t, "variety": t.split("/")[0]}, hyp) == "robusta") for t in trees],
+                        [mean_p[t] for t in trees])
+    return float(auc), mean_p
+
+
+def within_day_auc(mean_p, rows, hyp):
+    """Share of (Arabica tree, Robusta tree) pairs shot on the same day where the Robusta tree has the higher mean
+    P(Robusta), under a label set (ties count half)."""
+    day = {r["tree"]: r["date"] for r in rows}
+    var = {t: label_as({"tree": t, "variety": t.split("/")[0]}, hyp) for t in mean_p}
+    pairs = [(a, b) for a in mean_p for b in mean_p if var[a] == "arabica" and var[b] == "robusta" and day[a] == day[b]]
+    return float(np.mean([1.0 if mean_p[b] > mean_p[a] else 0.5 if mean_p[b] == mean_p[a] else 0.0 for a, b in pairs]))
+
+
+def public_verdicts(aucs):
+    """The pre-declared 'public only' check: which label set (if any) it agrees with."""
+    best = max(aucs, key=aucs.get)
+    ok = aucs[best] >= 0.80 and all(aucs[best] >= v + 0.10 for k, v in aucs.items() if k != best)
+    return best if ok else None
+
+
+def public_probe():
+    """E-001 probe (see the docstring): frozen ResNet-18 features of the crops + the logistic probe, every label set."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    new = [r for r in new_rows()[0] if r["role"] == "train"]  # vivo never loaded here
+    pub = public_rows(None)
+    rows = new + pub
+    norm = pp.compose(pp.gray_world, pp.clahe)
+    crops = []
+    for r in rows:
+        x, reg = cp.leaf_crop(r["path"], r["box"])
+        crops.append(cp.leaf_only(norm, reg)(x))
+    E = pp.embed(np.stack(crops).astype(np.float32))
+    is_new = np.arange(len(rows)) < len(new)
+    phone = np.array([r["phone"] for r in rows])
+    rank = np.array([r.get("rank", -1) for r in rows])
+    phones = sorted({r["phone"] for r in new})
+    srcs = {s: int((phone == s).sum()) for s in sorted({r["phone"] for r in pub})}
+    print(f"new: {len(new)} photos, phones {phones}; public: {srcs}")
+    sizes = {"200": ~is_new & (rank < 200), "all": ~is_new}
+    labels = {"real": None, "swap3": "swap3", "swap3_r4": "swap3_r4"}
+    out = {"n_new": len(new), "public": srcs, "label_sets": {}}
+    for name, hyp in labels.items():
+        y = np.array([int((label_as(r, hyp) if k < len(new) else r["class"]) == "robusta") for k, r in enumerate(rows)])
+        fold = tree_folds([dict(r, **{"class": label_as(r, hyp)}) for r in new])
+        f = np.array([fold.get(r["tree"], -1) for r in rows])
+        arms = {"new only": (True, np.zeros(len(rows), bool))}
+        arms.update({f"new + public {s}": (True, m) for s, m in sizes.items()})
+        arms.update({f"public only {s}": (False, m) for s, m in sizes.items()})
+        res = {}
+        for arm, (use_new, pub_mask) in arms.items():
+            scores = defaultdict(list)
+            for k in range(3):
+                for held in phones:
+                    te = is_new & (f == k) & (phone == held)
+                    tr = (is_new & (f != k) & (phone != held) if use_new else np.zeros(len(rows), bool)) | pub_mask
+                    if te.sum() and len(np.unique(y[te])) == 2:
+                        pred = pp.clf().fit(E[tr], y[tr]).predict(E[te])
+                        scores[held].append((pp.bal_acc(pred, y[te]), float(pred.mean())))
+            res[arm] = {"mean": float(np.mean([b for v in scores.values() for b, _ in v])),
+                        "pred_robusta": float(np.mean([p for v in scores.values() for _, p in v])),
+                        "per_phone": {h: float(np.mean([b for b, _ in v])) for h, v in scores.items()}}
+            print(f"[{name:<8}] {arm:<18} mean {res[arm]['mean']:.3f}  predicts Robusta {res[arm]['pred_robusta']:.0%}  "
+                  f"per phone {({h: round(v, 3) for h, v in res[arm]['per_phone'].items()})}")
+        out["label_sets"][name] = res
+    # "public only", fitted once on the public photos: per-tree P(Robusta) and the tree-level AUC under each label set
+    out["public_only_trees"] = {}
+    for s, m in sizes.items():
+        y_pub = np.array([int(r["class"] == "robusta") for r in rows])
+        p = pp.clf().fit(E[m], y_pub[m]).predict_proba(E[is_new])[:, 1]
+        aucs = {name: tree_auc(p, new, hyp)[0] for name, hyp in labels.items()}
+        out["public_only_trees"][s] = {"tree_auc": aucs, "agrees_with": public_verdicts(aucs),
+                                       "mean_p_robusta": tree_auc(p, new, None)[1]}
+        print(f"public only {s}: tree AUC {({k: round(v, 3) for k, v in aucs.items()})} -> agrees with "
+              f"{public_verdicts(aucs) or 'no label set (pre-declared: AUC >= 0.80 and >= others + 0.10)'}")
+    # the pre-declared gate for full training
+    gain = {s: float(np.mean([out["label_sets"][n][f"new + public {s}"]["mean"] - out["label_sets"][n]["new only"]["mean"]
+                              for n in labels])) for s in sizes}
+    best = max(gain, key=gain.get)
+    share = {s: out["label_sets"]["real"][f"public only {s}"]["pred_robusta"] for s in sizes}
+    out.update(gain_vs_new_only=gain, n_public=None if best == "all" else int(best),
+               full_training=bool(gain[best] >= -0.02), total_seconds=round(time.time() - t0),
+               public_only_pred_robusta=share, shortcut_removed={s: bool(0.2 <= v <= 0.8) for s, v in share.items()})
+    print(f"'public only' predicts Robusta for {({s: f'{v:.0%}' for s, v in share.items()})} of round-2 photos -> "
+          f"background shortcut removed (pre-declared 20-80%): {out['shortcut_removed']}")
+    print(f"probe gate (pre-declared): 'new + public' vs 'new only', averaged over label sets {gain} -> "
+          f"{'full training with ' + best + ' per source' if out['full_training'] else 'STOP: no full training'}")
+    json.dump(out, open(OUT / "probe.json", "w"), indent=1)
+
+
+def public():
+    """E-001 full training under one label set (see the docstring)."""
+    probe = json.load(open(HERE / "experiments" / PUBLIC_SET / "probe.json"))
+    if not probe["full_training"]:
+        sys.exit(f"The probe gate said stop (experiments/{PUBLIC_SET}/probe.json): no full training.")
+    OUT.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    new, _ = new_rows()
+    new = [r for r in new if r["role"] == "train"]  # vivo never loaded here
+    pub = public_rows(probe["n_public"])
+    rows = new + pub
+    imgs = tcl.load_cache(rows)
+    is_new = np.arange(len(rows)) < len(new)
+    phone = np.array([r["phone"] for r in rows])
+    fold = tree_folds(new)
+    f = np.array([fold.get(r["tree"], -1) for r in rows])
+    y = np.array([int(r["class"] == "robusta") for r in rows])
+    phones = sorted({r["phone"] for r in new})
+    ref = json.load(open(REF / "dev_results.json"))
+    ref_runs = [r for r in ref["runs"] if r["config"] == "new only"]
+    print(f"label set {HYPOTHESIS or 'real'}: new {len(new)}, public {len(pub)} ({probe['n_public'] or 'all'} per source); "
+          f"reference 'new only' from {REF.name}/dev_results.json")
+
+    # spot check: dev's first 'new only' split must reproduce on this machine, or its numbers can't be reused
+    r0 = ref_runs[0]
+    te = np.where(is_new & (f == r0["fold"]) & (phone == r0["held_out"]))[0]
+    tr = np.where(is_new & (f != r0["fold"]) & (phone != r0["held_out"]))[0]
+    again = tcl.train_eval(imgs, rows, tr, te, RECIPE, r0["seed"], print)["bacc"]
+    print(f"reference spot check: seed {r0['seed']} fold {r0['fold']} {r0['held_out']}: {again:.4f} now vs {r0['bacc']:.4f} in dev")
+    if abs(again - r0["bacc"]) > 0.02:
+        sys.exit("The reference does not reproduce (> 0.02 apart): re-run train_round2.py dev on this machine first.")
+
+    out = {"label_set": HYPOTHESIS or "real", "n_new": len(new), "n_public": len(pub), "per_source": probe["n_public"],
+           "spot_check": {"now": again, "dev": r0["bacc"]}, "runs": []}
+    for seed in SEEDS:
+        for k in range(3):
+            for held in phones:
+                te = np.where(is_new & (f == k) & (phone == held))[0]
+                tr = np.where((is_new & (f != k) & (phone != held)) | ~is_new)[0]
+                if len(te) == 0 or len(np.unique(y[te])) < 2:
+                    continue
+                res = tcl.train_eval(imgs, rows, tr, te, RECIPE, seed, print)
+                print(f"new + public seed {seed} fold {k} test {held}: train {len(tr)} test {len(te)}  bacc {res['bacc']:.3f}")
+                out["runs"].append({"config": "new + public", "seed": seed, "fold": k, "held_out": held, "bacc": res["bacc"],
+                                    "pred_robusta": res["pred_robusta"], "n_train": int(len(tr)), "n_test": int(len(te))})
+
+    # 'public only': one model per seed on the public photos, scored on the same test sets and per tree
+    pub_idx, new_idx = np.where(~is_new)[0], np.where(is_new)[0]
+    out["public_only_trees"] = []
+    for seed in SEEDS:
+        m, _ = tcl.fit(imgs, rows, pub_idx, RECIPE, seed)
+        p, _ = tcl.predict_proba(m, imgs, rows, new_idx, RECIPE, seed)
+        p = p[:, 1].numpy()
+        pred = (p > 0.5).astype(int)
+        for k in range(3):
+            for held in phones:
+                te = is_new[new_idx] & (f[new_idx] == k) & (phone[new_idx] == held)
+                if te.sum() and len(np.unique(y[new_idx][te])) == 2:
+                    out["runs"].append({"config": "public only", "seed": seed, "fold": k, "held_out": held,
+                                        "bacc": pp.bal_acc(pred[te], y[new_idx][te]), "pred_robusta": float(pred[te].mean()),
+                                        "n_train": int(len(pub_idx)), "n_test": int(te.sum())})
+        aucs = {name: tree_auc(p, new, hyp)[0] for name, hyp in (("real", None), ("swap3", "swap3"), ("swap3_r4", "swap3_r4"))}
+        mean_p = tree_auc(p, new, None)[1]
+        within = {name: within_day_auc(mean_p, new, hyp) for name, hyp in (("real", None), ("swap3", "swap3"), ("swap3_r4", "swap3_r4"))}
+        out["public_only_trees"].append({"seed": seed, "tree_auc": aucs, "within_day_auc": within, "mean_p_robusta": mean_p})
+        print(f"public only seed {seed}: tree AUC {({k: round(v, 3) for k, v in aucs.items()})}  "
+              f"within-day {({k: round(v, 3) for k, v in within.items()})}")
+
+    def summary(runs):
+        return {"mean": float(np.mean([r["bacc"] for r in runs])),
+                "seed_means": [float(np.mean([r["bacc"] for r in runs if r["seed"] == sd])) for sd in SEEDS],
+                "pred_robusta": float(np.mean([r["pred_robusta"] for r in runs])),
+                "per_phone": {h: float(np.mean([r["bacc"] for r in runs if r["held_out"] == h])) for h in phones}}
+    summ = {"new only (dev)": summary(ref_runs), **{c: summary([r for r in out["runs"] if r["config"] == c])
+                                                   for c in ("new + public", "public only")}}
+    for c, s in summ.items():
+        print(f"{c:<16} mean {s['mean']:.3f}  seeds {[round(v, 3) for v in s['seed_means']]}  "
+              f"predicts Robusta {s['pred_robusta']:.0%}  per phone {({h: round(v, 3) for h, v in s['per_phone'].items()})}")
+    a, b = summ["new only (dev)"], summ["new + public"]
+    helps = bool(b["mean"] >= a["mean"] + 0.05 and min(b["seed_means"]) > max(a["seed_means"])
+                 and all(b["per_phone"][h] > a["per_phone"][h] for h in phones))
+    aucs = {k: float(np.mean([s["tree_auc"][k] for s in out["public_only_trees"]])) for k in out["public_only_trees"][0]["tree_auc"]}
+    within = {k: float(np.mean([s["within_day_auc"][k] for s in out["public_only_trees"]])) for k in aucs}
+    labels_verdict = ("real labels" if within["real"] >= 0.85 and within["swap3"] <= 0.60 else
+                      "H-001" if within["swap3"] >= 0.85 and within["real"] <= 0.60 else "undecided")
+    out.update(summary=summ, helps=helps, public_only_tree_auc=aucs, public_only_agrees_with=public_verdicts(aucs),
+               public_only_within_day_auc=within, labels_supported=labels_verdict, total_seconds=round(time.time() - t0))
+    print(f"'public only' within-day tree AUC {({k: round(v, 3) for k, v in within.items()})} -> supports: "
+          f"{labels_verdict} (pre-declared: >= 0.85 for one, <= 0.60 for the other)")
+    print(f"'new + public' {b['mean'] - a['mean']:+.3f} vs 'new only' -> {'HELPS' if helps else 'does not help'} "
+          f"under the {HYPOTHESIS or 'real'} labels (pre-declared)")
+    print(f"'public only' tree AUC (mean of seeds) {({k: round(v, 3) for k, v in aucs.items()})} -> agrees with "
+          f"{public_verdicts(aucs) or 'no label set'}")
+    json.dump(out, open(OUT / "results.json", "w"), indent=1)
+
+
 MODEL_NAMES = ("resnet18", "efficientnet_b0", "mobilenet_v3_l", "convnext_tiny", "dinov2_s14", "dinov2_b14",
                "clip_b16", "bioclip")
 
@@ -322,4 +588,7 @@ def test():
 
 if __name__ == "__main__":
     TEST.mkdir(parents=True, exist_ok=True)
-    {"dev": dev, "models": models, "test": test}[sys.argv[1]]()
+    if sys.argv[1:3] == ["public", "probe"]:
+        public_probe()
+    else:
+        {"dev": dev, "models": models, "test": test, "public": public}[sys.argv[1]]()

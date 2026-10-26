@@ -323,5 +323,18 @@
   "Total time (s)": 228,
   "Headline result": "No detectable mislabel. Matcher names the tree on an unseen phone and unseen leaves 0.78 (chance 0.10). Old sessions match their labelled variety 35-86%. Dropping or relabelling mismatched photos: -0.03 to +0.01; flipping or dropping any one session: within +-0.03 (session 15 09-19 slightly positive under all three label sets, too small to call).",
   "Notes": "A first version let the matcher know the test trees, which leaked their labels into training (+0.04 to +0.06); caught and replaced before any conclusion. Cross-day matching cannot be validated (each round-2 tree was shot on one day only)."
+ },
+ {
+  "Run ID": "E-001",
+  "Date": "2026-10-26",
+  "Experiment": "Do public photos help? Healthy RoCoLe (Robusta, Ecuador) + healthy Peruvian Arabica leaves added to round-2 training (probe)",
+  "What changed": "Training data only: + public photos (200 per source, or all: 759 RoCoLe, 499 Peru), prepared like round 2 (public_data.py). Scored only on round-2 photos.",
+  "Data": "data_round2 (839 training-phone photos) + data_public (RoCoLe doi:10.17632/c5yvn32dzg.2; Peru doi:10.17632/mfpxg4y65r.2; both CC BY 4.0)",
+  "Split / evaluation": "R-001's tree x held-out-phone splits, under the real, swap3 and swap3_r4 labels. Pre-declared probe gate: full training unless 'new + public' is worse than 'new only' by > 0.02 averaged over label sets. 'Public only' (never sees our labels): tree-level AUC check.",
+  "Model": "Frozen ResNet-18 (ImageNet) features + logistic regression (probe)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 67,
+  "Headline result": "Stopped at the probe: 'new + public' -0.040 (200 per source) / -0.053 (all). 'Public only' predicted Robusta for 100% of round-2 photos.",
+  "Notes": "Background shortcut: RoCoLe leaves are on the plant, the Peruvian leaves on white paper, so 'leaf on a plant' meant Robusta. JMuBEN2 was planned as the Arabica source but its 18,983 'healthy' images are ~12 distinct 128 px close-ups, so it was dropped (also explains the September 100%). Led to E-002."
  }
 ]

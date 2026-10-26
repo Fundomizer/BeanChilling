@@ -37,3 +37,7 @@ capture/config.json
 
 # Prepared round-2 photos (resized copies of the collected photos).
 data_round2*/
+
+# Public datasets (E-001): downloads and their prepared copies.
+raw_public/
+data_public/
