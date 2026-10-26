@@ -375,5 +375,18 @@
   "Total time (s)": 824,
   "Headline result": "Not adopted: 0.570 last layer vs 0.501 with layer4 under the real labels; layer4 predicts Robusta for 93% of round-2 photos.",
   "Notes": "Training loss falls to ~0.001 with layer4: the extra capacity separates the two datasets (light, photo style) rather than the leaves. The last-layer model reproduces E-002's public-only seeds exactly."
+ },
+ {
+  "Run ID": "H-002",
+  "Date": "2026-10-27",
+  "Experiment": "Every way of labelling the ten round-2 trees: which grouping fits the photos best? (label_search.py)",
+  "What changed": "Only the labels: all 456 splits of the 10 trees into groups of 3-7 (a labelling and its mirror score the same).",
+  "Data": "data_round2, 839 training-phone photos (vivo never loaded)",
+  "Split / evaluation": "Label-independent splits: each tree held out AND a phone held out (40). Frozen ResNet-18 and DINOv2-B features + logistic probe; pooled balanced accuracy. Pre-declared: a relabelling is credible only if top under both backbones, >= +0.10 over the official labels, <= 2 trees changed, and not the shooting-day split.",
+  "Model": "Frozen ResNet-18 / DINOv2-B/14 + logistic regression (probe)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 569,
+  "Headline result": "No relabelling supported. The top grouping under both backbones is the shooting-day split (10-09 trees vs 10-10 trees: 0.660 / 0.757). Official labels 0.335 / 0.344 (rank 419 / 363 of 456).",
+  "Notes": "With at most 2 trees changed, the backbones pick different best relabellings (ResNet-18: A1 + R3; DINOv2-B: A1 + A2); swap3_r4 ranks 9th under ResNet-18 but 127th under DINOv2-B. The photos group by day far more than by variety, so searching the labels cannot recover the varieties."
  }
 ]
