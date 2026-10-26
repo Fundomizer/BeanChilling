@@ -1,0 +1,870 @@
+{
+ "label_set": "swap3_r4",
+ "n_new": 839,
+ "n_public": 1258,
+ "per_source": null,
+ "spot_check": {
+  "now": 0.4971428571428571,
+  "dev": 0.4971428571428571
+ },
+ "runs": [
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "15",
+   "bacc": 0.5614285714285714,
+   "pred_robusta": 0.12941176470588237,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.4928571428571429,
+   "pred_robusta": 0.3058823529411765,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.5085714285714286,
+   "pred_robusta": 0.5529411764705883,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.5457142857142857,
+   "pred_robusta": 0.2823529411764706,
+   "n_train": 1633,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "15",
+   "bacc": 0.6863636363636363,
+   "pred_robusta": 0.22666666666666666,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6931818181818181,
+   "pred_robusta": 0.26666666666666666,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.7250000000000001,
+   "pred_robusta": 0.32,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.7638888888888888,
+   "pred_robusta": 0.36486486486486486,
+   "n_train": 1663,
+   "n_test": 74
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "15",
+   "bacc": 0.5666666666666667,
+   "pred_robusta": 0.44,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6047619047619047,
+   "pred_robusta": 0.52,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.45714285714285713,
+   "pred_robusta": 0.66,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.7761904761904762,
+   "pred_robusta": 0.48,
+   "n_train": 1738,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "15",
+   "bacc": 0.5171428571428571,
+   "pred_robusta": 0.10588235294117647,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.5385714285714286,
+   "pred_robusta": 0.18823529411764706,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.4442857142857143,
+   "pred_robusta": 0.3058823529411765,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.5228571428571428,
+   "pred_robusta": 0.1411764705882353,
+   "n_train": 1633,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "15",
+   "bacc": 0.6909090909090909,
+   "pred_robusta": 0.32,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6977272727272728,
+   "pred_robusta": 0.36,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.6499999999999999,
+   "pred_robusta": 0.48,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.7268518518518519,
+   "pred_robusta": 0.4189189189189189,
+   "n_train": 1663,
+   "n_test": 74
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "15",
+   "bacc": 0.46190476190476193,
+   "pred_robusta": 0.32,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.5238095238095237,
+   "pred_robusta": 0.5,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.4619047619047619,
+   "pred_robusta": 0.72,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.6904761904761905,
+   "pred_robusta": 0.4,
+   "n_train": 1738,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "15",
+   "bacc": 0.5457142857142857,
+   "pred_robusta": 0.08235294117647059,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.4842857142857143,
+   "pred_robusta": 0.15294117647058825,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.43,
+   "pred_robusta": 0.3176470588235294,
+   "n_train": 1632,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.5285714285714286,
+   "pred_robusta": 0.17647058823529413,
+   "n_train": 1633,
+   "n_test": 85
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "15",
+   "bacc": 0.6659090909090909,
+   "pred_robusta": 0.5066666666666667,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6818181818181819,
+   "pred_robusta": 0.3333333333333333,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.6704545454545454,
+   "pred_robusta": 0.6,
+   "n_train": 1663,
+   "n_test": 75
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.7018518518518518,
+   "pred_robusta": 0.40540540540540543,
+   "n_train": 1663,
+   "n_test": 74
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "15",
+   "bacc": 0.49047619047619045,
+   "pred_robusta": 0.48,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.5333333333333333,
+   "pred_robusta": 0.62,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.49047619047619045,
+   "pred_robusta": 0.68,
+   "n_train": 1737,
+   "n_test": 50
+  },
+  {
+   "config": "new + public",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.719047619047619,
+   "pred_robusta": 0.36,
+   "n_train": 1738,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "15",
+   "bacc": 0.49714285714285716,
+   "pred_robusta": 0.6823529411764706,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.48714285714285716,
+   "pred_robusta": 0.8705882352941177,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.4685714285714286,
+   "pred_robusta": 0.9058823529411765,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 0,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.42428571428571427,
+   "pred_robusta": 0.6823529411764706,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "15",
+   "bacc": 0.6545454545454545,
+   "pred_robusta": 0.5733333333333334,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.5863636363636364,
+   "pred_robusta": 0.7733333333333333,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.5295454545454545,
+   "pred_robusta": 0.9066666666666666,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 1,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.6537037037037037,
+   "pred_robusta": 0.6756756756756757,
+   "n_train": 1258,
+   "n_test": 74
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "15",
+   "bacc": 0.4761904761904762,
+   "pred_robusta": 0.9,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.5380952380952381,
+   "pred_robusta": 0.88,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.48095238095238096,
+   "pred_robusta": 0.96,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 0,
+   "fold": 2,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.4952380952380952,
+   "pred_robusta": 0.74,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "15",
+   "bacc": 0.4442857142857143,
+   "pred_robusta": 0.5058823529411764,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.37714285714285717,
+   "pred_robusta": 0.7411764705882353,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.39285714285714285,
+   "pred_robusta": 0.788235294117647,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 0,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.4442857142857143,
+   "pred_robusta": 0.5058823529411764,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "15",
+   "bacc": 0.7295454545454545,
+   "pred_robusta": 0.41333333333333333,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6409090909090909,
+   "pred_robusta": 0.6933333333333334,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.5340909090909091,
+   "pred_robusta": 0.8,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 1,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.6648148148148147,
+   "pred_robusta": 0.4594594594594595,
+   "n_train": 1258,
+   "n_test": 74
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "15",
+   "bacc": 0.5142857142857143,
+   "pred_robusta": 0.78,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6523809523809524,
+   "pred_robusta": 0.72,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.4904761904761905,
+   "pred_robusta": 0.88,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 1,
+   "fold": 2,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.4714285714285714,
+   "pred_robusta": 0.64,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "15",
+   "bacc": 0.4685714285714285,
+   "pred_robusta": 0.5058823529411764,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.4114285714285715,
+   "pred_robusta": 0.7529411764705882,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.4228571428571429,
+   "pred_robusta": 0.8235294117647058,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 0,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.4642857142857143,
+   "pred_robusta": 0.5294117647058824,
+   "n_train": 1258,
+   "n_test": 85
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "15",
+   "bacc": 0.6795454545454546,
+   "pred_robusta": 0.38666666666666666,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.625,
+   "pred_robusta": 0.6666666666666666,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.5863636363636364,
+   "pred_robusta": 0.7733333333333333,
+   "n_train": 1258,
+   "n_test": 75
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 1,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.6490740740740741,
+   "pred_robusta": 0.43243243243243246,
+   "n_train": 1258,
+   "n_test": 74
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "15",
+   "bacc": 0.5428571428571429,
+   "pred_robusta": 0.74,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "samsung_galaxy_a36_5g",
+   "bacc": 0.6523809523809524,
+   "pred_robusta": 0.72,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "samsung_sm_n960f",
+   "bacc": 0.4904761904761905,
+   "pred_robusta": 0.88,
+   "n_train": 1258,
+   "n_test": 50
+  },
+  {
+   "config": "public only",
+   "seed": 2,
+   "fold": 2,
+   "held_out": "xiaomi_2410crp4cg",
+   "bacc": 0.5,
+   "pred_robusta": 0.6,
+   "n_train": 1258,
+   "n_test": 50
+  }
+ ],
+ "public_only_trees": [
+  {
+   "seed": 0,
+   "tree_auc": {
+    "real": 0.76,
+    "swap3": 0.7200000000000001,
+    "swap3_r4": 0.5416666666666666
+   },
+   "within_day_auc": {
+    "real": 0.8461538461538461,
+    "swap3": 0.7692307692307693,
+    "swap3_r4": 0.5833333333333334
+   },
+   "mean_p_robusta": {
+    "arabica/1": 0.6078956723213196,
+    "arabica/2": 0.729030191898346,
+    "arabica/3": 0.8639109134674072,
+    "arabica/4": 0.753603994846344,
+    "arabica/5": 0.7472597360610962,
+    "robusta/1": 0.694046676158905,
+    "robusta/2": 0.7825561165809631,
+    "robusta/3": 0.8647583723068237,
+    "robusta/4": 0.8932085037231445,
+    "robusta/5": 0.8395843505859375
+   }
+  },
+  {
+   "seed": 1,
+   "tree_auc": {
+    "real": 0.76,
+    "swap3": 0.7200000000000001,
+    "swap3_r4": 0.5416666666666666
+   },
+   "within_day_auc": {
+    "real": 0.8461538461538461,
+    "swap3": 0.7692307692307693,
+    "swap3_r4": 0.5833333333333334
+   },
+   "mean_p_robusta": {
+    "arabica/1": 0.4717702567577362,
+    "arabica/2": 0.5529592633247375,
+    "arabica/3": 0.7639293074607849,
+    "arabica/4": 0.5912393927574158,
+    "arabica/5": 0.6269010305404663,
+    "robusta/1": 0.5401343107223511,
+    "robusta/2": 0.6386121511459351,
+    "robusta/3": 0.7752396464347839,
+    "robusta/4": 0.8090263605117798,
+    "robusta/5": 0.7331866025924683
+   }
+  },
+  {
+   "seed": 2,
+   "tree_auc": {
+    "real": 0.8,
+    "swap3": 0.76,
+    "swap3_r4": 0.5833333333333334
+   },
+   "within_day_auc": {
+    "real": 0.9230769230769231,
+    "swap3": 0.8461538461538461,
+    "swap3_r4": 0.6666666666666666
+   },
+   "mean_p_robusta": {
+    "arabica/1": 0.4658510386943817,
+    "arabica/2": 0.5470159649848938,
+    "arabica/3": 0.7531572580337524,
+    "arabica/4": 0.5780597925186157,
+    "arabica/5": 0.5992012023925781,
+    "robusta/1": 0.5530440211296082,
+    "robusta/2": 0.6079952716827393,
+    "robusta/3": 0.7663136124610901,
+    "robusta/4": 0.7966172695159912,
+    "robusta/5": 0.7199380993843079
+   }
+  }
+ ],
+ "summary": {
+  "new only (dev)": {
+   "mean": 0.6103395061728395,
+   "seed_means": [
+    0.6145835337502005,
+    0.610842352092352,
+    0.605592632675966
+   ],
+   "pred_robusta": 0.4411246540658305,
+   "per_phone": {
+    "15": 0.5989369889369889,
+    "samsung_galaxy_a36_5g": 0.6069312169312169,
+    "samsung_sm_n960f": 0.5895021645021645,
+    "xiaomi_2410crp4cg": 0.6459876543209876
+   }
+  },
+  "new + public": {
+   "mean": 0.5902818529207418,
+   "seed_means": [
+    0.6151473063973063,
+    0.5772033830367164,
+    0.5784948693282027
+   ],
+   "pred_robusta": 0.3756583053641877,
+   "per_phone": {
+    "15": 0.5762794612794613,
+    "samsung_galaxy_a36_5g": 0.5833718133718134,
+    "samsung_sm_n960f": 0.5375372775372775,
+    "xiaomi_2410crp4cg": 0.6639388594944151
+   }
+  },
+  "public only": {
+   "mean": 0.531697798086687,
+   "seed_means": [
+    0.5243147747314414,
+    0.5297085938752605,
+    0.541070025653359
+   ],
+   "pred_robusta": 0.7024542189248071,
+   "per_phone": {
+    "15": 0.5563299663299662,
+    "samsung_galaxy_a36_5g": 0.5523160173160173,
+    "samsung_sm_n960f": 0.4884656084656085,
+    "xiaomi_2410crp4cg": 0.5296796002351558
+   }
+  }
+ },
+ "helps": false,
+ "public_only_tree_auc": {
+  "real": 0.7733333333333334,
+  "swap3": 0.7333333333333334,
+  "swap3_r4": 0.5555555555555555
+ },
+ "public_only_agrees_with": null,
+ "public_only_within_day_auc": {
+  "real": 0.8717948717948718,
+  "swap3": 0.7948717948717948,
+  "swap3_r4": 0.6111111111111112
+ },
+ "labels_supported": "undecided",
+ "total_seconds": 6199
+}

@@ -202,5 +202,11 @@
   "Run": "X-002",
   "Finding": "No mislabelled September photos or sessions could be detected; the September photos' known weakness remains that most sessions are one phone, one day and one variety.",
   "Evidence": "Run Log X-002; sheet Label Check X-001 X-002"
+ },
+ {
+  "Date": "2026-10-26",
+  "Run": "E-002",
+  "Finding": "A model trained only on public leaves (never on our photos or labels) scores 0.57 on the round-2 trees under the official labels, better than any model trained on our own photos under those labels (0.44); within each shooting day it ranks Arabica trees below Robusta trees under the official labels more often than under the H-001 swaps (0.87 vs 0.79 / 0.61), so the R4 swap in particular is not supported.",
+  "Evidence": "Run Log E-002; experiments/public_round2_composite*/results.json"
  }
 ]

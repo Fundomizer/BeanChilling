@@ -336,5 +336,18 @@
   "Total time (s)": 67,
   "Headline result": "Stopped at the probe: 'new + public' -0.040 (200 per source) / -0.053 (all). 'Public only' predicted Robusta for 100% of round-2 photos.",
   "Notes": "Background shortcut: RoCoLe leaves are on the plant, the Peruvian leaves on white paper, so 'leaf on a plant' meant Robusta. JMuBEN2 was planned as the Arabica source but its 18,983 'healthy' images are ~12 distinct 128 px close-ups, so it was dropped (also explains the September 100%). Led to E-002."
+ },
+ {
+  "Run ID": "E-002",
+  "Date": "2026-10-26",
+  "Experiment": "Public leaves cut out and pasted onto one shared pool of field backgrounds, added to round-2 training",
+  "What changed": "As E-001, but every public leaf (759 RoCoLe, 499 Peru) is cut out (RoCoLe: its hand outline; Peru: colour threshold on the paper) and pasted onto a random RoCoLe photo, so background and pasting artefacts carry no variety.",
+  "Data": "data_round2 (839 training-phone photos) + 1,258 composites (public_data.py composite)",
+  "Split / evaluation": "R-001's splits, 3 seeds, one run per label set; 'new only' reused from R-001 / H-001 after an exact spot-check reproduction. Pre-declared: helps if >= +0.05, worst seed > reference's best, better on every phone. 'Public only' within-day tree AUC: real labels supported over H-001 if >= 0.85 real and <= 0.60 swap3.",
+  "Model": "ResNet-18 (ImageNet), last layer trained (RECIPE)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 19170,
+  "Headline result": "Does not pass in any label set: real 0.444 -> 0.487, swap3 0.570 -> 0.571, swap3_r4 0.610 -> 0.590. 'Public only' (none of our photos) scores 0.570 under the real labels.",
+  "Notes": "Background shortcut removed (public only predicts Robusta ~70%, was 100% in E-001). Within-day tree AUC of 'public only': real 0.87, swap3 0.79, swap3_r4 0.61 -> undecided by the rule; leans to the real labels and against R4 being Arabica. Probe: shortcut removed, gate +0.009."
  }
 ]
