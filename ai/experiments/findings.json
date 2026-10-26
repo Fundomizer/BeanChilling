@@ -226,5 +226,11 @@
   "Run": "H-002",
   "Finding": "Searching all 456 ways of labelling the ten round-2 trees finds the shooting day, not the variety: the best-fitting grouping under both backbones is 10-09's trees against 10-10's. Small relabellings do not agree across backbones, so the labels cannot be recovered from the photos; the official labels stay.",
   "Evidence": "Run Log H-002; experiments/label_search/results.json"
+ },
+ {
+  "Date": "2026-10-27",
+  "Run": "E-005",
+  "Finding": "Removing the background entirely (leaf-only input for our photos and the public leaves) does not remove the shortcut: a model trained on public leaves alone still separates the datasets from the leaf itself and calls every round-2 leaf Robusta. The confounds live on the leaf (light, phone processing, tree), so cleaner crops cannot fix them; data collected with both varieties under the same conditions can.",
+  "Evidence": "Run Log E-005; experiments/leaf_only/probe.json"
  }
 ]

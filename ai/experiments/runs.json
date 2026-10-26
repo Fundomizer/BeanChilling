@@ -388,5 +388,18 @@
   "Total time (s)": 569,
   "Headline result": "No relabelling supported. The top grouping under both backbones is the shooting-day split (10-09 trees vs 10-10 trees: 0.660 / 0.757). Official labels 0.335 / 0.344 (rank 419 / 363 of 456).",
   "Notes": "With at most 2 trees changed, the backbones pick different best relabellings (ResNet-18: A1 + R3; DINOv2-B: A1 + A2); swap3_r4 ranks 9th under ResNet-18 but 127th under DINOv2-B. The photos group by day far more than by variety, so searching the labels cannot recover the varieties."
+ },
+ {
+  "Run ID": "E-005",
+  "Date": "2026-10-27",
+  "Experiment": "Leaf only for BOTH the round-2 photos and the public leaves (everything outside the leaf grey) (probe)",
+  "What changed": "Input: T-003's padded leaf mask (SAM inside the hand box for round 2, unreviewed; RoCoLe outline / Peru colour threshold for the public leaves), normalised then greyed outside. Box crop + E-002 composites as the reference.",
+  "Data": "data_round2 (839) + 1,258 healthy public leaves",
+  "Split / evaluation": "R-001's splits, every label set; frozen ResNet-18 + logistic. Pre-declared: go to mask review + full training only if masked 'new + public' >= the best box arm + 0.03 (averaged over label sets) AND masked 'public only' predicts Robusta for 20-80%.",
+  "Model": "Frozen ResNet-18 (ImageNet) features + logistic regression (probe)",
+  "Hardware": "RTX 4050 laptop GPU",
+  "Total time (s)": 651,
+  "Headline result": "STOP. Averaged over label sets: masked new only 0.518 vs box 0.534; masked new + public 0.527 vs box + composites 0.548; masked public only 0.500, predicting Robusta for 100% of round-2 leaves.",
+  "Notes": "Without any background the public-only model still tells the two datasets apart from the leaf itself (light on the leaf, colour, outline) and calls every round-2 leaf Robusta. SAM masks: median leaf share of the box 0.57; a 30-photo visual check found 1 partial mask. Masking our own photos is again slightly worse than the box crop (as T-003)."
  }
 ]
