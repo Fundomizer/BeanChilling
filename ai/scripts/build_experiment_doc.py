@@ -903,6 +903,46 @@ def build():
          "own data: ten trees, and an open question about the labels of some of them.")
     ref(doc, "“Run Log” runs E-001 to E-004; sheet “Public Data E-001 to E-004”; scripts/public_data.py, train_round2.py public.")
 
+    doc.add_heading("3.23 Last checks: every labelling, leaf only, and shortcut blockers (H-002, E-005, K-001)", level=2)
+    ls = load_json(EXP / "label_search" / "results.json")
+    if ls:
+        B = ls["backbones"]
+        para(doc, ("H-002, every way of labelling the ten trees: none supported. ", "b"),
+             "All 456 ways of splitting the trees into two groups were scored the same way (each tree and a phone held "
+             "out). The best fit under both ResNet-18 and DINOv2-B was the shooting day (10-09’s trees against "
+             f"10-10’s: {B['resnet18']['ranked'][0]['bacc']:.3f} and {B['dinov2_b14']['ranked'][0]['bacc']:.3f}), not a "
+             "variety. Changing one or two trees, the two models picked different trees. A labelling and its mirror "
+             "also score the same, so a search can never say which group is Arabica. The official labels stay.")
+    lo = load_json(EXP / "leaf_only" / "probe.json")
+    if lo:
+        A5 = lo["averages"]
+        para(doc, ("E-005, leaf only for our photos and the public leaves: stopped. ", "b"),
+             f"Greying out everything but the leaf scored {A5['mask | new only']:.3f} against {A5['box | new only']:.3f} for "
+             f"the box crop (averaged over the label sets), and a model trained on public leaves alone again called "
+             f"{lo['masked_public_only_pred_robusta']:.0%} of our leaves Robusta: with no background at all, the light and "
+             "colour on the leaf still told the two datasets apart.")
+    k1 = load_json(EXP / "shortcut_probe" / "probe.json")
+    if k1:
+        A, R, V = k1["averages"], k1["results"], k1["voting"]
+        para(doc, ("K-001, hiding the phone, day and tree: nothing passes. ", "b"),
+             f"Against the reference ({A['ref']:.3f}, averaged over the label sets): a network trained so its features "
+             f"cannot reveal the phone and day {A['adv_pd']:.3f}, or the tree {A['adv_t']:.3f}; phone-like blur, noise "
+             f"and compression {A['aug']:.3f}; the leaf outline alone {A['shape']:.3f}. The outline alone did better with "
+             f"the official labels ({R['shape | real']:.3f} against {R['ref | real']:.3f}) but much worse with R4 as "
+             "Arabica: by shape, R4 looks like a Robusta.")
+        table(doc, ["Leaves combined per tree", "As labelled", "A3 / R3 swapped", "A3 / R3 swapped + R4"],
+              [[k, f3(V[f"{k} | real"]), f3(V[f"{k} | swap3"]), f3(V[f"{k} | swap3_r4"])]
+               for k in ("1 leaves", "3 leaves", "5 leaves", "all leaves")], [1.9, 1.3, 1.4, 1.6])
+        para(doc, ("Deciding per tree: ", "b"),
+             "letting a tree’s leaves vote helps where the model has a real signal, up to "
+             f"{V['all leaves | swap3']:.3f} with A3 / R3 swapped, but not with the official labels, where the model gets "
+             "whole trees wrong. With ten trees these figures are rough. A per-tree decision in the app would need its "
+             "own pass bar, agreed before the vivo test.")
+    para(doc, ("What this means: ", "b"),
+         "every way of steering the model on these photos has now been tried; none reaches the bar. What remains is "
+         "the data: many more trees, both varieties in every session, each tree confirmed on site.")
+    ref(doc, "“Run Log” runs H-002, E-005, K-001; scripts/label_search.py, leaf_only_probe.py, shortcut_probe.py.")
+
     # 4 ------------------------------------------------------------
     doc.add_heading("4. Concepts explained", level=1)
     qa = [
