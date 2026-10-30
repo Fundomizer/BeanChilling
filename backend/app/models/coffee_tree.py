@@ -46,6 +46,10 @@ class CoffeeTree(db.Model):
     # the farmer enters. Set once by coffee_tree_service.create_tree() and
     # never touched by an edit.
     date_documented = db.Column(db.Date)
+    # When the record was last changed, in UTC. For offline edits it is when the
+    # farmer made the change on the phone, so an older edit that arrives late
+    # does not overwrite a newer one (see services/coffee_tree_service.py).
+    edited_at = db.Column(db.DateTime)
     age = db.Column(db.Integer)
     type = db.Column(db.String(100))  # coffee variety, e.g. "arabica" / "robusta"
     coordinate = db.Column(db.String(255))  # GPS pin, "<lat>,<lng>" e.g. "16.4023,120.5960"
@@ -61,6 +65,19 @@ class CoffeeTree(db.Model):
     leaf_photo_path = db.Column(db.String(500))
     # The LEAF_ATTRIBUTES ticked for this tree's leaf, e.g. ["glossy_surface"]
     leaf_attributes = db.Column(db.JSON)
+    # This tree's number within its farm (1, 2, 3...), given once when the tree
+    # is created and never reused. Together with the farm's code it makes the
+    # code people read, e.g. "SCP-01-T001" (see `display_id`).
+    tree_number = db.Column(db.Integer)
+
+    @property
+    def display_id(self) -> str | None:
+        """The human-readable code, e.g. "SCP-01-T001". None until the tree has
+        its number (a tree added offline gets it when it uploads). The QR tag
+        still carries the internal id (`TREE-<tree_id>`), not this code."""
+        if self.tree_number is None or self.farm is None or not self.farm.code:
+            return None
+        return f"{self.farm.code}-T{self.tree_number:03d}"
 
     def to_dict(self) -> dict:
         # Matches frontend/src/types/GISTypes.ts's CoffeeTreeJSON field-for-
@@ -72,11 +89,13 @@ class CoffeeTree(db.Model):
             "farmId": self.farm_id,
             "farm": self.farm.name if self.farm else "",
             "name": self.name,
+            "displayId": self.display_id,
             "coffeeType": self.type,
             "coordinates": [lng, lat],
             "address": self.address,
             "datePlanted": self.date_planted.isoformat() if self.date_planted else None,
             "dateDocumented": self.date_documented.isoformat() if self.date_documented else None,
+            "editedAt": self.edited_at.isoformat() + "Z" if self.edited_at else None,
             "treeAge": _format_age(self.date_planted),
             "qrCode": f"TREE-{self.tree_id}",
             "treePhotoUrl": self._photo_url("tree", self.tree_photo_path),
@@ -85,9 +104,10 @@ class CoffeeTree(db.Model):
         }
 
     def to_guest_dict(self) -> dict:
-        """A tree as someone browsing without an account sees it. The photos
-        stay behind sign-in: their route checks who is asking."""
-        return {**self.to_dict(), "treePhotoUrl": None, "leafPhotoUrl": None}
+        """A tree as someone browsing without an account sees it: the whole
+        profile, photos included (thesis Table 8: a roaster views tree
+        profiles and photographs without logging in)."""
+        return self.to_dict()
 
     def _photo_url(self, kind: str, path: str | None) -> str | None:
         # A relative API URL rather than a Dropbox link: links expire after a

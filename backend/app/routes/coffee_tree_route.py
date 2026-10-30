@@ -48,6 +48,7 @@ def create(farm_id):
     if bad:
         return jsonify({"error": "validation_error", "details": bad}), 400
 
+    data.pop("edited_at", None)  # a new record is stamped with now
     tree = create_tree(farm_id=farm_id, **data)
     return jsonify(tree.to_dict()), 201
 

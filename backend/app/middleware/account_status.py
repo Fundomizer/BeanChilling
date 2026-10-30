@@ -12,15 +12,20 @@ Costs one primary-key lookup per authenticated request.
 from flask import jsonify
 
 from app.extensions import db, jwt
-from app.models import User
+from app.models import RevokedToken, User
 
 
 def register_account_status_check(app):
     @jwt.token_in_blocklist_loader
     def reject_suspended_accounts(_jwt_header, jwt_payload) -> bool:
+        # Also rejects tokens ended by signing out (POST /api/auth/logout)
+        if db.session.get(RevokedToken, jwt_payload["jti"]) is not None:
+            return True
         user = db.session.get(User, int(jwt_payload["sub"]))
         return user is None or not user.is_active
 
     @jwt.revoked_token_loader
-    def account_suspended(_jwt_header, _jwt_payload):
+    def account_suspended(_jwt_header, jwt_payload):
+        if db.session.get(RevokedToken, jwt_payload["jti"]) is not None:
+            return jsonify({"error": "signed_out"}), 401
         return jsonify({"error": "account_suspended"}), 401

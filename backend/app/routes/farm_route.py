@@ -4,7 +4,9 @@ from marshmallow import ValidationError
 
 from app.middleware.auth_middleware import roles_required
 from app.models import UserType
-from app.schemas.farm_schema import FarmWriteSchema
+from app.schemas.farm_schema import BoundarySchema, FarmWriteSchema
+from app.services.boundary_service import farm_boundary, reset_boundary, set_boundary
+from app.services.harvest_estimate_service import harvest_summary
 from app.services.farm_service import (
     create_farm,
     delete_farm,
@@ -15,18 +17,12 @@ from app.services.farm_service import (
     list_farms_for_user,
     update_farm,
     get_farm_details,
-    UnknownRoasterError,
 )
 
 farm_bp = Blueprint("farm_bp", __name__, url_prefix="/api/farms")
 
 _farm_write_schema = FarmWriteSchema()
-
-
-def _unknown_roasters(err: UnknownRoasterError):
-    messages = [
-        f"No coffee roaster account for {email}." for email in err.emails]
-    return jsonify({"error": "validation_error", "details": {"permissions": messages}}), 400
+_boundary_schema = BoundarySchema()
 
 
 @farm_bp.route("", methods=["POST"])
@@ -38,16 +34,13 @@ def create():
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
     owner_id = int(get_jwt_identity())
-    try:
-        farm = create_farm(owner_id=owner_id, **data)
-    except UnknownRoasterError as err:
-        return _unknown_roasters(err)
+    farm = create_farm(owner_id=owner_id, **data)
     return jsonify(farm.to_dict(viewer_id=owner_id)), 201
 
 
 # Signing in is optional for reading farms: someone without an account can
-# browse every farm read-only (to_guest_dict leaves out who owns it and who it
-# is shared with). Signed-in users still see only their own and shared farms.
+# browse every farm read-only (to_guest_dict leaves out who owns it).
+# Signed-in owners see their own farms.
 @farm_bp.route("", methods=["GET"])
 @jwt_required(optional=True)
 def list_farms():
@@ -84,6 +77,54 @@ def get_farm_info(farm_id):
         return jsonify({"error": "not_found"}), 404
     return jsonify(farm)
 
+@farm_bp.route("/<int:farm_id>/harvest-summary", methods=["GET"])
+@jwt_required(optional=True)
+def get_harvest_summary(farm_id):
+    """Latest recorded harvest and the estimated next harvest, readable
+    without an account like the rest of a farm's public page."""
+    if get_any_farm(farm_id) is None:
+        return jsonify({"error": "not_found"}), 404
+    return jsonify(harvest_summary(farm_id))
+
+
+@farm_bp.route("/<int:farm_id>/boundary", methods=["GET"])
+@jwt_required(optional=True)
+def get_boundary(farm_id):
+    """The farm's outline for the map: the owner's own if they drew one,
+    otherwise a 15 m outline around the trees. Public like the farm's trees."""
+    farm = get_any_farm(farm_id)
+    if farm is None:
+        return jsonify({"error": "not_found"}), 404
+    return jsonify(farm_boundary(farm))
+
+
+@farm_bp.route("/<int:farm_id>/boundary", methods=["PUT"])
+@roles_required(UserType.FARM_OWNER)
+def put_boundary(farm_id):
+    farm = get_owned_farm(farm_id, int(get_jwt_identity()))
+    if farm is None:
+        return jsonify({"error": "not_found"}), 404
+
+    try:
+        data = _boundary_schema.load(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return jsonify({"error": "validation_error", "details": err.messages}), 400
+    ring = [list(point) for point in data["polygon"]]
+    if len({tuple(point) for point in ring}) < 3:
+        return jsonify({"error": "validation_error", "details": {"polygon": ["Needs at least 3 different corners."]}}), 400
+    return jsonify(set_boundary(farm, ring))
+
+
+@farm_bp.route("/<int:farm_id>/boundary", methods=["DELETE"])
+@roles_required(UserType.FARM_OWNER)
+def delete_boundary(farm_id):
+    """Back to the automatic outline."""
+    farm = get_owned_farm(farm_id, int(get_jwt_identity()))
+    if farm is None:
+        return jsonify({"error": "not_found"}), 404
+    return jsonify(reset_boundary(farm))
+
+
 @farm_bp.route("/<int:farm_id>", methods=["PATCH"])
 @roles_required(UserType.FARM_OWNER)
 def update(farm_id):
@@ -98,10 +139,7 @@ def update(farm_id):
     except ValidationError as err:
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
-    try:
-        farm = update_farm(farm, **data)
-    except UnknownRoasterError as err:
-        return _unknown_roasters(err)
+    farm = update_farm(farm, **data)
     return jsonify(farm.to_dict(viewer_id=user_id))
 
 

@@ -5,22 +5,19 @@ There is no separate notifications table. Everything worth telling someone is
 already written to `activity_log` by the service that did it, so a
 notification is a view of that log for one user:
 
-- security alerts about their own account (a failed login, a password change);
-- a farm being shared with them, or no longer shared (the record
-  `farm_service` writes for the roaster it concerns);
-- changes other people make to the trees and harvests of a farm shared with
-  them (a harvest recorded, a tree added or removed) -- what a roaster follows.
-  Edits to the farm's own details are left out: sharing a farm is itself
-  logged as one, so including them would tell a roaster the farm "was
-  modified" every time it was shared.
+- security alerts about their own account (a failed login, a password change).
+
+Farms are no longer shared with roaster accounts, so there are no updates
+about someone else's farm any more. (The app itself no longer shows
+notifications; this endpoint stays for the admin side.)
 
 A user's own everyday actions are not notifications: they made them, and the
 Activity Logs screen already lists them. The master switch on the Settings
 screen decides whether any of this is shown.
 """
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_
 
-from app.models import ActivityLog, FarmUser, User
+from app.models import ActivityLog, User
 
 # Which of the Settings topics an entry belongs to, by its activity category.
 # "security" is not a Settings topic: account alerts are always worth showing.
@@ -34,7 +31,6 @@ TOPIC_BY_CATEGORY = {
 }
 
 _OWN_ACCOUNT_CATEGORIES = ("failed_login", "password", "access")
-_SHARED_FARM_CATEGORIES = ("tree", "record")
 
 DEFAULT_LIMIT = 50
 
@@ -43,19 +39,13 @@ def list_for_user(user: User, limit: int = DEFAULT_LIMIT) -> dict:
     if not user.notifications_enabled:
         return {"enabled": False, "items": []}
 
-    shared_farms = select(FarmUser.farm_id).where(FarmUser.user_id == user.user_id)
     about_me = and_(
         ActivityLog.user_id == user.user_id,
         ActivityLog.category.in_(_OWN_ACCOUNT_CATEGORIES),
     )
-    on_shared_farm_by_others = and_(
-        ActivityLog.farm_id.in_(shared_farms),
-        ActivityLog.user_id != user.user_id,
-        ActivityLog.category.in_(_SHARED_FARM_CATEGORIES),
-    )
 
     logs = (
-        ActivityLog.query.filter(or_(about_me, on_shared_farm_by_others))
+        ActivityLog.query.filter(about_me)
         .order_by(ActivityLog.date.desc(), ActivityLog.time.desc(), ActivityLog.log_id.desc())
         .limit(limit)
         .all()

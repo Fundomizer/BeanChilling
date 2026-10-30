@@ -16,11 +16,14 @@ class UserType:
     """
 
     FARM_OWNER = "farm_owner"
+    # Retired: roasters browse every farm without an account (the paper's
+    # update). Kept so existing rows still load; nobody can register or sign
+    # in as one any more (routes/auth_route.py).
     COFFEE_ROASTER = "coffee_roaster"
     SYSTEM_ADMINISTRATOR = "system_administrator"
 
     ALL = (FARM_OWNER, COFFEE_ROASTER, SYSTEM_ADMINISTRATOR)
-    SELF_REGISTERABLE = (FARM_OWNER, COFFEE_ROASTER)
+    SELF_REGISTERABLE = (FARM_OWNER,)
 
 
 class User(db.Model):
@@ -47,6 +50,10 @@ class User(db.Model):
     notifications_enabled = db.Column(
         db.Boolean, nullable=False, default=True, server_default=db.text("1")
     )
+    # Thesis Table 8: the owner chooses whether roasters see their email and
+    # phone on the farm pages. On by default, matching what Add Farm's consent
+    # text tells them; the owner's name is always shown.
+    show_contact = db.Column(db.Boolean, nullable=False, default=True, server_default=db.text("1"))
 
     def set_password(self, plain_password: str) -> None:
         self.hashed_password = generate_password_hash(plain_password)
@@ -76,4 +83,5 @@ class User(db.Model):
             "phone_number": self.phone_number or "",
             "address": self.address or "",
             "city_province": self.city_province or "",
+            "show_contact": self.show_contact,
         }

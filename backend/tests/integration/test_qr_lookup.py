@@ -3,11 +3,15 @@ a tree's QR code retrieves its profile). The code only encodes the tree's id
 (`TREE-<id>`), not its farm, so this looks a tree up directly rather than through
 a farm's own coffee-trees route.
 """
+from tests.legacy_roaster import legacy_roaster_token
 _OWNER = {"first_name": "Robe", "last_name": "Abadecio", "email": "robe@samcis.test", "password": "hunter2222", "type": "farm_owner"}
 _ROASTER = {"first_name": "Aisley", "last_name": "Ragel", "email": "aisley@samcis.test", "password": "hunter2222", "type": "coffee_roaster"}
 
 
 def _token(client, user):
+    # Roasters can no longer register; an existing roaster account is made directly
+    if user.get("type") == "coffee_roaster":
+        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -38,7 +42,7 @@ def test_the_owner_can_look_up_their_own_tree_by_id(client):
     assert body["farm"] == "Highland Farm"
 
 
-def test_a_granted_roaster_can_look_up_a_tree_on_the_shared_farm(client, db):
+def test_an_old_grant_no_longer_lets_a_roaster_look_up_the_tree(client, db):
     from app.models import FarmUser, User
 
     owner = _token(client, _OWNER)
@@ -49,10 +53,11 @@ def test_a_granted_roaster_can_look_up_a_tree_on_the_shared_farm(client, db):
     db.session.commit()
     tree = _tree(client, owner, farm["farm_id"])
 
+    # Signed in as an old roaster account the grant counts for nothing; the
+    # tree is open to anyone without signing in (see the guest tests below)
     response = client.get(f"/api/coffee-trees/{tree['id']}", headers=_headers(roaster))
 
-    assert response.status_code == 200
-    assert response.get_json()["id"] == tree["id"]
+    assert response.status_code == 404
 
 
 def test_a_roaster_without_access_gets_not_found_not_forbidden(client):
@@ -94,9 +99,18 @@ def test_an_unknown_tree_id_is_not_found(client):
     assert client.get("/api/coffee-trees/9999", headers=_headers(owner)).status_code == 404
 
 
-def test_looking_up_a_tree_requires_a_token(client):
+def test_a_guest_can_look_up_a_tree_by_qr(client):
+    # Thesis Table 8: a roaster scans a tree's QR code without an account.
     owner = _token(client, _OWNER)
     farm = _farm(client, owner)
     tree = _tree(client, owner, farm["farm_id"])
 
-    assert client.get(f"/api/coffee-trees/{tree['id']}").status_code == 401
+    response = client.get(f"/api/coffee-trees/{tree['id']}")
+
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["id"] == tree["id"]
+
+
+def test_a_guest_gets_not_found_for_an_unknown_tree(client):
+    assert client.get("/api/coffee-trees/9999").status_code == 404

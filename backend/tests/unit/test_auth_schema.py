@@ -18,10 +18,15 @@ _VALID_REGISTRATION = {
 }
 
 
-@pytest.mark.parametrize("role", ["farm_owner", "coffee_roaster"])
-def test_register_schema_accepts_self_registerable_roles(role):
-    data = RegisterSchema().load({**_VALID_REGISTRATION, "type": role})
-    assert data["type"] == role
+def test_register_schema_accepts_a_farm_owner():
+    data = RegisterSchema().load({**_VALID_REGISTRATION, "type": "farm_owner"})
+    assert data["type"] == "farm_owner"
+
+
+def test_register_schema_rejects_a_coffee_roaster():
+    # Roasters browse every farm without an account (the paper's update)
+    with pytest.raises(ValidationError):
+        RegisterSchema().load({**_VALID_REGISTRATION, "type": "coffee_roaster"})
 
 
 def test_register_schema_rejects_system_administrator():

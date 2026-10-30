@@ -14,6 +14,20 @@ class FarmWriteSchema(Schema):
     size = fields.Decimal(required=False, allow_none=True, places=2)
     address = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))
     farming_practices = fields.Str(required=False, allow_none=True, validate=validate.Length(max=1000))
-    permissions = fields.List(fields.Str(validate=validate.Length(max=255)), required=False, allow_none=True)
+    # "permissions" (roaster emails to share the farm with) is gone with the
+    # roaster accounts; an older app that still sends it is ignored (EXCLUDE).
     # [longitude, latitude], the order the map uses
     coordinates = fields.List(fields.Float(), required=False, allow_none=True, validate=validate.Length(equal=2))
+
+
+class BoundarySchema(Schema):
+    """An owner-drawn outline: at least 3 corners, each [lng, lat]."""
+
+    class Meta:
+        unknown = EXCLUDE
+
+    polygon = fields.List(
+        fields.Tuple((fields.Float(validate=validate.Range(-180, 180)), fields.Float(validate=validate.Range(-90, 90)))),
+        required=True,
+        validate=validate.Length(min=3, max=200),
+    )

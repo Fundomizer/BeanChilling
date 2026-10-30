@@ -21,6 +21,7 @@ class ProfileUpdateSchema(Schema):
     phone_number = fields.Str(validate=validate.Length(max=50))
     address = fields.Str(validate=validate.Length(max=500))
     city_province = fields.Str(validate=validate.Length(max=255))
+    show_contact = fields.Bool()
 
 
 class NotificationSettingsSchema(Schema):
@@ -40,3 +41,12 @@ class ChangePasswordSchema(Schema):
 
     current_password = fields.Str(required=True, load_only=True)
     new_password = fields.Str(required=True, load_only=True, validate=validate.Length(min=8, max=128))
+
+
+class DeleteAccountSchema(Schema):
+    """Deleting the account asks for the password again, like changing it does."""
+
+    class Meta:
+        unknown = EXCLUDE
+
+    password = fields.Str(required=True, load_only=True)

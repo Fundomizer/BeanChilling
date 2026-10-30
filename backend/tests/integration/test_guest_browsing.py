@@ -1,6 +1,6 @@
 """Integration tests for browsing farms without an account: every farm and
 its trees can be read, but not who owns it, who it is shared with, or the
-tree photos, and nothing can be changed."""
+and nothing can be changed. Tree photos are shown (thesis Table 8)."""
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -35,11 +35,12 @@ def test_a_guest_can_list_every_farm_without_owner_details(client):
     assert farms[0]["access"] == "guest"
     assert farms[0]["owner_name"] is None
     assert farms[0]["farm_owner_id"] is None
-    assert farms[0]["permissions"] == []
+    # Farms aren't shared with roaster accounts any more, so there is no access list to leak
+    assert "permissions" not in farms[0]
     assert farms[0]["tree_count"] == 1
 
 
-def test_a_guest_can_open_a_farm_and_its_trees_without_photos(client):
+def test_a_guest_can_open_a_farm_and_its_trees(client):
     farm, tree, _headers = _owner_with_a_farm_and_tree(client)
 
     farm_response = client.get(f"/api/farms/{farm['farm_id']}")
@@ -50,8 +51,8 @@ def test_a_guest_can_open_a_farm_and_its_trees_without_photos(client):
     assert trees_response.status_code == 200
     trees = trees_response.get_json()
     assert [t["id"] for t in trees] == [tree["id"]]
+    # this tree has no photos yet; trees with photos get URLs (test_photo_storage)
     assert trees[0]["treePhotoUrl"] is None
-    assert trees[0]["leafPhotoUrl"] is None
 
 
 def test_a_guest_gets_404_for_a_missing_farm(client):

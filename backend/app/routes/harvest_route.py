@@ -52,6 +52,7 @@ def create():
     if get_owned_farm(data["farm_id"], int(get_jwt_identity())) is None:
         return jsonify({"error": "not_found"}), 404
 
+    data.pop("edited_at", None)  # a new record is stamped with now
     harvest = create_harvest(**data)
     return jsonify(harvest.to_dict()), 201
 

@@ -3,8 +3,10 @@ from datetime import date
 from app.extensions import db
 from app.models import CoffeeTree, Farm
 from app.models.coffee_tree import LEAF_ATTRIBUTES
-from app.services import activity_log_service
+from app.services import activity_log_service, dropbox_service
 from app.services.farm_service import visible_to
+from app.services.latest_edit import as_utc_naive, is_older_than_record
+from app.services.tree_code_service import take_tree_number
 
 
 def create_tree(
@@ -32,6 +34,8 @@ def create_tree(
         # Kept in LEAF_ATTRIBUTES order with duplicates dropped, so the same
         # ticks always read the same
         leaf_attributes=_ordered_attributes(leaf_attributes),
+        tree_number=take_tree_number(farm_id),
+        edited_at=as_utc_naive(None),
     )
     db.session.add(tree)
     db.session.commit()
@@ -78,7 +82,14 @@ def get_owned_tree(farm_id: int, tree_id: int, user_id: int) -> CoffeeTree | Non
     )
 
 
-def update_tree(tree: CoffeeTree, lat: float | None = None, lng: float | None = None, **fields) -> CoffeeTree:
+def update_tree(
+    tree: CoffeeTree, lat: float | None = None, lng: float | None = None, edited_at=None, **fields
+) -> CoffeeTree:
+    # Latest edit wins: an edit made before the record's last change is
+    # dropped and the newer record returned, with no error (latest_edit.py).
+    if is_older_than_record(edited_at, tree.edited_at):
+        return tree
+    tree.edited_at = as_utc_naive(edited_at)
     if lat is not None or lng is not None:
         # Both arrive together from CoffeeTreeWriteSchema (lat/lng, not a
         # combined pair), so an edit that moves the pin always sends both.
@@ -101,8 +112,11 @@ def update_tree(tree: CoffeeTree, lat: float | None = None, lng: float | None = 
 
 def delete_tree(tree: CoffeeTree) -> None:
     farm_id, name, owner_id = tree.farm_id, tree.name, tree.farm.farm_owner_id
+    photos = [tree.tree_photo_path, tree.leaf_photo_path]
     db.session.delete(tree)
     db.session.commit()
+    # After the commit, and best effort: a storage hiccup never blocks a delete
+    dropbox_service.delete_quietly(photos)
 
     activity_log_service.record(
         user_id=owner_id,

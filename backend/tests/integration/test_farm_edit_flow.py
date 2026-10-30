@@ -2,6 +2,7 @@
 persisted (address, farming practices, map pin) and editing or
 deleting a farm the signed-in owner actually owns.
 """
+from tests.legacy_roaster import legacy_roaster_token
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -20,6 +21,9 @@ _ROASTER = {
 
 
 def _token(client, user=_FARM_OWNER):
+    # Roasters can no longer register; an existing roaster account is made directly
+    if user.get("type") == "coffee_roaster":
+        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 

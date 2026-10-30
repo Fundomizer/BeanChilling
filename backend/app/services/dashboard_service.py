@@ -1,19 +1,9 @@
 from datetime import date
 
-from app.models import User, UserType
+from app.models import HarvestRecord, User, UserType
 from app.services.farm_service import list_farms_for_user
+from app.services.harvest_estimate_service import estimate_next_harvest
 from app.services.harvest_service import total_yield_kg
-
-# The Cordillera harvest season (thesis Figure 8's "remaining days until
-# harvest") -- the paper names the stat but gives no formula anywhere, and no
-# per-tree ripening/maturity model exists. This is a fixed placeholder window,
-# not a real prediction: it matches the paper's own SAMCIS record, where both
-# actual harvests happened in January (2025, then 2026), and covers neither
-# Arabica nor Robusta specifically since no reliable per-variety window for
-# this plantation's elevation is available. Revisit once real season data
-# (or a ripening model) exists; disclose as an assumption, not a fact.
-_HARVEST_WINDOW_START_MONTH_DAY = (11, 1)  # Nov 1
-_HARVEST_WINDOW_END_MONTH_DAY = (2, 28)  # Feb 28
 
 _QUICK_ACTIONS = [
     {"id": "log-harvest", "label": "Log Harvest", "icon_key": "logHarvest"},
@@ -32,20 +22,26 @@ def _share(count: int, total: int) -> dict:
     return {"value": f"{round(100 * count / total) if total else 0}%", "direction": "neutral"}
 
 
-def _days_until_harvest(today: date) -> str:
-    """"0" during the window itself (shown as "Now"), else the day count until
-    the window's next Nov 1 start. See the module comment on the window
-    constants for what this is standing in for and why."""
-    year = today.year
-    windows = (
-        (date(year - 1, *_HARVEST_WINDOW_START_MONTH_DAY), date(year, *_HARVEST_WINDOW_END_MONTH_DAY)),
-        (date(year, *_HARVEST_WINDOW_START_MONTH_DAY), date(year + 1, *_HARVEST_WINDOW_END_MONTH_DAY)),
-    )
-    for start, end in windows:
-        if start <= today <= end:
-            return "Now"
-    upcoming_start = windows[1][0] if today < windows[1][0] else date(year + 1, *_HARVEST_WINDOW_START_MONTH_DAY)
-    return str((upcoming_start - today).days)
+def _days_until_harvest(periods: list[tuple[date, date]], today: date) -> str:
+    """The "Days Until Harvest" tile (thesis Figure 8), from the harvest
+    estimate (harvest_estimate_service): the nearest expected harvest period
+    across the user's farms. "Now" while a period is running, a day count until
+    the nearest one starts, or a dash when no farm has an estimate yet (it
+    needs harvests from at least 2 seasons)."""
+    if any(start <= today <= end for start, end in periods):
+        return "Now"
+    upcoming = [start for start, _ in periods if start > today]
+    return str((min(upcoming) - today).days) if upcoming else "\u2014"
+
+
+def _expected_periods(farm_ids: list[int], today: date) -> list[tuple[date, date]]:
+    """Each farm's estimated next harvest period, for farms that have an estimate."""
+    periods = []
+    for farm_id in farm_ids:
+        estimate = estimate_next_harvest(HarvestRecord.query.filter_by(farm_id=farm_id).all(), today)
+        if estimate["status"] == "estimated":
+            periods.append((date.fromisoformat(estimate["expected_start"]), date.fromisoformat(estimate["expected_end"])))
+    return periods
 
 
 def build_dashboard(user: User) -> dict:
@@ -105,7 +101,7 @@ def build_dashboard(user: User) -> dict:
             "id": "days-until-harvest",
             "label": "Days Until Harvest",
             "icon_key": "daysTillHarvest",
-            "body": {"kind": "measure", "value": _days_until_harvest(today)},
+            "body": {"kind": "measure", "value": _days_until_harvest(_expected_periods([f.farm_id for f in farms], today), today)},
         },
         _measure("arabica", "Arabica", "arabica", arabica, _share(arabica, len(trees))),
         _measure("robusta", "Robusta", "robusta", robusta, _share(robusta, len(trees))),

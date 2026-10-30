@@ -5,6 +5,7 @@ They are a per-user view of the activity log rather than a table of their own
 (services/notification_service.py), so these tests drive the real flows that
 write the log and read the result back over the API.
 """
+from tests.legacy_roaster import legacy_roaster_token
 _OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -22,6 +23,9 @@ _ROASTER = {
 }
 
 def _token(client, user):
+    # Roasters can no longer register; an existing roaster account is made directly
+    if user.get("type") == "coffee_roaster":
+        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -128,7 +132,9 @@ def test_changing_the_password_is_an_alert(client):
 # --- roasters -------------------------------------------------------------
 
 
-def test_a_roaster_is_told_what_the_owner_records_on_a_shared_farm(client, db):
+def test_an_old_grant_no_longer_tells_a_roaster_what_the_owner_records(client, db):
+    # Farms are not shared with roaster accounts any more, so a farm_user row
+    # from before brings its roaster no updates about that farm
     owner = _token(client, _OWNER)
     roaster = _token(client, _ROASTER)
     farm = _farm(client, owner)
@@ -136,24 +142,19 @@ def test_a_roaster_is_told_what_the_owner_records_on_a_shared_farm(client, db):
     _tree(client, owner, farm["farm_id"], name="Tree A")
     _harvest(client, owner, farm["farm_id"])
 
-    items = _notifications(client, roaster)["items"]
-    by_title = {item["title"]: item for item in items}
-
-    assert "New plant added - Tree A" in by_title
-    assert by_title["New plant added - Tree A"]["topic"] == "farm"
-    harvest = next(item for item in items if item["category"] == "record")
-    assert harvest["topic"] == "harvest"
+    assert _notifications(client, roaster)["items"] == []
 
 
-def test_the_newest_notification_comes_first(client, db):
+def test_the_newest_notification_comes_first(client):
     owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner)
-    _grant(db, farm, _ROASTER)
-    _tree(client, owner, farm["farm_id"], name="Tree A")
-    _tree(client, owner, farm["farm_id"], name="Tree B")
+    client.post("/api/auth/login", json={"email": _OWNER["email"], "password": "wrong-password"})
+    client.patch(
+        "/api/users/me/password",
+        json={"current_password": _OWNER["password"], "new_password": "a-new-password-1"},
+        headers=_headers(owner),
+    )
 
-    assert _titles(client, roaster) == ["New plant added - Tree B", "New plant added - Tree A"]
+    assert _titles(client, owner) == ["Password Changed", "Failed Login Attempt"]
 
 
 def test_a_roaster_hears_nothing_about_a_farm_that_is_not_shared_with_them(client):
@@ -166,31 +167,24 @@ def test_a_roaster_hears_nothing_about_a_farm_that_is_not_shared_with_them(clien
     assert _notifications(client, roaster)["items"] == []
 
 
-def test_a_roasters_own_activity_is_not_a_notification_to_them(client, db):
+def test_signing_in_again_is_not_a_notification(client):
     owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner)
-    _grant(db, farm, _ROASTER)
-    _tree(client, owner, farm["farm_id"], name="Tree A")
-    client.post("/api/auth/login", json={"email": _ROASTER["email"], "password": _ROASTER["password"]})
+    client.post("/api/auth/login", json={"email": _OWNER["email"], "password": _OWNER["password"]})
 
-    assert _titles(client, roaster) == ["New plant added - Tree A"]
+    assert _titles(client, owner) == []
 
 
 # --- the switch -----------------------------------------------------------
 
 
-def test_turning_notifications_off_hides_them(client, db):
+def test_turning_notifications_off_hides_them(client):
     owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner)
-    _grant(db, farm, _ROASTER)
-    _tree(client, owner, farm["farm_id"])
-    assert _notifications(client, roaster)["items"]
+    client.post("/api/auth/login", json={"email": _OWNER["email"], "password": "wrong-password"})
+    assert _notifications(client, owner)["items"]
 
-    client.patch("/api/settings/notifications", json={"enabled": False}, headers=_headers(roaster))
+    client.patch("/api/settings/notifications", json={"enabled": False}, headers=_headers(owner))
 
-    assert _notifications(client, roaster) == {"enabled": False, "items": []}
+    assert _notifications(client, owner) == {"enabled": False, "items": []}
 
-    client.patch("/api/settings/notifications", json={"enabled": True}, headers=_headers(roaster))
-    assert _notifications(client, roaster)["items"]
+    client.patch("/api/settings/notifications", json={"enabled": True}, headers=_headers(owner))
+    assert _notifications(client, owner)["items"]

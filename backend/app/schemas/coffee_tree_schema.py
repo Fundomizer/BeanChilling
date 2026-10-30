@@ -7,6 +7,10 @@ class CoffeeTreeWriteSchema(Schema):
     class Meta:
         unknown = EXCLUDE
 
+    # When the change was made (ISO 8601). Sent by the app for edits made
+    # offline; left out for an edit made online, where "now" is right.
+    edited_at = fields.DateTime(required=False)
+
     name = fields.Str(required=True, validate=validate.Length(min=1, max=255))
     type = fields.Str(required=True, validate=validate.OneOf(["arabica", "robusta"]))
     date_planted = fields.Date(required=True)

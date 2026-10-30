@@ -7,6 +7,7 @@ from app.extensions import db
 from app.models import Farm, HarvestRecord
 from app.services import activity_log_service
 from app.services.farm_service import visible_to
+from app.services.latest_edit import as_utc_naive, is_older_than_record
 
 # No vocabulary table exists for these -- served as fixed lists rather than
 # hard-coded in the frontend, matching the shape of HarvestOptionsDto, so a
@@ -38,10 +39,9 @@ def create_harvest(
     farm_id: int,
     harvest_date: date,
     quantity: float,
-    unit: str,
-    quality_grade: str,
-    harvest_method: str,
-    selling_price: float | None = None,
+    unit: str = "kg",
+    quality_grade: str | None = None,
+    harvest_method: str | None = None,
     notes: str = "",
 ) -> HarvestRecord:
     harvest = HarvestRecord(
@@ -51,9 +51,9 @@ def create_harvest(
         unit=unit,
         quality_grade=quality_grade,
         harvest_method=harvest_method,
-        selling_price=selling_price,
         notes=notes,
         date_created=date.today(),
+        edited_at=as_utc_naive(None),
     )
     db.session.add(harvest)
     db.session.commit()
@@ -91,7 +91,11 @@ def get_owned_harvest(harvest_id: int, user_id: int) -> HarvestRecord | None:
     )
 
 
-def update_harvest(harvest: HarvestRecord, **fields) -> HarvestRecord:
+def update_harvest(harvest: HarvestRecord, edited_at=None, **fields) -> HarvestRecord:
+    # Latest edit wins; see coffee_tree_service.update_tree
+    if is_older_than_record(edited_at, harvest.edited_at):
+        return harvest
+    harvest.edited_at = as_utc_naive(edited_at)
     if "quantity" in fields:
         harvest.raw_yield = fields.pop("quantity")
     for key, value in fields.items():

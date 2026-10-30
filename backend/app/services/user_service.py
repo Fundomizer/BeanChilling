@@ -1,5 +1,6 @@
 from app.extensions import db
-from app.models import User
+from app.models import ActivityLog, Farm, FarmUser, SupportTicket, User, UserType
+from app.services import dropbox_service
 from app.services import activity_log_service
 
 # Which topics the notification switch covers, by role (SettingsTypes.ts).
@@ -35,6 +36,34 @@ def change_password(user: User, current_password: str, new_password: str) -> Non
         # dedicated "password" -> lock icon ahead of this feature existing.
         category="password",
     )
+
+
+class AdminAccountError(Exception):
+    pass
+
+
+def delete_account(user: User, password: str) -> None:
+    """Removes the user and everything that is theirs: their farms with the
+    trees and harvest records under them (the cascade on Farm), any old
+    access grants, their activity log and support tickets, and then, best
+    effort, each farm's photo folder in Dropbox."""
+    if user.type == UserType.SYSTEM_ADMINISTRATOR:
+        # Admins are provisioned by the create-admin command, not self-service
+        raise AdminAccountError()
+    if not user.check_password(password):
+        raise IncorrectPasswordError()
+
+    farms = Farm.query.filter_by(farm_owner_id=user.user_id).all()
+    folders = [dropbox_service.folder_for_farm(farm.farm_id) for farm in farms]
+    for farm in farms:
+        db.session.delete(farm)
+    # Deleted explicitly rather than relying on the database's ON DELETE
+    # CASCADE, which SQLite (used by the tests) does not enforce by default.
+    for model in (FarmUser, ActivityLog, SupportTicket):
+        model.query.filter_by(user_id=user.user_id).delete()
+    db.session.delete(user)
+    db.session.commit()
+    dropbox_service.delete_quietly(folders)
 
 
 def update_profile(user: User, **fields) -> User:

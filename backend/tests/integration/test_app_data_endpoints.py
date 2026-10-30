@@ -2,6 +2,7 @@
 screens run on: the dashboard, the activity log, the harvest overview, the
 signed-in user's profile and their notification switch.
 """
+from tests.legacy_roaster import legacy_roaster_token
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -20,6 +21,9 @@ _ROASTER = {
 
 
 def _token(client, user=_FARM_OWNER):
+    # Roasters can no longer register; an existing roaster account is made directly
+    if user.get("type") == "coffee_roaster":
+        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -109,14 +113,28 @@ def test_dashboard_total_yield_sums_every_farm_converted_to_kilograms(client):
     assert stats["total-yield"]["value"] == "71 kg"
 
 
-def test_dashboard_has_a_days_until_harvest_tile(client):
+def test_days_until_harvest_is_a_dash_without_an_estimate(client):
     token = _token(client)
+    farm_id = _farm(client, token)
+    _harvest(client, token, farm_id, 5)  # one season is not enough for an estimate
 
     stats = _stats(client.get("/api/dashboard", headers=_headers(token)).get_json())
 
-    # Not asserting a specific number here -- that's covered, deterministically,
-    # by tests/unit/test_dashboard_service.py -- just that the tile exists and
-    # is one of the two shapes _days_until_harvest can return.
+    assert stats["days-until-harvest"]["value"] == "\u2014"
+
+
+def test_days_until_harvest_follows_the_harvest_estimate(client):
+    from datetime import date, timedelta
+
+    token = _token(client)
+    farm_id = _farm(client, token)
+    today = date.today()
+    # Two finished seasons a year apart: the next one is expected a year after the last
+    for days_ago in (800, 435):
+        _harvest(client, token, farm_id, 100, date=(today - timedelta(days=days_ago)).isoformat())
+
+    stats = _stats(client.get("/api/dashboard", headers=_headers(token)).get_json())
+
     value = stats["days-until-harvest"]["value"]
     assert value == "Now" or value.isdigit()
 
@@ -338,6 +356,7 @@ def test_users_me_returns_the_profile_shape_the_app_expects(client):
         "phone_number": "",
         "address": "",
         "city_province": "",
+        "show_contact": True,
     }
 
 

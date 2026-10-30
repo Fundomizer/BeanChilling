@@ -9,12 +9,16 @@ import urllib.error
 import pytest
 
 from app.services import dropbox_service
+from tests.legacy_roaster import legacy_roaster_token
 
 _OWNER = {"first_name": "Robe", "last_name": "Abadecio", "email": "robe@samcis.test", "password": "hunter2222", "type": "farm_owner"}
 _ROASTER = {"first_name": "Aisley", "last_name": "Ragel", "email": "aisley@samcis.test", "password": "hunter2222", "type": "coffee_roaster"}
 
 
 def _token(client, user):
+    # Roasters can no longer register; an existing roaster account is made directly
+    if user.get("type") == "coffee_roaster":
+        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -192,7 +196,7 @@ def _tree_with_photos(client, owner, fid, roaster_emails=()):
     ).get_json()
 
 
-def test_the_owner_and_a_granted_roaster_are_sent_to_a_temporary_link(client, db, dropbox):
+def test_the_owner_is_sent_to_a_temporary_link_and_an_old_grant_is_not(client, db, dropbox):
     from app.models import FarmUser, User
 
     owner = _token(client, _OWNER)
@@ -203,10 +207,13 @@ def test_the_owner_and_a_granted_roaster_are_sent_to_a_temporary_link(client, db
     db.session.commit()
     tree = _tree_with_photos(client, owner, farm["farm_id"])
 
-    for who in (owner, roaster):
-        response = client.get(tree["treePhotoUrl"], headers=_headers(who))
-        assert response.status_code == 302
-        assert response.headers["Location"] == f"https://dl.dropboxusercontent.test/farms/{farm['farm_id']}/tree-1.jpg"
+    response = client.get(tree["treePhotoUrl"], headers=_headers(owner))
+    assert response.status_code == 302
+    assert response.headers["Location"] == f"https://dl.dropboxusercontent.test/farms/{farm['farm_id']}/tree-1.jpg"
+
+    # A grant from when farms were shared no longer opens the photo to that
+    # signed-in roaster account (without signing in it is public, see below)
+    assert client.get(tree["treePhotoUrl"], headers=_headers(roaster)).status_code == 404
 
 
 def test_a_roaster_without_access_cannot_see_the_photo_or_tell_it_exists(client, dropbox):
@@ -229,12 +236,19 @@ def test_a_photo_that_was_never_uploaded_or_an_unknown_kind_is_404(client, dropb
     assert client.get("/api/coffee-trees/9999/photos/tree", headers=_headers(owner)).status_code == 404
 
 
-def test_viewing_a_photo_requires_a_token(client, dropbox):
+def test_a_guest_sees_tree_photos_without_signing_in(client, dropbox):
+    # Thesis Table 8: a roaster views tree profiles and photographs without logging in.
     owner = _token(client, _OWNER)
     farm = _farm(client, owner)
     tree = _tree_with_photos(client, owner, farm["farm_id"])
 
-    assert client.get(tree["treePhotoUrl"]).status_code == 401
+    listed = client.get(f"/api/farms/{farm['farm_id']}/coffee-trees").get_json()
+    assert listed[0]["treePhotoUrl"] == tree["treePhotoUrl"]
+
+    response = client.get(tree["treePhotoUrl"])
+    assert response.status_code == 302
+    assert response.headers["Location"] == f"https://dl.dropboxusercontent.test/farms/{farm['farm_id']}/tree-1.jpg"
+    assert client.get("/api/coffee-trees/9999/photos/tree").status_code == 404
 
 
 def test_viewing_a_photo_reports_dropbox_being_down(client, monkeypatch, dropbox):

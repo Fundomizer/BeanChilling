@@ -2,11 +2,12 @@ from sqlalchemy import func
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
-from app.models import Farm, FarmUser, User, UserType
-from app.services import activity_log_service
+from app.models import Farm, User, UserType
+from app.services.tree_code_service import new_farm_code
+from app.services import activity_log_service, dropbox_service
 
-# Farm.to_dict() touches self.owner, self.trees (via dashboard_service), and
-# self.access_grants[*].user for every farm it serializes. Without this, each
+# Farm.to_dict() touches self.owner and self.trees (via dashboard_service)
+# for every farm it serializes. Without this, each
 # of those is a separate lazy-loaded query per farm (an N+1), invisible with
 # a couple of test farms but scaling directly with real plantation data.
 # Eager-loading them here turns listing N farms into a small constant number
@@ -15,25 +16,14 @@ _EAGER_LOAD = (
     joinedload(Farm.owner),
     selectinload(Farm.trees),
     selectinload(Farm.harvests),
-    selectinload(Farm.access_grants).selectinload(FarmUser.user),
 )
 
 
-class UnknownRoasterError(Exception):
-    """Emails in a farm's Permissions list that aren't active coffee roasters."""
-
-    def __init__(self, emails: list[str]):
-        super().__init__(", ".join(emails))
-        self.emails = emails
-
-
-def create_farm(owner_id: int, name: str, coordinates=None, permissions=None, **fields) -> Farm:
-    # Resolve the roasters before writing anything, so a typo'd email doesn't
-    # leave a half-created farm behind.
-
+def create_farm(owner_id: int, name: str, coordinates=None, **fields) -> Farm:
     farm = Farm(
         farm_owner_id=owner_id,
         name=name,
+        code=new_farm_code(name),
         coordinate=Farm.encode_coordinates(coordinates),
         **fields,
     )
@@ -52,16 +42,16 @@ def create_farm(owner_id: int, name: str, coordinates=None, permissions=None, **
 
 
 def visible_to(user_id: int):
-    """SQL condition for the farms a user may *look at*: their own, plus any an
-    owner has granted them. Anything that reads farm data (trees, harvests)
-    filters on this so the access rule lives in one place; anything that
-    changes data uses get_owned_farm instead."""
-    granted = db.select(FarmUser.farm_id).where(FarmUser.user_id == user_id)
-    return db.or_(Farm.farm_owner_id == user_id, Farm.farm_id.in_(granted))
+    """SQL condition for the farms a signed-in user may look at: their own.
+    Farms are no longer shared with roaster accounts (roasters browse every
+    farm without one), so a farm_user row left from before grants nothing.
+    Anything that reads farm data (trees, harvests) filters on this so the
+    rule lives in one place; anything that changes data uses get_owned_farm."""
+    return Farm.farm_owner_id == user_id
 
 
 def list_farms_for_user(user_id: int) -> list[Farm]:
-    """Farms the user owns plus farms an owner has granted them access to."""
+    """The farms the user owns."""
     return (
         Farm.query.filter(visible_to(user_id))
         .options(*_EAGER_LOAD)
@@ -71,7 +61,7 @@ def list_farms_for_user(user_id: int) -> list[Farm]:
 
 
 def get_farm_for_user(farm_id: int, user_id: int) -> Farm | None:
-    """A farm the user may look at (owned or granted) -- for read routes."""
+    """A farm the user owns -- for read routes."""
     return (
         Farm.query.filter(Farm.farm_id == farm_id, visible_to(user_id))
         .options(*_EAGER_LOAD)
@@ -90,6 +80,7 @@ def get_farm_details(farm_id: int):
         db.select(
             Farm.farm_id,
             Farm.name,
+            Farm.code,
             Farm.coordinate,
             Farm.address,
             Farm.tree_count,
@@ -99,6 +90,7 @@ def get_farm_details(farm_id: int):
                            User.last_name).label("owner_name"),
             User.email,
             User.phone_number,
+            User.show_contact,
         )
         .select_from(Farm)
         .join(User, User.user_id == Farm.farm_owner_id)
@@ -113,14 +105,18 @@ def get_farm_details(farm_id: int):
     return {
         "id": row["farm_id"],
         "name": row["name"],
+        "code": row["code"],
         "coordinates": _parse_coordinate(row["coordinate"]),
         "address": row["address"],
         "tree_count": row["tree_count"],
         "arabica_count": row["arabica_count"],
         "robusta_count": row["robusta_count"],
         "owner_name": row["owner_name"],
-        "email": row["email"],
-        "phone_number": row["phone_number"],
+        # Left out, not just hidden by the app, when the owner turned
+        # "Show my email and phone number" off.
+        "show_contact": bool(row["show_contact"]),
+        "email": row["email"] if row["show_contact"] else None,
+        "phone_number": row["phone_number"] if row["show_contact"] else None,
     }
 
 
@@ -159,10 +155,13 @@ def update_farm(farm: Farm, **fields) -> Farm:
 
 
 def delete_farm(farm: Farm) -> None:
-    owner_id, name = farm.farm_owner_id, farm.name
+    owner_id, name, farm_id = farm.farm_owner_id, farm.name, farm.farm_id
     # Its trees and harvests go with it (see the cascade on Farm's relationships).
     db.session.delete(farm)
     db.session.commit()
+    # Every photo of the farm's trees lives in its folder, so the folder goes
+    # too (best effort, after the commit: storage never blocks a delete)
+    dropbox_service.delete_quietly([dropbox_service.folder_for_farm(farm_id)])
 
     # No farm_id on this entry: the table cascades on it, so tying the entry
     # to the farm it records the removal of would delete it again.

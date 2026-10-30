@@ -1,14 +1,17 @@
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required
 from marshmallow import ValidationError
 
 from app.extensions import db
 from app.models import User
-from app.schemas.user_schema import ChangePasswordSchema, NotificationSettingsSchema, ProfileUpdateSchema
+from app.schemas.user_schema import ChangePasswordSchema, DeleteAccountSchema, NotificationSettingsSchema, ProfileUpdateSchema
+from app.routes.auth_route import _revoke
 from app.services.user_service import (
+    AdminAccountError,
     EmailTakenError,
     IncorrectPasswordError,
     change_password,
+    delete_account,
     notification_settings,
     set_notifications_enabled,
     update_profile,
@@ -19,6 +22,7 @@ user_bp = Blueprint("user_bp", __name__)
 _profile_update_schema = ProfileUpdateSchema()
 _notification_settings_schema = NotificationSettingsSchema()
 _change_password_schema = ChangePasswordSchema()
+_delete_account_schema = DeleteAccountSchema()
 
 
 def _current_user() -> User | None:
@@ -73,6 +77,33 @@ def change_my_password():
         # password, not the shape of the request.
         return jsonify({"error": "incorrect_password"}), 400
 
+    return "", 204
+
+
+@user_bp.route("/api/users/me", methods=["DELETE"])
+@jwt_required()
+def delete_me():
+    """Delete account and data. Asks for the password; the token used for the
+    call is ended too, so the phone is signed out."""
+    user = _current_user()
+    if user is None:
+        return jsonify({"error": "not_found"}), 404
+
+    try:
+        data = _delete_account_schema.load(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return jsonify({"error": "validation_error", "details": err.messages}), 400
+
+    claims = get_jwt()
+    try:
+        delete_account(user, data["password"])
+    except IncorrectPasswordError:
+        return jsonify({"error": "incorrect_password"}), 400
+    except AdminAccountError:
+        return jsonify({"error": "admin_account_not_deletable"}), 403
+
+    _revoke(claims)
+    db.session.commit()
     return "", 204
 
 

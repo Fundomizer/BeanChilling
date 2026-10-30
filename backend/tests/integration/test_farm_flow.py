@@ -3,6 +3,7 @@ Owner, I should be able to register a farm and set up my farm profile"),
 the prerequisite for coffee-tree documentation -- a tree always belongs to
 a farm.
 """
+from tests.legacy_roaster import legacy_roaster_token
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -21,6 +22,9 @@ _ROASTER = {
 
 
 def _register_and_get_token(client, user=_FARM_OWNER):
+    # Roasters can no longer register; an existing roaster account is made directly
+    if user.get("type") == "coffee_roaster":
+        return legacy_roaster_token(user)
     response = client.post("/api/auth/register", json=user)
     return response.get_json()["access_token"]
 

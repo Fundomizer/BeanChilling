@@ -1,0 +1,145 @@
+"""Estimated next harvest for a farm, worked out only from the harvest records
+its owner logged (date + quantity). No model, no weather, no tree-age curve:
+the adviser asked roasters to see "an estimated harvest based on yield data",
+and the records are the only yield data the app collects.
+
+How it works:
+1. Records are grouped into seasons: a record less than SEASON_GAP_DAYS after
+   the previous one belongs to the same season.
+2. A season is closed once its last record is SEASON_GAP_DAYS old; an open
+   (still running) season is not used, since its total is not final yet.
+3. The estimate is the range between the lowest and highest season total of
+   the last MAX_SEASONS closed seasons, rounded outwards to ROUND_TO_KG.
+4. The expected period repeats the last closed season's months a year later
+   (or more years, if seasons were skipped, so it is never in the past).
+At least MIN_SEASONS closed seasons are needed; otherwise there is no estimate.
+"""
+from datetime import date
+
+from app.models import HarvestRecord
+from app.services.harvest_service import KG_PER_UNIT
+
+SEASON_GAP_DAYS = 90
+MIN_SEASONS = 2
+MAX_SEASONS = 3
+ROUND_TO_KG = 10
+
+
+def _kg(record: HarvestRecord) -> float:
+    return float(record.raw_yield or 0) * KG_PER_UNIT.get(record.unit or "kg", 1.0)
+
+
+def _seasons(records: list[HarvestRecord]) -> list[dict]:
+    seasons: list[dict] = []
+    for record in sorted(records, key=lambda r: r.harvest_date):
+        if seasons and (record.harvest_date - seasons[-1]["end"]).days < SEASON_GAP_DAYS:
+            seasons[-1]["end"] = record.harvest_date
+            seasons[-1]["total_kg"] += _kg(record)
+            seasons[-1]["records"] += 1
+            seasons[-1]["lines"].append(record)
+        else:
+            seasons.append({
+                "start": record.harvest_date,
+                "end": record.harvest_date,
+                "total_kg": _kg(record),
+                "records": 1,
+                "lines": [record],
+            })
+    return seasons
+
+
+def _one_year_later(day: date) -> date:
+    try:
+        return day.replace(year=day.year + 1)
+    except ValueError:  # Feb 29
+        return day.replace(year=day.year + 1, day=28)
+
+
+def _round_down(kg: float) -> int:
+    return int(kg // ROUND_TO_KG * ROUND_TO_KG)
+
+
+def _round_up(kg: float) -> int:
+    return int(-(-kg // ROUND_TO_KG) * ROUND_TO_KG)
+
+
+def _iso(season: dict) -> dict:
+    return {
+        "start": season["start"].isoformat(),
+        "end": season["end"].isoformat(),
+        "total_kg": round(season["total_kg"], 2),
+        "records": season["records"],
+    }
+
+
+def _with_records(season: dict) -> dict:
+    """A season as the "How this is estimated" screen lists it: its dates,
+    total and each record behind the total."""
+    return {
+        "start": season["start"].isoformat(),
+        "end": season["end"].isoformat(),
+        "total_kg": round(season["total_kg"], 2),
+        "records": [
+            {"date": r.harvest_date.isoformat(), "kg": round(_kg(r), 2)} for r in season["lines"]
+        ],
+    }
+
+
+def _closed_seasons(records: list[HarvestRecord], today: date) -> list[dict]:
+    dated = [r for r in records if r.harvest_date is not None and r.raw_yield is not None]
+    return [s for s in _seasons(dated) if (today - s["end"]).days >= SEASON_GAP_DAYS]
+
+
+def estimate_next_harvest(records: list[HarvestRecord], today: date | None = None) -> dict:
+    today = today or date.today()
+    closed = _closed_seasons(records, today)
+    used = closed[-MAX_SEASONS:]
+
+    if len(used) < MIN_SEASONS:
+        return {
+            "status": "not_enough_data",
+            "closed_seasons": len(closed),
+            "seasons_needed": MIN_SEASONS,
+            "seasons_used": [_iso(s) for s in used],
+        }
+
+    totals = [s["total_kg"] for s in used]
+    last = used[-1]
+    # Normally one year after the last season; if a season was skipped (no
+    # records), keep moving a year on so the period is never in the past.
+    expected_start, expected_end = _one_year_later(last["start"]), _one_year_later(last["end"])
+    while expected_end < today:
+        expected_start, expected_end = _one_year_later(expected_start), _one_year_later(expected_end)
+    return {
+        "status": "estimated",
+        "unit": "kg",
+        "low_kg": _round_down(min(totals)),
+        "high_kg": _round_up(max(totals)),
+        "expected_start": expected_start.isoformat(),
+        "expected_end": expected_end.isoformat(),
+        "last_season_kg": round(last["total_kg"], 2),
+        "seasons_used": [_iso(s) for s in used],
+    }
+
+
+def harvest_summary(farm_id: int, today: date | None = None) -> dict:
+    """What anyone browsing a farm sees about its harvests (thesis Table 8:
+    roasters see coffee volume and harvest date): the latest recorded harvest
+    and the estimate, plus the seasons the estimate used with the records
+    behind each total (only date and kg, as on the estimate itself)."""
+    today = today or date.today()
+    records = HarvestRecord.query.filter_by(farm_id=farm_id).all()
+    latest = max(
+        (r for r in records if r.harvest_date is not None),
+        key=lambda r: (r.harvest_date, r.harvest_rec_id),
+        default=None,
+    )
+    return {
+        "farm_id": farm_id,
+        "latest_harvest": {
+            "harvest_date": latest.harvest_date.isoformat(),
+            "quantity_kg": round(_kg(latest), 2),
+        } if latest else None,
+        "estimate": estimate_next_harvest(records, today),
+        "seasons": [_with_records(s) for s in _closed_seasons(records, today)[-MAX_SEASONS:]],
+    }

@@ -4,9 +4,10 @@ uploads go from the client straight to Dropbox; MySQL only keeps the path).
 The Flask server never handles photo bytes. It holds the Dropbox app's
 credentials and does two small things:
 
-* hands a signed-in farm owner a short-lived access token to upload with, and
+* hands a signed-in farm owner a short-lived access token to upload with,
 * turns a stored path into a temporary download link when someone with access
-  to the tree asks to see it.
+  to the tree asks to see it, and
+* removes a deleted tree's photos, or a deleted farm's whole folder.
 
 Dropbox access tokens last a few hours, so what we keep in config is a
 long-lived *refresh token* (plus the app key and secret) and mint access tokens
@@ -26,6 +27,7 @@ from flask import current_app
 
 TOKEN_URL = "https://api.dropboxapi.com/oauth2/token"
 TEMPORARY_LINK_URL = "https://api.dropboxapi.com/2/files/get_temporary_link"
+DELETE_URL = "https://api.dropboxapi.com/2/files/delete_v2"
 # Where the phone sends the photo bytes (it is not called from here).
 UPLOAD_URL = "https://content.dropboxapi.com/2/files/upload"
 
@@ -124,6 +126,30 @@ def temporary_link(path: str) -> str:
     if not link:
         raise DropboxError("Dropbox did not return a link")
     return link
+
+
+def delete(path: str) -> None:
+    """Removes the file, or the folder and everything in it, at `path`."""
+    token, _ = get_access_token()
+    _request(DELETE_URL, body={"path": path}, headers={"Authorization": f"Bearer {token}"})
+
+
+def delete_quietly(paths) -> None:
+    """Best-effort clean-up after a tree, farm or account is deleted.
+
+    The record is already gone by the time this runs, so nothing here may undo
+    or block that: without Dropbox credentials there is nothing to clean, and a
+    photo Dropbox can't remove (unreachable, or already gone) is only logged.
+    """
+    if not is_configured():
+        return
+    for path in paths:
+        if not path:
+            continue
+        try:
+            delete(path)
+        except (DropboxError, DropboxNotConfiguredError) as err:
+            current_app.logger.warning("Could not delete %s from Dropbox: %s", path, err)
 
 
 def reset_token_cache() -> None:
