@@ -47,6 +47,10 @@ export const chooseLocationStyles = StyleSheet.create({
         backgroundColor: COLORS.surface,
         overflow: 'hidden',
         ...CARD_SHADOW_SOFT,
+        // Above the coordinate/style chips and zoom buttons (elevation 3),
+        // which otherwise cover the first result
+        elevation: 6,
+        zIndex: 2,
     },
     resultRow: {
         paddingVertical: 14,

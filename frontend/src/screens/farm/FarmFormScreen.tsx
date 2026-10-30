@@ -215,7 +215,7 @@ export default function FarmFormScreen() {
                     label="Location"
                     required
                     error={errors.coordinates}
-                    helper={data?.coordinates ? 'Your current location is filled in. Tap the pin to pick or reset it on the map.' : undefined}
+                    helper={data?.coordinates ? 'Tap the pin to move it or pick a new spot on the map.' : undefined}
                 >
                     <Pressable
                         onPress={handleClickOnMap}

@@ -1,7 +1,7 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, Pressable, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Snackbar } from "react-native-paper";
 import type { CameraRef } from "@maplibre/maplibre-react-native";
@@ -135,6 +135,18 @@ export default function MapScreen() {
 
     // The corner last touched: "−" removes it, and a tap on the map adds after it
     const [selectedCorner, setSelectedCorner] = useState<number | null>(null)
+
+    // The phone's back button leaves boundary editing, same as the header's
+    // back arrow, instead of closing the whole map
+    useEffect(() => {
+        if (!boundaryEditMode) return
+
+        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+            setBoundaryEditMode(false)
+            return true
+        })
+        return () => subscription.remove()
+    }, [boundaryEditMode])
 
     function handleEditBoundaryPress() {
         // Starts from the outline on the map (drawn, or 15 m around the
