@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 /** The close affordance is a circle, so its radius is derived from the box. */
 const CLOSE_BUTTON_SIZE = 30;
@@ -24,7 +24,7 @@ export const addTreeSheetStyles = StyleSheet.create({
         flex: 1,
     },
     sheet: {
-        backgroundColor: COLORS.mapCanvas,
+        backgroundColor: COLORS.rdSurface,
         borderTopLeftRadius: COMPONENT_STYLES.panelBorderRadius,
         borderTopRightRadius: COMPONENT_STYLES.panelBorderRadius,
         paddingHorizontal: 20,
@@ -48,7 +48,7 @@ export const addTreeSheetStyles = StyleSheet.create({
     waitingText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         textAlign: 'center',
     },
     dragHandle: {
@@ -56,7 +56,7 @@ export const addTreeSheetStyles = StyleSheet.create({
         width: 40,
         height: 4,
         borderRadius: 2,
-        backgroundColor: COLORS.imagePlaceholder,
+        backgroundColor: COLORS.rdBorderSubtle,
         marginBottom: 14,
     },
     headerRow: {
@@ -66,30 +66,32 @@ export const addTreeSheetStyles = StyleSheet.create({
         marginBottom: 12,
     },
     title: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.medium,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        color: COLORS.inkText,
+        ...TEXT_STYLES.titleLarge,
+        color: COLORS.rdText,
     },
     closeButton: {
         width: CLOSE_BUTTON_SIZE,
         height: CLOSE_BUTTON_SIZE,
         borderRadius: CLOSE_BUTTON_SIZE / 2,
-        backgroundColor: COLORS.tintedFill,
+        backgroundColor: COLORS.rdContainerHigh,
         alignItems: 'center',
         justifyContent: 'center',
     },
     divider: {
         height: 1,
-        backgroundColor: COLORS.cardBorder,
+        backgroundColor: COLORS.rdBorderSubtle,
         marginBottom: 16,
     },
     label: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.inkText,
+        ...TEXT_STYLES.titleSmall,
+        color: COLORS.rdText,
         marginBottom: 8,
+    },
+    // "* Required. Save tree points out anything that is missing."
+    requiredNote: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+        marginBottom: 16,
     },
     labelOptional: {
         fontFamily: TYPOGRAPHY.fontFamily,
@@ -97,7 +99,7 @@ export const addTreeSheetStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.regular,
         // A step lighter than mutedInk so "(optional)" recedes behind the
         // label it qualifies
-        color: COLORS.faintInk,
+        color: COLORS.rdTextSecondary,
     },
     suggestionRow: {
         flexDirection: 'row',
@@ -108,7 +110,7 @@ export const addTreeSheetStyles = StyleSheet.create({
     suggestionText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         marginBottom: 12,
     },
     errorText: {
@@ -130,26 +132,26 @@ export const addTreeSheetStyles = StyleSheet.create({
         justifyContent: 'center',
     },
     typeButtonArabicaSelected: {
-        backgroundColor: COLORS.arabicaGreenDeep,
+        backgroundColor: COLORS.rdPrimaryContainer,
     },
-    // COLORS.amber is the palette's Robusta tint, the role this button plays
+    // COLORS.rdPrimaryContainer is the palette's Robusta tint, the role this button plays
     typeButtonRobustaSelected: {
-        backgroundColor: COLORS.amber,
+        backgroundColor: COLORS.rdPrimaryContainer,
     },
     typeButtonUnselected: {
-        backgroundColor: COLORS.tintedFill,
+        backgroundColor: COLORS.rdCard,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
     },
     typeLabelSelected: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        color: COLORS.onTabBar,
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdOnPrimaryContainer,
     },
     typeLabelUnselected: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.unpickedOption,
+        color: COLORS.rdOnPrimaryContainer,
     },
     /**
      * Paper keeps only fontSize, fontWeight, lineHeight, height, backgroundColor
@@ -158,15 +160,15 @@ export const addTreeSheetStyles = StyleSheet.create({
      * PAPER_THEME. Left off rather than added as decoration.
      */
     input: {
-        backgroundColor: COLORS.mapCanvas,
+        backgroundColor: COLORS.rdSurface,
         marginBottom: 16,
     },
     inputOutline: {
-        borderColor: COLORS.imagePlaceholder,
+        borderColor: COLORS.rdBorderSubtle,
         borderRadius: 12,
     },
     coordBox: {
-        backgroundColor: COLORS.tintedFill,
+        backgroundColor: COLORS.rdContainerHigh,
         borderRadius: 12,
         paddingVertical: 14,
         paddingHorizontal: 14,
@@ -186,29 +188,31 @@ export const addTreeSheetStyles = StyleSheet.create({
     },
     // Monospaced so the two coordinate figures line up under each other
     coordText: {
-        fontFamily: TYPOGRAPHY.monoFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.arabicaGreen,
+        ...TEXT_STYLES.tag,
+        color: COLORS.rdText,
     },
     // The place name under the raw coordinate figure, once reverse-geocoded
     coordAddressText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         marginTop: 2,
+    },
+    // The note wraps, so the link beside it ("Place pin on map") stays whole
+    coordGrow: {
+        flex: 1,
     },
     linkText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.arabicaGreen,
+        color: COLORS.rdPrimary,
     },
     dateBox: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: COLORS.tintedFill,
+        backgroundColor: COLORS.rdContainerHigh,
         borderRadius: 12,
         paddingVertical: 14,
         paddingHorizontal: 14,
@@ -218,17 +222,17 @@ export const addTreeSheetStyles = StyleSheet.create({
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.inkText,
+        color: COLORS.rdText,
     },
     datePlaceholder: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.faintInk,
+        color: COLORS.rdTextSecondary,
     },
     hintText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         marginBottom: 22,
     },
     saveButton: {
@@ -237,7 +241,7 @@ export const addTreeSheetStyles = StyleSheet.create({
         borderRadius: 26,
         // Deeper than anything else in the map palette, so the commit action
         // carries more weight than the chips around it
-        backgroundColor: COLORS.commitSurface,
+        backgroundColor: COLORS.rdPrimary,
     },
     // The fill above would otherwise look identical while it can't be pressed
     saveButtonDisabled: {

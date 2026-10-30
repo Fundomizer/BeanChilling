@@ -311,7 +311,7 @@ async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
  */
 export async function sendJson<T>(
     path: string,
-    method: 'POST' | 'PATCH' | 'DELETE',
+    method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     body?: unknown,
 ): Promise<T | null> {
     const response = await authedFetch(path, {

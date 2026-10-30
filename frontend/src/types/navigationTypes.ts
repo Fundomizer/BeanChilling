@@ -1,5 +1,20 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
 import { CoffeeTree } from './GISTypes';
+import { LeafAttribute } from '../constants/leafAttributes';
+
+/**
+ * A tree started from a leaf scan: the map opens the Add coffee tree sheet
+ * with these already filled in (Figma "Scanner · Result" -> "Add as new tree").
+ */
+export type NewTreeDraft = {
+    leafPhotoUri: string,
+    /** Where the leaf photo was taken; absent for a gallery photo. */
+    coordinates?: [number, number],
+    /** Left out when the model wasn't sure and the owner didn't pick one. */
+    variety?: CoffeeTree['coffeeType'],
+    confidence?: number,
+    leafAttributes: LeafAttribute[],
+}
 
 export type AuthStackParams = {
     AuthLanding: undefined,
@@ -28,21 +43,33 @@ export type RootStackParams = {
     // The farm list for someone browsing without an account
     GuestFarms: undefined,
     GuestFarmDetails: { farmId: string },
+    // The roaster redesign's own screens: every farm on one map, one farm's
+    // trees, a tree read-only, and the QR scanner
+    GuestFarmsMap: undefined,
+    GuestMap: { farmId: string },
+    GuestTreeDetails: { tree: CoffeeTree },
+    GuestScanQr: undefined,
+    FarmDetails: { farmId: string },
+    // With a farm, the explanation ends with that farm's own numbers
+    HowEstimated: { farmId?: string } | undefined,
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
-    Notifications: undefined,
     Settings: undefined,
     EditInformation: undefined,
     ChangePassword: undefined,
-    HelpSupport: undefined,
+    DeleteAccount: undefined,
     ServerConnection: undefined,
     FarmForm: { farmId: string, pickedCoordinates?: [number, number] },
-    HarvestRecords: undefined,
-    HarvestForm: { harvestId: string },
-    ViewMap: { farmId: string },
+    // justSaved: the snackbar after logging a harvest from this list
+    HarvestRecords: { justSaved?: { kg: string, offline: boolean } } | undefined,
+    // farmId fills in the farm when logging from that farm's page
+    HarvestForm: { harvestId: string, farmId?: string },
+    ViewMap: { farmId: string, newTree?: NewTreeDraft },
     TreeDetails: { tree: CoffeeTree },
-    TreeForm: { tree: CoffeeTree },
-    ChooseLocation: { farmId: string, coordinates?: [number, number] },
+    // pickedCoordinates comes back from Pick location ("Move pin")
+    TreeForm: { tree: CoffeeTree, pickedCoordinates?: [number, number] },
+    // returnTo: which form gets the picked point -- the farm's, or Edit tree's
+    ChooseLocation: { farmId: string, coordinates?: [number, number], returnTo?: 'FarmForm' | 'TreeForm' },
     // Not scoped to a farm: the QR code only encodes the tree's id, and the
     // backend looks it up directly (owner or a roaster the farm is shared with).
     ScanQr: undefined,

@@ -27,7 +27,7 @@ export const locationMarkerStyles = StyleSheet.create({
         width: HALO_SIZE,
         height: HALO_SIZE,
         borderRadius: HALO_SIZE / 2,
-        backgroundColor: COLORS.mapPinHalo,
+        backgroundColor: COLORS.rdPrimaryContainer,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -35,9 +35,9 @@ export const locationMarkerStyles = StyleSheet.create({
         width: DISC_SIZE,
         height: DISC_SIZE,
         borderRadius: DISC_SIZE / 2,
-        backgroundColor: COLORS.dotHarvest,
+        backgroundColor: COLORS.rdPrimary,
         borderWidth: 2,
-        borderColor: COLORS.amber,
+        borderColor: COLORS.rdPrimary,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -52,6 +52,6 @@ export const locationMarkerStyles = StyleSheet.create({
     dropLine: {
         width: 1.5,
         height: DROP_LINE_HEIGHT,
-        backgroundColor: COLORS.amber,
+        backgroundColor: COLORS.rdPrimary,
     },
 });

@@ -14,7 +14,7 @@ export const SCALE_BAR_MAX_WIDTH = 90;
 export const chooseLocationStyles = StyleSheet.create({
     parentView: {
         flex: 1,
-        backgroundColor: COLORS.background,
+        backgroundColor: COLORS.rdSurface,
     },
     banner: {
         flexDirection: 'row',
@@ -22,19 +22,19 @@ export const chooseLocationStyles = StyleSheet.create({
         gap: SPACING.container.elementSpacing,
         paddingHorizontal: SPACING.screen.horizontal,
         paddingVertical: 14,
-        backgroundColor: COLORS.mapCanvas,
+        backgroundColor: COLORS.rdSurface,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.divider,
     },
     bannerText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.lead,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
     },
     searchRow: {
         paddingHorizontal: SPACING.screen.horizontal,
         paddingBottom: SPACING.container.elementSpacing,
-        backgroundColor: COLORS.mapCanvas,
+        backgroundColor: COLORS.rdSurface,
     },
     // Results hang over the map rather than pushing it down, so the ground the
     // user is aiming at never moves while they read the list
@@ -57,12 +57,12 @@ export const chooseLocationStyles = StyleSheet.create({
     resultName: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.inkText,
+        color: COLORS.rdText,
     },
     resultEmpty: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         padding: SPACING.card.padding,
     },
     // The map fills what is left between the banner and the panel, and every
@@ -78,7 +78,7 @@ export const chooseLocationStyles = StyleSheet.create({
         paddingVertical: 8,
         paddingHorizontal: 14,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
-        backgroundColor: COLORS.mapControlSurface,
+        backgroundColor: COLORS.rdCard,
         // Android draws the native map's own labels above plain sibling
         // Views regardless of JSX order unless they're given a real
         // stacking layer -- same fix already used for the map FAB menu's
@@ -88,7 +88,7 @@ export const chooseLocationStyles = StyleSheet.create({
     readingChipLabel: {
         fontFamily: TYPOGRAPHY.monoFamily,
         fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.onTabBar,
+        color: COLORS.rdText,
     },
     styleChip: {
         position: 'absolute',
@@ -100,7 +100,7 @@ export const chooseLocationStyles = StyleSheet.create({
         paddingVertical: 8,
         paddingHorizontal: 14,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
-        backgroundColor: COLORS.mapControlSurface,
+        backgroundColor: COLORS.rdPrimaryContainer,
         elevation: 3,
     },
     styleChipLabel: {
@@ -108,7 +108,7 @@ export const chooseLocationStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.caption,
         fontWeight: TYPOGRAPHY.weights.large,
         letterSpacing: TYPOGRAPHY.tracking.wide,
-        color: COLORS.onTabBar,
+        color: COLORS.rdOnPrimaryContainer,
     },
     zoomColumn: {
         position: 'absolute',
@@ -120,7 +120,7 @@ export const chooseLocationStyles = StyleSheet.create({
         width: ZOOM_BUTTON_SIZE,
         height: ZOOM_BUTTON_SIZE,
         borderRadius: COMPONENT_STYLES.buttonBorderRadius + 5,
-        backgroundColor: COLORS.mapControlSurface,
+        backgroundColor: COLORS.rdCard,
         alignItems: 'center',
         justifyContent: 'center',
         elevation: 3,
@@ -148,13 +148,13 @@ export const chooseLocationStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 12,
-        backgroundColor: COLORS.mapCanvas,
+        backgroundColor: COLORS.rdSurface,
         elevation: 3,
     },
     locatingOverlayText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
     },
     scaleBarLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
@@ -166,13 +166,13 @@ export const chooseLocationStyles = StyleSheet.create({
         paddingTop: SPACING.card.padding,
         paddingBottom: SPACING.screen.sectionGap,
         gap: SPACING.grid.gutter,
-        backgroundColor: COLORS.mapCanvas,
+        backgroundColor: COLORS.rdSurface,
         ...CARD_SHADOW_SOFT,
     },
     panelReading: {
         fontFamily: TYPOGRAPHY.monoFamily,
         fontSize: TYPOGRAPHY.sizes.subhead,
-        color: COLORS.inkText,
+        color: COLORS.rdText,
         textAlign: 'center',
     },
     panelActions: {

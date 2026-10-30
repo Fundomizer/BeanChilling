@@ -3,6 +3,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { CoffeeTree } from '../../types/GISTypes';
 import { treeMarkerStyles } from '../../styles/farm/treeMarkerStyle';
+import { treePinLabel } from '../../utils/treeDisplayId';
 
 export const VARIETY_LETTER: Record<CoffeeTree['coffeeType'], string> = {
     arabica: 'A',
@@ -11,11 +12,41 @@ export const VARIETY_LETTER: Record<CoffeeTree['coffeeType'], string> = {
 
 type TreeMarkerProps = {
     coffeeTree: CoffeeTree;
+    /** roaster is the redesign's larger pin, numbered "A1" / "R3". */
+    variant?: 'default' | 'roaster';
+    /** The tree picked on the map (Figma "Tree selected"): ringed in dark. */
+    selected?: boolean;
 }
 
 /** Only draws the pin: Map.tsx works out which pin a tap meant from the map's own tap. */
-export default function TreeMarker({ coffeeTree }: TreeMarkerProps) {
+export default function TreeMarker({ coffeeTree, variant = 'default', selected = false }: TreeMarkerProps) {
     const robusta = coffeeTree.coffeeType === 'robusta';
+
+    if (variant === 'roaster') {
+        const label = treePinLabel(coffeeTree);
+        const pin = (
+            <View pointerEvents="none" style={[treeMarkerStyles.roasterPin, robusta && treeMarkerStyles.roasterPinRobusta]}>
+                <Text
+                    numberOfLines={1}
+                    style={[
+                        treeMarkerStyles.roasterLabel,
+                        robusta && treeMarkerStyles.roasterLabelRobusta,
+                        // "A128" only fits the 36dp pin a size down
+                        label.length > 3 && treeMarkerStyles.roasterLabelLong,
+                    ]}
+                >
+                    {label}
+                </Text>
+            </View>
+        );
+        // The ring only wraps the picked pin: a wrapper that stretched would
+        // move every pin's centre, which is where MarkerView anchors it
+        return (
+            <MarkerView coordinate={coffeeTree.coordinates}>
+                {selected ? <View pointerEvents="none" style={treeMarkerStyles.selectedRing}>{pin}</View> : pin}
+            </MarkerView>
+        );
+    }
 
     return (
         <MarkerView

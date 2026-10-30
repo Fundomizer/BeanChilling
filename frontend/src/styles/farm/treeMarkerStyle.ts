@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 // The pin is a circle, so its radius is derived from its size rather than a
 // pill token - the way common/Avatar.tsx derives an avatar's radius.
@@ -31,5 +31,38 @@ export const treeMarkerStyles = StyleSheet.create({
     },
     labelRobusta: {
         color: COLORS.robustaBrown,
+    },
+    // Roaster redesign: 36dp, a 3dp ring and the tree's number
+    roasterPin: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: COLORS.rdCard,
+        borderWidth: 3,
+        borderColor: COLORS.rdArabica,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    roasterPinRobusta: {
+        borderColor: COLORS.rdRobusta,
+    },
+    roasterLabel: {
+        ...TEXT_STYLES.labelSmall,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.rdArabica,
+    },
+    roasterLabelRobusta: {
+        color: COLORS.rdRobusta,
+    },
+    selectedRing: {
+        alignSelf: 'flex-start',
+        padding: 3,
+        borderRadius: 24,
+        borderWidth: 3,
+        borderColor: COLORS.rdSurfaceInverse,
+    },
+    roasterLabelLong: {
+        fontSize: 10,
+        letterSpacing: -0.2,
     },
 });

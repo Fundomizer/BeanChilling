@@ -11,36 +11,38 @@ export const connectionBannerStyles = StyleSheet.create({
         alignItems: 'center',
         gap: 8,
         paddingHorizontal: SPACING.screen.horizontal,
-        paddingVertical: 6,
-        backgroundColor: COLORS.headerSurface,
+        paddingVertical: 8,
+        // The redesign's light band (Figma "PendingChanges · Offline")
+        backgroundColor: COLORS.rdShell,
     },
     online: {
-        backgroundColor: COLORS.accentGreen,
+        backgroundColor: COLORS.rdArabicaContainer,
     },
-    // Something waits on the user: amber, the same warning tone as the offline dot
+    // Something waits on the user: the warm harvest tint
     attention: {
-        backgroundColor: COLORS.amber,
+        backgroundColor: COLORS.rdHarvestContainer,
     },
     dot: {
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: COLORS.amber,
+        backgroundColor: COLORS.rdHarvest,
     },
     onlineDot: {
-        backgroundColor: COLORS.onHeaderSurface,
+        backgroundColor: COLORS.rdArabica,
     },
     label: {
         flex: 1,
         fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.onHeaderSurface,
+        fontSize: TYPOGRAPHY.sizes.body,
+        fontWeight: TYPOGRAPHY.weights.large,
+        color: COLORS.rdText,
     },
     retry: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.xSmall,
+        fontSize: TYPOGRAPHY.sizes.body,
         textDecorationLine: 'underline',
-        color: COLORS.onHeaderSurface,
+        color: COLORS.rdText,
     },
 });

@@ -1,46 +1,100 @@
 import { StyleSheet } from 'react-native';
-import { CARD_SHADOW_SOFT, COLORS, COMPONENT_STYLES, SPACING, TYPOGRAPHY } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
 
-export const dashboardScreenStyles = StyleSheet.create({
-    root: {
-        flex: 1,
-        backgroundColor: COLORS.background,
+/** The owner's Home (Figma "Home · Farm Owner / Farmer"). */
+export const homeStyles = StyleSheet.create({
+    header: {
+        backgroundColor: COLORS.rdShell,
+        paddingTop: 16,
+        paddingBottom: 24,
+        paddingHorizontal: RD_SHAPE.gutter,
     },
-    // No horizontal padding here: the header block runs to both edges
-    content: {
+    greeting: {
+        ...TEXT_STYLES.headline,
+        color: COLORS.rdText,
+    },
+    body: {
+        paddingHorizontal: RD_SHAPE.gutter,
+        paddingVertical: 8,
         paddingBottom: 32,
-    },
-    // Everything below the header sits inside the screen gutter
-    gutter: {
-        paddingHorizontal: SPACING.screen.horizontal,
-        paddingTop: 20,
-        gap: SPACING.screen.sectionGap,
-    },
-    section: {
         gap: 12,
     },
-    quickActionRow: {
+    pressed: {
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    latestCard: {
         flexDirection: 'row',
-        gap: SPACING.grid.gutter,
+        alignItems: 'center',
+        gap: 16,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
     },
-    // The activity rows stack inside one card rather than banding the screen
-    activityCard: {
-        backgroundColor: COLORS.surface,
-        borderRadius: COMPONENT_STYLES.cardBorderRadius,
-        overflow: 'hidden',
-        ...CARD_SHADOW_SOFT,
+    latestText: {
+        flex: 1,
+        gap: 2,
     },
-    activityTime: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.mutedText,
-        // Sits on the headline's line, like the marker
-        marginTop: 3,
+    illustrative: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdHarvest,
     },
-    emptyText: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.brandText,
-        textAlign: 'center',
+    actions: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    action: {
+        flex: 1,
+    },
+    section: {
+        gap: 8,
+    },
+    stats: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    stat: {
+        flex: 1,
+        gap: 4,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
+    },
+    statLabelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    statLabel: {
+        flex: 1,
+    },
+    figure: {
+        ...TEXT_STYLES.figure,
+        color: COLORS.rdText,
+    },
+    activityRow: {
+        height: 72,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        paddingLeft: 16,
+        paddingRight: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: COLORS.rdBorderSubtle,
+    },
+    activityText: {
+        flex: 1,
+        gap: 2,
+    },
+    seeAll: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+    },
+    seeAllLabel: {
+        flex: 1,
     },
 })

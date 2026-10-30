@@ -9,11 +9,10 @@ import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
 import TreeFormScreen from "../screens/farm/TreeFormScreen";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
+import DeleteAccountScreen from "../screens/home/DeleteAccountScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
-import HelpSupportScreen from "../screens/home/HelpSupportScreen";
-import NotificationsScreen from "../screens/home/NotificationsScreen";
 import PendingChangesScreen from "../screens/home/PendingChangesScreen";
 import ServerConnectionScreen from "../screens/home/ServerConnectionScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
@@ -27,15 +26,22 @@ import AuthStackNav from "./AuthStackNav";
 import HomeBottomTabNav from "./HomeBottomNavTab";
 import { navigationRef } from "./navigationRef";
 import GuestFarmDetailsScreen from "@/screens/guest/GuestFarmDetailsScreen";
+import FarmDetailsScreen from "../screens/home/FarmDetailsScreen";
+import HowEstimatedScreen from "../screens/farm/HowEstimatedScreen";
+import GuestFarmsMapScreen from "@/screens/guest/GuestFarmsMapScreen";
+import GuestMapScreen from "@/screens/guest/GuestMapScreen";
+import GuestTreeDetailsScreen from "@/screens/guest/GuestTreeDetailsScreen";
+import GuestScanQrScreen from "@/screens/guest/GuestScanQrScreen";
 
 const Stack = createStackNavigator<RootStackParams>();
 
 export default function RootNav() {
     // Checks for a "Remember me" session before the navigator ever mounts,
-    // so a returning user lands on Home instead of Login. null means the
-    // check hasn't resolved yet -- nothing renders during that instant
-    // rather than flashing the Auth stack first.
-    const [initialRoute, setInitialRoute] = useState<'Auth' | 'Home' | null>(null)
+    // so a returning owner lands on Home. Without one the app opens on Coffee
+    // farms: roasters have no account, and owners sign in from its header.
+    // null means the check hasn't resolved yet -- nothing renders during that
+    // instant rather than flashing the farm list first.
+    const [initialRoute, setInitialRoute] = useState<'GuestFarms' | 'Home' | null>(null)
 
     useEffect(() => {
         // The saved server-URL override (if any) needs to be in memory before
@@ -51,7 +57,7 @@ export default function RootNav() {
             .then((found) => {
                 // Changes saved offline in an earlier run upload as soon as they can
                 if (found) startOutboxSync()
-                setInitialRoute(found ? 'Home' : 'Auth')
+                setInitialRoute(found ? 'Home' : 'GuestFarms')
             })
     }, [])
 
@@ -59,7 +65,10 @@ export default function RootNav() {
     // has to sign in again -- send them there from wherever they are.
     useEffect(() => {
         setSessionExpiredHandler(() => {
-            if (navigationRef.isReady()) navigationRef.reset({ index: 0, routes: [{ name: 'Auth' }] })
+            // Sign-in sits on top of Coffee farms, so Back leads to the start screen
+            if (navigationRef.isReady()) {
+                navigationRef.reset({ index: 1, routes: [{ name: 'GuestFarms' }, { name: 'Auth' }] })
+            }
         })
         return () => setSessionExpiredHandler(null)
     }, [])
@@ -81,17 +90,22 @@ export default function RootNav() {
              */}
             <Stack.Screen name="GuestFarms" component={GuestFarmScreen}></Stack.Screen>
             <Stack.Screen name="GuestFarmDetails" component={GuestFarmDetailsScreen}></Stack.Screen>
+            <Stack.Screen name="GuestFarmsMap" component={GuestFarmsMapScreen}></Stack.Screen>
+            <Stack.Screen name="GuestMap" component={GuestMapScreen}></Stack.Screen>
+            <Stack.Screen name="GuestTreeDetails" component={GuestTreeDetailsScreen}></Stack.Screen>
+            <Stack.Screen name="GuestScanQr" component={GuestScanQrScreen}></Stack.Screen>
+            <Stack.Screen name="HowEstimated" component={HowEstimatedScreen}></Stack.Screen>
 
             {/* Farmer Navigation */}
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
-            <Stack.Screen name="Notifications" component={NotificationsScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>
-            <Stack.Screen name="HelpSupport" component={HelpSupportScreen}></Stack.Screen>
+            <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen}></Stack.Screen>
             <Stack.Screen name="ServerConnection" component={ServerConnectionScreen}></Stack.Screen>
             <Stack.Screen name="HarvestRecords" component={HarvestingScreen}></Stack.Screen>
             <Stack.Screen name="HarvestForm" component={HarvestFormScreen}></Stack.Screen>
+            <Stack.Screen name="FarmDetails" component={FarmDetailsScreen}></Stack.Screen>
             <Stack.Screen name="FarmForm" component={FarmFormScreen}></Stack.Screen>
             <Stack.Screen name="ViewMap" component={MapScreen}></Stack.Screen>
             <Stack.Screen name="TreeDetails" component={TreeDetailsScreen}></Stack.Screen>

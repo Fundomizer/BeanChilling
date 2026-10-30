@@ -65,7 +65,6 @@ function fromHarvestBody(body: HarvestRecordWriteDto) {
         unit: body.unit,
         quality_grade: body.quality_grade,
         harvest_method: body.harvest_method,
-        selling_price: body.selling_price ?? null,
         notes: body.notes,
     }
 }

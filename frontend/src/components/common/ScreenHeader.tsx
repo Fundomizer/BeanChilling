@@ -22,6 +22,14 @@ interface ScreenHeaderProps {
      * beside the leading control, as the redesigned screens do.
      */
     align?: 'center' | 'left';
+    /**
+     * appBar is the roaster redesign's 64dp top bar: a back arrow and a
+     * left-set title on the page ground, no divider. appBarDark is the same
+     * bar on the QR scanner's dark ground.
+     */
+    variant?: 'default' | 'appBar' | 'appBarDark';
+    /** Quieter text after the title, such as a farm's " · SCP-01" code. */
+    titleSuffix?: string;
 }
 
 /**
@@ -37,8 +45,40 @@ export default function ScreenHeader({
     onLeftPress,
     right,
     align = 'center',
+    variant = 'default',
+    titleSuffix,
 }: ScreenHeaderProps) {
     const isLeft = align === 'left'
+
+    if (variant !== 'default') {
+        const dark = variant === 'appBarDark'
+        return (
+            <View style={[screenHeaderStyles.appBar, dark && screenHeaderStyles.appBarDark]}>
+                {left !== 'none' && (
+                    <Pressable
+                        onPress={onLeftPress}
+                        style={screenHeaderStyles.appBarButton}
+                        accessibilityRole="button"
+                        accessibilityLabel={left === 'menu' ? 'Open menu' : 'Go back'}
+                    >
+                        <MaterialDesignIcons
+                            name={left === 'menu' ? 'menu' : 'arrow-left'}
+                            size={24}
+                            color={dark ? COLORS.rdOnInverseBar : COLORS.rdText}
+                        />
+                    </Pressable>
+                )}
+                <Text
+                    style={[screenHeaderStyles.appBarTitle, left === 'none' && screenHeaderStyles.appBarTitleInset, dark && screenHeaderStyles.appBarTitleDark]}
+                    numberOfLines={1}
+                >
+                    {title}
+                    {titleSuffix && <Text style={screenHeaderStyles.appBarSuffix}>{titleSuffix}</Text>}
+                </Text>
+                {right}
+            </View>
+        )
+    }
 
     return (
         <View>

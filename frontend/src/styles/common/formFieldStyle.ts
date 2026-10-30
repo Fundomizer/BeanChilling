@@ -1,31 +1,41 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, TYPOGRAPHY } from '../theme';
+import { COLORS, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 export const formFieldStyles = StyleSheet.create({
-    // Figma spaces label and input 26dp apart, fields 80dp on centre
     field: {
-        gap: 6,
-        marginBottom: 18,
+        gap: 8,
+        marginBottom: 16,
     },
     label: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontWeight: TYPOGRAPHY.weights.medium,
-        fontSize: TYPOGRAPHY.sizes.h5,
-        color: COLORS.brandText,
+        ...TEXT_STYLES.titleSmall,
+        color: COLORS.rdText,
     },
-    // The format the field expects, in the user's words not the database's
     hint: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.menuLabel,
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+        marginTop: -4,
+    },
+    // Under the control (Figma's helper text), e.g. where a value came from
+    helper: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
         marginTop: -2,
     },
+    // "Required" beside the label (Figma form fields), quieter than the label itself
     requiredMark: {
-        color: COLORS.dangerInk,
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdTextSecondary,
+    },
+    errorRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 6,
     },
     error: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
+        lineHeight: 20,
+        flex: 1,
         color: COLORS.dangerInk,
     },
 });

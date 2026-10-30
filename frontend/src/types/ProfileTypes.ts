@@ -11,6 +11,8 @@ export type UserProfile = {
     phoneNumber: string;
     address: string;
     cityProvince: string;
+    /** Whether roasters see the email and phone number on this owner's farm pages. */
+    showContact: boolean;
 };
 
 export type UserProfileUpdateDto = {
@@ -20,4 +22,5 @@ export type UserProfileUpdateDto = {
     phone_number: string;
     address: string;
     city_province: string;
+    show_contact: boolean;
 };

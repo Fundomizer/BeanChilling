@@ -20,13 +20,6 @@ export type HarvestRecord = {
     unit: string
     qualityGrade: string
     harvestMethod: string
-    /**
-     * Kept as text, same reason as quantity. Optional -- the thesis's Log
-     * Harvest form (Figure 19) lists it, but a farmer often logs a harvest
-     * before a sale price is settled, so an empty string is a valid value
-     * here, not just an in-progress one.
-     */
-    sellingPrice: string
     notes: string
     /** Set while it's saved on the phone but not on the server yet. */
     syncState?: OutboxStatus
@@ -40,10 +33,10 @@ export function emptyHarvestRecord(): HarvestRecord {
         farmName: '',
         harvestDate: '',
         quantity: '',
-        unit: '',
+        // The form asks for kg of fresh cherry
+        unit: 'kg',
         qualityGrade: '',
         harvestMethod: '',
-        sellingPrice: '',
         notes: '',
     }
 }
@@ -117,9 +110,9 @@ export type HarvestRecordDto = {
     harvest_date: string
     quantity: number
     unit: string
-    quality_grade: string
-    harvest_method: string
-    selling_price?: number | null
+    /** Optional on the server; null when the owner never set them. */
+    quality_grade?: string | null
+    harvest_method?: string | null
     notes?: string
     /** Added on the phone for a record still in the outbox; never from the server. */
     sync_state?: OutboxStatus
@@ -132,9 +125,9 @@ export type HarvestRecordWriteDto = {
     harvest_date: string
     quantity: number
     unit: string
-    quality_grade: string
-    harvest_method: string
-    selling_price?: number
+    /** Left out when blank: the server takes them as optional. */
+    quality_grade?: string
+    harvest_method?: string
     notes: string
 }
 

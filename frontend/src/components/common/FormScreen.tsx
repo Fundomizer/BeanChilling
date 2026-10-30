@@ -43,7 +43,7 @@ export default function FormScreen({
     
     return (
         <View style={formScreenStyles.root}>
-            <ScreenHeader title={title} left="back" onLeftPress={onBack} />
+            <ScreenHeader title={title} left="back" variant="appBar" onLeftPress={onBack} />
 
             <AsyncState loading={loading} error={error} onRetry={onRetry} hasData={hasData}>
                 <ScrollView

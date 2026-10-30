@@ -1,78 +1,174 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, SPACING, TYPOGRAPHY } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
 
+/** The owner's scanner (Figma "Scanner · Capture / Analyzing / Result / Uncertain / Rejected"). */
 export const scannerScreenStyles = StyleSheet.create({
-    root: {
+    cameraRoot: {
         flex: 1,
-        backgroundColor: COLORS.background,
+        backgroundColor: COLORS.rdSurfaceInverse,
     },
-    // flexGrow rather than flex: short content is still centred, but content
-    // taller than the screen scrolls instead of being clipped at both ends
-    body: {
-        flexGrow: 1,
+    denied: {
+        flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 12,
-        paddingHorizontal: SPACING.screen.horizontal,
-        paddingVertical: 24,
+        gap: 16,
+        padding: 32,
     },
-    title: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.medium,
-        color: COLORS.brandText,
-    },
-    caption: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.mutedText,
+    deniedText: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextInverse,
         textAlign: 'center',
     },
+    body: {
+        padding: RD_SHAPE.gutter,
+        paddingBottom: 32,
+        gap: 12,
+    },
     preview: {
-        width: 220,
-        height: 220,
-        borderRadius: 12,
+        alignSelf: 'center',
+        width: 200,
+        height: 200,
+        borderRadius: 24,
+        overflow: 'hidden',
+        backgroundColor: COLORS.rdContainerHigh,
     },
-    resultCard: {
-        alignItems: 'center',
-        gap: 4,
-        backgroundColor: COLORS.surface,
-        borderRadius: 12,
-        paddingVertical: SPACING.screen.horizontal,
-        paddingHorizontal: SPACING.screen.horizontal,
+    previewImage: {
         width: '100%',
+        height: '100%',
     },
-    resultVariety: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        fontSize: TYPOGRAPHY.sizes.large,
-        color: COLORS.brandText,
+    card: {
+        backgroundColor: COLORS.rdCard,
+        borderRadius: RD_SHAPE.card,
+        padding: 16,
+        gap: 12,
     },
-    varietyChoiceRow: {
+    statusRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    statusLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
+    },
+    statusDanger: {
+        color: COLORS.dangerInk,
+    },
+    verdict: {
+        ...TEXT_STYLES.headline,
+        color: COLORS.rdText,
+    },
+    verdictNote: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+    },
+    barBlock: {
+        gap: 6,
+    },
+    track: {
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.rdContainerHigh,
+        overflow: 'hidden',
+    },
+    fill: {
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.rdPrimary,
+    },
+    // The 80% line on the confidence bar
+    thresholdMark: {
+        position: 'absolute',
+        left: '80%',
+        top: -4,
+        width: 2,
+        height: 16,
+        backgroundColor: COLORS.rdText,
+    },
+    // "Checking the photo...": a band in the middle of the track while it runs
+    working: {
+        position: 'absolute',
+        left: '30%',
+        width: '36%',
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.rdPrimary,
+    },
+    // Step 1 is done: the band moves on to step 2
+    workingStep2: {
+        left: '50%',
+    },
+    stepRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    stepDone: {
+        color: COLORS.rdPrimary,
+    },
+    barLabels: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    barLabel: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdText,
+    },
+    rule: {
+        height: StyleSheet.hairlineWidth,
+        backgroundColor: COLORS.rdBorderSubtle,
+    },
+    choiceRow: {
         flexDirection: 'row',
         gap: 8,
     },
+    choice: {
+        flex: 1,
+        height: 40,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        borderRadius: RD_SHAPE.chip,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+    },
+    choiceSelected: {
+        borderWidth: 0,
+        backgroundColor: COLORS.rdPrimaryContainer,
+    },
+    choiceLabel: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdOnPrimaryContainer,
+    },
+    subhead: {
+        ...TEXT_STYLES.titleSmall,
+        color: COLORS.rdText,
+    },
+    subheadNote: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdTextSecondary,
+    },
+    link: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
+    },
+    centerLink: {
+        flexDirection: 'row',
+        alignSelf: 'center',
+        alignItems: 'center',
+        gap: 8,
+        paddingVertical: 12,
+    },
+    footerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 24,
+    },
     errorText: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.negative,
+        ...TEXT_STYLES.body,
+        color: COLORS.dangerInk,
         textAlign: 'center',
-    },
-    disclaimerText: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.negative,
-        textAlign: 'center',
-    },
-    // Quieter than the notice above: it's reference detail, not a warning
-    modelDetails: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.mutedText,
-        textAlign: 'left',
-    },
-    nextSteps: {
-        alignSelf: 'stretch',
-        gap: 10,
     },
 })

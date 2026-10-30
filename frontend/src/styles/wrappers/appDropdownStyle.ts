@@ -5,12 +5,12 @@ import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from "../theme";
 const BASE_STYLE = StyleSheet.create({
     dropdownContainer: {
         minWidth: '100%',
-        minHeight: 50,
+        minHeight: 56,
         paddingHorizontal: 16,
-        backgroundColor: 'white',
-        borderColor: COLORS.textInputBorderColor,
+        backgroundColor: COLORS.rdCard,
+        borderColor: COLORS.rdBorder,
         borderWidth: 1,
-        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
+        borderRadius: 12,
         justifyContent: 'center',
     },
     optionsContainer: {

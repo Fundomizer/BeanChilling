@@ -39,10 +39,6 @@ export default function FarmCard({ farm, onViewMap, onEdit, hideButtons = false 
             <View style={farmCardStyles.identity}>
                 <Text style={farmCardStyles.name}>{farm.name}</Text>
 
-                {farm.access === 'viewer' && farm.ownerName ? (
-                    <Text style={farmCardStyles.location}>Owned by {farm.ownerName}</Text>
-                ) : null}
-
                 {farm.address ? (
                     <View style={farmCardStyles.locationRow}>
                         <MaterialDesignIcons

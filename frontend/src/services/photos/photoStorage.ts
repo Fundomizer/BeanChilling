@@ -90,7 +90,11 @@ export async function uploadTreePhoto(farmId: string | number, localUri: string,
  * tree, then redirects to a temporary Dropbox link. `url` is the relative
  * `treePhotoUrl`/`leafPhotoUrl` the API sends with a tree.
  */
-export function photoSource(url?: string | null): { uri: string; headers: { Authorization: string } } | undefined {
+export function photoSource(url?: string | null): { uri: string; headers?: { Authorization: string } } | undefined {
     if (!url) return undefined
-    return { uri: `${getEffectiveApiBase()}${url}`, headers: { Authorization: `Bearer ${getAccessToken() ?? ''}` } }
+    const uri = `${getEffectiveApiBase()}${url}`
+    // A roaster browsing without an account has no token; an empty "Bearer "
+    // header would be rejected, while no header is allowed.
+    const token = getAccessToken()
+    return token ? { uri, headers: { Authorization: `Bearer ${token}` } } : { uri }
 }

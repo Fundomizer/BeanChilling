@@ -15,16 +15,21 @@ import { appTabBarStyles } from '../../styles/navigation/appTabBarStyle';
  */
 const ROUTE_ICONS: Record<string, string> = {
     Home: 'home-outline',
-    Farms: 'layers-outline',
-    Scanner: 'leaf',
-    Harvest: 'shimmer',
+    Farms: 'tractor-variant',
+    Scanner: 'image-filter-center-focus-weak',
+    Harvest: 'basket-outline',
     Profile: 'account-outline',
 }
+
+/** The Scanner tab is drawn as the raised round Scan button, named "Scan". */
+const SCAN_ROUTE = 'Scanner'
 
 const FALLBACK_ICON = 'circle-outline'
 
 /**
- * Bottom navigation styled to the redesign.
+ * Bottom navigation styled to the redesign (Figma "Navigation bar"): the
+ * active tab sits in a tinted pill, and the scanner is a raised round button
+ * in the middle, as scanning apps put it.
  *
  * Supplied to Tab.Navigator through its `tabBar` prop rather than built as a
  * standalone navbar, so React Navigation stays the single source of truth for
@@ -32,6 +37,9 @@ const FALLBACK_ICON = 'circle-outline'
  */
 export default function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const insets = useSafeAreaInsets()
+    // A screen can hide the bar while it is full screen (the Scanner's camera)
+    const focusedOptions = descriptors[state.routes[state.index].key].options
+    if ((focusedOptions.tabBarStyle as { display?: string } | undefined)?.display === 'none') return null
 
     return (
         // App.tsx insets only the top, so the bar extends behind the gesture
@@ -60,6 +68,8 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                     navigation.emit({ type: 'tabLongPress', target: route.key })
                 }
 
+                const isScan = route.name === SCAN_ROUTE
+
                 return (
                     <Pressable
                         key={route.key}
@@ -68,19 +78,35 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                         style={appTabBarStyles.tab}
                         accessibilityRole="button"
                         accessibilityState={isFocused ? { selected: true } : {}}
-                        accessibilityLabel={options.tabBarAccessibilityLabel ?? String(label)}
+                        accessibilityLabel={options.tabBarAccessibilityLabel ?? (isScan ? 'Scan' : String(label))}
                     >
-                        {/* No pill in the redesign: the active tab is simply darker */}
-                        <View style={appTabBarStyles.item}>
-                            <MaterialDesignIcons
-                                name={(ROUTE_ICONS[route.name] ?? FALLBACK_ICON) as never}
-                                size={22}
-                                color={isFocused ? COLORS.tabBarActive : COLORS.tabBarInactive}
-                            />
-                            <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]}>
-                                {String(label)}
-                            </Text>
-                        </View>
+                        {isScan ? (
+                            <View style={appTabBarStyles.item}>
+                                <View style={appTabBarStyles.scanButton}>
+                                    <MaterialDesignIcons
+                                        name={ROUTE_ICONS.Scanner as never}
+                                        size={30}
+                                        color={COLORS.rdOnInverseBar}
+                                    />
+                                </View>
+                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]}>
+                                    Scan
+                                </Text>
+                            </View>
+                        ) : (
+                            <View style={appTabBarStyles.item}>
+                                <View style={[appTabBarStyles.indicator, isFocused && appTabBarStyles.indicatorActive]}>
+                                    <MaterialDesignIcons
+                                        name={(ROUTE_ICONS[route.name] ?? FALLBACK_ICON) as never}
+                                        size={24}
+                                        color={isFocused ? COLORS.rdOnPrimaryContainer : COLORS.rdTextSecondary}
+                                    />
+                                </View>
+                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]}>
+                                    {String(label)}
+                                </Text>
+                            </View>
+                        )}
                     </Pressable>
                 )
             })}

@@ -5,5 +5,6 @@
   "email": "maria.santos@farm.ph",
   "phone_number": "09123676767",
   "address": "Bukidnon Highland Farm",
-  "city_province": "Bukidnon, PH"
+  "city_province": "Bukidnon, PH",
+  "show_contact": true
 }

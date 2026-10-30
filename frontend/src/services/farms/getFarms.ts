@@ -28,6 +28,7 @@ export async function getGuestFarm(id: string, signal?: AbortSignal): Promise<Fa
     if (!id) return {
         id: "",
         name: "",
+        code: "",
         coordinates: [0, 0],
         address: "",
         treeCount: "",
@@ -36,6 +37,7 @@ export async function getGuestFarm(id: string, signal?: AbortSignal): Promise<Fa
         ownerName: "",
         email: "",
         contactNo: "",
+        showContact: true,
     };
     return toFarmView(await getJson<FarmViewDto>(`/api/farms/info/${id}`, signal))
 }
@@ -48,7 +50,6 @@ export async function saveFarm(farm: Farm): Promise<void> {
         name: farm.name,
         owner_name: farm.ownerName,
         address: farm.address,
-        permissions: farm.permissions,
         farming_practices: farm.farmingPractices,
         coordinates: farm.coordinates,
     }
@@ -77,8 +78,8 @@ function toFarm(dto: FarmDto): Farm {
         address: dto.address ?? '',
         imageUrl: dto.image_url,
         coordinates: dto.coordinates,
-        permissions: dto.permissions ?? [],
         farmingPractices: dto.farming_practices ?? '',
+        code: dto.code,
         treeCount: numberOrBlank(dto.tree_count),
         area: dto.size ? `${dto.size} ha` : '',
         arabicaCount: numberOrBlank(dto.arabica_count),
@@ -91,14 +92,16 @@ function toFarmView(dto: FarmViewDto): FarmView {
     return {
         id: dto.id,
         name: dto.name,
+        code: dto.code ?? "",
         coordinates: dto.coordinates,
         address: dto.address,
         treeCount: dto.tree_count,
         arabicaCount: dto.arabica_count,
         robustaCount: dto.robusta_count,
         ownerName: dto.owner_name,
-        email: dto.email,
-        contactNo: dto.phone_number,
+        email: dto.email ?? "",
+        contactNo: dto.phone_number ?? "",
+        showContact: dto.show_contact ?? true,
     }
 }
 

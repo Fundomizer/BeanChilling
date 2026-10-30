@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS, SPACING, TYPOGRAPHY } from "../theme";
+import { COLORS, SPACING, TEXT_STYLES, TYPOGRAPHY } from "../theme";
 
 export const authSharedStyles = StyleSheet.create({
     rootView: {
@@ -37,5 +37,87 @@ export const authSharedStyles = StyleSheet.create({
         color: COLORS.negative,
         fontSize: TYPOGRAPHY.sizes.normal,
         textAlign: 'center',
+    },
+})
+/** Sign in and Create an account (Figma "Login", "Signup"). */
+export const authStyles = StyleSheet.create({
+    screen: {
+        flex: 1,
+        backgroundColor: COLORS.rdSurface,
+    },
+    content: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        paddingHorizontal: 24,
+        paddingVertical: 32,
+        gap: 16,
+    },
+    title: {
+        ...TEXT_STYLES.headline,
+        color: COLORS.rdText,
+        textAlign: 'center',
+        marginBottom: 12,
+    },
+    fields: {
+        gap: 16,
+    },
+    inputInvalid: {
+        borderColor: COLORS.dangerInk,
+        borderWidth: 2,
+    },
+    errorRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        marginTop: -8,
+    },
+    errorText: {
+        ...TEXT_STYLES.body,
+        flex: 1,
+        color: COLORS.dangerInk,
+    },
+    rememberRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    switchLine: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdText,
+        textAlign: 'center',
+        marginTop: 8,
+    },
+    switchLink: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
+        textDecorationLine: 'underline',
+    },
+    orRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    orRule: {
+        flex: 1,
+        height: StyleSheet.hairlineWidth,
+        backgroundColor: COLORS.rdBorder,
+    },
+    orLabel: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+    },
+    version: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdText,
+        textAlign: 'center',
+    },
+    serverLink: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdTextSecondary,
+        textAlign: 'center',
+        textDecorationLine: 'underline',
+    },
+    agreeRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
 })

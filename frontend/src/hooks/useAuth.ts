@@ -9,10 +9,12 @@ import { signup as signupRequest } from '../services/auth/signup';
  * field-level details (e.g. which field was too short) -- see
  * utils/apiErrorMessage.ts. */
 const ERROR_MESSAGES: Record<string, string> = {
-    invalid_credentials: 'Incorrect email or password.',
+    invalid_credentials: 'Wrong email or password. Check them and try again.',
     account_suspended: 'This account has been suspended. Contact an administrator.',
     email_already_registered: 'An account with that email already exists.',
     too_many_attempts: 'Too many failed attempts. Wait a few minutes, then try again.',
+    // An account made when roasters could sign up: there is nothing to sign in to now
+    roaster_accounts_removed: "Coffee roasters don't need an account. Use Browse as guest to see every farm.",
 }
 
 function toMessage(cause: unknown): string {

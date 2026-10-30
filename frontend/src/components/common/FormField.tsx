@@ -1,6 +1,8 @@
 import { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { formFieldStyles } from '../../styles/common/formFieldStyle';
+import { COLORS } from '../../styles/theme';
 
 interface FormFieldProps {
     label: string;
@@ -10,6 +12,8 @@ interface FormFieldProps {
     error?: string | null;
     /** A second line under the label saying what the field expects. */
     hint?: string;
+    /** A line under the control, such as where a prefilled value came from. */
+    helper?: string;
     children: ReactNode;
 }
 
@@ -19,19 +23,28 @@ interface FormFieldProps {
  * The designs put a label above every input on the edit, add-farm, records and
  * change-password screens, so the pairing lives here rather than in each one.
  */
-export default function FormField({ label, required, error, hint, children }: FormFieldProps) {
+export default function FormField({ label, required, error, hint, helper, children }: FormFieldProps) {
     return (
         <View style={formFieldStyles.field}>
-            <Text style={formFieldStyles.label}>
-                {label}
-                {required && <Text style={formFieldStyles.requiredMark}> *</Text>}
-            </Text>
+            {label ? (
+                <Text style={formFieldStyles.label}>
+                    {label}
+                    {required && <Text style={formFieldStyles.requiredMark}>{'  Required'}</Text>}
+                </Text>
+            ) : null}
 
             {hint && <Text style={formFieldStyles.hint}>{hint}</Text>}
 
             {children}
 
-            {error && <Text style={formFieldStyles.error}>{error}</Text>}
+            {helper && !error && <Text style={formFieldStyles.helper}>{helper}</Text>}
+
+            {error && (
+                <View style={formFieldStyles.errorRow}>
+                    <MaterialDesignIcons name="alert-circle-outline" size={20} color={COLORS.dangerInk} />
+                    <Text style={formFieldStyles.error}>{error}</Text>
+                </View>
+            )}
         </View>
     );
 }

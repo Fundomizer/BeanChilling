@@ -1,12 +1,11 @@
 import { Pressable, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { optionPillsStyles } from '../../styles/common/optionPillsStyle';
 import { COLORS } from '../../styles/theme';
 
 export type PillOption<T> = {
     value: T;
     label: string;
-    /** Fill for this pill when it is the selected one. */
-    tint?: string;
 }
 
 interface OptionPillsProps<T> {
@@ -16,11 +15,11 @@ interface OptionPillsProps<T> {
 }
 
 /**
- * Picks one value from a short list of pills.
+ * Picks one value from a short list of chips (Figma's variety chips): the
+ * chosen one tinted with a tick, the others outlined.
  *
  * A dropdown hides the options behind a tap; with two to four of them the
- * whole choice fits on one row, which is how the tree sheet already asks for
- * a coffee variety.
+ * whole choice fits on one row.
  */
 export default function OptionPills<T extends string>({
     options,
@@ -36,22 +35,12 @@ export default function OptionPills<T extends string>({
                     <Pressable
                         key={option.value}
                         onPress={() => onSelect(option.value)}
-                        style={[
-                            optionPillsStyles.pill,
-                            isSelected
-                                ? { backgroundColor: option.tint ?? COLORS.accentColor }
-                                : optionPillsStyles.pillUnselected,
-                        ]}
+                        style={[optionPillsStyles.pill, isSelected ? optionPillsStyles.pillSelected : optionPillsStyles.pillUnselected]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
                     >
-                        <Text
-                            style={
-                                isSelected
-                                    ? optionPillsStyles.labelSelected
-                                    : optionPillsStyles.labelUnselected
-                            }
-                        >
-                            {option.label}
-                        </Text>
+                        {isSelected && <MaterialDesignIcons name="check" size={20} color={COLORS.rdOnPrimaryContainer} />}
+                        <Text style={optionPillsStyles.label}>{option.label}</Text>
                     </Pressable>
                 )
             })}

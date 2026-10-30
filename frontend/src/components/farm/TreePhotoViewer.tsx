@@ -102,7 +102,7 @@ export default function TreePhotoViewer({ visible, photos, initialIndex, onClose
                     accessibilityLabel="Close photo"
                     hitSlop={8}
                 >
-                    <MaterialDesignIcons name={'close' as never} size={22} color={COLORS.onTabBar} />
+                    <MaterialDesignIcons name={'close' as never} size={24} color={COLORS.rdTextInverse} />
                 </Pressable>
 
                 <View style={[styles.caption, { bottom: insets.bottom + 24 }]}>

@@ -1,6 +1,8 @@
 import { StyleSheet } from "react-native";
+import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from "../theme";
 
 export const guestFarmDetailsStyle = StyleSheet.create({
+    // Still used by the owner's Farm details and "How this is estimated"
     screen: {
         flex: 1,
         backgroundColor: '#F3EEE3',
@@ -28,5 +30,116 @@ export const guestFarmDetailsStyle = StyleSheet.create({
         paddingTop: 10,
         paddingBottom: 16,
         backgroundColor: '#F3EEE3',
+    },
+    // Roaster Farm details (Figma "FarmDetails · Roaster")
+    roasterTitleBlock: {
+        gap: 4,
+    },
+    roasterFarmName: {
+        ...TEXT_STYLES.headline,
+        color: COLORS.rdText,
+    },
+    ownerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginTop: 4,
+    },
+    ownerText: {
+        flexShrink: 1,
+    },
+    codeChip: {
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+        borderRadius: RD_SHAPE.chip,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+    },
+    codeChipLabel: {
+        ...TEXT_STYLES.tag,
+        color: COLORS.rdText,
+    },
+    latestRow: {
+        height: 72,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+    },
+    viewAll: {
+        flex: 1,
+    },
+    rowPressed: {
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    // The owner's "Edit" in the top bar
+    barAction: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        height: 48,
+        paddingHorizontal: 12,
+    },
+    barActionLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
+    },
+    latestKg: {
+        ...TEXT_STYLES.figure,
+        color: COLORS.rdHarvest,
+    },
+})
+/** Coffee farms, the roaster's start screen (Figma "Start · Coffee farms"). */
+export const guestFarmListStyles = StyleSheet.create({
+    header: {
+        backgroundColor: COLORS.rdShell,
+        paddingTop: 16,
+        paddingBottom: 20,
+        paddingHorizontal: RD_SHAPE.gutter,
+        gap: 4,
+    },
+    headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 12,
+    },
+    wordmark: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: 20,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.rdWordmark,
+    },
+    headline: {
+        ...TEXT_STYLES.headline,
+        color: COLORS.rdText,
+    },
+    body: {
+        paddingHorizontal: RD_SHAPE.gutter,
+        paddingTop: 8,
+        gap: 12,
+    },
+    sectionTitle: {
+        ...TEXT_STYLES.titleMedium,
+        color: COLORS.rdText,
+        marginTop: 4,
+    },
+    scanCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        padding: 16,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
+    },
+    scanCardPressed: {
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    scanText: {
+        flex: 1,
+    },
+    footnote: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdTextSecondary,
     },
 });

@@ -26,6 +26,8 @@ export type CoffeeTree = {
     localTreePhoto?: string,
     localLeafPhoto?: string,
     qrCode?: string,
+    /** Readable ID such as SCP-01-T001, given by the server on sync; absent while the tree is only on the phone. */
+    displayId?: string | null,
 
     /** Relative API URLs for the photographs in Dropbox; see services/photos/photoStorage.ts. */
     treePhotoUrl?: string | null,
@@ -50,6 +52,7 @@ export type CoffeeTreeJSON = {
     dateDocumented: string;
     treeAge: string;
     qrCode?: string;
+    displayId?: string | null;
     treePhotoUrl?: string | null;
     leafPhotoUrl?: string | null;
     leafAttributes?: string[];

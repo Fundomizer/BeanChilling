@@ -1,0 +1,129 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
+import { roasterStyles } from '../../styles/roaster/roasterStyles';
+import { HarvestRecord } from '../../types/HarvestTypes';
+import { formatLongDate } from '../../utils/formatHarvestDate';
+import { syncBadge } from '../../utils/syncBadge';
+
+interface HarvestRecordRowProps {
+    record: HarvestRecord;
+    /** The farm's code, for "Farm name · SCP-01". */
+    farmCode?: string;
+    /** Opens the record; with `card` it also shows the edit pencil. */
+    onPress?: () => void;
+    /** A card of its own (Harvest records) rather than a row in a shared card (Harvest tab). */
+    card?: boolean;
+    /** Draws the rule above a row that follows another in the same card. */
+    rule?: boolean;
+}
+
+/**
+ * One harvest: its date and farm on the left, the kg in harvest gold on the
+ * right (Figma "List row", Leading=Record). Marked while it waits to upload.
+ */
+export default function HarvestRecordRow({ record, farmCode, onPress, card = false, rule = false }: HarvestRecordRowProps) {
+    const badge = syncBadge(record.syncState)
+    const farm = (
+        <Text style={card ? styles.farmStrong : roasterStyles.bodySecondary} numberOfLines={2}>
+            {record.farmName}
+            {farmCode ? <Text style={roasterStyles.codeSuffix}>{` · ${farmCode}`}</Text> : null}
+        </Text>
+    )
+    const date = <Text style={card ? styles.dateSmall : roasterStyles.titleSmall}>{formatLongDate(record.harvestDate)}</Text>
+
+    return (
+        <Pressable
+            onPress={onPress}
+            disabled={!onPress}
+            accessibilityRole="button"
+            accessibilityLabel={`${record.farmName}, ${formatLongDate(record.harvestDate)}, ${record.quantity} kg`}
+            style={({ pressed }) => [
+                card ? styles.card : styles.row,
+                rule && styles.rule,
+                pressed && styles.pressed,
+            ]}
+        >
+            <View style={styles.text}>
+                {badge && (
+                    <View style={[styles.badge, badge.tone === 'problem' && styles.badgeProblem]}>
+                        <MaterialDesignIcons name="cloud-upload-outline" size={16} color={COLORS.rdText} />
+                        <Text style={styles.badgeLabel}>{badge.label}</Text>
+                    </View>
+                )}
+                {card ? <>{farm}{date}</> : <>{date}{farm}</>}
+            </View>
+            <Text style={card ? styles.kgSmall : styles.kg}>{`${record.quantity} kg`}</Text>
+            {card && onPress && <MaterialDesignIcons name="pencil-outline" size={24} color={COLORS.rdTextSecondary} />}
+        </Pressable>
+    )
+}
+
+const styles = StyleSheet.create({
+    row: {
+        minHeight: 72,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+    },
+    card: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        padding: 16,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
+    },
+    rule: {
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: COLORS.rdBorderSubtle,
+    },
+    pressed: {
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    text: {
+        flex: 1,
+        gap: 2,
+    },
+    farmStrong: {
+        ...TEXT_STYLES.titleSmall,
+        fontWeight: '700',
+        color: COLORS.rdText,
+    },
+    dateSmall: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdTextSecondary,
+    },
+    kg: {
+        ...TEXT_STYLES.figure,
+        color: COLORS.rdHarvest,
+    },
+    kgSmall: {
+        ...TEXT_STYLES.tagLarge,
+        color: COLORS.rdHarvest,
+    },
+    // "Waiting to upload": a dashed chip, since the record isn't on the server yet
+    badge: {
+        alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        marginBottom: 4,
+        borderRadius: RD_SHAPE.chip,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: COLORS.rdBorder,
+        backgroundColor: COLORS.rdContainer,
+    },
+    badgeProblem: {
+        borderColor: COLORS.dangerInk,
+    },
+    badgeLabel: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdText,
+    },
+})

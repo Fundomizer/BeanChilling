@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { CARD_SHADOW_SOFT, COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { CARD_SHADOW_SOFT, COLORS, COMPONENT_STYLES, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 /** The designs draw these 46dp tall, full width inside the form gutter. */
 export const actionButtonStyles = StyleSheet.create({
@@ -96,5 +96,31 @@ export const actionButtonStyles = StyleSheet.create({
     // Read by the component for the glyph colour only
     tileGlyph: {
         color: COLORS.onTabBar,
+    },
+    // Roaster redesign pills
+    brand: {
+        backgroundColor: COLORS.rdPrimary,
+    },
+    tonal: {
+        backgroundColor: COLORS.rdPrimaryContainer,
+        paddingHorizontal: 16,
+    },
+    brandOutline: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+        paddingHorizontal: 16,
+    },
+    brandLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimary,
+    },
+    tonalLabel: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdOnPrimaryContainer,
+    },
+    brandOutlineLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
     },
 })

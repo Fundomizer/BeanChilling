@@ -64,7 +64,10 @@ async function syncEntry(entry: OutboxEntry): Promise<Outcome> {
                 await sendJson('/api/harvests', 'POST', entry.body)
                 break
             case 'harvest.update':
-                await sendJson(`/api/harvests/${entry.harvestId}`, 'PATCH', entry.body)
+                // Latest edit wins: the server keeps whichever edit was *made*
+                // last, so an offline edit says when it was made (createdAt),
+                // not when it finally uploaded.
+                await sendJson(`/api/harvests/${entry.harvestId}`, 'PATCH', { ...entry.body, edited_at: editedAt(entry) })
                 break
             case 'tree.create':
                 if (!entry.varietyConfirmed) return await suggestVariety(entry)
@@ -76,6 +79,7 @@ async function syncEntry(entry: OutboxEntry): Promise<Outcome> {
             case 'tree.update':
                 await sendJson(`/api/farms/${entry.farmId}/coffee-trees/${entry.treeId}`, 'PATCH', {
                     ...entry.body,
+                    edited_at: editedAt(entry),
                     ...(await uploadPhotos(entry.farmId, entry.treePhoto, entry.leafPhoto)),
                 })
                 break
@@ -95,6 +99,11 @@ async function syncEntry(entry: OutboxEntry): Promise<Outcome> {
     await removeEntry(entry.id)
     await deletePhotoFiles(entry)
     return 'done'
+}
+
+/** When the farmer made the change, as the server's `edited_at` (ISO, UTC). */
+function editedAt(entry: OutboxEntry): string {
+    return new Date(entry.createdAt).toISOString()
 }
 
 /** Classifies an offline tree's leaf photo, then waits for the farmer to confirm. */

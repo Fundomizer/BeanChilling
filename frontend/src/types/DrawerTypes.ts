@@ -39,4 +39,5 @@ export type CurrentUserDto = {
     phone_number?: string;
     address?: string;
     city_province?: string;
+    show_contact?: boolean;
 }

@@ -9,6 +9,7 @@ import {
     View,
 } from 'react-native';
 import { Button, Text } from 'react-native-paper';
+import { COLORS, TEXT_STYLES } from '../../styles/theme';
 
 interface TermsModalProps {
     visible: boolean;
@@ -106,7 +107,7 @@ function TermsSheet({ onAgree, onDecline }: Omit<TermsModalProps, 'visible'>) {
                     style={reachedEnd ? styles.agreeButton : styles.agreeButtonDisabled}
                     labelStyle={styles.agreeLabel}
                 >
-                    I Agree
+                    I agree
                 </Button>
             </View>
         </View>
@@ -134,69 +135,62 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         paddingHorizontal: 20,
-        backgroundColor: 'rgba(20, 24, 20, 0.6)',
+        backgroundColor: 'rgba(31, 26, 23, 0.4)',
     },
     sheet: {
         maxHeight: '80%',
-        backgroundColor: '#FBF8F2',
-        borderRadius: 20,
-        padding: 20,
+        backgroundColor: COLORS.rdContainerHigh,
+        borderRadius: 28,
+        padding: 24,
     },
     title: {
-        fontSize: 20,
-        fontWeight: '700',
-        color: '#2E2B26',
+        ...TEXT_STYLES.titleLarge,
+        color: COLORS.rdText,
         marginBottom: 12,
     },
     scroll: {
         flexGrow: 0,
     },
     section: {
-        marginBottom: 16,
+        marginBottom: 12,
     },
     heading: {
-        fontSize: 14,
-        fontWeight: '700',
-        color: '#2E2B26',
-        marginBottom: 4,
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdText,
     },
     body: {
-        fontSize: 13,
-        lineHeight: 20,
-        color: '#5E5A50',
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
     },
     hint: {
-        fontSize: 12,
-        color: '#8A8578',
-        textAlign: 'center',
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdTextSecondary,
         marginTop: 8,
         marginBottom: 12,
     },
     actions: {
         flexDirection: 'row',
-        gap: 10,
+        justifyContent: 'flex-end',
+        gap: 8,
     },
     declineButton: {
-        flex: 1,
         borderRadius: 24,
-        borderColor: '#DDD6C4',
+        borderWidth: 0,
     },
     declineLabel: {
-        color: '#2E2B26',
-        fontWeight: '600',
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimaryContainer,
     },
     agreeButton: {
-        flex: 1,
         borderRadius: 24,
-        backgroundColor: '#3C5A45',
+        backgroundColor: COLORS.rdPrimary,
     },
     agreeButtonDisabled: {
-        flex: 1,
         borderRadius: 24,
-        backgroundColor: '#C9C3B3',
+        backgroundColor: 'rgba(139, 94, 60, 0.45)',
     },
     agreeLabel: {
-        color: '#FFFFFF',
-        fontWeight: '700',
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimary,
     },
 });

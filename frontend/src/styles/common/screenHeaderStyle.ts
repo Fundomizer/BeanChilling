@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, SPACING, TYPOGRAPHY } from '../theme';
+import { COLORS, SPACING, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 export const screenHeaderStyles = StyleSheet.create({
     container: {
@@ -49,5 +49,41 @@ export const screenHeaderStyles = StyleSheet.create({
     divider: {
         height: StyleSheet.hairlineWidth,
         backgroundColor: COLORS.divider,
+    },
+    // Roaster redesign top bar (ScreenHeader variant="appBar")
+    appBar: {
+        height: 64,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 4,
+        gap: 4,
+        backgroundColor: COLORS.rdSurface,
+    },
+    appBarDark: {
+        backgroundColor: COLORS.rdSurfaceInverse,
+    },
+    appBarButton: {
+        width: 48,
+        height: 48,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    appBarTitle: {
+        ...TEXT_STYLES.titleLarge,
+        flex: 1,
+        color: COLORS.rdText,
+    },
+    // A tab root has no back arrow: its title is the large headline, lined
+    // up with the gutter (Figma "Top app bar", Stack = Tab)
+    appBarTitleInset: {
+        ...TEXT_STYLES.headline,
+        marginLeft: 12,
+    },
+    appBarTitleDark: {
+        color: COLORS.rdOnInverseBar,
+    },
+    appBarSuffix: {
+        fontWeight: TYPOGRAPHY.weights.regular,
+        color: COLORS.rdCodeGrey,
     },
 })

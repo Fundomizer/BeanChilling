@@ -1,16 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, TYPOGRAPHY } from '../theme';
+import { COLORS, RD_SHAPE, TYPOGRAPHY } from '../theme';
 
-/** The designs inset form fields 31dp and float the buttons well below them. */
+/** Forms on the redesign's page ground, inside the 16dp gutter. */
 export const formScreenStyles = StyleSheet.create({
     root: {
         flex: 1,
-        backgroundColor: COLORS.background,
+        backgroundColor: COLORS.rdSurface,
     },
     content: {
         flexGrow: 1,
-        paddingHorizontal: 31,
-        paddingTop: 16,
+        paddingHorizontal: RD_SHAPE.gutter,
+        paddingTop: 8,
         paddingBottom: 32,
     },
     saveError: {
@@ -19,7 +19,6 @@ export const formScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.body,
         color: COLORS.dangerInk,
     },
-    // Pushed to the bottom of the screen when the fields do not fill it
     actions: {
         marginTop: 'auto',
         paddingTop: 24,

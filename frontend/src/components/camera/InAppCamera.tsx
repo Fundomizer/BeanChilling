@@ -13,12 +13,35 @@ type Props = {
     onPickFromGallery?: () => void;
     hint?: string;
     notice?: string | null;
+    /**
+     * Called with the text of any QR code that comes into view, while the
+     * shutter stays available for photos. Lets one camera serve both leaf
+     * photos and tree QR tags.
+     */
+    onReadQr?: (value: string) => void;
+    /** Where the phone is, shown above the shutter ("16.4020°N, 120.5990°E · ±6 m"). */
+    locationLabel?: string | null;
 };
 
-/** Camera preview with a shutter, plus optional Cancel and gallery buttons; camera permission must already be granted. */
-export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hint, notice }: Props) {
+/** The four corner brackets of the viewfinder, by the edges each one touches. */
+const CORNERS = [
+    { key: 'tl', style: styles.cornerTopLeft },
+    { key: 'tr', style: styles.cornerTopRight },
+    { key: 'bl', style: styles.cornerBottomLeft },
+    { key: 'br', style: styles.cornerBottomRight },
+] as const;
+
+/**
+ * The app's camera (Figma "Viewfinder" pattern, shared with the QR scanner):
+ * a dark full view with a hint at the top, corner brackets, the gallery on
+ * the left, a large shutter in the middle and the light on the right. With
+ * onCancel a close button sits top left. Camera permission must already be
+ * granted.
+ */
+export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hint, notice, onReadQr, locationLabel }: Props) {
     const cameraRef = useRef<CameraApi>(null);
     const [capturing, setCapturing] = useState(false);
+    const [torchOn, setTorchOn] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const bottomSpace = useBottomSafeSpace();
     const message = error ?? notice;
@@ -38,42 +61,72 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
 
     return (
         <View style={styles.root}>
-            <View style={styles.preview}>
-                <Camera ref={cameraRef} style={styles.camera} shutterPhotoSound={false} />
-                {hint && <Text style={styles.hint} pointerEvents="none">{hint}</Text>}
+            <Camera
+                ref={cameraRef}
+                style={styles.camera}
+                shutterPhotoSound={false}
+                torchMode={torchOn ? 'on' : 'off'}
+                scanBarcode={Boolean(onReadQr)}
+                allowedBarcodeTypes={['qr']}
+                // Same throttle as the QR-only screen: keeps one tag in frame from firing repeatedly
+                scanThrottleDelay={500}
+                onReadCode={onReadQr ? (event: { nativeEvent: { codeStringValue: string } }) =>
+                    onReadQr(event.nativeEvent.codeStringValue) : undefined}
+            />
+
+            <View style={styles.topRow} pointerEvents="box-none">
+                {onCancel && (
+                    <Pressable accessibilityLabel="Cancel" style={styles.closeButton} onPress={onCancel} hitSlop={12}>
+                        <MaterialDesignIcons name="close" size={24} color={COLORS.rdTextInverse} />
+                    </Pressable>
+                )}
+                {hint && <Text style={styles.chip} pointerEvents="none">{hint}</Text>}
             </View>
 
-            {message && <Text style={styles.errorText}>{message}</Text>}
+            <View style={styles.viewfinder} pointerEvents="none">
+                {CORNERS.map((corner) => <View key={corner.key} style={[styles.corner, corner.style]} />)}
+            </View>
 
-            <View style={[styles.controls, { paddingBottom: 20 + bottomSpace }]}>
-                {onCancel ? (
-                    <Pressable accessibilityLabel="Cancel" style={styles.sideButton} onPress={onCancel} hitSlop={12}>
-                        <Text style={styles.sideButtonLabel}>Cancel</Text>
-                    </Pressable>
-                ) : (
-                    <View style={styles.sideButton} />
-                )}
-                <Pressable
-                    accessibilityLabel="Take photo"
-                    onPress={capture}
-                    disabled={capturing}
-                    style={[styles.shutter, capturing && styles.shutterDisabled]}
-                >
-                    <View style={styles.shutterInner} />
-                </Pressable>
-                {onPickFromGallery ? (
+            <View style={[styles.bottom, { paddingBottom: 24 + bottomSpace }]} pointerEvents="box-none">
+                {message ? <Text style={[styles.chip, styles.chipNotice]}>{message}</Text> : null}
+                {locationLabel ? (
+                    <View style={styles.locationChip}>
+                        <MaterialDesignIcons name="crosshairs-gps" size={18} color={COLORS.rdTextInverse} />
+                        <Text style={styles.locationLabel}>{locationLabel}</Text>
+                    </View>
+                ) : null}
+
+                <View style={styles.controls}>
+                    {onPickFromGallery ? (
+                        <Pressable
+                            accessibilityLabel="Choose from gallery"
+                            style={styles.roundButton}
+                            onPress={onPickFromGallery}
+                            disabled={capturing}
+                            hitSlop={8}
+                        >
+                            <MaterialDesignIcons name="image-multiple-outline" size={24} color={COLORS.rdTextInverse} />
+                        </Pressable>
+                    ) : (
+                        <View style={styles.roundSpacer} />
+                    )}
                     <Pressable
-                        accessibilityLabel="Choose from gallery"
-                        style={styles.sideButton}
-                        onPress={onPickFromGallery}
+                        accessibilityLabel="Take photo"
+                        onPress={capture}
                         disabled={capturing}
-                        hitSlop={12}
+                        style={[styles.shutter, capturing && styles.shutterDisabled]}
                     >
-                        <MaterialDesignIcons name={'image-outline' as never} size={30} color={COLORS.white} />
+                        <View style={styles.shutterInner} />
                     </Pressable>
-                ) : (
-                    <View style={styles.sideButton} />
-                )}
+                    <Pressable
+                        accessibilityLabel={torchOn ? 'Turn the light off' : 'Turn the light on'}
+                        style={styles.roundButton}
+                        onPress={() => setTorchOn((on) => !on)}
+                        hitSlop={8}
+                    >
+                        <MaterialDesignIcons name={torchOn ? 'flash' : 'flash-off'} size={24} color={COLORS.rdTextInverse} />
+                    </Pressable>
+                </View>
             </View>
         </View>
     );

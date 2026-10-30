@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, TYPOGRAPHY } from '../theme';
+import { COLORS, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 /**
  * The map's bottom bar: three tree figures on the left, the Trees button
@@ -85,5 +85,40 @@ export const farmMapFooterStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.large,
         color: COLORS.inkText,
         marginTop: 2,
+    },
+    // Roaster redesign (FarmMapFooter variant="roaster")
+    roasterFooter: {
+        backgroundColor: COLORS.rdCard,
+        borderTopWidth: 1,
+        borderTopColor: COLORS.rdBorderSubtle,
+        paddingHorizontal: 16,
+        paddingTop: 12,
+    },
+    roasterStat: {
+        marginRight: 20,
+    },
+    roasterValue: {
+        ...TEXT_STYLES.tagLarge,
+    },
+    roasterLabel: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+    },
+    roasterTrees: {
+        marginLeft: 'auto',
+    },
+    roasterHarvest: {
+        marginTop: 12,
+        paddingTop: 12,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: COLORS.rdBorderSubtle,
+    },
+    roasterHarvestLabel: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdTextSecondary,
+    },
+    roasterHarvestValue: {
+        ...TEXT_STYLES.titleSmall,
+        color: COLORS.rdText,
     },
 });

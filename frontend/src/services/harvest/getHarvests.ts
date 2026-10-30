@@ -81,11 +81,12 @@ export async function saveHarvest(record: HarvestRecord): Promise<WriteOutcome> 
         farm_id: Number(record.farmId),
         harvest_date: record.harvestDate,
         // Kept as text in the UI so a half-typed amount survives editing
-        quantity: Number(record.quantity) || 0,
-        unit: record.unit,
-        quality_grade: record.qualityGrade,
-        harvest_method: record.harvestMethod,
-        selling_price: record.sellingPrice ? Number(record.sellingPrice) : undefined,
+        // "12,5" is how many phones type a decimal; the form says it works
+        quantity: Number(record.quantity.replace(',', '.')) || 0,
+        unit: record.unit || 'kg',
+        // The server rejects an empty grade or method, so blanks are left out
+        ...(record.qualityGrade ? { quality_grade: record.qualityGrade } : {}),
+        ...(record.harvestMethod ? { harvest_method: record.harvestMethod } : {}),
         notes: record.notes,
     }
 
@@ -109,9 +110,8 @@ function toRecord(dto: HarvestRecordDto): HarvestRecord {
         harvestDate: dto.harvest_date,
         quantity: String(dto.quantity),
         unit: dto.unit,
-        qualityGrade: dto.quality_grade,
-        harvestMethod: dto.harvest_method,
-        sellingPrice: dto.selling_price != null ? String(dto.selling_price) : '',
+        qualityGrade: dto.quality_grade ?? '',
+        harvestMethod: dto.harvest_method ?? '',
         notes: dto.notes ?? '',
         syncState: dto.sync_state,
     }

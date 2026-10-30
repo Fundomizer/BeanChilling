@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthUser } from '../../types/AuthTypes';
+import { getEffectiveApiBase } from '../apiBaseOverride';
 
 /**
  * Holds the signed-in user's tokens and profile after login/signup.
@@ -118,11 +119,31 @@ export function addSignOutListener(listener: (userId: number) => void): () => vo
 /**
  * The user chose to sign out. Same outcome as an expired session -- forgotten
  * in memory and on disk, and back to the login screen -- so it shares the path.
+ * The server is told too, so the tokens stop working there as well (a copy of
+ * them can't be reused); that call doesn't hold up signing out, and if it
+ * can't get through (offline) the tokens simply run out on their own.
  */
 export function signOut(): void {
-    const userId = currentSession?.user.user_id
-    if (userId !== undefined) signOutListeners.forEach((listener) => listener(userId))
+    const session = currentSession
+    if (session) signOutListeners.forEach((listener) => listener(session.user.user_id))
     expireSession()
+    if (session) endSessionOnServer(session)
+}
+
+/**
+ * POST /api/auth/logout with the refresh token, which outlives the access
+ * token, so this still works when the hour-long access token has expired.
+ */
+function endSessionOnServer(session: Session): void {
+    // Inside a promise so nothing it throws can interrupt signing out
+    Promise.resolve().then(() => fetch(`${getEffectiveApiBase()}/api/auth/logout`, {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${session.refreshToken}`,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ access_token: session.accessToken }),
+    })).catch(() => {})
 }
 
 /**

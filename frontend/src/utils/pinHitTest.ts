@@ -27,3 +27,20 @@ export function nearestOnScreen<T>(candidates: { item: T; point: Point }[], tap:
     }
     return best
 }
+
+/** The one of `items` whose point is closest to `to`; the first when there's no `to`. */
+export function nearestTo<T>(items: T[], pointOf: (item: T) => LngLat | undefined, to: LngLat | undefined): T | undefined {
+    if (!to) return items[0];
+    let best: T | undefined;
+    let bestDistance = Infinity;
+    for (const item of items) {
+        const point = pointOf(item);
+        if (!point) continue;
+        const distance = metersBetween(point, to);
+        if (distance < bestDistance) {
+            best = item;
+            bestDistance = distance;
+        }
+    }
+    return best ?? items[0];
+}

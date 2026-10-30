@@ -6,7 +6,7 @@ export const photoSlotStyles = StyleSheet.create({
     box: {
         height: 96,
         borderRadius: 12,
-        backgroundColor: COLORS.tintedFill,
+        backgroundColor: COLORS.rdContainerHigh,
         marginBottom: 12,
         overflow: 'hidden',
         justifyContent: 'center',
@@ -28,14 +28,16 @@ export const photoSlotStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        borderRadius: COMPONENT_STYLES.softBorderRadius,
-        backgroundColor: COLORS.mapCanvas,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+        backgroundColor: COLORS.rdCard,
     },
     buttonLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
+        fontSize: TYPOGRAPHY.sizes.h5,
         fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.arabicaGreenDeep,
+        color: COLORS.rdPrimary,
     },
     preview: {
         position: 'absolute',
@@ -59,7 +61,7 @@ export const photoSlotStyles = StyleSheet.create({
         gap: 5,
         paddingHorizontal: 12,
         borderRadius: COMPONENT_STYLES.pillBorderRadius,
-        backgroundColor: COLORS.mapControlSurface,
+        backgroundColor: COLORS.rdSurfaceInverse,
     },
     chipLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,

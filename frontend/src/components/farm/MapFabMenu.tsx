@@ -15,6 +15,8 @@ interface MapFabMenuProps {
     /** Starts the "Add Coffee Tree" flow (AddTreeSheet); named for the fallback it still offers, manual pin placement. */
     onManualGeotag?: () => void;
     onScanLeaf?: () => void;
+    /** Starts tapping out the farm's outline; owners only. */
+    onEditBoundary?: () => void;
 }
 
 // Paper resolves a bare string icon name (e.g. icon="plus") through a legacy
@@ -32,6 +34,10 @@ function ScanLeafIcon({ color, size }: { color: string; size: number }) {
     return <MaterialDesignIcons name={'camera-outline' as never} size={size} color={color} />;
 }
 
+function BoundaryIcon({ color, size }: { color: string; size: number }) {
+    return <MaterialDesignIcons name={'vector-polygon' as never} size={size} color={color} />;
+}
+
 function ScanQrIcon({ color, size }: { color: string; size: number }) {
     return <MaterialDesignIcons name={'qrcode-scan' as never} size={size} color={color} />;
 }
@@ -41,6 +47,7 @@ export default function MapFabMenu({
     scanQrOnly = false,
     onManualGeotag,
     onScanLeaf,
+    onEditBoundary,
 }: MapFabMenuProps) {
     const [open, setOpen] = useState(false);
     // Keeps the button the same distance above the map footer, which grows by this much
@@ -83,6 +90,14 @@ export default function MapFabMenu({
                     containerStyle: mapFabMenuStyles.actionLabelContainer,
                     labelStyle: mapFabMenuStyles.actionLabel,
                     onPress: () => onScanLeaf?.(),
+                },
+                {
+                    icon: BoundaryIcon,
+                    label: 'Edit Boundary',
+                    style: mapFabMenuStyles.actionButton,
+                    containerStyle: mapFabMenuStyles.actionLabelContainer,
+                    labelStyle: mapFabMenuStyles.actionLabel,
+                    onPress: () => onEditBoundary?.(),
                 },
                 {
                     icon: ScanQrIcon,

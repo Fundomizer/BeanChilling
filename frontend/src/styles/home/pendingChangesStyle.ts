@@ -1,57 +1,79 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
 
-/** One card per waiting change, in the same inset-card style as the harvest records. */
+/** Pending changes (Figma "PendingChanges · Offline"). */
 export const pendingChangesStyles = StyleSheet.create({
+    list: {
+        padding: RD_SHAPE.gutter,
+        paddingTop: 4,
+        gap: 12,
+    },
     intro: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.cardMeta,
-        marginBottom: 14,
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+    },
+    empty: {
+        ...TEXT_STYLES.bodyLarge,
+        color: COLORS.rdTextSecondary,
+        textAlign: 'center',
+        paddingVertical: 32,
     },
     card: {
-        padding: 14,
-        marginBottom: 12,
-        gap: 6,
-        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
-        backgroundColor: COLORS.cardSurface,
+        padding: 16,
+        gap: 4,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
     },
     title: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        color: COLORS.brandText,
+        ...TEXT_STYLES.titleSmall,
+        color: COLORS.rdText,
     },
     meta: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.xSmall,
-        color: COLORS.cardMeta,
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
     },
     status: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.inkText,
+        ...TEXT_STYLES.body,
+        color: COLORS.rdText,
     },
     problem: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.body,
+        ...TEXT_STYLES.body,
         color: COLORS.dangerInk,
     },
     confirm: {
-        gap: 10,
-        marginTop: 4,
+        gap: 8,
+        marginTop: 8,
     },
     leafPhoto: {
-        height: 140,
-        borderRadius: COMPONENT_STYLES.softBorderRadius,
-        backgroundColor: COLORS.imagePlaceholder,
+        height: 56,
+        borderRadius: 12,
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    choiceRow: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    choice: {
+        flex: 1,
+        height: 40,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        borderRadius: RD_SHAPE.chip,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+    },
+    choiceSelected: {
+        borderWidth: 0,
+        backgroundColor: COLORS.rdPrimaryContainer,
+    },
+    choiceLabel: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdOnPrimaryContainer,
     },
     actions: {
-        flexDirection: 'row',
-        gap: 10,
-        marginTop: 4,
+        gap: 8,
+        marginTop: 8,
     },
-    action: {
-        flex: 1,
-    },
-});
+})

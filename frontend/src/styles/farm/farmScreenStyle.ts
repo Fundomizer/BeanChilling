@@ -1,15 +1,35 @@
 import { StyleSheet } from 'react-native';
-import { CARD_SHADOW, SPACING } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
 
+/** My farms (Figma "Farms · Farm Owner"). */
 export const farmScreenStyles = StyleSheet.create({
-    root: {
-        flex: 1,
+    body: {
+        padding: RD_SHAPE.gutter,
+        // Room for the last card to scroll clear of "Add farm"
+        paddingBottom: 96,
+        gap: 12,
     },
-    // Sits above the list and clear of the tab bar
-    floatingAction: {
+    // Extended FAB: 56dp, radius 16, sitting above the tab bar
+    fab: {
         position: 'absolute',
-        right: SPACING.screen.horizontal,
-        bottom: 24,
-        ...CARD_SHADOW,
+        right: RD_SHAPE.gutter,
+        bottom: 16,
+        height: 56,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingLeft: 16,
+        paddingRight: 20,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdPrimary,
+        shadowColor: '#2B1A12',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.12,
+        shadowRadius: 8,
+        elevation: 3,
+    },
+    fabLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimary,
     },
 })

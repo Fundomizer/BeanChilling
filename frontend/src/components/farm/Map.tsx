@@ -36,6 +36,12 @@ type MapComponentProps = {
      * see the bug note in ChooseLocationScreen for the full story.
      */
     uncontrolledCamera?: boolean,
+    /** False for a map that only shows a place: no pan, zoom, tilt or turn. */
+    interactive?: boolean,
+    /** roaster draws the redesign's numbered pins ("A1", "R3"). */
+    markerVariant?: 'default' | 'roaster',
+    /** The tree to ring as picked. */
+    selectedTreeId?: CoffeeTree['id'] | null,
     children?: ReactNode,
 }
 
@@ -78,6 +84,9 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
     showCompass = false,
     onRegionChange,
     uncontrolledCamera = false,
+    interactive = true,
+    markerVariant = 'default',
+    selectedTreeId = null,
     children,
 }, cameraRef) {
 
@@ -140,10 +149,10 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
         <MapView
             ref={mapRef}
             style={mapViewStyles.mapView}
-            zoomEnabled={true}
-            pitchEnabled={true}
-            scrollEnabled={true}
-            rotateEnabled={true}
+            zoomEnabled={interactive}
+            pitchEnabled={interactive}
+            scrollEnabled={interactive}
+            rotateEnabled={interactive}
             mapStyle={mapStyle.URL}
             onPress={handlePress}
             attributionEnabled={false}
@@ -166,6 +175,8 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
                     <TreeMarker
                         key={tree.id}
                         coffeeTree={tree}
+                        variant={markerVariant}
+                        selected={tree.id === selectedTreeId}
                     ></TreeMarker>
                 )
             })}

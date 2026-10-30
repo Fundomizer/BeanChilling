@@ -6,6 +6,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import DateTimePicker from '@react-native-community/datetimepicker';
 import GetLocation, { isLocationError, LocationErrorCode } from 'react-native-get-location';
 import { CoffeeTree } from '../../types/GISTypes';
+import { NewTreeDraft } from '../../types/navigationTypes';
 import { OtherTreeDetails } from '../../screens/farm/MapScreen';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
@@ -14,7 +15,6 @@ import { ServerUnreachableError } from '../../services/apiClient';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
 import { checkPhotoFoliage, NOT_A_LEAF_WARNING, NOT_A_TREE_WARNING } from '../../services/photos/foliageCheck';
 import PhotoSlot, { PhotoSource } from './PhotoSlot';
-import LeafAttributeChecklist from './LeafAttributeChecklist';
 import { LeafAttribute } from '../../constants/leafAttributes';
 import { COLORS } from '../../styles/theme';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
@@ -40,6 +40,13 @@ export interface AddTreeSheetProps {
     onRequestManualPin: () => void;
     onSave: (details: OtherTreeDetails) => void | Promise<void>;
     onCancel: () => void;
+    /**
+     * A tree started from a leaf scan (Scanner -> "Add as new tree"): its leaf
+     * photo, variety, leaf attributes and the place the leaf photo was taken
+     * fill the sheet when the session starts. Leaf attributes are only ticked
+     * on the scan's result, for that leaf photo.
+     */
+    draft?: NewTreeDraft | null;
 }
 
 /**
@@ -96,6 +103,7 @@ export default function AddTreeSheet({
     onRequestManualPin,
     onSave,
     onCancel,
+    draft = null,
 }: AddTreeSheetProps) {
     // Keeps Save Tree above the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
@@ -125,6 +133,10 @@ export default function AddTreeSheet({
     const [leafAttributes, setLeafAttributes] = useState<LeafAttribute[]>([]);
     const [classifying, setClassifying] = useState(false);
     const [suggestion, setSuggestion] = useState<{ variety: CoffeeTree['coffeeType']; confidence: number } | null>(null);
+    // The leaf photo came from a scan, with the place it was taken: that place
+    // is the tree's location, and taking the tree photo doesn't move it
+    const [fromScan, setFromScan] = useState(false);
+    const locationFromLeaf = useRef(false);
     // Soft warnings only: the farmer can still save (Objective 3 -- they have the final say)
     const [leafLooksWrong, setLeafLooksWrong] = useState(false);
     const [treeLooksWrong, setTreeLooksWrong] = useState(false);
@@ -176,6 +188,21 @@ export default function AddTreeSheet({
         setLocatingGps(false);
         setLocationError(null);
         manualOverride.current = false;
+        locationFromLeaf.current = false;
+        setFromScan(Boolean(draft));
+        if (draft) {
+            setLeafPhotoUri(draft.leafPhotoUri);
+            setLeafAttributes(draft.leafAttributes);
+            if (draft.variety) setCoffeeType(draft.variety);
+            if (draft.variety && draft.confidence !== undefined) {
+                setSuggestion({ variety: draft.variety, confidence: draft.confidence });
+            }
+            if (draft.coordinates) {
+                locationFromLeaf.current = true;
+                manualOverride.current = true;
+                applyCoordinates(draft.coordinates);
+            }
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sessionKey]);
 
@@ -252,6 +279,8 @@ export default function AddTreeSheet({
             return;
         }
 
+        // The leaf scan already fixed where this tree is
+        if (locationFromLeaf.current) return;
         // A retake means the farmer may be standing somewhere new -- read the
         // location again, unless they've since corrected it by hand.
         manualOverride.current = false;
@@ -268,6 +297,11 @@ export default function AddTreeSheet({
 
         setPhotoError(null);
         setLeafPhotoUri(photo.uri);
+        // Attributes ticked on a scan belong to that scan's leaf photo, not this one
+        if (fromScan) {
+            setFromScan(false);
+            setLeafAttributes([]);
+        }
         setSuggestion(null);
         setLeafLooksWrong(false);
         setClassifyError(null);
@@ -339,7 +373,7 @@ export default function AddTreeSheet({
 
                     {/* Header */}
                     <View style={addTreeSheetStyles.headerRow}>
-                        <Text style={addTreeSheetStyles.title}>Add Coffee Tree</Text>
+                        <Text style={addTreeSheetStyles.title}>Add coffee tree</Text>
                         <Pressable onPress={onCancel} style={addTreeSheetStyles.closeButton}>
                             <MaterialDesignIcons name={'close' as never} size={18} color={COLORS.mutedInk} />
                         </Pressable>
@@ -360,7 +394,9 @@ export default function AddTreeSheet({
                             start with photographing the tree itself, before the leaf
                             photo step. Taking it is also what reads this tree's GPS
                             location, below. */}
-                        <Text style={addTreeSheetStyles.label}>Tree Photo</Text>
+                        <Text style={addTreeSheetStyles.requiredNote}>* Required. Save tree points out anything that is missing.</Text>
+
+                        <Text style={addTreeSheetStyles.label}>Tree photo *</Text>
                         <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} invalid={showMissing && !treePhotoUri} />
                         {treeLooksWrong && (
                             <Text style={addTreeSheetStyles.errorText}>{NOT_A_TREE_WARNING}</Text>
@@ -370,7 +406,7 @@ export default function AddTreeSheet({
                             moment the tree photo is taken, so the farmer doesn't have
                             to plot an approximate pin by eye. "Adjust on map" is always
                             available: for whenever a fix can't be had, or to nudge it. */}
-                        <Text style={addTreeSheetStyles.label}>Location</Text>
+                        <Text style={addTreeSheetStyles.label}>Location *</Text>
                         <View style={[addTreeSheetStyles.coordBox, showMissing && !coordinates && addTreeSheetStyles.coordBoxInvalid]}>
                             {locatingGps && (
                                 <View style={addTreeSheetStyles.suggestionRow}>
@@ -391,7 +427,7 @@ export default function AddTreeSheet({
                             )}
                             {!locatingGps && !coordinates && (
                                 <View style={addTreeSheetStyles.coordRow}>
-                                    <Text style={addTreeSheetStyles.coordAddressText}>
+                                    <Text style={[addTreeSheetStyles.coordAddressText, addTreeSheetStyles.coordGrow]}>
                                         {locationError ?? 'Take the tree photo to record its location.'}
                                     </Text>
                                     <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand">
@@ -401,8 +437,14 @@ export default function AddTreeSheet({
                             )}
                         </View>
 
-                        {/* Leaf Photo -- required: drives the CNN variety suggestion below */}
-                        <Text style={addTreeSheetStyles.label}>Leaf Photo</Text>
+                        {locationFromLeaf.current && coordinates && (
+                            <Text style={addTreeSheetStyles.hintText}>
+                                Set from where you took the leaf photo. You can move the pin later in Edit tree.
+                            </Text>
+                        )}
+
+                        {/* Leaf photo -- required: drives the CNN variety suggestion below */}
+                        <Text style={addTreeSheetStyles.label}>Leaf photo *</Text>
                         <PhotoSlot
                             uri={leafPhotoUri}
                             subject="leaf"
@@ -424,7 +466,9 @@ export default function AddTreeSheet({
                         {suggestion && !classifying && (
                             <Text style={addTreeSheetStyles.suggestionText}>
                                 Suggested: {suggestion.variety === 'arabica' ? 'Arabica' : 'Robusta'}
-                                {' '}({Math.round(suggestion.confidence * 100)}% confidence) -- confirm or correct below
+                                {` (${Math.round(suggestion.confidence * 100)}% confidence). `}
+                                {fromScan ? 'Leaf attributes are saved with this leaf scan. ' : ''}
+                                Confirm or correct the variety below.
                             </Text>
                         )}
                         {leafLooksWrong && !classifying && (
@@ -434,14 +478,8 @@ export default function AddTreeSheet({
                             <Text style={addTreeSheetStyles.errorText}>{classifyError}</Text>
                         )}
 
-                        {/* Leaf Attributes -- optional, what the farmer sees on the leaf */}
-                        <Text style={addTreeSheetStyles.label}>
-                            Leaf Attributes <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
-                        </Text>
-                        <LeafAttributeChecklist selected={leafAttributes} onChange={setLeafAttributes} />
-
                         {/* Coffee Type */}
-                        <Text style={addTreeSheetStyles.label}>Coffee Type</Text>
+                        <Text style={addTreeSheetStyles.label}>Variety *</Text>
                         <View style={addTreeSheetStyles.typeRow}>
                             <Pressable
                                 onPress={() => setCoffeeType('arabica')}
@@ -491,7 +529,7 @@ export default function AddTreeSheet({
                             no slot for the leading leaf glyph.
                         */}
                         <Text style={addTreeSheetStyles.label}>
-                            Tree Name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
+                            Tree name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
                         </Text>
                         <TextInput
                             mode="outlined"
@@ -504,7 +542,7 @@ export default function AddTreeSheet({
                         />
 
                         {/* Date Planted */}
-                        <Text style={addTreeSheetStyles.label}>Date Planted</Text>
+                        <Text style={addTreeSheetStyles.label}>Date planted *</Text>
                         <Pressable
                             onPress={() => setShowDatePicker(true)}
                             style={[addTreeSheetStyles.dateBox, showMissing && !datePlanted && addTreeSheetStyles.coordBoxInvalid]}
@@ -558,7 +596,7 @@ export default function AddTreeSheet({
                             contentStyle={addTreeSheetStyles.saveButtonContent}
                             labelStyle={addTreeSheetStyles.saveButtonLabel}
                         >
-                            Save Tree
+                            Save tree
                         </Button>
                     </View>
                 </View>

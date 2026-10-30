@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 import { STYLE_BUTTON_LIFT, STYLE_BUTTON_RIGHT, STYLE_BUTTON_SIZE } from './mapFabMenuStyle';
 
 /**
@@ -18,6 +18,12 @@ export const mapScreenStyles = StyleSheet.create({
     // Its own box so overlays like the legend sit on the map, below the header
     mapArea: {
         flex: 1,
+    },
+    // "Edit boundary", top-left across from the Satellite / Streets pill
+    boundaryPill: {
+        position: 'absolute',
+        top: 16,
+        left: 16,
     },
     // Centred under the + button (mapFabMenuStyle.ts lifts the + to make
     // room); the name chip, when shown, grows out to its left
@@ -61,37 +67,74 @@ export const mapScreenStyles = StyleSheet.create({
      * the mode expired while the user was still deciding where the tree goes.
      * This stays up until they place a pin or cancel.
      */
+    // "Tap map to place tree" and Cancel, over the top of the map (Figma "Map · Placing a tree")
     geotagBanner: {
         position: 'absolute',
-        top: 24,
+        top: 80,
         left: 0,
         right: 0,
         alignItems: 'center',
-        gap: 10,
+        gap: 12,
     },
     geotagPrompt: {
-        backgroundColor: COLORS.amber,
+        backgroundColor: COLORS.rdSurfaceInverse,
         paddingVertical: 12,
-        paddingHorizontal: 28,
-        borderRadius: 26,
+        paddingHorizontal: 24,
+        borderRadius: RD_SHAPE.pill,
+        elevation: 3,
     },
     geotagPromptLabel: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.medium,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        color: COLORS.onTabBar,
+        ...TEXT_STYLES.titleSmall,
+        fontSize: 18,
+        color: COLORS.rdTextInverse,
     },
     geotagCancel: {
-        backgroundColor: COLORS.inkText,
+        backgroundColor: COLORS.rdPrimaryContainer,
         paddingVertical: 10,
-        paddingHorizontal: 26,
-        borderRadius: 22,
+        paddingHorizontal: 24,
+        borderRadius: RD_SHAPE.pill,
     },
     geotagCancelLabel: {
-        fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.normal,
-        fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.onTabBar,
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimaryContainer,
+    },
+    // Edit farm boundary (Figma "Map · Edit boundary"): a note card on the map,
+    // and Reset / Undo / Save in place of the footer
+    boundaryCard: {
+        position: 'absolute',
+        top: 64 + 12,
+        left: RD_SHAPE.gutter,
+        right: RD_SHAPE.gutter,
+        padding: 16,
+        gap: 2,
+        borderRadius: 12,
+        backgroundColor: COLORS.rdCard,
+        elevation: 3,
+    },
+    boundaryCardTitle: {
+        ...TEXT_STYLES.titleSmall,
+        color: COLORS.rdText,
+    },
+    boundaryCardBody: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+    },
+    boundaryBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        paddingHorizontal: RD_SHAPE.gutter,
+        paddingVertical: 16,
+        backgroundColor: COLORS.rdSurface,
+    },
+    boundaryReset: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdText,
+    },
+    boundaryBarActions: {
+        flexDirection: 'row',
+        gap: 8,
     },
     // Stands in for the map until the farm's real coordinates are known --
     // see the note by FARM_MIN_ZOOM in MapScreen.tsx for why this matters

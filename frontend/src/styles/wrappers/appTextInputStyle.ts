@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from "../theme";
+import { COLORS, TYPOGRAPHY } from "../theme";
 
 // Create more styles here then reference it in the export
 const BASE_STYLE = StyleSheet.create({
@@ -11,17 +11,18 @@ const BASE_STYLE = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.normal,
         flex: 1,
         minWidth: '100%',
-        height: 50,
+        height: 56,
         minHeight: 40,
-        backgroundColor: 'white',
+        backgroundColor: COLORS.rdCard,
         textAlignVertical: 'center',
         alignContent: 'center',
         justifyContent: 'center',
-        borderColor: COLORS.textInputBorderColor,
+        // The redesign's outlined field: 12dp corners, the default border tone
+        borderColor: COLORS.rdBorder,
         borderWidth: 1,
-        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
-        borderTopLeftRadius: COMPONENT_STYLES.textInputBorderRadius,
-        borderTopRightRadius: COMPONENT_STYLES.textInputBorderRadius,
+        borderRadius: 12,
+        borderTopLeftRadius: 12,
+        borderTopRightRadius: 12,
     },
     // A multiline box grows with what's typed instead of keeping the
     // single-line 50px height: held at that height, the text scrolled up

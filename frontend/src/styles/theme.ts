@@ -114,6 +114,38 @@ export const COLORS = {
     dotHarvest: '#C8802A',
     dotNeutral: '#8A6A50',
 
+    // Roaster redesign (Figma "Start · Coffee farms" and the screens it opens).
+    // Named for their role in that file so they can be read against it.
+    rdSurface: '#F7F4F1',            // Page ground
+    rdShell: '#F3E6DA',              // Header band on the farm list
+    rdContainerHigh: '#E6E0DA',      // Map wells, bar tracks, a pressed card
+    rdContainer: '#ECE7E2',          // The owner's bottom navigation bar
+    rdCard: '#FFFFFF',               // Cards: no border, no shadow
+    rdBorder: '#7D7268',             // Outlined pills and the code chip
+    rdBorderSubtle: '#D8CFC7',       // Row and footer rules
+    rdPrimary: '#8B5E3C',
+    rdPrimaryContainer: '#F1DED1',   // Tonal pills, a selected chip
+    rdOnPrimaryContainer: '#2B1A12',
+    rdOnPrimary: '#FFFFFF',
+    rdText: '#1F1A17',
+    rdTextSecondary: '#54493F',
+    rdCodeGrey: '#8C8C8C',           // " · SCP-01" after a farm name
+    rdHarvest: '#8C5A12',            // Harvest figures and the estimate badge
+    rdHarvestContainer: '#F8E1B6',   // The estimated range on a bar
+    rdEstimateAmber: '#9E731F',      // "Est. next harvest" on a farm card
+    rdArabica: '#2E6B45',
+    rdArabicaContainer: '#DDEDE2',
+    rdRobusta: '#7A3E14',
+    // The design gives no Robusta container; the warm primary container is
+    // the nearest tint that still reads as Robusta's brown
+    rdRobustaContainer: '#F1DED1',
+    rdSurfaceInverse: '#2B1A12',     // The QR scanner's camera ground
+    rdTextInverse: '#FAEEE6',
+    rdOnInverseBar: '#FAEDE5',       // Scanner title and viewfinder corners
+    rdHintChip: 'rgba(18, 13, 10, 0.6)',
+    rdCameraButton: 'rgba(255, 255, 255, 0.16)',
+    rdWordmark: '#5C381F',
+
     // Semantic
     positive: '#11C00B',
     negative: '#C0140B',
@@ -171,6 +203,34 @@ export const TYPOGRAPHY = {
         large: '600',
         bold: '700',
     }
+} as const
+
+/**
+ * The roaster redesign's type scale, as ready-made text styles. Only Outfit is
+ * bundled, so the design's condensed extra-bold figures are Outfit bold with
+ * a little tracking.
+ */
+export const TEXT_STYLES = {
+    headline: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 24, lineHeight: 32, fontWeight: TYPOGRAPHY.weights.bold },
+    titleLarge: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 22, lineHeight: 28, fontWeight: TYPOGRAPHY.weights.large },
+    titleMedium: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 18, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.large },
+    titleSmall: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.large },
+    body: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 14, lineHeight: 20, fontWeight: TYPOGRAPHY.weights.regular },
+    bodyLarge: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.regular },
+    labelLarge: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.large },
+    labelMedium: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 14, lineHeight: 20, fontWeight: TYPOGRAPHY.weights.large },
+    labelSmall: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 13, lineHeight: 18, fontWeight: TYPOGRAPHY.weights.large },
+    tag: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 20, fontWeight: TYPOGRAPHY.weights.bold, letterSpacing: 0.3 },
+    tagLarge: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 22, lineHeight: 26, fontWeight: TYPOGRAPHY.weights.bold, letterSpacing: 0.3 },
+    figure: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 28, lineHeight: 32, fontWeight: TYPOGRAPHY.weights.bold, letterSpacing: 0.3 },
+} as const
+
+/** Corner radii and the page gutter of the roaster redesign. */
+export const RD_SHAPE = {
+    card: 16,
+    chip: 8,
+    pill: 999,
+    gutter: 16,
 } as const
 
 export const SPACING = {

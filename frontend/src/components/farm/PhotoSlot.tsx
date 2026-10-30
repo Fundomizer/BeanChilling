@@ -72,7 +72,7 @@ function SourceButton({
             accessibilityLabel={a11y}
             style={[chip ? styles.chip : styles.button, disabled && styles.disabled]}
         >
-            <MaterialDesignIcons name={icon as never} size={16} color={chip ? COLORS.onTabBar : COLORS.arabicaGreenDeep} />
+            <MaterialDesignIcons name={icon as never} size={16} color={chip ? COLORS.rdTextInverse : COLORS.rdPrimary} />
             <Text style={chip ? styles.chipLabel : styles.buttonLabel}>{label}</Text>
         </Pressable>
     );

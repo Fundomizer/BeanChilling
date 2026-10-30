@@ -9,6 +9,10 @@ jest.mock('@maplibre/maplibre-react-native', () => ({
     MapView: 'MapView',
     Camera: 'Camera',
     MarkerView: 'MarkerView',
+    PointAnnotation: 'PointAnnotation',
+    ShapeSource: 'ShapeSource',
+    FillLayer: 'FillLayer',
+    LineLayer: 'LineLayer',
     Logger: { setLogCallback: jest.fn() },
 }));
 

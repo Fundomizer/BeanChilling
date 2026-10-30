@@ -2,7 +2,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { actionButtonStyles } from '../../styles/common/actionButtonStyle';
 
-export type ActionTone = 'primary' | 'accent' | 'outline' | 'quiet' | 'harvest' | 'danger';
+export type ActionTone = 'primary' | 'accent' | 'outline' | 'quiet' | 'harvest' | 'danger'
+    | 'brand' | 'tonal' | 'brandOutline';
 
 interface ActionButtonProps {
     label: string;
@@ -13,7 +14,8 @@ interface ActionButtonProps {
      * primary is the brown confirm button, accent the green one the redesign
      * uses for View Map and Add Farm, outline the bordered one it uses for
      * secondary actions, quiet the tinted one that partners a primary action,
-     * danger the red destructive one.
+     * danger the red destructive one. brand, tonal and brandOutline are the
+     * roaster redesign's filled, tinted and outlined pills.
      */
     tone?: ActionTone;
     /**
@@ -28,6 +30,8 @@ interface ActionButtonProps {
     shape?: 'rounded' | 'pill';
     loading?: boolean;
     disabled?: boolean;
+    /** Overrides the 46dp bar height, for the redesign's 40, 48 and 56dp pills. */
+    height?: number;
 }
 
 /**
@@ -47,6 +51,7 @@ export default function ActionButton({
     shape = 'rounded',
     loading = false,
     disabled = false,
+    height,
 }: ActionButtonProps) {
     const inactive = disabled || loading
     const isTile = layout === 'tile'
@@ -54,9 +59,15 @@ export default function ActionButton({
     // colour rather than the white one
     // Tiles are filled now, so only the genuinely pale tones take dark ink
     const onLightGround = tone === 'outline' || tone === 'quiet'
-    const contentColor = onLightGround
-        ? actionButtonStyles.quietLabel.color
-        : actionButtonStyles.label.color
+    const redesign = tone === 'brand' || tone === 'tonal' || tone === 'brandOutline'
+    const redesignLabel = tone === 'tonal'
+        ? actionButtonStyles.tonalLabel
+        : tone === 'brandOutline' ? actionButtonStyles.brandOutlineLabel : actionButtonStyles.brandLabel
+    const contentColor = redesign
+        ? redesignLabel.color
+        : onLightGround
+            ? actionButtonStyles.quietLabel.color
+            : actionButtonStyles.label.color
 
     return (
         <Pressable
@@ -73,6 +84,10 @@ export default function ActionButton({
                 tone === 'quiet' && actionButtonStyles.quiet,
                 tone === 'harvest' && actionButtonStyles.harvest,
                 tone === 'danger' && actionButtonStyles.danger,
+                tone === 'brand' && actionButtonStyles.brand,
+                tone === 'tonal' && actionButtonStyles.tonal,
+                tone === 'brandOutline' && actionButtonStyles.brandOutline,
+                height !== undefined && (shape === 'pill' ? { height, borderRadius: height / 2 } : { height }),
                 inactive && actionButtonStyles.inactive,
                 pressed && actionButtonStyles.pressed,
             ]}
@@ -100,9 +115,11 @@ export default function ActionButton({
                         style={
                             isTile
                                 ? actionButtonStyles.tileLabel
-                                : onLightGround
-                                    ? actionButtonStyles.quietLabel
-                                    : actionButtonStyles.label
+                                : redesign
+                                    ? redesignLabel
+                                    : onLightGround
+                                        ? actionButtonStyles.quietLabel
+                                        : actionButtonStyles.label
                         }
                     >
                         {label}

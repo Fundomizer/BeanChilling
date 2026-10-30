@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { COLORS, COMPONENT_STYLES, TEXT_STYLES, TYPOGRAPHY } from '../theme';
 
 /**
  * What the shared form pieces don't already cover: the date row, and the two
@@ -10,20 +10,20 @@ export const treeFormStyles = StyleSheet.create({
         paddingVertical: 14,
         paddingHorizontal: 16,
         borderRadius: COMPONENT_STYLES.textInputBorderRadius,
-        backgroundColor: COLORS.inputSurface,
+        backgroundColor: COLORS.rdCard,
         borderWidth: 1,
-        borderColor: COLORS.inputBorder,
+        borderColor: COLORS.rdBorder,
     },
     dateText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.inkText,
+        color: COLORS.rdText,
     },
     // Tall enough to tell one photo from another before replacing it
     photoBox: {
         height: 170,
         borderRadius: COMPONENT_STYLES.softBorderRadius,
-        backgroundColor: COLORS.imagePlaceholder,
+        backgroundColor: COLORS.rdContainerHigh,
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
@@ -40,7 +40,7 @@ export const treeFormStyles = StyleSheet.create({
     photoEmptyLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
     },
     // Marks a photo that isn't saved yet, so it isn't mistaken for the saved one
     newBadge: {
@@ -50,18 +50,18 @@ export const treeFormStyles = StyleSheet.create({
         paddingVertical: 4,
         paddingHorizontal: 10,
         borderRadius: COMPONENT_STYLES.pillBorderRadius,
-        backgroundColor: COLORS.amber,
+        backgroundColor: COLORS.rdPrimaryContainer,
     },
     newBadgeLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
-        fontSize: TYPOGRAPHY.sizes.caption,
-        fontWeight: TYPOGRAPHY.weights.bold,
-        color: COLORS.onTabBar,
+        fontSize: TYPOGRAPHY.sizes.body,
+        fontWeight: TYPOGRAPHY.weights.large,
+        color: COLORS.rdOnPrimaryContainer,
     },
     photoHint: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         marginTop: 6,
     },
     photoActions: {
@@ -77,8 +77,8 @@ export const treeFormStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        borderRadius: COMPONENT_STYLES.softBorderRadius,
-        backgroundColor: COLORS.tintedFill,
+        borderRadius: 24,
+        backgroundColor: COLORS.rdPrimaryContainer,
     },
     photoButtonDisabled: {
         opacity: COMPONENT_STYLES.disabledOpacity,
@@ -87,13 +87,13 @@ export const treeFormStyles = StyleSheet.create({
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.arabicaGreenDeep,
+        color: COLORS.rdOnPrimaryContainer,
     },
     undoLabel: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
         fontWeight: TYPOGRAPHY.weights.large,
-        color: COLORS.inkText,
+        color: COLORS.rdText,
     },
     suggestionRow: {
         flexDirection: 'row',
@@ -104,7 +104,7 @@ export const treeFormStyles = StyleSheet.create({
     suggestionText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
-        color: COLORS.mutedInk,
+        color: COLORS.rdTextSecondary,
         marginTop: 8,
     },
     errorText: {
@@ -113,4 +113,37 @@ export const treeFormStyles = StyleSheet.create({
         color: COLORS.dangerInk,
         marginTop: 8,
     },
-});
+    // Tree ID and Date documented: shown in the form, never edited
+    readOnlyField: {
+        minHeight: 56,
+        justifyContent: 'center',
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    readOnlyId: {
+        ...TEXT_STYLES.tag,
+        color: COLORS.rdText,
+    },
+    locationRow: {
+        minHeight: 56,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorder,
+        backgroundColor: COLORS.rdCard,
+    },
+    locationValue: {
+        ...TEXT_STYLES.tag,
+        color: COLORS.rdText,
+    },
+    moveLink: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
+    },
+})

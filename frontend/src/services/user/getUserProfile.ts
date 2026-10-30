@@ -21,6 +21,8 @@ export async function getUserProfile(signal?: AbortSignal): Promise<UserProfile>
         phoneNumber: dto.phone_number ?? '',
         address: dto.address ?? '',
         cityProvince: dto.city_province ?? '',
+        // Older servers don't send it; they always showed the contact details
+        showContact: dto.show_contact ?? true,
     };
 }
 
@@ -39,6 +41,7 @@ export async function updateUserProfile(profile: UserProfile): Promise<void> {
         phone_number: profile.phoneNumber,
         address: profile.address,
         city_province: profile.cityProvince,
+        show_contact: profile.showContact,
     });
 }
 
@@ -53,4 +56,13 @@ export async function changePassword(currentPassword: string, newPassword: strin
         current_password: currentPassword,
         new_password: newPassword,
     });
+}
+
+/**
+ * Deletes the signed-in user's account and everything under it: farms, trees
+ * and harvest records (DELETE /api/users/me). The password is asked again.
+ * Rejects with the code "incorrect_password" when it doesn't match.
+ */
+export async function deleteAccount(password: string): Promise<void> {
+    await sendJson('/api/users/me', 'DELETE', { password });
 }
