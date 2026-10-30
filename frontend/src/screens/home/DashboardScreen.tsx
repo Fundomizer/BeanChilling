@@ -1,177 +1,215 @@
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
-import DashboardHeader from '../../components/dashboard/DashboardHeader';
-import NotificationBell from '../../components/dashboard/NotificationBell';
-import SectionHeading from '../../components/common/SectionHeading';
-import StatGrid from '../../components/dashboard/StatGrid';
-import ActionButton, { ActionTone } from '../../components/common/ActionButton';
-import ListRow from '../../components/common/ListRow';
+import ActionButton from '../../components/common/ActionButton';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
-import { useNotifications } from '../../hooks/useNotifications';
+import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { retryPreferredBase } from '../../services/apiClient';
-import { resolveStatGlyph } from '../../assets/dashboardGlyphs';
-import { resolveActivityDot } from '../../assets/activityCategories';
+import { formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { activityPreviewLines } from '../../utils/activityPreview';
+import { formatLongDate, timeUntil } from '../../utils/formatHarvestDate';
+import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
-import { dashboardScreenStyles } from '../../styles/dashboard/dashboardScreenStyle';
+import { homeStyles as styles } from '../../styles/dashboard/dashboardScreenStyle';
 
 type DashboardNavProp = CompositeNavigationProp<
     BottomTabNavigationProp<HomeTabParams, 'Home'>,
     StackNavigationProp<RootStackParams>
 >
 
-/** How many activity rows fit under the dashboard before it needs scrolling. */
-const ACTIVITY_PREVIEW_COUNT = 3
+/** How many activity rows Home shows before "See all activity". */
+const ACTIVITY_PREVIEW_COUNT = 2
 
+/** Activity glyphs on Home: trees green-brown, harvests gold, the rest neutral. */
+function activityGlyph(category?: string): { name: string; color: string } {
+    if (category === 'tree') return { name: 'pine-tree', color: COLORS.rdPrimary }
+    if (category === 'record' || category === 'harvest') return { name: 'basket-outline', color: COLORS.rdHarvest }
+    if (category === 'farm') return { name: 'tractor-variant', color: COLORS.rdPrimary }
+    return { name: 'history', color: COLORS.rdTextSecondary }
+}
+
+/**
+ * The owner's Home (Figma "Home · Farm Owner / Farmer"): the latest harvest
+ * with the next one's estimate, the two everyday actions, two figures, and
+ * the latest activity.
+ */
 export default function DashboardScreen() {
     const navigation = useNavigation<DashboardNavProp>()
     const { dashboard, reloadDashboard } = useDashboard()
     const activity = useActivityLogs()
-    const notifications = useNotifications()
+    const farms = useOwnerFarms()
 
-    // The tiles and the activity preview change whenever a farm, tree or
-    // harvest is added elsewhere, and this tab stays mounted underneath.
+    // Farms, trees and harvests are added on other screens while this tab
+    // stays mounted underneath
     useRefreshOnFocus(reloadDashboard)
-    // Coming back from the notifications page puts the bell's count right
     useRefreshOnFocus(activity.reload)
-    useRefreshOnFocus(notifications.reload)
-
-    /**
-     * Where each quick action goes. Ids come from the backend, routes are the
-     * app's business - the same split the drawer uses for its menu items.
-     */
-    /** Each action's fill. The ids come from the backend, the colour is ours. */
-    const ACTION_TONES: Partial<Record<string, ActionTone>> = {
-        'log-harvest': 'harvest',
-        'scan-leaf': 'accent',
-    }
-
-    const ACTION_HANDLERS: Partial<Record<string, () => void>> = {
-        'log-harvest': () => navigation.navigate('HarvestForm', { harvestId: '' }),
-        'scan-leaf': () => navigation.navigate('Scanner'),
-    }
+    useRefreshOnFocus(farms.reload)
 
     function reloadAll() {
-        // Pull-to-refresh also re-checks the home server: if a previous
-        // request fell back to the local backend, this makes the next
-        // request try the tunnel again instead of staying stuck on local
-        // until some unrelated request happens to fail on its own.
+        // Pull-to-refresh also re-checks the home server, so a request that
+        // fell back to the local backend tries the tunnel again
         retryPreferredBase()
         reloadDashboard()
         activity.reload()
-        notifications.reload()
+        farms.reload()
     }
 
+    const all = farms.data ?? []
+    const latest = all
+        .filter((entry) => entry.summary?.latest_harvest)
+        .sort((a, b) => b.summary!.latest_harvest!.harvest_date.localeCompare(a.summary!.latest_harvest!.harvest_date))[0]
+    const trees = all.reduce((sum, entry) => sum + (Number(entry.farm.treeCount.replace(/,/g, '')) || 0), 0)
+    const yieldKg = Math.round(all.reduce((sum, entry) => sum + lastSeasonKg(entry.summary), 0))
+    const estimate = latest?.summary?.estimate
+
     return (
-        // App.tsx already wraps the tree in SafeAreaView, so no inset here
-        <View style={dashboardScreenStyles.root}>
+        <View style={roasterStyles.screen}>
+            <View style={styles.header}>
+                <Text style={styles.greeting}>
+                    {dashboard.data?.userName ? `${greetingForTime()}, ${dashboard.data.userName}` : greetingForTime()}
+                </Text>
+            </View>
+
             <ScrollView
-                contentContainerStyle={dashboardScreenStyles.content}
+                contentContainerStyle={styles.body}
                 showsVerticalScrollIndicator={false}
                 refreshControl={
-                    <RefreshControl
-                        refreshing={dashboard.loading && dashboard.data !== null}
-                        onRefresh={reloadAll}
-                        tintColor={COLORS.brandText}
-                    />
+                    <RefreshControl refreshing={farms.loading && farms.data !== null} onRefresh={reloadAll} tintColor={COLORS.rdPrimary} />
                 }
             >
-                <DashboardHeader
-                    wordmark="BeanChilling"
-                    greeting={greetingForTime()}
-                    userName={dashboard.data?.userName ?? ''}
-                    contextLine={dashboard.data?.contextLine ?? ''}
-                    right={
-                        <NotificationBell
-                            unread={notifications.unreadCount}
-                            onPress={() => navigation.navigate('Notifications')}
-                        />
-                    }
-                />
-
-                <View style={dashboardScreenStyles.gutter}>
-                    <View style={dashboardScreenStyles.section}>
-                        <SectionHeading title="Analytics" variant="label" />
-
-                        <AsyncState
-                            loading={dashboard.loading}
-                            error={dashboard.error}
-                            onRetry={reloadDashboard}
-                            hasData={Boolean(dashboard.data)}
+                <AsyncState loading={farms.loading} error={farms.error} onRetry={farms.reload} hasData={Boolean(farms.data)}>
+                    {latest ? (
+                        <Pressable
+                            onPress={() => navigation.navigate('FarmDetails', { farmId: latest.farm.id })}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.latestCard, pressed && styles.pressed]}
                         >
-                            {dashboard.data && dashboard.data.stats.length > 0 ? (
-                                <StatGrid stats={dashboard.data.stats} variant="compact" />
-                            ) : (
-                                <Text style={dashboardScreenStyles.emptyText}>
-                                    Nothing to show yet
+                            <View style={styles.latestText}>
+                                <Text style={roasterStyles.sectionLabel}>Latest harvest</Text>
+                                <Text style={roasterStyles.titleSmall}>
+                                    {latest.farm.name}
+                                    {latest.farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${latest.farm.code}`}</Text> : null}
                                 </Text>
-                            )}
-                        </AsyncState>
-                    </View>
-
-                    {dashboard.data && dashboard.data.quickActions.length > 0 && (
-                        <View style={dashboardScreenStyles.section}>
-                            <SectionHeading title="Quick Actions" variant="label" />
-
-                            <View style={dashboardScreenStyles.quickActionRow}>
-                                {dashboard.data.quickActions.map((action) => (
-                                    <ActionButton
-                                        key={action.id}
-                                        layout="tile"
-                                        tone={ACTION_TONES[action.id] ?? 'primary'}
-                                        label={action.label}
-                                        icon={resolveStatGlyph(action.iconKey)}
-                                        onPress={ACTION_HANDLERS[action.id] ?? (() => {})}
-                                    />
-                                ))}
+                                <Text style={roasterStyles.bodyText}>
+                                    {`${formatLongDate(latest.summary!.latest_harvest!.harvest_date)} · ${latest.summary!.latest_harvest!.quantity_kg} kg`}
+                                </Text>
+                                {estimate?.status === 'estimated' ? (
+                                    <>
+                                        <Text style={roasterStyles.bodyText}>
+                                            {[
+                                                `Next harvest: est. ${formatExpectedPeriod(estimate.expected_start, estimate.expected_end)}`,
+                                                timeUntil(estimate.expected_start),
+                                            ].filter(Boolean).join(' · ')}
+                                        </Text>
+                                        <Text style={styles.illustrative}>Illustrative estimate, not a recorded value</Text>
+                                    </>
+                                ) : (
+                                    <Text style={roasterStyles.bodySecondary}>Next harvest: not enough data to estimate yet</Text>
+                                )}
+                            </View>
+                            <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
+                        </Pressable>
+                    ) : (
+                        <View style={styles.latestCard}>
+                            <View style={styles.latestText}>
+                                <Text style={roasterStyles.sectionLabel}>Latest harvest</Text>
+                                <Text style={roasterStyles.bodySecondary}>No harvests recorded yet. Log one after picking.</Text>
                             </View>
                         </View>
                     )}
+                </AsyncState>
 
-                    <View style={dashboardScreenStyles.section}>
-                        <SectionHeading title="Recent Activity" variant="label" />
+                <View style={styles.actions}>
+                    <View style={styles.action}>
+                        <ActionButton
+                            label="Log harvest"
+                            icon="plus"
+                            tone="brand"
+                            shape="pill"
+                            height={48}
+                            onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
+                        />
+                    </View>
+                    <View style={styles.action}>
+                        <ActionButton
+                            label="Scan & add tree"
+                            icon="pine-tree"
+                            tone="brandOutline"
+                            shape="pill"
+                            height={48}
+                            onPress={() => navigation.navigate('Scanner')}
+                        />
+                    </View>
+                </View>
 
-                        <AsyncState
-                            loading={activity.loading}
-                            error={activity.error}
-                            onRetry={activity.reload}
-                            hasData={Boolean(activity.data)}
+                <View style={styles.section}>
+                    <Text style={roasterStyles.titleSmall}>Overview</Text>
+                    <View style={styles.stats}>
+                        <Pressable
+                            onPress={() => navigation.navigate('Farms')}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.stat, pressed && styles.pressed]}
                         >
-                            <View style={dashboardScreenStyles.activityCard}>
-                                {(activity.data ?? [])
-                                    .slice(0, ACTIVITY_PREVIEW_COUNT)
-                                    .map((log) => {
-                                        const { headline, detail } = activityPreviewLines(log)
-                                        return (
-                                        <ListRow
-                                            key={log.id}
-                                            variant="compact"
-                                            leadingShape="dot"
-                                            badgeColor={resolveActivityDot(log.category)}
-                                            title={headline}
-                                            body={detail}
-                                            trailing={
-                                                <Text style={dashboardScreenStyles.activityTime}>
-                                                    {formatRelativeTime(
-                                                        log.createdAt,
-                                                        Date.now(),
-                                                        'short',
-                                                    )}
-                                                </Text>
-                                            }
-                                        />
-                                        )
-                                    })}
+                            <View style={styles.statLabelRow}>
+                                <Text style={[roasterStyles.sectionLabel, styles.statLabel]}>Farms</Text>
+                                <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
                             </View>
-                        </AsyncState>
+                            <Text style={styles.figure}>{farms.data ? all.length : '–'}</Text>
+                            <Text style={roasterStyles.bodySecondary}>{`${trees.toLocaleString()} ${trees === 1 ? 'tree' : 'trees'}`}</Text>
+                        </Pressable>
+                        <Pressable
+                            onPress={() => navigation.navigate('Harvest')}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.stat, pressed && styles.pressed]}
+                        >
+                            <View style={styles.statLabelRow}>
+                                <Text style={[roasterStyles.sectionLabel, styles.statLabel]}>Last season yield</Text>
+                                <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
+                            </View>
+                            <Text style={styles.figure}>{farms.data ? `${yieldKg.toLocaleString()} kg` : '–'}</Text>
+                        </Pressable>
+                    </View>
+                </View>
+
+                <View style={styles.section}>
+                    <Text style={roasterStyles.titleSmall}>Recent activity</Text>
+                    <View style={roasterStyles.card}>
+                        {(activity.data ?? []).slice(0, ACTIVITY_PREVIEW_COUNT).map((log) => {
+                            const { headline, detail } = activityPreviewLines(log)
+                            const glyph = activityGlyph(log.category)
+                            return (
+                                <View key={log.id} style={styles.activityRow}>
+                                    <MaterialDesignIcons name={glyph.name as never} size={24} color={glyph.color} />
+                                    <View style={styles.activityText}>
+                                        <Text style={roasterStyles.titleSmall} numberOfLines={1}>{headline}</Text>
+                                        <Text style={roasterStyles.bodySecondary} numberOfLines={1}>
+                                            {[detail, formatRelativeTime(log.createdAt, Date.now(), 'short')].filter(Boolean).join(' · ')}
+                                        </Text>
+                                    </View>
+                                </View>
+                            )
+                        })}
+                        {activity.data && activity.data.length === 0 && (
+                            <View style={styles.activityRow}>
+                                <Text style={roasterStyles.bodySecondary}>Nothing yet</Text>
+                            </View>
+                        )}
+                        <Pressable
+                            onPress={() => navigation.navigate('ActivityLogs')}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.seeAll, pressed && styles.pressed]}
+                        >
+                            <Text style={[roasterStyles.titleSmall, styles.seeAllLabel]}>See all activity</Text>
+                            <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
+                        </Pressable>
                     </View>
                 </View>
             </ScrollView>

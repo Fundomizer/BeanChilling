@@ -1,40 +1,41 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, Text } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { COLORS } from '../../styles/theme';
+import { farmFormStyles } from '../../styles/farm/farmFormStyle';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import FormScreen from '../../components/common/FormScreen';
 import FormField from '../../components/common/FormField';
 import ActionButton from '../../components/common/ActionButton';
-import IconButton from '../../components/common/IconButton';
 import PendingNotice from '../../components/common/PendingNotice';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import AppDropdown from '../../components/wrappers/AppDropdown';
 import { useHarvestRecord } from '../../hooks/useHarvestRecord';
 import { useFarms } from '../../hooks/useFarms';
 import { RootStackParams } from '../../types/navigationTypes';
-import { formControlStyles } from '../../styles/common/formControlStyle';
-import { formatHarvestDate } from '../../utils/formatHarvestDate';
+import { formatLongDate } from '../../utils/formatHarvestDate';
 import { fromIsoDate, toIsoDate } from '../../utils/isoDate';
 import { discardChange, pendingChangeFor } from '../../services/offline/sync';
 import { confirmDestructive } from '../../utils/confirmDestructive';
+import { getConnectivity } from '../../services/offline/connectivity';
 
 type HarvestFormRoute = RouteProp<RootStackParams, 'HarvestForm'>;
 type HarvestFormNav = StackNavigationProp<RootStackParams, 'HarvestForm'>;
 
-/** react-native-element-dropdown wants objects, so plain lists are wrapped. */
-function toChoices(values: string[] = []) {
-    return values.map((value) => ({ label: value, value }))
-}
-
 /**
  * Add Record and Edit Record share every field, so one screen covers both. A
  * blank harvestId means the user is adding.
+ *
+ * Only farm, date and kg are asked for (Figma "Log harvest"): they are all the
+ * harvest estimate uses. Unit, grade, method and notes an older record already
+ * has are kept as they are when it is saved again.
  */
 export default function HarvestFormScreen() {
     const navigation = useNavigation<HarvestFormNav>()
-    const { harvestId } = useRoute<HarvestFormRoute>().params
-    const { data, options, loading, error, saving, saveFailure, reload, change, save } =
+    const { harvestId, farmId: openedFromFarm } = useRoute<HarvestFormRoute>().params
+    const { data, loading, error, saving, saveFailure, reload, change, save } =
         useHarvestRecord(harvestId)
     const { data: farms } = useFarms()
     const [showDatePicker, setShowDatePicker] = useState(false)
@@ -43,9 +44,41 @@ export default function HarvestFormScreen() {
     const [discarding, setDiscarding] = useState(false)
     // Still in the outbox: shown read-only, with the waiting change discardable
     const pending = data?.syncState
+    const today = toIsoDate(new Date())
+
+    // A new harvest starts on today's date (the phone's own date and time
+    // zone) and, when logged from a farm's page, on that farm. Both stay
+    // editable; a planting date, by contrast, is never guessed.
+    const blankDate = isNew && data !== null && !data.harvestDate
+    useEffect(() => {
+        if (blankDate) change('harvestDate', today)
+    }, [blankDate, change, today])
+    const prefillFarm = isNew && data !== null && !data.farmId && openedFromFarm
+        ? (farms ?? []).find((farm) => farm.id === openedFromFarm)
+        : undefined
+    useEffect(() => {
+        if (!prefillFarm) return
+        change('farmId', prefillFarm.id)
+        change('farmName', prefillFarm.name)
+    }, [prefillFarm, change])
 
     async function handleSave() {
-        if (await save()) navigation.goBack()
+        if (!(await save())) return
+        // Logged from Harvest records: back there, which says it was saved
+        // (Figma "HarvestRecords · just saved")
+        const state = navigation.getState()
+        const cameFrom = state.routes[state.index - 1]?.name
+        if (isNew && cameFrom === 'HarvestRecords') {
+            navigation.popTo('HarvestRecords', {
+                justSaved: {
+                    // "12,5" as typed reads back as 12.5, the way it was saved
+                    kg: String(Number((data?.quantity ?? '').replace(',', '.')) || 0),
+                    offline: getConnectivity() === 'offline',
+                },
+            })
+            return
+        }
+        navigation.goBack()
     }
 
     async function handleDiscard() {
@@ -55,6 +88,7 @@ export default function HarvestFormScreen() {
                 ? "This record hasn't been uploaded, so discarding it loses it for good."
                 : "Your edit hasn't been uploaded, so the record goes back to how it was last saved.",
             confirmLabel: 'Discard',
+            cancelLabel: 'Keep it',
         })
         if (!confirmed) return
 
@@ -66,7 +100,7 @@ export default function HarvestFormScreen() {
 
     return (
         <FormScreen
-            title="Harvesting"
+            title={isNew ? 'Log harvest' : 'Edit harvest'}
             onBack={() => navigation.goBack()}
             loading={loading}
             error={error}
@@ -75,8 +109,11 @@ export default function HarvestFormScreen() {
             saveError={saveFailure}
             actions={
                 <ActionButton
-                    label={isNew ? 'Add Record' : 'Save changes'}
-                    icon={isNew ? undefined : 'check'}
+                    label={isNew ? 'Save harvest' : 'Save changes'}
+                    icon={isNew ? 'plus' : 'check'}
+                    tone="brand"
+                    shape="pill"
+                    height={56}
                     onPress={handleSave}
                     loading={saving}
                     disabled={Boolean(pending)}
@@ -87,9 +124,19 @@ export default function HarvestFormScreen() {
                 <PendingNotice state={pending} noun="record" onDiscard={handleDiscard} discarding={discarding} />
             )}
 
-            <FormField label="Farm">
+            <FormField
+                label="Farm"
+                helper={isNew
+                    ? openedFromFarm && data?.farmId === openedFromFarm
+                        ? 'Filled in from the farm you opened. Change it if needed.'
+                        : undefined
+                    : 'The farm this harvest came from.'}
+            >
                 <AppDropdown
-                    data={(farms ?? []).map((farm) => ({ label: farm.name, value: farm.id }))}
+                    data={(farms ?? []).map((farm) => ({
+                        label: farm.code ? `${farm.name} · ${farm.code}` : farm.name,
+                        value: farm.id,
+                    }))}
                     labelField="label"
                     valueField="value"
                     value={data?.farmId ?? ''}
@@ -103,22 +150,26 @@ export default function HarvestFormScreen() {
                 />
             </FormField>
 
-            <FormField label="Harvest Date">
-                <View style={formControlStyles.withTrailing}>
-                    <AppTextInput
-                        value={data?.harvestDate ? formatHarvestDate(data.harvestDate) : ''}
-                        placeholder="MM/DD/YYYY"
-                        mode="flat"
-                        editable={false}
-                        style={formControlStyles.grow}
-                    />
-                    <IconButton
-                        name="calendar"
-                        label="Pick harvest date"
-                        onPress={() => setShowDatePicker(true)}
-                        size={20}
-                    />
-                </View>
+            <FormField
+                label="Harvest date"
+                helper={data?.harvestDate === today
+                    ? "Today's date. Tap the calendar to change it."
+                    : isNew ? undefined : 'The day the coffee was picked.'}
+            >
+                {/* One field, the calendar inside it (Figma "Log harvest"): tapping anywhere picks the date */}
+                <Pressable
+                    onPress={() => setShowDatePicker(true)}
+                    style={farmFormStyles.pickerField}
+                    accessibilityRole="button"
+                    accessibilityLabel="Pick harvest date"
+                >
+                    <Text style={data?.harvestDate ? farmFormStyles.locationValue : farmFormStyles.locationPlaceholder}>
+                        {data?.harvestDate
+                            ? `${formatLongDate(data.harvestDate)}${data.harvestDate === today ? ' (today)' : ''}`
+                            : 'Pick a date'}
+                    </Text>
+                    <MaterialDesignIcons name="calendar-blank-outline" size={24} color={COLORS.rdText} />
+                </Pressable>
 
                 {showDatePicker && (
                     <DateTimePicker
@@ -135,68 +186,16 @@ export default function HarvestFormScreen() {
                 )}
             </FormField>
 
-            <FormField label="Quantity Harvested">
-                <View style={formControlStyles.split}>
-                    <AppTextInput
-                        value={data?.quantity ?? ''}
-                        onChangeText={(text) => change('quantity', text)}
-                        placeholder="Enter value"
-                        keyboardType="numeric"
-                        mode="flat"
-                        style={formControlStyles.splitMain}
-                    />
-                    <AppDropdown
-                        data={toChoices(options?.units)}
-                        labelField="label"
-                        valueField="value"
-                        value={data?.unit ?? ''}
-                        placeholder="Unit"
-                        onChange={(choice) => change('unit', String(choice.value))}
-                        style={formControlStyles.splitUnit}
-                    />
-                </View>
-            </FormField>
-
-            <FormField label="Quality Grade">
-                <AppDropdown
-                    data={toChoices(options?.qualityGrades)}
-                    labelField="label"
-                    valueField="value"
-                    value={data?.qualityGrade ?? ''}
-                    placeholder="Choose grade"
-                    onChange={(choice) => change('qualityGrade', String(choice.value))}
-                />
-            </FormField>
-
-            <FormField label="Harvest Method">
-                <AppDropdown
-                    data={toChoices(options?.harvestMethods)}
-                    labelField="label"
-                    valueField="value"
-                    value={data?.harvestMethod ?? ''}
-                    placeholder="Choose method"
-                    onChange={(choice) => change('harvestMethod', String(choice.value))}
-                />
-            </FormField>
-
-            <FormField label="Selling Price (optional)">
+            <FormField
+                label="Quantity harvested (kg of fresh cherry)"
+                helper="Numbers only, like 12.5. A comma (12,5) also works."
+            >
                 <AppTextInput
-                    value={data?.sellingPrice ?? ''}
-                    onChangeText={(text) => change('sellingPrice', text)}
-                    placeholder="Enter value"
-                    keyboardType="numeric"
+                    value={data?.quantity ?? ''}
+                    onChangeText={(text) => change('quantity', text)}
+                    placeholder="For example 12.5"
+                    keyboardType="decimal-pad"
                     mode="flat"
-                />
-            </FormField>
-
-            <FormField label="Notes">
-                <AppTextInput
-                    value={data?.notes ?? ''}
-                    onChangeText={(text) => change('notes', text)}
-                    placeholder="Add additional notes..."
-                    mode="flat"
-                    multiline
-                    style={formControlStyles.textArea}
                 />
             </FormField>
         </FormScreen>

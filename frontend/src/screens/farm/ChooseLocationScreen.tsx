@@ -64,7 +64,7 @@ export default function ChooseLocationScreen() {
     
 
     const navigation = useNavigation<ChooseLocationNav>()
-    const { farmId, coordinates } = useRoute<ChooseLocationRoute>().params
+    const { farmId, coordinates, returnTo = 'FarmForm' } = useRoute<ChooseLocationRoute>().params
 
     const { mapStyle, cycleStyle } = useMapStyle(OPENING_STYLE)
 
@@ -199,6 +199,12 @@ export default function ChooseLocationScreen() {
 
         // popTo returns to the form already on the stack, and merge leaves the
         // fields the user filled in untouched
+        if (returnTo === 'TreeForm') {
+            // Moving a tree's pin from Edit tree: the form keeps the tree it has
+            // merge keeps the tree the form already holds; only the point is new
+            navigation.popTo('TreeForm', { pickedCoordinates: picked } as never, { merge: true })
+            return
+        }
         navigation.popTo('FarmForm', { farmId, pickedCoordinates: picked }, { merge: true })
     }
 
@@ -206,9 +212,9 @@ export default function ChooseLocationScreen() {
         <View style={chooseLocationStyles.parentView}>
 
             <ScreenHeader
-                title="Pick Location"
+                title="Pick location"
                 left="back"
-                align="left"
+                variant="appBar"
                 onLeftPress={() => navigation.goBack()}
             />
 
@@ -216,7 +222,7 @@ export default function ChooseLocationScreen() {
                 <MaterialDesignIcons
                     name="map-marker-outline"
                     size={CONTROL_GLYPH_SIZE}
-                    color={COLORS.mutedInk}
+                    color={COLORS.rdText}
                 />
                 <Text style={chooseLocationStyles.bannerText}>
                     {picked ? PLACED_PROMPT : PLACE_PROMPT}
@@ -278,10 +284,10 @@ export default function ChooseLocationScreen() {
                     <MaterialDesignIcons
                         name="layers-outline"
                         size={CONTROL_GLYPH_SIZE}
-                        color={COLORS.onTabBar}
+                        color={COLORS.rdOnPrimaryContainer}
                     />
                     <Text style={chooseLocationStyles.styleChipLabel}>
-                        {mapStyle.name.toUpperCase()}
+                        {mapStyle.name}
                     </Text>
                 </Pressable>
 
@@ -293,7 +299,7 @@ export default function ChooseLocationScreen() {
                         <MaterialDesignIcons
                             name="plus"
                             size={CONTROL_GLYPH_SIZE}
-                            color={COLORS.onTabBar}
+                            color={COLORS.rdText}
                         />
                     </Pressable>
 
@@ -304,7 +310,7 @@ export default function ChooseLocationScreen() {
                         <MaterialDesignIcons
                             name="minus"
                             size={CONTROL_GLYPH_SIZE}
-                            color={COLORS.onTabBar}
+                            color={COLORS.rdText}
                         />
                     </Pressable>
                 </View>
@@ -335,14 +341,19 @@ export default function ChooseLocationScreen() {
                     <View style={chooseLocationStyles.cancelAction}>
                         <ActionButton
                             label="Cancel"
-                            tone="quiet"
+                            tone="brandOutline"
+                            shape="pill"
+                            height={56}
                             onPress={() => navigation.goBack()}
                         />
                     </View>
 
                     <View style={chooseLocationStyles.confirmAction}>
                         <ActionButton
-                            label="Confirm Location"
+                            label="Confirm location"
+                            tone="brand"
+                            shape="pill"
+                            height={56}
                             onPress={handleConfirm}
                             disabled={!picked}
                         />

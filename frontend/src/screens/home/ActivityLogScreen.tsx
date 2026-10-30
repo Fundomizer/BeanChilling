@@ -1,35 +1,44 @@
+import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import ListScreen from '../../components/common/ListScreen';
-import ListRow from '../../components/common/ListRow';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import AsyncState from '../../components/common/AsyncState';
+import ScreenHeader from '../../components/common/ScreenHeader';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
-import { ActivityLog } from '../../types/ActivityLogTypes';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { resolveActivityIcon } from '../../assets/activityCategories';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
+import { roasterStyles } from '../../styles/roaster/roasterStyles';
+import { activityLogStyles as styles } from '../../styles/home/activityLogStyle';
+import { COLORS } from '../../styles/theme';
 
+/** Activity log (Figma "Activity log"), opened from Profile: one card of what happened, newest first. */
 export default function ActivityLogScreen() {
     const navigation = useNavigation()
     const { data, loading, error, reload } = useActivityLogs()
+    const bottomSpace = useBottomSafeSpace()
 
     return (
-        <ListScreen<ActivityLog>
-            title="Activity Logs"
-            onBack={() => navigation.goBack()}
-            items={data}
-            loading={loading}
-            error={error}
-            onRetry={reload}
-            keyExtractor={(item) => item.id}
-            footerText="You are all updated!"
-            renderItem={(item) => (
-                // No badge colour: the designs show plain glyphs here, unlike
-                // notifications.
-                <ListRow
-                    title={item.title}
-                    body={item.description}
-                    meta={formatRelativeTime(item.createdAt)}
-                    icon={resolveActivityIcon(item.category)}
-                />
-            )}
-        />
+        <View style={roasterStyles.screen}>
+            <ScreenHeader title="Activity log" left="back" variant="appBar" onLeftPress={() => navigation.goBack()} />
+            <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
+                <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 16 + bottomSpace }]}>
+                    {(data ?? []).length > 0 && (
+                        <View style={roasterStyles.card}>
+                            {(data ?? []).map((item, index) => (
+                                <View key={item.id} style={[styles.row, index > 0 && roasterStyles.factRowRule]}>
+                                    <MaterialDesignIcons name={resolveActivityIcon(item.category) as never} size={24} color={COLORS.rdText} />
+                                    <View style={styles.text}>
+                                        <Text style={roasterStyles.titleSmall}>{item.title}</Text>
+                                        {item.description ? <Text style={roasterStyles.bodySecondary}>{item.description}</Text> : null}
+                                        <Text style={styles.time}>{formatRelativeTime(item.createdAt)}</Text>
+                                    </View>
+                                </View>
+                            ))}
+                        </View>
+                    )}
+                    <Text style={styles.caughtUp}>You're all caught up.</Text>
+                </ScrollView>
+            </AsyncState>
+        </View>
     )
 }

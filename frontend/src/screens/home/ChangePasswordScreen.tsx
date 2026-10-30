@@ -36,19 +36,22 @@ export default function ChangePasswordScreen() {
 
     return (
         <FormScreen
-            title="Change Password"
+            title="Change password"
             onBack={() => navigation.goBack()}
             saveError={formError ?? apiError}
             actions={
                 <ActionButton
-                    label="Change Password"
+                    label="Change password"
                     icon="check"
+                    tone="brand"
+                    shape="pill"
+                    height={56}
                     onPress={handleSave}
                     loading={submitting}
                 />
             }
         >
-            <FormField label="Current Password">
+            <FormField label="Current password">
                 <AppTextInput
                     value={currentPassword}
                     onChangeText={setCurrentPassword}
@@ -57,7 +60,7 @@ export default function ChangePasswordScreen() {
                 />
             </FormField>
 
-            <FormField label="New Password">
+            <FormField label="New password">
                 <AppTextInput
                     value={newPassword}
                     onChangeText={setNewPassword}
@@ -66,7 +69,7 @@ export default function ChangePasswordScreen() {
                 />
             </FormField>
 
-            <FormField label="Confirm New Password">
+            <FormField label="Confirm new password">
                 <AppTextInput
                     value={confirmNewPassword}
                     onChangeText={setConfirmNewPassword}

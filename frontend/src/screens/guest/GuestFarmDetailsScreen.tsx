@@ -1,15 +1,23 @@
 import AsyncState from '@/components/common/AsyncState';
-import { InfoGroup, InfoRow } from '@/components/forms/InfoGroup';
+import HarvestEstimateCard from '@/components/farm/HarvestEstimateCard';
+import FactRow from '@/components/roaster/FactRow';
+import SectionCard from '@/components/roaster/SectionCard';
 import { useBottomSafeSpace } from '@/hooks/useBottomSafeSpace';
 import { useGuestFarm } from '@/hooks/useFarm';
-import { guestFarmDetailsStyle } from '@/styles/guest/guestStyles';
+import { useResource } from '@/hooks/useResource';
+import { getHarvestSummary } from '@/services/harvest/getHarvestSummary';
+import { guestFarmDetailsStyle as styles } from '@/styles/guest/guestStyles';
+import { roasterStyles } from '@/styles/roaster/roasterStyles';
+import { COLORS } from '@/styles/theme';
 import { formatCoordinates } from '@/utils/coordinatesFormatter';
-import { getLocality } from '@/utils/getLocality';
+import { farmComposition } from '@/utils/farmComposition';
+import { formatLongDate } from '@/utils/formatHarvestDate';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { ScrollView, View } from 'react-native';
-import { Text } from 'react-native-paper';
+import { useCallback } from 'react';
+// Clipboard is deprecated in core but still ships; no clipboard package is installed
+import { Clipboard, Linking, Pressable, ScrollView, Text, ToastAndroid, View } from 'react-native';
 import ActionButton from '../../components/common/ActionButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { RootStackParams } from '../../types/navigationTypes';
@@ -17,91 +25,142 @@ import { RootStackParams } from '../../types/navigationTypes';
 type FarmDetailsRoute = RouteProp<RootStackParams, 'GuestFarmDetails'>;
 type FarmDetailsNav = StackNavigationProp<RootStackParams, 'GuestFarmDetails'>;
 
+/** Copies a contact detail and says so, since nothing else on screen changes. */
+function copy(value: string, what: string) {
+    Clipboard.setString(value)
+    ToastAndroid.show(`${what} copied`, ToastAndroid.SHORT)
+}
+
+function CopyButton({ value, what }: { value: string; what: string }) {
+    return (
+        <Pressable
+            onPress={() => copy(value, what)}
+            style={roasterStyles.factTrailing}
+            accessibilityRole="button"
+            accessibilityLabel={`Copy ${what.toLowerCase()}`}
+        >
+            <MaterialDesignIcons name="content-copy" size={20} color={COLORS.rdTextSecondary} />
+        </Pressable>
+    )
+}
+
 /**
- * Read-only farm summary for the guest (roaster) side.
+ * Read-only farm page for a roaster (Figma "FarmDetails · Roaster"): the
+ * harvest estimate first, then the latest actual harvest, what grows on the
+ * farm, and how to reach its owner.
  */
 export default function GuestFarmDetailsScreen() {
     const navigation = useNavigation<FarmDetailsNav>();
     const { farmId } = useRoute<FarmDetailsRoute>().params;
 
-    const { data: farm, loading, error } = useGuestFarm(farmId)
+    const { data: farm, loading, error, reload } = useGuestFarm(farmId)
+    const fetchSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farmId, signal), [farmId])
+    const { data: summary } = useResource(fetchSummary, 'Could not load harvests')
     const bottomSpace = useBottomSafeSpace();
 
-
-    function handleViewMap() {
-        navigation.navigate('ViewMap', { farmId });
-    }
-
     return (
-        <View style={[guestFarmDetailsStyle.screen, { paddingBottom: bottomSpace }]}
-        >
-            <ScreenHeader
-                title="Farm details"
-                left="back"
-                onLeftPress={() => navigation.goBack()}
-            />
-            <AsyncState
-                loading={loading}
-                error={error}
-            >
-                <ScrollView contentContainerStyle={guestFarmDetailsStyle.scrollContent}>
-                    {farm ?
-                        (<>
-                            <View style={guestFarmDetailsStyle.titleBlock}>
-                                <Text style={guestFarmDetailsStyle.farmName}>{farm.name}</Text>
-                                <Text style={guestFarmDetailsStyle.locality}>{farm.address ? getLocality(farm.address) : "No address set"}</Text>
+        <View style={[roasterStyles.screen, { paddingBottom: bottomSpace }]}>
+            <ScreenHeader title="Farm details" left="back" variant="appBar" onLeftPress={() => navigation.goBack()} />
+            <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(farm)}>
+                {farm && (
+                    <>
+                        <ScrollView contentContainerStyle={roasterStyles.body}>
+                            <View style={styles.roasterTitleBlock}>
+                                <Text style={styles.roasterFarmName}>
+                                    {farm.name}
+                                    {farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${farm.code}`}</Text> : null}
+                                </Text>
+                                <Text style={roasterStyles.bodySecondary}>{farm.address || 'No address set'}</Text>
+                                <View style={styles.ownerRow}>
+                                    {farm.code ? (
+                                        <View style={styles.codeChip}>
+                                            <Text style={styles.codeChipLabel}>{farm.code}</Text>
+                                        </View>
+                                    ) : null}
+                                    <Text style={[roasterStyles.bodySecondary, styles.ownerText]} numberOfLines={1}>
+                                        {`Owner: ${farm.ownerName}`}
+                                    </Text>
+                                </View>
                             </View>
 
-                            <InfoGroup title="Farm information">
-                                <InfoRow label="Address" value={farm.address ? farm.address : "No address set"} />
+                            {summary && (
+                                <SectionCard label="Harvest estimate">
+                                    <HarvestEstimateCard
+                                        summary={summary}
+                                        onHowEstimated={() => navigation.navigate('HowEstimated', { farmId })}
+                                    />
+                                </SectionCard>
+                            )}
+
+                            {summary && (
+                                <SectionCard label="Latest recorded harvest · actual">
+                                    {summary.latest_harvest ? (
+                                        <View style={styles.latestRow}>
+                                            <Text style={roasterStyles.titleSmall}>
+                                                {formatLongDate(summary.latest_harvest.harvest_date)}
+                                            </Text>
+                                            <Text style={styles.latestKg}>{`${summary.latest_harvest.quantity_kg} kg`}</Text>
+                                        </View>
+                                    ) : (
+                                        <View style={styles.latestRow}>
+                                            <Text style={roasterStyles.bodySecondary}>No harvests recorded yet</Text>
+                                        </View>
+                                    )}
+                                </SectionCard>
+                            )}
+
+                            <SectionCard label="Coffee on this farm" padded>
+                                <Text style={roasterStyles.titleSmall}>
+                                    {farmComposition(farm.treeCount, farm.arabicaCount, farm.robustaCount)}
+                                </Text>
+                            </SectionCard>
+
+                            <SectionCard label="Farm information">
+                                <FactRow label="Address" value={farm.address || 'No address set'} rule={false} />
                                 {farm.coordinates && (
-                                    <InfoRow
-                                        label="Coordinates"
-                                        value={formatCoordinates(farm.coordinates)}
-                                        monospace
-                                        icon={<MaterialDesignIcons name='map-outline' size={24} />}
-                                    />
+                                    <FactRow label="GPS coordinates" value={formatCoordinates(farm.coordinates)} />
                                 )}
+                            </SectionCard>
 
-                                <InfoRow label="Total trees" value={farm.treeCount} />
-                                <InfoRow label="Arabica" value={farm.arabicaCount} />
-                                <InfoRow label="Robusta" value={farm.robustaCount} />
-                            </InfoGroup>
-
-                            <InfoGroup title="Owner & contact">
-                                <InfoRow
-                                    label="Farm owner"
-                                    value={farm.ownerName}
-                                    icon={<MaterialDesignIcons name='group' size={24} />}
-                                />
-
-                                {farm.email && (
-                                    <InfoRow
-                                        label="Email address"
-                                        value={farm.email}
-                                        icon={<MaterialDesignIcons name='mail' size={24} />}
-                                    />
+                            <SectionCard label="Owner & contact">
+                                <FactRow label="Farm owner" value={farm.ownerName} rule={false} />
+                                {farm.showContact ? (
+                                    <>
+                                        {farm.email ? (
+                                            <FactRow
+                                                label="Email"
+                                                value={farm.email}
+                                                onValuePress={() => Linking.openURL(`mailto:${farm.email}`)}
+                                                trailing={<CopyButton value={farm.email} what="Email" />}
+                                            />
+                                        ) : null}
+                                        {farm.contactNo ? (
+                                            <FactRow
+                                                label="Phone number"
+                                                value={farm.contactNo}
+                                                onValuePress={() => Linking.openURL(`tel:${farm.contactNo}`)}
+                                                trailing={<CopyButton value={farm.contactNo} what="Phone number" />}
+                                            />
+                                        ) : null}
+                                    </>
+                                ) : (
+                                    <FactRow label="Email and phone" value="Not shared by the owner" />
                                 )}
+                            </SectionCard>
+                        </ScrollView>
 
-                                {farm.contactNo && (
-                                    <InfoRow
-                                        label="Philippine contact number"
-                                        value={farm.contactNo}
-                                        icon={<MaterialDesignIcons name='phone' size={24} />}
-                                    />
-                                )}
-                            </InfoGroup>
-                        </>) : (
-                            <View>
-                                <Text>{`Could not load farm details, error: ${error}`}</Text>
-                            </View>
-                        )
-                    }
-                </ScrollView>
-
-                <View style={guestFarmDetailsStyle.footer}>
-                    <ActionButton label="View map" icon="map-outline" onPress={handleViewMap} />
-                </View>
+                        <View style={roasterStyles.footer}>
+                            <ActionButton
+                                label="View trees on map"
+                                icon="map-outline"
+                                tone="brand"
+                                shape="pill"
+                                height={56}
+                                onPress={() => navigation.navigate('GuestMap', { farmId })}
+                            />
+                        </View>
+                    </>
+                )}
             </AsyncState>
         </View>
     );

@@ -2,7 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import ActionButton from '../../components/common/ActionButton';
 import FormField from '../../components/common/FormField';
@@ -23,10 +23,13 @@ import { COLORS } from '../../styles/theme';
 import { CoffeeTree } from '../../types/GISTypes';
 import { RootStackParams } from '../../types/navigationTypes';
 import { formatDate } from '../../utils/dateFormatter';
+import { formatCoordinates } from '../../utils/coordinatesFormatter';
+import { getAddressForCoordinates } from '../../services/gis/geocoding';
+import { treeIdLabel } from '../../utils/treeDisplayId';
 
 const VARIETIES: PillOption<CoffeeTree['coffeeType']>[] = [
-    { value: 'arabica', label: 'Arabica', tint: COLORS.arabicaGreenDeep },
-    { value: 'robusta', label: 'Robusta', tint: COLORS.amber },
+    { value: 'arabica', label: 'Arabica' },
+    { value: 'robusta', label: 'Robusta' },
 ]
 
 const VARIETY_NAMES: Record<CoffeeTree['coffeeType'], string> = { arabica: 'Arabica', robusta: 'Robusta' }
@@ -57,7 +60,7 @@ type Suggestion = {
 export default function TreeFormScreen() {
 
     const navigation = useNavigation<TreeFormNav>()
-    const { tree } = useRoute<TreeFormRoute>().params
+    const { tree, pickedCoordinates } = useRoute<TreeFormRoute>().params
 
     // Local photo files taken on this screen, not yet uploaded
     const [retaken, setRetaken] = useState<Partial<Record<PhotoKind, string>>>({})
@@ -89,6 +92,18 @@ export default function TreeFormScreen() {
     })
 
     const [showDatePicker, setShowDatePicker] = useState(false)
+
+    // Back from Pick location ("Move pin"): the tree moves there, and its
+    // address follows if one can be found
+    useEffect(() => {
+        if (!pickedCoordinates) return
+        change('coordinates', pickedCoordinates)
+        // The old address belonged to the old spot
+        change('address', null)
+        getAddressForCoordinates(pickedCoordinates)
+            .then((address) => { if (address) change('address', address) })
+            .catch(() => { /* the coordinates alone are still the tree's place */ })
+    }, [pickedCoordinates, change])
 
     const nameError = data && !data.name.trim() ? NAME_REQUIRED : null
 
@@ -170,7 +185,7 @@ export default function TreeFormScreen() {
 
     return (
         <FormScreen
-            title="Edit Tree"
+            title="Edit tree"
             onBack={() => navigation.goBack()}
             error={error}
             saveError={saveFailure}
@@ -179,13 +194,25 @@ export default function TreeFormScreen() {
                 <ActionButton
                     label="Save changes"
                     icon="check"
+                    tone="brand"
+                    shape="pill"
+                    height={56}
                     onPress={handleSave}
                     loading={saving}
                     disabled={Boolean(nameError) || classifying}
                 />
             }
         >
-            <FormField label="Tree Name" required error={nameError}>
+            <FormField
+                label="Tree ID"
+                helper="Assigned automatically: farm code + tree number. It never changes, so QR codes keep working."
+            >
+                <View style={treeFormStyles.readOnlyField}>
+                    <Text style={treeFormStyles.readOnlyId}>{treeIdLabel(tree) ?? '—'}</Text>
+                </View>
+            </FormField>
+
+            <FormField label="Tree name" required error={nameError}>
                 <AppTextInput
                     value={data?.name ?? ''}
                     onChangeText={(text) => change('name', text)}
@@ -194,7 +221,7 @@ export default function TreeFormScreen() {
                 />
             </FormField>
 
-            <FormField label="Tree Photo">
+            <FormField label="Tree photo">
                 <PhotoRetake
                     savedUrl={tree.treePhotoUrl}
                     newUri={retaken.tree}
@@ -206,7 +233,7 @@ export default function TreeFormScreen() {
                 {treeLooksWrong && retaken.tree && <Text style={treeFormStyles.errorText}>{NOT_A_TREE_WARNING}</Text>}
             </FormField>
 
-            <FormField label="Leaf Photo">
+            <FormField label="Leaf photo">
                 <PhotoRetake
                     savedUrl={tree.leafPhotoUrl}
                     newUri={retaken.leaf}
@@ -217,7 +244,7 @@ export default function TreeFormScreen() {
                 />
                 {classifying && (
                     <View style={treeFormStyles.suggestionRow}>
-                        <ActivityIndicator size="small" color={COLORS.mutedInk} />
+                        <ActivityIndicator size="small" color={COLORS.rdTextSecondary} />
                         <Text style={treeFormStyles.suggestionText}>Suggesting a variety from the new leaf...</Text>
                     </View>
                 )}
@@ -226,7 +253,7 @@ export default function TreeFormScreen() {
                         Suggested: {VARIETY_NAMES[suggestion.variety]} ({Math.round(suggestion.confidence * 100)}%
                         confidence)
                         {suggestion.changedFrom ? `, changed from ${VARIETY_NAMES[suggestion.changedFrom]}` : ''}.
-                        Confirm or correct the coffee type below.
+                        Confirm or correct the variety below.
                     </Text>
                 )}
                 {suggestion?.looksLikeLeaf === false && !classifying && (
@@ -237,7 +264,7 @@ export default function TreeFormScreen() {
 
             {photoError && <Text style={treeFormStyles.errorText}>{photoError}</Text>}
 
-            <FormField label="Leaf Attributes">
+            <FormField label="Leaf attributes (this leaf photo)">
                 <LeafAttributeChecklist
                     selected={data?.leafAttributes ?? []}
                     onChange={(value) => change('leafAttributes', value)}
@@ -245,7 +272,7 @@ export default function TreeFormScreen() {
                 />
             </FormField>
 
-            <FormField label="Coffee Type">
+            <FormField label="Variety">
                 <OptionPills
                     options={VARIETIES}
                     selected={data?.coffeeType ?? 'arabica'}
@@ -253,7 +280,27 @@ export default function TreeFormScreen() {
                 />
             </FormField>
 
-            <FormField label="Date Planted">
+            <FormField
+                label="Location"
+                helper={data?.address ?? undefined}
+            >
+                <View style={treeFormStyles.locationRow}>
+                    <Text style={treeFormStyles.locationValue}>{formatCoordinates(data?.coordinates)}</Text>
+                    <Pressable
+                        onPress={() => navigation.navigate('ChooseLocation', {
+                            farmId: String(tree.farmId),
+                            coordinates: data?.coordinates,
+                            returnTo: 'TreeForm',
+                        })}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                    >
+                        <Text style={treeFormStyles.moveLink}>Move pin</Text>
+                    </Pressable>
+                </View>
+            </FormField>
+
+            <FormField label="Date planted">
                 <Pressable
                     style={treeFormStyles.dateField}
                     onPress={() => setShowDatePicker(true)}
@@ -274,6 +321,12 @@ export default function TreeFormScreen() {
                         }}
                     />
                 )}
+            </FormField>
+
+            <FormField label="Date documented">
+                <View style={treeFormStyles.readOnlyField}>
+                    <Text style={treeFormStyles.dateText}>{formatDate(tree.dateDocumented)}</Text>
+                </View>
             </FormField>
         </FormScreen>
     )
@@ -307,7 +360,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                     <Image source={source} style={treeFormStyles.photo} onError={() => !newUri && setSavedFailed(true)} />
                 ) : (
                     <>
-                        <MaterialDesignIcons name={icon as never} size={24} color={COLORS.mutedInk} />
+                        <MaterialDesignIcons name={icon as never} size={24} color={COLORS.rdTextSecondary} />
                         <Text style={treeFormStyles.photoEmptyLabel}>
                             {saved ? 'Photo could not be loaded' : 'No photo yet'}
                         </Text>
@@ -329,7 +382,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                     style={[treeFormStyles.photoButton, disabled && treeFormStyles.photoButtonDisabled]}
                     accessibilityRole="button"
                 >
-                    <MaterialDesignIcons name={'camera-outline' as never} size={18} color={COLORS.arabicaGreenDeep} />
+                    <MaterialDesignIcons name={'camera-outline' as never} size={18} color={COLORS.rdOnPrimaryContainer} />
                     <Text style={treeFormStyles.photoButtonLabel}>
                         {newUri ? 'Retake again' : saved ? 'Retake photo' : 'Take photo'}
                     </Text>
@@ -342,7 +395,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                     accessibilityRole="button"
                     accessibilityLabel="Choose a photo from the gallery"
                 >
-                    <MaterialDesignIcons name={'image-outline' as never} size={18} color={COLORS.arabicaGreenDeep} />
+                    <MaterialDesignIcons name={'image-outline' as never} size={18} color={COLORS.rdOnPrimaryContainer} />
                     <Text style={treeFormStyles.photoButtonLabel}>Gallery</Text>
                 </Pressable>
             </View>
@@ -354,7 +407,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                         style={[treeFormStyles.photoButton, disabled && treeFormStyles.photoButtonDisabled]}
                         accessibilityRole="button"
                     >
-                        <MaterialDesignIcons name={'undo' as never} size={18} color={COLORS.inkText} />
+                        <MaterialDesignIcons name={'undo' as never} size={18} color={COLORS.rdOnPrimaryContainer} />
                         <Text style={treeFormStyles.undoLabel}>{saved ? 'Keep the old photo' : 'Remove'}</Text>
                     </Pressable>
                 </View>

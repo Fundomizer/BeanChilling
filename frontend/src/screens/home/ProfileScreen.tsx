@@ -4,141 +4,101 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import Avatar from '../../components/common/Avatar';
-import ListRow from '../../components/common/ListRow';
 import AsyncState from '../../components/common/AsyncState';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { signOutChecked } from '../../services/auth/signOutChecked';
 import { ParamlessRoute, RootStackParams } from '../../types/navigationTypes';
+import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
-import { profileScreenStyles } from '../../styles/profile/profileScreenStyle';
+import { profileScreenStyles as styles } from '../../styles/profile/profileScreenStyle';
 
 interface ProfileMenuItem {
-    id: string;
     label: string;
     /** Second line under the label, where the design shows one. */
     detail?: string;
     icon: string;
+    route: ParamlessRoute;
 }
 
 /**
- * Destinations listed under the profile.
- *
- * App structure rather than backend data, so it lives here rather than behind a
- * service. My Farm and Partners are gone: farms have their own tab now.
+ * The rows under the profile (Figma "Profile"). App structure rather than
+ * backend data, so it lives here. Activity log moved here from the old drawer.
  */
 const MENU_ITEMS: ProfileMenuItem[] = [
-    {
-        id: 'edit-information',
-        label: 'Edit Information',
-        detail: 'Name, email, phone, address',
-        icon: 'square-edit-outline',
-    },
-    { id: 'change-password', label: 'Change Password', icon: 'lock-outline' },
-    { id: 'help-support', label: 'Help & Support', icon: 'help-circle-outline' },
+    { label: 'Edit information', detail: 'Name, email, phone', icon: 'square-edit-outline', route: 'EditInformation' },
+    { label: 'Change password', icon: 'lock-outline', route: 'ChangePassword' },
+    { label: 'Settings', icon: 'cog-outline', route: 'Settings' },
+    { label: 'Activity log', icon: 'history', route: 'ActivityLogs' },
 ];
 
 type ProfileNavProp = StackNavigationProp<RootStackParams, 'Home'>;
-
-const ROUTE_BY_ITEM: Partial<Record<string, ParamlessRoute>> = {
-    'edit-information': 'EditInformation',
-    'change-password': 'ChangePassword',
-    'help-support': 'HelpSupport',
-};
 
 export default function ProfileScreen() {
     const navigation = useNavigation<ProfileNavProp>();
     const { data: user, loading, error, reload } = useCurrentUser();
 
-    // Edit Information opens on top of this tab; show the saved details on return
+    // Edit information opens on top of this tab; show the saved details on return
     useRefreshOnFocus(reload);
 
-    function handleSelect(id: string) {
-        const route = ROUTE_BY_ITEM[id];
-        if (route) navigation.navigate(route);
-    }
-
-    function handleLogout() {
-        signOutChecked();
-    }
-
     return (
-        <View style={profileScreenStyles.root}>
+        <View style={roasterStyles.screen}>
             {/* A tab root: there is nothing on the stack to go back to */}
-            <ScreenHeader title="Profile" left="none" align="left" />
+            <ScreenHeader title="Profile" left="none" variant="appBar" />
 
             {/* Only the person's details come from the server. Settings, the menu and
-                Logout stay usable when it is down -- Settings holds Server Connection,
+                Sign out stay usable when it is down -- Settings holds Server connection,
                 the way to point the app at a new server address. */}
-            <ScrollView contentContainerStyle={profileScreenStyles.content}>
-                <View style={profileScreenStyles.hero}>
+            <ScrollView contentContainerStyle={styles.content}>
+                <View style={styles.hero}>
                     {error && !user ? (
-                        <View style={profileScreenStyles.heroError}>
-                            <Text style={profileScreenStyles.role}>{error}</Text>
+                        <View style={styles.heroError}>
+                            <Text style={roasterStyles.bodySecondary}>{error}</Text>
                             <Pressable onPress={reload} hitSlop={8} accessibilityRole="button">
-                                <Text style={profileScreenStyles.heroRetry}>Try again</Text>
+                                <Text style={styles.heroRetry}>Try again</Text>
                             </Pressable>
                         </View>
                     ) : (
                         <AsyncState loading={loading} hasData={Boolean(user)}>
                             <Avatar
                                 uri={user?.avatarUrl}
-                                size={116}
-                                // The design shows the first letter of the name when
-                                // there is no photo, not a generic silhouette.
+                                size={96}
+                                // The first letter of the name when there is no photo
                                 initials={user?.name?.trim().charAt(0).toUpperCase()}
-                                tone={COLORS.amber}
+                                tone={COLORS.rdPrimary}
                             />
-
-                            <Text style={profileScreenStyles.name}>{user?.name ?? ''}</Text>
-
-                            <Text style={profileScreenStyles.role}>
-                                {[user?.roleLabel, user?.location].filter(Boolean).join(' · ')}
-                            </Text>
+                            <Text style={styles.name}>{user?.name ?? ''}</Text>
+                            <Text style={roasterStyles.bodySecondary}>{user?.roleLabel ?? ''}</Text>
                         </AsyncState>
                     )}
-
-                    <Pressable
-                        onPress={() => navigation.navigate('Settings')}
-                        style={profileScreenStyles.settingsButton}
-                        accessibilityRole="button"
-                        accessibilityLabel="Settings"
-                    >
-                        <MaterialDesignIcons
-                            name={'cog-outline' as never}
-                            size={20}
-                            color={COLORS.onHeaderSurface}
-                        />
-                    </Pressable>
                 </View>
 
-                <View style={profileScreenStyles.menu}>
-                    {MENU_ITEMS.map((item) => (
-                        <ListRow
-                            key={item.id}
-                            title={item.label}
-                            body={item.detail}
-                            icon={item.icon}
-                            iconColor={COLORS.accentGreen}
-                            variant="plain"
-                            trailing="chevron"
-                            onPress={() => handleSelect(item.id)}
-                        />
+                <View style={[roasterStyles.card, styles.menu]}>
+                    {MENU_ITEMS.map((item, index) => (
+                        <Pressable
+                            key={item.route}
+                            onPress={() => navigation.navigate(item.route)}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.row, index > 0 && roasterStyles.factRowRule, pressed && styles.pressed]}
+                        >
+                            <MaterialDesignIcons name={item.icon as never} size={24} color={COLORS.rdPrimary} />
+                            <View style={styles.rowText}>
+                                <Text style={roasterStyles.titleSmall}>{item.label}</Text>
+                                {item.detail && <Text style={roasterStyles.bodySecondary}>{item.detail}</Text>}
+                            </View>
+                            <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
+                        </Pressable>
                     ))}
 
                     <Pressable
-                        onPress={handleLogout}
-                        style={profileScreenStyles.logoutRow}
+                        onPress={signOutChecked}
                         accessibilityRole="button"
+                        style={({ pressed }) => [styles.row, roasterStyles.factRowRule, pressed && styles.pressed]}
                     >
-                        <View style={profileScreenStyles.logoutBadge}>
-                            <MaterialDesignIcons
-                                name={'logout' as never}
-                                size={20}
-                                color={COLORS.dangerInk}
-                            />
+                        <MaterialDesignIcons name="logout" size={24} color={COLORS.rdPrimary} />
+                        <View style={styles.rowText}>
+                            <Text style={roasterStyles.titleSmall}>Sign out</Text>
                         </View>
-                        <Text style={profileScreenStyles.logoutLabel}>Logout</Text>
                     </Pressable>
                 </View>
             </ScrollView>

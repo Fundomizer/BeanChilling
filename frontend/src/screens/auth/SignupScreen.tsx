@@ -1,15 +1,17 @@
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { ImageBackground, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import ActionButton from "../../components/common/ActionButton";
 import { AuthStackParams } from "../../types/navigationTypes";
 
 import { useState } from "react";
-import { Button, Text } from "react-native-paper";
 import AppCheckbox from "../../components/wrappers/AppCheckbox";
 import AppTextInput from "../../components/wrappers/AppTextInput";
+import AuthCornerArt from "../../components/forms/AuthCornerArt";
 import { useAuth } from "../../hooks/useAuth";
-import { authSharedStyles } from "../../styles/auth/authSharedStyle";
-import { signupscrnStyle } from "../../styles/auth/signupScreenStyle";
+import { authStyles } from "../../styles/auth/authSharedStyle";
+import { COLORS } from "../../styles/theme";
 import TermsModal from "@/components/forms/TermsModal";
 
 
@@ -72,81 +74,75 @@ export default function SignupScreen() {
     const displayedError = formError ?? apiError
 
     return (
-        <View style={authSharedStyles.rootView}
-        >
-            <ImageBackground
-                source={require('../../assets/authAssets/Authbg.png')}
-                style={authSharedStyles.background}
-            >
-                <View style={authSharedStyles.mainView}>
-                    <View style={authSharedStyles.formView}>
-                        <Text style={signupscrnStyle.header}>Create an Account</Text>
-                        <AppTextInput
-                            placeholder="First Name"
-                            onChangeText={setFirstName}
-                            leftIcon={require('../../assets/icons/personCheckIcon.png')}
-                        ></AppTextInput>
-                        <AppTextInput
-                            placeholder="Last Name"
-                            onChangeText={setLastName}
-                            leftIcon={require('../../assets/icons/personCheckIcon.png')}
-                        ></AppTextInput>
-                        <AppTextInput
-                            placeholder="Email"
-                            onChangeText={setEmail}
-                            keyboardType="email-address"
-                            autoCapitalize="none"
-                            leftIcon={require('../../assets/icons/mailIcon.png')}
-                        ></AppTextInput>
-                        <AppTextInput
-                            placeholder="Password"
-                            isSensitive={true}
-                            onChangeText={setPassword}
-                            leftIcon={require('../../assets/icons/lockIcon.png')}
-                        ></AppTextInput>
-                        <AppTextInput
-                            placeholder="Confirm Password"
-                            isSensitive={true}
-                            onChangeText={setConfirmPassword}
-                            leftIcon={require('../../assets/icons/lockIcon.png')}
-                        ></AppTextInput>
+        <View style={authStyles.screen}>
+            <AuthCornerArt />
+            <ScrollView contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
+            <Text style={authStyles.title}>Create an account</Text>
 
-                        <View>
-                            <AppCheckbox
-                                status={agreeTermsCons ? 'checked' : 'unchecked'}
-                                onPress={handleCheckboxPress}
-                                label="I agree to all Terms and Policies"
-                                position="leading"
-                                labelStyle={authSharedStyles.nonFormText}
-                            />
-                            <TermsModal
-                                visible={termsVisible}
-                                onAgree={handleAcceptTerms}
-                                onDecline={handleDeclineTerms}
-                            />
-                        </View>
+            <View style={authStyles.fields}>
+                <AppTextInput
+                    placeholder="First name"
+                    onChangeText={setFirstName}
+                    leftIcon={require('../../assets/icons/personCheckIcon.png')}
+                />
+                <AppTextInput
+                    placeholder="Last name"
+                    onChangeText={setLastName}
+                    leftIcon={require('../../assets/icons/personCheckIcon.png')}
+                />
+                <AppTextInput
+                    placeholder="Email"
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    leftIcon={require('../../assets/icons/mailIcon.png')}
+                />
+                <AppTextInput
+                    placeholder="Password"
+                    isSensitive={true}
+                    onChangeText={setPassword}
+                    leftIcon={require('../../assets/icons/lockIcon.png')}
+                />
+                <AppTextInput
+                    placeholder="Confirm password"
+                    isSensitive={true}
+                    onChangeText={setConfirmPassword}
+                    leftIcon={require('../../assets/icons/lockIcon.png')}
+                />
+            </View>
 
-                        {displayedError && <Text style={authSharedStyles.errorText}>{displayedError}</Text>}
-                    </View>
+            <View style={authStyles.agreeRow}>
+                <AppCheckbox
+                    status={agreeTermsCons ? 'checked' : 'unchecked'}
+                    onPress={handleCheckboxPress}
+                    label="I agree to all Terms and Policies"
+                    position="leading"
+                />
+                <TermsModal visible={termsVisible} onAgree={handleAcceptTerms} onDecline={handleDeclineTerms} />
+            </View>
 
-                    <Button
-                        style={signupscrnStyle.signupButton}
-                        labelStyle={signupscrnStyle.signupButtonLabel}
-                        disabled={submitting}
-                        loading={submitting}
-                        onPress={() => { handleSignup() }}> Sign up
-                    </Button>
-
-                    <Text
-                        style={[authSharedStyles.nonFormText, authSharedStyles.footer]}
-                    >Already have an account?
-                        <Text
-                            onPress={() => handleGoToLoginPress()}
-                            style={authSharedStyles.goToOtherText}
-                        > Log In</Text>
-                    </Text>
+            {displayedError && (
+                <View style={authStyles.errorRow}>
+                    <MaterialDesignIcons name="alert-circle-outline" size={20} color={COLORS.dangerInk} />
+                    <Text style={authStyles.errorText}>{displayedError}</Text>
                 </View>
-            </ImageBackground >
-        </View >
+            )}
+
+            <ActionButton
+                label="Sign up"
+                tone="brand"
+                shape="pill"
+                height={56}
+                onPress={handleSignup}
+                loading={submitting}
+                disabled={submitting}
+            />
+
+            <Text style={authStyles.switchLine}>
+                {'Already have an account?  '}
+                <Text onPress={handleGoToLoginPress} style={authStyles.switchLink}>Sign in</Text>
+            </Text>
+            </ScrollView>
+        </View>
     )
 }

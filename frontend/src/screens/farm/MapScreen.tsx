@@ -1,35 +1,37 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Pressable, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Snackbar } from "react-native-paper";
 import type { CameraRef } from "@maplibre/maplibre-react-native";
+import ActionButton from "../../components/common/ActionButton";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
 import Map from "../../components/farm/Map";
-import MapFabMenu from "../../components/farm/MapFabMenu";
-import MapLegend from "../../components/farm/MapLegend";
 import TreeListSheet from "../../components/farm/TreeListSheet";
-import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { useFarm } from "../../hooks/useFarm";
-import { useMapStyle } from "../../hooks/useMapStyle";
+import { useStreetsOrSatellite } from "../../hooks/useStreetsOrSatellite";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { useRefreshOnFocus } from "../../hooks/useRefreshOnFocus";
 import { useResource } from "../../hooks/useResource";
 import { ApiError, ServerUnreachableError } from "../../services/apiClient";
 import { isGuest } from "../../services/auth/session";
 import { getConnectivity } from "../../services/offline/connectivity";
 import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
-import { getLatestHarvestForFarm } from "../../services/harvest/getHarvests";
+import { FarmBoundary, getFarmBoundary, resetFarmBoundary, saveFarmBoundary } from "../../services/farms/getBoundary";
+import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
+import BoundaryEditor from "../../components/farm/BoundaryEditor";
+import { edgeMidpoint, insertAfter, moveCorner, openRing, removeCorner, simplifyRing } from "../../utils/boundaryEdit";
 import { uploadTreePhoto } from "../../services/photos/photoStorage";
 import { describeApiError } from "../../utils/apiErrorMessage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
+import { guestMapStyles } from "../../styles/guest/guestMapStyles";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
 import { LeafAttribute } from "../../constants/leafAttributes";
-import { HarvestRecord } from "../../types/HarvestTypes";
-import { RootStackParams } from "../../types/navigationTypes";
+import { NewTreeDraft, RootStackParams } from "../../types/navigationTypes";
 
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
@@ -63,7 +65,7 @@ export default function MapScreen() {
 
     const navigation = useNavigation<MapScreenNavigationProp>()
     const route = useRoute<RouteProp<RootStackParams, 'ViewMap'>>();
-    const { farmId } = route.params
+    const { farmId, newTree } = route.params
     
     const { data: farm } = useFarm(farmId)
     // Browsing without an account: the map and its trees, nothing else
@@ -83,32 +85,22 @@ export default function MapScreen() {
     // Home/Harvest/Profile tabs' useRefreshOnFocus).
     useRefreshOnFocus(reloadCoffeeMarkers)
 
-    // Thesis Figure 33: a roaster's map footer shows the farm's most recent
-    // harvest. Fetched unconditionally (cheap, one record) and only passed
-    // to FarmMapFooter for a roaster's view, below.
-    const loadLatestHarvest = useCallback(
-        // Harvests need an account, so a guest doesn't ask
-        (signal?: AbortSignal) => guest ? Promise.resolve(null) : getLatestHarvestForFarm(farmId, signal),
-        [farmId, guest],
+    // The farm's outline: 15 m around the trees until the owner draws one.
+    // Refetched with the trees, since the automatic outline follows them.
+    const loadBoundary = useCallback((signal?: AbortSignal) => getFarmBoundary(farmId, signal), [farmId])
+    const { data: boundary, setData: setBoundary, reload: reloadBoundary } = useResource<FarmBoundary>(
+        loadBoundary,
+        "Could not load this farm's boundary",
     )
-    const { data: latestHarvest, reload: reloadLatestHarvest } = useResource<HarvestRecord | null>(
-        loadLatestHarvest,
-        "Could not load this farm's harvest info",
-    )
-    useRefreshOnFocus(reloadLatestHarvest)
+    useRefreshOnFocus(reloadBoundary)
 
-    const { mapStyle, cycleStyle } = useMapStyle()
-    // The style button sits just above the footer, which grows by this much
+
+    const { mapStyle, toggleLabel, toggle } = useStreetsOrSatellite()
+    // Only the farm's owner adds trees or draws its outline. (Without an
+    // account the roaster map, GuestMapScreen, is used instead.)
+    const canEdit = !guest && farm?.access === 'owner'
+    // The boundary bar sits where the footer was, clear of the phone's navigation bar
     const bottomSpace = useBottomSafeSpace()
-    // The button only shows an icon, so a tap names the new style briefly
-    const styleNameOpacity = useRef(new Animated.Value(0)).current
-
-    function handleCycleStyle() {
-        cycleStyle()
-        styleNameOpacity.stopAnimation()
-        styleNameOpacity.setValue(1)
-        Animated.timing(styleNameOpacity, { toValue: 0, delay: 1200, duration: 300, useNativeDriver: true }).start()
-    }
 
     // Add Coffee Tree flow. The sheet reads its own location from the phone's
     // GPS the moment the tree photo is taken (see AddTreeSheet); geotagMode
@@ -120,13 +112,76 @@ export default function MapScreen() {
     // Bumped only when a genuinely new tree starts (the FAB press below), so
     // AddTreeSheet resets its fields then and only then -- see its own doc.
     const [treeSessionKey, setTreeSessionKey] = useState(0)
+    // Filled in from a leaf scan ("Add as new tree"); null for a tree started on the map
+    const [treeDraft, setTreeDraft] = useState<NewTreeDraft | null>(null)
+
+    // Arrived from the Scanner with a leaf scan: open the sheet straight away,
+    // already holding the leaf photo, its variety, attributes and location
+    useEffect(() => {
+        if (!newTree) return
+        setTreeDraft(newTree)
+        setManualPin(null)
+        setTreeSessionKey((key) => key + 1)
+        setAddTreeSheetVisible(true)
+        navigation.setParams({ newTree: undefined })
+    }, [newTree, navigation])
     const [saveTreeError, setSaveTreeError] = useState<string | null>(null)
     const [treeListVisible, setTreeListVisible] = useState<boolean>(false)
+
+    // Edit Boundary: the owner taps the corners in order, then saves.
+    const [boundaryEditMode, setBoundaryEditMode] = useState<boolean>(false)
+    const [draftCorners, setDraftCorners] = useState<[number, number][]>([])
+    const [savingBoundary, setSavingBoundary] = useState<boolean>(false)
+
+    // The corner last touched: "−" removes it, and a tap on the map adds after it
+    const [selectedCorner, setSelectedCorner] = useState<number | null>(null)
+
+    function handleEditBoundaryPress() {
+        // Starts from the outline on the map (drawn, or 15 m around the
+        // trees), so a corner can be dragged instead of redrawing them all
+        const ring = openRing(boundary?.polygon)
+        setDraftCorners(boundary?.edited ? ring : simplifyRing(ring))
+        setSelectedCorner(null)
+        setBoundaryEditMode(true)
+    }
+
+    function handleBoundaryMapPress(event: any) {
+        const { geometry } = event
+        const corner: [number, number] = [geometry.coordinates[0], geometry.coordinates[1]]
+        setDraftCorners((corners) => insertAfter(corners, selectedCorner, corner))
+        setSelectedCorner((index) => (index === null ? null : index + 1))
+    }
+
+    async function handleSaveBoundary() {
+        if (draftCorners.length < 3) return
+        setSavingBoundary(true)
+        try {
+            setBoundary(await saveFarmBoundary(farmId, draftCorners))
+            setBoundaryEditMode(false)
+        } catch (cause) {
+            setSaveTreeError(describeApiError(cause, { validation_error: 'Tap at least 3 different corners.' }))
+        } finally {
+            setSavingBoundary(false)
+        }
+    }
+
+    async function handleResetBoundary() {
+        setSavingBoundary(true)
+        try {
+            setBoundary(await resetFarmBoundary(farmId))
+            setBoundaryEditMode(false)
+        } catch (cause) {
+            setSaveTreeError(describeApiError(cause, {}))
+        } finally {
+            setSavingBoundary(false)
+        }
+    }
 
     const cameraRef = useRef<CameraRef>(null)
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {
+        setTreeDraft(null)
         setManualPin(null)
         setTreeSessionKey((key) => key + 1)
         setAddTreeSheetVisible(true)
@@ -217,6 +272,7 @@ export default function MapScreen() {
                 leafPhotoPath,
             })
             setCoffeeMarkers([...(coffeeMarkers ?? []), savedTree]);
+            reloadBoundary()
             setAddTreeSheetVisible(false);
             if (notice) setSaveTreeError(notice)
         } catch (cause) {
@@ -230,18 +286,33 @@ export default function MapScreen() {
         setTreeListVisible(false)
     }
 
+    // A tapped pin shows that tree in a sheet first (Figma "Map · Tree
+    // selected"); its profile is one more tap
+    const [selectedTree, setSelectedTree] = useState<CoffeeTree | null>(null)
+
     function handleTreePress(tree: CoffeeTree) {
-        navigation.navigate('TreeDetails', { tree });
+        setSelectedTree(tree)
     }
 
     return (
         <View style={mapScreenStyles.parentView}>
 
-            <ScreenHeader
-                title={farm?.name ?? 'Farm'}
-                left="back"
-                onLeftPress={() => navigation.goBack()}
-            />
+            {boundaryEditMode ? (
+                <ScreenHeader
+                    title="Edit farm boundary"
+                    left="back"
+                    variant="appBar"
+                    onLeftPress={() => setBoundaryEditMode(false)}
+                />
+            ) : (
+                <ScreenHeader
+                    title={farm?.name ?? 'Farm'}
+                    titleSuffix={farm?.code ? ` · ${farm.code}` : undefined}
+                    left="back"
+                    variant="appBar"
+                    onLeftPress={() => navigation.goBack()}
+                />
+            )}
 
             <View style={mapScreenStyles.mapArea}>
                 {farm ? (
@@ -253,10 +324,31 @@ export default function MapScreen() {
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera
                         coffeeMarkers={coffeeMarkers ?? []}
+                        markerVariant="roaster"
+                        selectedTreeId={selectedTree?.id}
                         // While placing a new tree, a tap near an existing one places the pin
-                        onPinPress={geotagMode ? undefined : handleTreePress}
-                        onMapPress={handleGeotagMapPress}
-                    />
+                        onPinPress={geotagMode || boundaryEditMode ? undefined : handleTreePress}
+                        onMapPress={boundaryEditMode ? handleBoundaryMapPress : handleGeotagMapPress}
+                    >
+                        {boundary?.polygon && !boundaryEditMode && <FarmBoundaryLayer ring={boundary.polygon} />}
+                        {boundaryEditMode && <FarmBoundaryLayer ring={draftCorners} draft />}
+                        {boundaryEditMode && (
+                            <BoundaryEditor
+                                corners={draftCorners}
+                                selected={selectedCorner}
+                                onSelect={setSelectedCorner}
+                                onMove={(index, to) => setDraftCorners((corners) => moveCorner(corners, index, to))}
+                                onInsertAfter={(index) => {
+                                    setDraftCorners((corners) => insertAfter(corners, index, edgeMidpoint(corners, index)))
+                                    setSelectedCorner(index + 1)
+                                }}
+                                onRemove={(index) => {
+                                    setDraftCorners((corners) => removeCorner(corners, index))
+                                    setSelectedCorner(null)
+                                }}
+                            />
+                        )}
+                    </Map>
                 ) : (
                     // Not just cosmetic: mounting the map before the farm's real
                     // coordinates are known would open it on the map's own
@@ -270,49 +362,78 @@ export default function MapScreen() {
                         <ActivityIndicator size="large" color={COLORS.arabicaGreen} />
                     </View>
                 )}
-                {/* The "Tap map to place tree" banner floats over this corner */}
-                {farm && !geotagMode && <MapLegend trees={coffeeMarkers ?? []} />}
+                {!geotagMode && !boundaryEditMode && (
+                    <>
+                        {canEdit && (
+                            <View style={mapScreenStyles.boundaryPill}>
+                                <ActionButton
+                                    label="Edit boundary"
+                                    icon="pencil-outline"
+                                    tone="tonal"
+                                    shape="pill"
+                                    height={40}
+                                    onPress={handleEditBoundaryPress}
+                                />
+                            </View>
+                        )}
+                        <View style={guestMapStyles.styleToggle}>
+                            <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={40} onPress={toggle} />
+                        </View>
+                    </>
+                )}
+
+                {!geotagMode && !boundaryEditMode && !addTreeSheetVisible && (
+                    canEdit ? (
+                        <Pressable onPress={handleAddTreePress} style={guestMapStyles.scanFab} accessibilityRole="button">
+                            <MaterialDesignIcons name="plus" size={24} color={COLORS.rdOnPrimary} />
+                            <Text style={guestMapStyles.scanFabLabel}>Add tree</Text>
+                        </Pressable>
+                    ) : (
+                        <Pressable onPress={() => navigation.navigate('ScanQr')} style={guestMapStyles.scanFab} accessibilityRole="button">
+                            <MaterialDesignIcons name="qrcode-scan" size={24} color={COLORS.rdOnPrimary} />
+                            <Text style={guestMapStyles.scanFabLabel}>Scan QR</Text>
+                        </Pressable>
+                    )
+                )}
             </View>
 
-            <View
-                style={[mapScreenStyles.styleButtonSlot, { bottom: mapScreenStyles.styleButtonSlot.bottom + bottomSpace }]}
-                pointerEvents="box-none"
-            >
-                <Animated.View
-                    style={[mapScreenStyles.styleNameChip, { opacity: styleNameOpacity }]}
-                    pointerEvents="none"
-                    importantForAccessibility="no-hide-descendants"
-                >
-                    <Text style={mapScreenStyles.styleNameLabel}>{mapStyle.name}</Text>
-                </Animated.View>
-                <Pressable
-                    onPress={handleCycleStyle}
-                    style={mapScreenStyles.styleButton}
-                    hitSlop={4}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Map style: ${mapStyle.name}. Tap to change it`}
-                >
-                    <MaterialDesignIcons name={mapStyle.icon as never} size={22} color={COLORS.arabicaGreenDeep} />
-                </Pressable>
-            </View>
-            {/* Scanning a QR code looks the tree up with an account, so a
-                guest gets no menu at all */}
-            {!guest && !geotagMode && !addTreeSheetVisible &&
-                (<MapFabMenu
-                    onScanQr={() => navigation.navigate('ScanQr')}
-                    // A roaster the farm is shared with can only look, so all
-                    // they get is the QR scanner (Figure 33)
-                    scanQrOnly={farm?.access === 'viewer'}
-                    onManualGeotag={handleAddTreePress}
-                    // The scanner lives on its own tab, so hand off to it
-                    onScanLeaf={() => navigation.navigate('Home', { screen: 'Scanner' })}
-                />)}
-
+            {boundaryEditMode ? (
+                <View style={[mapScreenStyles.boundaryBar, { paddingBottom: 16 + bottomSpace }]}>
+                    {boundary?.edited ? (
+                        <Pressable onPress={handleResetBoundary} disabled={savingBoundary} hitSlop={8} accessibilityRole="button">
+                            <Text style={mapScreenStyles.boundaryReset}>Reset to auto</Text>
+                        </Pressable>
+                    ) : <View />}
+                    <View style={mapScreenStyles.boundaryBarActions}>
+                        <ActionButton
+                            label="Undo"
+                            icon="undo"
+                            tone="brandOutline"
+                            shape="pill"
+                            height={48}
+                            onPress={() => {
+                                setDraftCorners((corners) => corners.slice(0, -1))
+                                setSelectedCorner(null)
+                            }}
+                            disabled={draftCorners.length === 0 || savingBoundary}
+                        />
+                        <ActionButton
+                            label={savingBoundary ? 'Saving...' : 'Save boundary'}
+                            tone="tonal"
+                            shape="pill"
+                            height={48}
+                            onPress={handleSaveBoundary}
+                            disabled={draftCorners.length < 3 || savingBoundary}
+                        />
+                    </View>
+                </View>
+            ) : (
             <View>
                 {/* Counted from the markers on the map, which a save updates
                     straight away -- the farm record above is fetched once, so
                     its counts would stay stale until the screen reopened. */}
                 <FarmMapFooter
+                    variant="roaster"
                     treeCount={coffeeMarkers ? coffeeMarkers.length : Number(farm?.treeCount) || 0}
                     arabicaCount={coffeeMarkers
                         ? coffeeMarkers.filter((tree) => tree.coffeeType === 'arabica').length
@@ -320,16 +441,17 @@ export default function MapScreen() {
                     robustaCount={coffeeMarkers
                         ? coffeeMarkers.filter((tree) => tree.coffeeType === 'robusta').length
                         : Number(farm?.robustaCount) || 0}
-                    latestHarvest={farm?.access === 'viewer' ? latestHarvest : undefined}
                     onTreesPress={() => setTreeListVisible(true)}
-                ></FarmMapFooter>
+                />
             </View>
+            )}
 
             {geotagMode && (
                 <View style={mapScreenStyles.geotagBanner} pointerEvents="box-none">
                     <View style={mapScreenStyles.geotagPrompt}>
                         <Text style={mapScreenStyles.geotagPromptLabel}>Tap map to place tree</Text>
                     </View>
+
 
                     <Pressable
                         style={mapScreenStyles.geotagCancel}
@@ -340,12 +462,39 @@ export default function MapScreen() {
                 </View>
             )}
 
+            {boundaryEditMode && (
+                <View style={mapScreenStyles.boundaryCard} pointerEvents="none">
+                    <Text style={mapScreenStyles.boundaryCardTitle}>
+                        {boundary?.edited ? 'Your drawn boundary' : 'Drawn 15 m around your trees'}
+                    </Text>
+                    <Text style={mapScreenStyles.boundaryCardBody}>
+                        {draftCorners.length < 3
+                            ? `Tap the farm's corners in order (${draftCorners.length} of at least 3 so far). Undo removes the last corner.`
+                            : 'Hold and drag a point to move it. Tap + on a line to add a point, or − on a point to remove it.'}
+                    </Text>
+                </View>
+            )}
+
             <TreeListSheet
                 visible={treeListVisible}
                 farmName={farm?.name ?? 'Farm'}
+                farmCode={farm?.code || undefined}
                 trees={coffeeMarkers ?? []}
                 onLocate={handleLocateTree}
                 onClose={() => setTreeListVisible(false)}
+            />
+
+            <TreeListSheet
+                visible={selectedTree !== null}
+                farmName={farm?.name ?? 'Farm'}
+                trees={[]}
+                selected={selectedTree}
+                onLocate={handleLocateTree}
+                onClose={() => setSelectedTree(null)}
+                onViewProfile={(tree) => {
+                    setSelectedTree(null)
+                    navigation.navigate('TreeDetails', { tree })
+                }}
             />
 
             <Snackbar
@@ -359,6 +508,7 @@ export default function MapScreen() {
             <AddTreeSheet
                 visible={addTreeSheetVisible}
                 sessionKey={treeSessionKey}
+                draft={treeDraft}
                 manualPin={manualPin}
                 onRequestManualPin={handleRequestManualPin}
                 onSave={handleSaveTree}

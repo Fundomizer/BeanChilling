@@ -1,22 +1,18 @@
 import { CompositeNavigationProp, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useState } from "react";
-import { ImageBackground, View } from "react-native";
-import { Button, Text } from "react-native-paper";
+import { ScrollView, Text, View } from "react-native";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import ActionButton from "../../components/common/ActionButton";
 import AppCheckbox from "../../components/wrappers/AppCheckbox";
 import AppTextInput from "../../components/wrappers/AppTextInput";
-import { authSharedStyles } from "../../styles/auth/authSharedStyle";
-import { loginscrnStyle } from "../../styles/auth/loginScreenStyle";
+import AuthCornerArt from "../../components/forms/AuthCornerArt";
+import { authStyles } from "../../styles/auth/authSharedStyle";
+import { COLORS } from "../../styles/theme";
 import { AuthStackParams, RootStackParams } from "../../types/navigationTypes";
 import { useAuth } from "../../hooks/useAuth";
 import { getAppVersionLabel } from "../../services/appVersion";
 
-/**
- * There is no password-reset route yet, so the link says so instead of
- * silently doing nothing.
- * TODO point this at a reset screen once the backend has the endpoint.
- */
-const RESET_UNAVAILABLE = 'Password reset is not available yet. Ask an administrator.'
 
 // Server Connection lives on the root stack, above the sign-in screens
 type LoginNavProp = CompositeNavigationProp<
@@ -34,7 +30,6 @@ export default function LoginScreen() {
     const [rememberMe, setRememberMe] = useState(true)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [resetNotice, setResetNotice] = useState<string | null>(null)
 
     // An empty form can only come back as a generic server error, so the
     // button stays disabled until there is something to send.
@@ -51,9 +46,6 @@ export default function LoginScreen() {
         navigation.navigate('ServerConnection')
     }
 
-    function handleForgotPasswordPress() {
-        setResetNotice(RESET_UNAVAILABLE)
-    }
 
     async function handleLoginPress() {
         if (!canSubmit) return
@@ -67,81 +59,70 @@ export default function LoginScreen() {
     }
 
     return (
-        <View
-            style={authSharedStyles.rootView}
-        >
-            <ImageBackground
-                source={require('../../assets/authAssets/Authbg.png')}
-                style={authSharedStyles.background}
-            >
-                <View style={authSharedStyles.mainView}>
-                    <View style={authSharedStyles.formView}>
-                        <Text style={loginscrnStyle.header}
-                        >Login</Text>
-                        <AppTextInput
-                            placeholder="Email"
-                            onChangeText={setEmail}
-                            keyboardType="email-address"
-                            autoCapitalize="none"
-                            leftIcon={require('../../assets/icons/mailIcon.png')}
-                        ></AppTextInput>
-                        <AppTextInput
-                            placeholder="Password"
-                            isSensitive={true}
-                            onChangeText={setPassword}
-                            leftIcon={require('../../assets/icons/lockIcon.png')}
-                        ></AppTextInput>
+        <View style={authStyles.screen}>
+            <AuthCornerArt />
+            <ScrollView contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
+            <Text style={authStyles.title}>Sign in</Text>
 
-                        <View
-                            style={loginscrnStyle.formsFooter}
-                        >
-                            <View>
-                                <AppCheckbox
-                                    status={rememberMe ? 'checked' : 'unchecked'}
-                                    onPress={() => { setRememberMe(!rememberMe) }}
-                                    label="Remember me"
-                                    position="leading"
-                                ></AppCheckbox>
-                            </View>
-                            <Text
-                                onPress={() => handleForgotPasswordPress()}
-                                style={loginscrnStyle.forgotPassword}
-                            >Forgot Password?</Text>
-                        </View>
-
-                        {resetNotice && <Text style={loginscrnStyle.notice}>{resetNotice}</Text>}
-                        {error && <Text style={authSharedStyles.errorText}>{error}</Text>}
+            <View style={authStyles.fields}>
+                <AppTextInput
+                    placeholder="Email"
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    leftIcon={require('../../assets/icons/mailIcon.png')}
+                    style={error ? authStyles.inputInvalid : undefined}
+                />
+                <AppTextInput
+                    placeholder="Password"
+                    isSensitive={true}
+                    onChangeText={setPassword}
+                    leftIcon={require('../../assets/icons/lockIcon.png')}
+                    style={error ? authStyles.inputInvalid : undefined}
+                />
+                {error && (
+                    <View style={authStyles.errorRow}>
+                        <MaterialDesignIcons name="alert-circle-outline" size={20} color={COLORS.dangerInk} />
+                        <Text style={authStyles.errorText}>{error}</Text>
                     </View>
+                )}
+            </View>
 
-                    <Button
-                        onPress={() => { handleLoginPress() }}
-                        disabled={!canSubmit}
-                        loading={submitting}
-                        style={[loginscrnStyle.loginButton, !canSubmit && loginscrnStyle.loginButtonDisabled]}
-                        labelStyle={loginscrnStyle.loginButtonLabel}
-                    >Login</Button>
-                    <Text
-                        style={[authSharedStyles.nonFormText, authSharedStyles.footer]}
-                    >Don't have an Account?
-                        <Text
-                            onPress={() => handleGoToSingupPress()}
-                            style={authSharedStyles.goToOtherText}
-                        > Sign up</Text>
-                    </Text>
-                    <Text // TODO remove this later
-                        onPress={handleServerConnectionPress}
-                        style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.serverLink]}
-                    >Server connection</Text>
-                    <Text style={[authSharedStyles.nonFormText, authSharedStyles.footer, loginscrnStyle.versionText]}>
-                        {getAppVersionLabel()}
-                    </Text>
-                    <Text
-                        style={loginscrnStyle.guestLink}
-                        onPress={handleBrowseFarmsPress}
-                        accessibilityRole="button"
-                    >Browse farms without an account</Text>
-                </View>
-            </ImageBackground>
+            <View style={authStyles.rememberRow}>
+                <AppCheckbox
+                    status={rememberMe ? 'checked' : 'unchecked'}
+                    onPress={() => { setRememberMe(!rememberMe) }}
+                    label="Remember me"
+                    position="leading"
+                />
+            </View>
+
+            <ActionButton
+                label="Sign in"
+                tone="brand"
+                shape="pill"
+                height={56}
+                onPress={handleLoginPress}
+                disabled={!canSubmit}
+                loading={submitting}
+            />
+
+            <Text style={authStyles.switchLine}>
+                {"Don't have an account?  "}
+                <Text onPress={handleGoToSingupPress} style={authStyles.switchLink}>Sign up</Text>
+            </Text>
+
+            <View style={authStyles.orRow}>
+                <View style={authStyles.orRule} />
+                <Text style={authStyles.orLabel}>or</Text>
+                <View style={authStyles.orRule} />
+            </View>
+
+            <ActionButton label="Browse as guest" tone="brandOutline" shape="pill" height={56} onPress={handleBrowseFarmsPress} />
+
+            <Text style={authStyles.version}>{getAppVersionLabel()}</Text>
+            <Text onPress={handleServerConnectionPress} style={authStyles.serverLink}>Server connection</Text>
+            </ScrollView>
         </View>
     )
 }

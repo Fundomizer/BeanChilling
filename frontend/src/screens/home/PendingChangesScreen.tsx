@@ -1,9 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ActionButton from '../../components/common/ActionButton';
-import ListScreen from '../../components/common/ListScreen';
-import OptionPills, { PillOption } from '../../components/common/OptionPills';
+import ScreenHeader from '../../components/common/ScreenHeader';
 import { useConnectivity } from '../../hooks/useConnectivity';
 import { useOutbox } from '../../hooks/useOutbox';
 import { OutboxEntry } from '../../services/offline/outbox';
@@ -12,16 +12,13 @@ import { confirmTreeVariety, discardChange, retryChange } from '../../services/o
 import { NOT_A_LEAF_WARNING } from '../../services/photos/foliageCheck';
 import { pendingChangesStyles as styles } from '../../styles/home/pendingChangesStyle';
 import { COLORS } from '../../styles/theme';
+import { roasterStyles } from '../../styles/roaster/roasterStyles';
+import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { confirmDestructive } from '../../utils/confirmDestructive';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { formatHarvestDate } from '../../utils/formatHarvestDate';
 
 type Variety = 'arabica' | 'robusta'
-
-const VARIETIES: PillOption<Variety>[] = [
-    { value: 'arabica', label: 'Arabica', tint: COLORS.arabicaGreenDeep },
-    { value: 'robusta', label: 'Robusta', tint: COLORS.amber },
-]
 
 const VARIETY_NAMES: Record<Variety, string> = { arabica: 'Arabica', robusta: 'Robusta' }
 
@@ -53,27 +50,24 @@ export default function PendingChangesScreen() {
     const navigation = useNavigation()
     const entries = useOutbox()
     const connectivity = useConnectivity()
+    const bottomSpace = useBottomSafeSpace()
 
     return (
-        <ListScreen<OutboxEntry>
-            title="Pending Changes"
-            onBack={() => navigation.goBack()}
-            items={entries}
-            loading={false}
-            contentInset="inset"
-            keyExtractor={(entry) => entry.id}
-            header={
-                entries.length > 0 ? (
+        <View style={roasterStyles.screen}>
+            <ScreenHeader title="Pending changes" left="back" variant="appBar" onLeftPress={() => navigation.goBack()} />
+            <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 16 + bottomSpace }]}>
+                {entries.length > 0 ? (
                     <Text style={styles.intro}>
                         {connectivity === 'offline'
                             ? "Saved on this phone. They'll upload by themselves once the server can be reached."
                             : 'Saved on this phone and not on the server yet.'}
                     </Text>
-                ) : undefined
-            }
-            footerText={entries.length === 0 ? 'Nothing is waiting to upload.' : undefined}
-            renderItem={(entry) => <PendingChange entry={entry} offline={connectivity === 'offline'} />}
-        />
+                ) : (
+                    <Text style={styles.empty}>Nothing is waiting to upload.</Text>
+                )}
+                {entries.map((entry) => <PendingChange key={entry.id} entry={entry} offline={connectivity === 'offline'} />)}
+            </ScrollView>
+        </View>
     )
 }
 
@@ -82,10 +76,12 @@ function PendingChange({ entry, offline }: { entry: OutboxEntry; offline: boolea
     const [busy, setBusy] = useState(false)
 
     async function handleDiscard() {
+        const noun = entry.kind.startsWith('harvest') ? 'harvest record' : entry.kind === 'tree.create' ? 'tree' : 'change'
         const confirmed = await confirmDestructive({
-            title: 'Discard this change?',
-            message: `"${title}" hasn't been uploaded, so discarding it loses it for good.`,
+            title: `Discard this ${noun}?`,
+            message: `"${title}" was never uploaded. Discarding deletes it from this phone.`,
             confirmLabel: 'Discard',
+            cancelLabel: 'Keep it',
         })
         if (!confirmed) return
         setBusy(true)
@@ -123,13 +119,9 @@ function PendingChange({ entry, offline }: { entry: OutboxEntry; offline: boolea
 
             <View style={styles.actions}>
                 {entry.status === 'needs-attention' && (
-                    <View style={styles.action}>
-                        <ActionButton label="Try again" tone="outline" onPress={handleRetry} disabled={busy || offline} />
-                    </View>
+                    <ActionButton label="Try again" tone="brandOutline" shape="pill" height={48} onPress={handleRetry} disabled={busy || offline} />
                 )}
-                <View style={styles.action}>
-                    <ActionButton label="Discard" tone="quiet" onPress={handleDiscard} disabled={busy} />
-                </View>
+                <ActionButton label="Discard" tone="brandOutline" shape="pill" height={48} onPress={handleDiscard} disabled={busy} />
             </View>
         </View>
     )
@@ -165,11 +157,30 @@ function ConfirmVariety({
             </Text>
             {suggestion?.looksLikeLeaf === false && <Text style={styles.problem}>{NOT_A_LEAF_WARNING}</Text>}
 
-            <OptionPills options={VARIETIES} selected={variety} onSelect={setVariety} />
+            <View style={styles.choiceRow}>
+                {(['arabica', 'robusta'] as Variety[]).map((option) => {
+                    const selected = variety === option
+                    return (
+                        <Pressable
+                            key={option}
+                            onPress={() => setVariety(option)}
+                            style={[styles.choice, selected && styles.choiceSelected]}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected }}
+                        >
+                            {selected && <MaterialDesignIcons name="check" size={20} color={COLORS.rdOnPrimaryContainer} />}
+                            <Text style={styles.choiceLabel}>{VARIETY_NAMES[option]}</Text>
+                        </Pressable>
+                    )
+                })}
+            </View>
 
             <ActionButton
                 label={`Confirm ${VARIETY_NAMES[variety]} and upload`}
                 icon="check"
+                tone="brand"
+                shape="pill"
+                height={48}
                 onPress={() => {
                     onConfirmed()
                     confirmTreeVariety(entry, variety)

@@ -1,0 +1,145 @@
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { StackNavigationProp } from "@react-navigation/stack";
+import { useCallback, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
+import type { CameraRef } from "@maplibre/maplibre-react-native";
+import ActionButton from "../../components/common/ActionButton";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
+import FarmMapFooter from "../../components/farm/FarmMapFooter";
+import Map from "../../components/farm/Map";
+import TreeListSheet from "../../components/farm/TreeListSheet";
+import { useGuestFarm } from "../../hooks/useFarm";
+import { useResource } from "../../hooks/useResource";
+import { useStreetsOrSatellite } from "../../hooks/useStreetsOrSatellite";
+import { getFarmBoundary } from "../../services/farms/getBoundary";
+import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { getHarvestSummary } from "../../services/harvest/getHarvestSummary";
+import { guestMapStyles as styles } from "../../styles/guest/guestMapStyles";
+import { COLORS } from "../../styles/theme";
+import { CoffeeTree } from "../../types/GISTypes";
+import { RootStackParams } from "../../types/navigationTypes";
+
+type GuestMapNav = StackNavigationProp<RootStackParams, 'GuestMap'>;
+
+// Same framing as the owner's map: the plot, with room to zoom out around it
+const FARM_MIN_ZOOM = 12
+const FARM_ZOOM = 16
+
+/**
+ * One farm's trees for a roaster (Figma "Map · Roaster"): numbered pins in
+ * each variety's colour inside the farm's outline, the tree counts and the
+ * latest harvest below, and the QR scanner one tap away. Read-only.
+ */
+export default function GuestMapScreen() {
+    const navigation = useNavigation<GuestMapNav>()
+    const { farmId } = useRoute<RouteProp<RootStackParams, 'GuestMap'>>().params
+
+    const { data: farm } = useGuestFarm(farmId)
+    const loadTrees = useCallback((signal?: AbortSignal) => getCoffeeMarkers(farmId, signal), [farmId])
+    const { data: trees } = useResource<CoffeeTree[]>(loadTrees, "Could not load this farm's coffee trees")
+    const loadBoundary = useCallback((signal?: AbortSignal) => getFarmBoundary(farmId, signal), [farmId])
+    const { data: boundary } = useResource(loadBoundary, "Could not load this farm's boundary")
+    const loadSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farmId, signal), [farmId])
+    const { data: summary } = useResource(loadSummary, 'Could not load harvests')
+
+    const { mapStyle, toggleLabel, toggle } = useStreetsOrSatellite()
+    const cameraRef = useRef<CameraRef>(null)
+    const [treeListVisible, setTreeListVisible] = useState(false)
+    // A tapped pin shows that tree in a sheet first (Figma "Map · Tree selected · Roaster")
+    const [selectedTree, setSelectedTree] = useState<CoffeeTree | null>(null)
+
+    const allTrees = trees ?? []
+    const latest = summary?.latest_harvest
+
+    function handleLocateTree(tree: CoffeeTree) {
+        cameraRef.current?.flyTo(tree.coordinates)
+        setTreeListVisible(false)
+    }
+
+    return (
+        <View style={styles.screen}>
+            <ScreenHeader
+                title={farm?.name ?? 'Farm'}
+                titleSuffix={farm?.code ? ` · ${farm.code}` : undefined}
+                left="back"
+                variant="appBar"
+                onLeftPress={() => navigation.goBack()}
+            />
+
+            <View style={styles.mapArea}>
+                {farm?.coordinates ? (
+                    <Map
+                        ref={cameraRef}
+                        mapStyle={mapStyle}
+                        centre={farm.coordinates}
+                        zoom={FARM_ZOOM}
+                        minZoom={FARM_MIN_ZOOM}
+                        uncontrolledCamera
+                        coffeeMarkers={allTrees}
+                        markerVariant="roaster"
+                        selectedTreeId={selectedTree?.id}
+                        onPinPress={setSelectedTree}
+                    >
+                        {boundary?.polygon && <FarmBoundaryLayer ring={boundary.polygon} />}
+                    </Map>
+                ) : (
+                    // Waits for the farm's coordinates, as the owner's map does,
+                    // so the camera never jumps under a gesture
+                    <View style={styles.loading}>
+                        <ActivityIndicator size="large" color={COLORS.rdPrimary} />
+                    </View>
+                )}
+
+                <View style={styles.styleToggle}>
+                    <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={40} onPress={toggle} />
+                </View>
+
+                <Pressable
+                    onPress={() => navigation.navigate('GuestScanQr')}
+                    style={styles.scanFab}
+                    accessibilityRole="button"
+                    accessibilityLabel="Scan QR"
+                >
+                    <MaterialDesignIcons name="qrcode-scan" size={24} color={COLORS.rdOnPrimary} />
+                    <Text style={styles.scanFabLabel}>Scan QR</Text>
+                </Pressable>
+            </View>
+
+            <FarmMapFooter
+                variant="roaster"
+                treeCount={trees ? allTrees.length : Number(farm?.treeCount) || 0}
+                arabicaCount={trees ? allTrees.filter((tree) => tree.coffeeType === 'arabica').length : Number(farm?.arabicaCount) || 0}
+                robustaCount={trees ? allTrees.filter((tree) => tree.coffeeType === 'robusta').length : Number(farm?.robustaCount) || 0}
+                latestHarvest={summary
+                    ? latest ? { harvestDate: latest.harvest_date, quantity: String(latest.quantity_kg), unit: 'kg' } : null
+                    : undefined}
+                onTreesPress={() => setTreeListVisible(true)}
+            />
+
+            <TreeListSheet
+                visible={treeListVisible}
+                farmName={farm?.name ?? 'Farm'}
+                farmCode={farm?.code || undefined}
+                trees={allTrees}
+                onLocate={handleLocateTree}
+                onClose={() => setTreeListVisible(false)}
+                emptyText="This farm has no trees documented yet."
+            />
+
+            <TreeListSheet
+                visible={selectedTree !== null}
+                farmName={farm?.name ?? 'Farm'}
+                trees={[]}
+                selected={selectedTree}
+                onLocate={handleLocateTree}
+                onClose={() => setSelectedTree(null)}
+                onViewProfile={(tree) => {
+                    setSelectedTree(null)
+                    navigation.navigate('GuestTreeDetails', { tree })
+                }}
+            />
+        </View>
+    )
+}

@@ -6,11 +6,14 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import QRCode from 'react-native-qrcode-svg';
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import ActionButton from "../../components/common/ActionButton";
+import FactRow from "../../components/roaster/FactRow";
+import { roasterStyles } from "../../styles/roaster/roasterStyles";
+import { guestTreeDetailsStyles as heroStyles } from "../../styles/guest/guestTreeDetailsStyles";
 import PendingNotice from "../../components/common/PendingNotice";
 import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
 import SwipeHintArrow from "../../components/farm/SwipeHintArrow";
 import { formatDate } from "../../utils/dateFormatter";
-import { treeAge } from "../../utils/treeAge";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { photoSource } from "../../services/photos/photoStorage";
 import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
@@ -23,9 +26,10 @@ import { confirmDestructive } from "../../utils/confirmDestructive";
 import { discardChange, pendingChangeFor } from "../../services/offline/sync";
 import { fileUri } from "../../services/offline/photoFiles";
 import { COLORS } from "../../styles/theme";
+import { treeIdLabel } from "../../utils/treeDisplayId";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
-const QR_SIZE = 168
+const QR_SIZE = 104
 
 // The saved image is drawn separately, larger than the on-screen code and with
 // a white margin around it, so it stays sharp when printed and scans reliably
@@ -75,6 +79,8 @@ export default function TreeDetailsScreen() {
     const bottomSpace = useBottomSafeSpace();
 
     const isArabica = tree.coffeeType === 'arabica';
+    // "SAMCIS Coffee Plantation · SCP-01": the farm code is the display ID less its tree number
+    const farmLabel = tree.displayId ? `${tree.farm} · ${tree.displayId.replace(/-T\d+$/, '')}` : tree.farm;
     // A photo taken offline is shown from the phone until it has uploaded
     function photoFor(which: 'tree' | 'leaf') {
         const localPhoto = which === 'tree' ? tree.localTreePhoto : tree.localLeafPhoto;
@@ -116,6 +122,7 @@ export default function TreeDetailsScreen() {
                 ? `"${tree.name}" hasn't been uploaded, so discarding it loses it for good, photos included.`
                 : "Your change to this tree hasn't been uploaded, so it goes back to how it was last saved.",
             confirmLabel: 'Discard',
+            cancelLabel: 'Keep it',
         });
         if (!confirmed) return;
 
@@ -129,9 +136,8 @@ export default function TreeDetailsScreen() {
         // One tap used to delete the record outright. It can't be undone, and a
         // printed copy of its QR code stops working, so both are said up front.
         const confirmed = await confirmDestructive({
-            title: `Delete "${tree.name}"?`,
-            message: `Its record will be removed from ${tree.farm}, and its QR code (${tree.qrCode}) `
-                + `will no longer open anything, including any printed copy. This can't be undone.`,
+            title: `Delete tree ${tree.displayId ?? tree.name}?`,
+            message: 'Its photos, leaf results and QR record will be removed. The QR tag on the tree will stop working.',
             confirmLabel: 'Delete tree',
         });
         if (!confirmed) return;
@@ -177,7 +183,7 @@ export default function TreeDetailsScreen() {
 
         try {
             await Share.share({
-                message: `${tree.name} (${tree.qrCode}) at ${tree.farm}. `
+                message: `${tree.name} (${tree.displayId ?? tree.qrCode}) at ${tree.farm}. `
                     + `Scan to view its full traceability record.`,
             })
         } catch {
@@ -186,26 +192,25 @@ export default function TreeDetailsScreen() {
     }
 
     return (
-        <View style={styles.screen}>
+        <View style={roasterStyles.screen}>
             <ScreenHeader
-                title={tree.name}
+                title={tree.displayId ?? tree.name}
                 left="back"
+                variant="appBar"
                 onLeftPress={() => navigation.goBack()}
             />
 
-            <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: styles.scrollContent.paddingBottom + bottomSpace }]}>
+            <ScrollView contentContainerStyle={[heroStyles.body, { paddingBottom: 16 + bottomSpace }]}>
+                {!tree.displayId && treeIdLabel(tree) && <Text style={roasterStyles.bodySecondary}>{treeIdLabel(tree)}</Text>}
                 {pending && isFarmOwner() && (
-                    <View style={styles.pendingNotice}>
-                        <PendingNotice state={pending} noun="tree" onDiscard={handleDiscardPending} discarding={discarding} />
-                    </View>
+                    <PendingNotice state={pending} noun="tree" onDiscard={handleDiscardPending} discarding={discarding} />
                 )}
 
-
                 <View
-                    style={styles.heroWrapper}
+                    style={heroStyles.hero}
                     onLayout={(event: LayoutChangeEvent) => setHeroWidth(event.nativeEvent.layout.width)}
                 >
-                    {heroWidth > 0 ? (
+                    {heroWidth > 0 && (
                         <ScrollView
                             ref={photoPagerRef}
                             horizontal
@@ -216,53 +221,53 @@ export default function TreeDetailsScreen() {
                             accessibilityLabel="Tree and leaf photos, swipe to change"
                         >
                             {photoPages.map(({ which, source }) => (
-                                <View key={which} style={{ width: heroWidth, height: '100%' }}>
+                                <View key={which} style={[heroStyles.heroPage, { width: heroWidth }]}>
                                     {source && !failedPhotos.includes(source.uri) ? (
                                         <Pressable
                                             onPress={() => setViewerOpen(true)}
-                                            style={styles.heroImage}
+                                            style={heroStyles.heroImage}
                                             accessibilityRole="imagebutton"
                                             accessibilityLabel={`View the ${which} photo full size`}
                                         >
                                             <Image
                                                 source={source}
-                                                style={styles.heroImage}
+                                                style={heroStyles.heroImage}
                                                 onError={() => setFailedPhotos((failed) => [...failed, source.uri])}
                                             />
                                         </Pressable>
                                     ) : (
-                                        <View style={styles.heroPlaceholder} />
+                                        <View style={heroStyles.heroPlaceholder}>
+                                            <MaterialDesignIcons name="pine-tree" size={40} color={COLORS.rdTextSecondary} />
+                                        </View>
                                     )}
                                 </View>
                             ))}
                         </ScrollView>
-                    ) : (
-                        <View style={styles.heroPlaceholder} />
                     )}
 
-                    <View style={[styles.typeBadge, isArabica ? styles.typeBadgeArabica : styles.typeBadgeRobusta]}>
-                        <Text style={styles.typeBadgeLabel}>
-                            {isArabica ? 'Arabica' : 'Robusta'}
-                        </Text>
+                    <View style={[heroStyles.varietyBadge, { backgroundColor: isArabica ? COLORS.rdArabicaContainer : COLORS.rdRobustaContainer }]}>
+                        <View style={[heroStyles.varietyLetter, { backgroundColor: isArabica ? COLORS.rdArabica : COLORS.rdRobusta }]}>
+                            <Text style={heroStyles.varietyLetterLabel}>{isArabica ? 'A' : 'R'}</Text>
+                        </View>
+                        <Text style={heroStyles.varietyLabel}>{isArabica ? 'Arabica' : 'Robusta'}</Text>
                     </View>
 
-                    <View style={styles.photoToggleRow}>
-                        <Pressable
-                            onPress={() => showPhoto('tree')}
-                            style={[styles.toggle, activePhoto === 'tree' ? styles.toggleSelected : styles.toggleUnselected]}
-                        >
-                            <Text style={[styles.toggleLabel, activePhoto === 'tree' ? styles.toggleLabelSelected : styles.toggleLabelUnselected]}>
-                                Tree
-                            </Text>
-                        </Pressable>
-                        <Pressable
-                            onPress={() => showPhoto('leaf')}
-                            style={[styles.toggle, activePhoto === 'leaf' ? styles.toggleSelected : styles.toggleUnselected]}
-                        >
-                            <Text style={[styles.toggleLabel, activePhoto === 'leaf' ? styles.toggleLabelSelected : styles.toggleLabelUnselected]}>
-                                Leaf
-                            </Text>
-                        </Pressable>
+                    <View style={heroStyles.chips}>
+                        {(['tree', 'leaf'] as const).map((which) => {
+                            const selected = activePhoto === which
+                            return (
+                                <Pressable
+                                    key={which}
+                                    onPress={() => showPhoto(which)}
+                                    style={[heroStyles.chip, selected ? heroStyles.chipSelected : heroStyles.chipUnselected]}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected }}
+                                >
+                                    {selected && <MaterialDesignIcons name="check" size={18} color={COLORS.rdOnPrimaryContainer} />}
+                                    <Text style={heroStyles.chipLabel}>{which === 'tree' ? 'Tree photo' : 'Leaf photo'}</Text>
+                                </Pressable>
+                            )
+                        })}
                     </View>
 
                     {/* The photos swipe, which nothing else hints at */}
@@ -279,40 +284,25 @@ export default function TreeDetailsScreen() {
                     onIndexChange={handleViewerIndexChange}
                 />
 
-                {/* QR code card: the tree's identity, sized to be scanned */}
+                {/* The tree's QR tag: the code, its ID, and ways to get it onto paper */}
                 {tree.qrCode && (
-                    <View style={styles.qrCard}>
-                        <View style={styles.qrBody}>
-                            <Text style={styles.qrLabel}>Assigned QR Code</Text>
-
-                            <View style={styles.qrFrame}>
-                                <QRCode value={tree.qrCode} size={QR_SIZE} />
+                    <View style={roasterStyles.card}>
+                        <View style={styles.qrRow}>
+                            <QRCode value={tree.qrCode} size={QR_SIZE} />
+                            <View style={styles.qrText}>
+                                <Text style={roasterStyles.sectionLabel}>QR code</Text>
+                                <Text style={styles.qrId}>{tree.displayId ?? tree.qrCode}</Text>
+                                <Text style={roasterStyles.bodySecondary}>Scan to open this tree's record</Text>
                             </View>
-
-                            <Text style={styles.qrValue}>{tree.qrCode}</Text>
-                            <Text style={styles.qrCaption}>
-                                Scan to view full tree traceability record
-                            </Text>
                         </View>
 
                         <View style={styles.qrActions}>
-                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress} disabled={savingQr}>
-                                <MaterialDesignIcons
-                                    name={'tray-arrow-down' as never}
-                                    size={18}
-                                    color={COLORS.arabicaGreen}
-                                />
+                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress} disabled={savingQr} accessibilityRole="button">
+                                <MaterialDesignIcons name="tray-arrow-down" size={20} color={COLORS.rdPrimary} />
                                 <Text style={styles.qrActionLabel}>{savingQr ? 'Saving...' : 'Save QR'}</Text>
                             </Pressable>
-
-                            <View style={styles.qrActionDivider} />
-
-                            <Pressable style={styles.qrAction} onPress={handleShareQrPress}>
-                                <MaterialDesignIcons
-                                    name={'share-variant-outline' as never}
-                                    size={18}
-                                    color={COLORS.arabicaGreen}
-                                />
+                            <Pressable style={styles.qrAction} onPress={handleShareQrPress} accessibilityRole="button">
+                                <MaterialDesignIcons name="share-variant-outline" size={20} color={COLORS.rdPrimary} />
                                 <Text style={styles.qrActionLabel}>Share</Text>
                             </Pressable>
                         </View>
@@ -321,64 +311,34 @@ export default function TreeDetailsScreen() {
                     </View>
                 )}
 
-                {/* Info card */}
-                <View style={styles.infoCard}>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>GPS Coordinates</Text>
-                        <Text style={styles.infoValueMonospace}>{formatCoordinates(tree.coordinates)}</Text>
-                    </View>
-
-                    {tree.address && (
-                        <View style={styles.infoRow}>
-                            <Text style={styles.infoLabel}>Address</Text>
-                            <Text style={styles.infoValue}>{tree.address}</Text>
-                        </View>
-                    )}
-
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Farm</Text>
-                        <Text style={styles.infoValue}>{tree.farm}</Text>
-                    </View>
-
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Date Planted</Text>
-                        <Text style={styles.infoValue}>{formatDate(tree.datePlanted)}</Text>
-                    </View>
-
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Date Documented</Text>
-                        <Text style={styles.infoValue}>{formatDate(tree.dateDocumented)}</Text>
-                    </View>
-
+                <View style={roasterStyles.card}>
+                    <FactRow
+                        label="GPS coordinates"
+                        value={formatCoordinates(tree.coordinates)}
+                        rule={false}
+                        valueStyle={styles.gpsValue}
+                    />
+                    {tree.address ? <FactRow label="Address" value={tree.address} /> : null}
+                    <FactRow label="Farm" value={farmLabel} />
+                    <FactRow label="Date planted" value={formatDate(tree.datePlanted)} />
+                    <FactRow label="Date documented" value={formatDate(tree.dateDocumented)} />
                     {tree.leafAttributes && tree.leafAttributes.length > 0 && (
-                        <View style={styles.infoRow}>
-                            <Text style={styles.infoLabel}>Leaf Attributes</Text>
-                            <Text style={[styles.infoValue, styles.infoValueWrapping]}>
-                                {leafAttributeLabels(tree.leafAttributes)}
-                            </Text>
-                        </View>
+                        <FactRow label="Leaf photo attributes" value={leafAttributeLabels(tree.leafAttributes)} />
                     )}
-
-                    <View style={styles.infoRowLast}>
-                        <Text style={styles.infoLabel}>Tree Age</Text>
-                        {/* Worked out here rather than shown as the server sent it: the server's
-                            text is frozen when the tree is fetched or saved offline */}
-                        <Text style={styles.infoValue}>{treeAge(tree.datePlanted)}</Text>
-                    </View>
                 </View>
 
-                {/* Edit and Delete, in that order: the top-right corner is the
-                    hardest place to reach one-handed, and Edit is used far more
-                    often than Delete. Delete still confirms before it fires. */}
+                {/* Edit above Delete: Edit is used far more often, and Delete
+                    still confirms before it fires */}
                 {canEdit && (
-                    <Pressable
+                    <ActionButton
+                        label="Edit tree"
+                        icon="pencil-outline"
+                        tone="brandOutline"
+                        shape="pill"
+                        height={56}
                         onPress={handleEditPress}
                         disabled={deleting}
-                        style={styles.editRecordButton}
-                    >
-                        <MaterialDesignIcons name={'pencil-outline' as never} size={16} color={COLORS.inkText} />
-                        <Text style={styles.editRecordButtonLabel}>Edit Tree Record</Text>
-                    </Pressable>
+                    />
                 )}
 
                 {canEdit && (
@@ -386,18 +346,15 @@ export default function TreeDetailsScreen() {
                         onPress={handleDeletePress}
                         disabled={deleting}
                         style={styles.deleteButton}
+                        accessibilityRole="button"
                     >
-                        <MaterialDesignIcons name={'trash-can-outline' as never} size={16} color={COLORS.dangerInk} />
+                        <MaterialDesignIcons name="trash-can-outline" size={20} color={COLORS.dangerInk} />
                         <Text style={styles.deleteButtonLabel}>
-                            {deleting ? 'Deleting...' : 'Delete Tree Record'}
+                            {deleting ? 'Deleting...' : 'Delete tree'}
                         </Text>
                     </Pressable>
                 )}
-                {deleteError && (
-                    <Text style={[styles.deleteButtonLabel, { textAlign: 'center', marginTop: 8 }]}>
-                        {deleteError}
-                    </Text>
-                )}
+                {deleteError && <Text style={styles.deleteError}>{deleteError}</Text>}
             </ScrollView>
 
             {/* What Save QR captures: never seen, parked far off-screen at print size */}

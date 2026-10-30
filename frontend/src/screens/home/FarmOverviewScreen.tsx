@@ -1,123 +1,106 @@
 import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import ScreenHeader from '../../components/common/ScreenHeader';
-import SectionHeading from '../../components/common/SectionHeading';
-import AsyncState from '../../components/common/AsyncState';
 import ActionButton from '../../components/common/ActionButton';
-import YieldBar from '../../components/harvest/YieldBar';
-import HarvestSummaryRow from '../../components/harvest/HarvestSummaryRow';
-import { useFarmOverview } from '../../hooks/useFarmOverview';
+import AsyncState from '../../components/common/AsyncState';
+import ScreenHeader from '../../components/common/ScreenHeader';
+import SectionCard from '../../components/roaster/SectionCard';
+import HarvestRecordRow from '../../components/harvest/HarvestRecordRow';
+import { useHarvests } from '../../hooks/useHarvests';
+import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import { isFarmOwner } from '../../services/auth/session';
 import { RootStackParams } from '../../types/navigationTypes';
-import { FarmYield } from '../../types/HarvestTypes';
-import { COLORS } from '../../styles/theme';
-import { farmOverviewStyles } from '../../styles/harvest/farmOverviewStyle';
-
-/** Bar colours, cycled so each farm reads distinctly against the others. */
-const YIELD_COLORS = [COLORS.accentGreen, COLORS.amber];
-/** The benchmark bars share one muted colour, set apart from the user's own farms. */
-const BENCHMARK_COLOR = COLORS.mutedInk
-
-function formatKg(amount: number): string {
-    return `${Math.round(amount).toLocaleString()} kg`
-}
+import { roasterStyles } from '../../styles/roaster/roasterStyles';
+import { harvestStyles as styles } from '../../styles/harvest/farmOverviewStyle';
 
 type FarmOverviewNav = StackNavigationProp<RootStackParams>;
 
+/** How many of the latest harvests the tab lists. */
+const RECENT = 3
+
 /**
- * The Harvest tab: how the farms compare and what the recent periods produced.
- *
- * The full record list lives behind "View All Harvest Records" rather than on
- * this screen, matching the designs.
+ * The Harvest tab (Figma "Harvest · Farm Overview"): each farm's last
+ * recorded season as a bar, the latest harvests, and the two ways on.
+ * Recorded figures only; estimates live on Farm details.
  */
 export default function FarmOverviewScreen() {
     const navigation = useNavigation<FarmOverviewNav>()
-    const { data, loading, error, reload } = useFarmOverview()
+    const farms = useOwnerFarms()
+    const harvests = useHarvests()
+    const canEdit = isFarmOwner()
 
     // A harvest logged from Home or the records list changes these totals
-    useRefreshOnFocus(reload)
+    useRefreshOnFocus(farms.reload)
+    useRefreshOnFocus(harvests.reload)
 
-    // "Average Farm" and "Nearby Farms" (thesis Figure 18) drawn as two more
-    // bars in the same chart, rather than a separate section -- they only
-    // mean anything next to the user's own farms. Either is left out when
-    // there's nothing to compare against yet (see FarmOverviewBenchmark).
-    const benchmarkRows: FarmYield[] = []
-    if (data?.benchmark.averageFarmKg !== null && data?.benchmark.averageFarmKg !== undefined) {
-        benchmarkRows.push({
-            farmId: 'benchmark-average',
-            farmName: 'Average Farm',
-            total: formatKg(data.benchmark.averageFarmKg),
-            amount: data.benchmark.averageFarmKg,
-        })
-    }
-    if (data?.benchmark.nearbyFarmsKg !== null && data?.benchmark.nearbyFarmsKg !== undefined) {
-        benchmarkRows.push({
-            farmId: 'benchmark-nearby',
-            farmName: `Nearby Farms (${data.benchmark.nearbyFarmsCount})`,
-            total: formatKg(data.benchmark.nearbyFarmsKg),
-            amount: data.benchmark.nearbyFarmsKg,
-        })
-    }
-    const yieldRows = [...(data?.yields ?? []), ...benchmarkRows]
-    const max = Math.max(0, ...yieldRows.map((row) => row.amount))
+    const rows = (farms.data ?? []).map((entry) => {
+        const seasons = entry.summary?.seasons ?? []
+        return { farm: entry.farm, kg: lastSeasonKg(entry.summary), year: seasons[seasons.length - 1]?.start.slice(0, 4) }
+    })
+    const max = Math.max(1, ...rows.map((row) => row.kg))
+    const years = [...new Set(rows.map((row) => row.year).filter(Boolean))]
+    const codeOf = (farmId: string) => farms.data?.find((entry) => entry.farm.id === farmId)?.farm.code
+    const recent = [...(harvests.data ?? [])].sort((a, b) => b.harvestDate.localeCompare(a.harvestDate)).slice(0, RECENT)
 
     return (
-        <View style={farmOverviewStyles.root}>
-            {/* The designs draw a chevron here, but this is a tab root with
-                nothing to pop, so it returns to the dashboard. */}
-            <ScreenHeader
-                title="Farm Overview"
-                left="back"
-                onLeftPress={() => navigation.navigate('Home', { screen: 'Home' })}
-                align="left"
-            />
+        <View style={roasterStyles.screen}>
+            <ScreenHeader title="Harvest" left="none" variant="appBar" />
+            <AsyncState loading={farms.loading} error={farms.error} onRetry={farms.reload} hasData={Boolean(farms.data)}>
+                <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+                    <SectionCard label="Yield by farm" padded>
+                        {rows.length === 0 && <Text style={roasterStyles.bodySecondary}>No farms yet.</Text>}
+                        {rows.map((row) => (
+                            <View key={row.farm.id} style={styles.yieldRow}>
+                                <View style={styles.yieldLabels}>
+                                    <Text style={[roasterStyles.bodyText, styles.yieldName]} numberOfLines={1}>
+                                        {row.farm.name}
+                                        {row.farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${row.farm.code}`}</Text> : null}
+                                    </Text>
+                                    <Text style={styles.yieldKg}>{`${Math.round(row.kg).toLocaleString()} kg`}</Text>
+                                </View>
+                                <View style={styles.track}>
+                                    <View style={[styles.fill, { width: `${(row.kg / max) * 100}%` }]} />
+                                </View>
+                            </View>
+                        ))}
+                    </SectionCard>
+                    <Text style={roasterStyles.bodySecondary}>
+                        {`Recorded yield per farm for ${years.length === 1 ? `the ${years[0]} season` : 'its last finished season'} (actual records, not estimates).`}
+                    </Text>
 
-            <AsyncState
-                loading={loading}
-                error={error}
-                onRetry={reload}
-                hasData={Boolean(data)}
-            >
-                <ScrollView
-                    contentContainerStyle={farmOverviewStyles.content}
-                    showsVerticalScrollIndicator={false}
-                >
-                    <View style={farmOverviewStyles.section}>
-                        <SectionHeading title="Yield Comparison" variant="label" />
-
-                        <View style={farmOverviewStyles.card}>
-                            {yieldRows.map((row, index) => (
-                                <YieldBar
-                                    key={row.farmId}
-                                    item={row}
-                                    max={max}
-                                    color={row.farmId.startsWith('benchmark-') ? BENCHMARK_COLOR : YIELD_COLORS[index % YIELD_COLORS.length]}
-                                />
-                            ))}
-                        </View>
-
-                        {benchmarkRows.length > 0 && (
-                            <Text style={farmOverviewStyles.benchmarkCaption}>
-                                Average Farm and Nearby Farms are a proof of concept, computed from other farms
-                                recorded in the system.
-                            </Text>
+                    <SectionCard label="Recent harvests">
+                        {recent.length === 0 && (
+                            <View style={styles.emptyRow}>
+                                <Text style={roasterStyles.bodySecondary}>No harvests recorded yet.</Text>
+                            </View>
                         )}
-                    </View>
+                        {recent.map((record, index) => (
+                            <HarvestRecordRow
+                                key={record.id}
+                                record={record}
+                                farmCode={codeOf(record.farmId)}
+                                rule={index > 0}
+                                onPress={canEdit ? () => navigation.navigate('HarvestForm', { harvestId: record.id }) : undefined}
+                            />
+                        ))}
+                    </SectionCard>
 
-                    <View style={farmOverviewStyles.section}>
-                        <SectionHeading title="Harvest Summary" variant="label" />
-
-                        <View style={farmOverviewStyles.card}>
-                            {(data?.summary ?? []).map((row) => (
-                                <HarvestSummaryRow key={row.id} item={row} />
-                            ))}
-                        </View>
-                    </View>
-
+                    {canEdit && (
+                        <ActionButton
+                            label="Log harvest"
+                            icon="basket-outline"
+                            tone="brand"
+                            shape="pill"
+                            height={56}
+                            onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
+                        />
+                    )}
                     <ActionButton
-                        label="View All Harvest Records"
-                        tone="outline"
+                        label="View all harvest records"
+                        tone="brandOutline"
+                        shape="pill"
+                        height={56}
                         onPress={() => navigation.navigate('HarvestRecords')}
                     />
                 </ScrollView>

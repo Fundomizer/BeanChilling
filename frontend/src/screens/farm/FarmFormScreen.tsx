@@ -1,7 +1,8 @@
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import GetLocation, { isLocationError, LocationErrorCode } from 'react-native-get-location';
 import { Snackbar, Text } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
@@ -10,7 +11,7 @@ import FormScreen from '../../components/common/FormScreen';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import { useFarm } from '../../hooks/useFarm';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
-import { formControlStyles } from '../../styles/common/formControlStyle';
+import { farmFormStyles as styles } from '../../styles/farm/farmFormStyle';
 import { COLORS } from '../../styles/theme';
 import { Farm, FarmErrors, validateFarm } from '../../types/FarmTypes';
 import { RootStackParams } from '../../types/navigationTypes';
@@ -34,8 +35,8 @@ type FarmFormRoute = RouteProp<RootStackParams, 'FarmForm'>;
 type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
 
 /**
- * Add Farm and Edit Farm are the same fields; only the title and the buttons
- * differ, so one screen covers both.
+ * Add farm and Edit farm are the same fields; only the title, the consent
+ * box and the buttons differ, so one screen covers both (Figma "FarmForm").
  */
 export default function FarmFormScreen() {
     const navigation = useNavigation<FarmFormNav>()
@@ -47,6 +48,9 @@ export default function FarmFormScreen() {
     const [locating, setLocating] = useState(false);
     const [locationError, setLocationError] = useState<string | null>(null);
     const [touched, setTouched] = useState(false);
+    const [agreed, setAgreed] = useState(false);
+    // The consent box only asks to be ticked once "Add farm" was pressed
+    const [triedToAdd, setTriedToAdd] = useState(false);
 
     const missing = data ? validateFarm(data) : {}
     const canSave = !Object.keys(missing).length
@@ -64,8 +68,11 @@ export default function FarmFormScreen() {
         setTouched(true)
     }
 
+    // Only a newly picked point should apply; applyLocation itself is
+    // recreated on every render, so it is left out on purpose
     useEffect(() => {
         if (pickedCoordinates) applyLocation(pickedCoordinates)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pickedCoordinates])
 
     /**
@@ -75,17 +82,22 @@ export default function FarmFormScreen() {
      * A failed lookup never costs them the coordinates.
      */
     function applyLocation(coordinates: [number, number]) {
-        change('coordinates', coordinates)
+        // Filled in for the owner (GPS or the map), so it doesn't count as
+        // them having started on the form: missing fields stay unflagged
+        setFarmField('coordinates', coordinates)
 
         getAddressForCoordinates(coordinates)
             .then((address) => {
-                if (address) change('address', address)
+                if (address) setFarmField('address', address)
             })
             .catch(() => setLocationError(ADDRESS_LOOKUP_ERROR))
     }
 
     async function handleSave() {
-        if (!canSave) return
+        // Pressing with something missing says what, rather than nothing happening
+        setTouched(true)
+        setTriedToAdd(true)
+        if (!canSave || (isNew && !agreed)) return
 
         if (await save()) navigation.goBack()
     }
@@ -93,16 +105,17 @@ export default function FarmFormScreen() {
     async function handleDelete() {
         // Takes every tree and harvest record on the farm with it, so the count
         // is spelled out rather than left to the word "farm"
-        const trees = Number(data?.treeCount) || 0
+        const trees = Number(String(data?.treeCount ?? '').replace(/,/g, '')) || 0
         const confirmed = await confirmDestructive({
-            title: `Delete "${data?.name || 'this farm'}"?`,
-            message: `This also deletes its ${trees === 1 ? '1 tree' : `${trees} trees`} and all of its `
-                + `harvest records, and roasters you shared it with lose access. This can't be undone.`,
+            title: `Delete ${data?.name || 'this farm'}?`,
+            message: `This removes the farm, its ${trees === 1 ? '1 tree' : `${trees} trees`} and all of its harvest `
+                + `records. The printed QR tags on its trees will stop working. You can't undo this.`,
             confirmLabel: 'Delete farm',
         })
         if (!confirmed) return
 
-        if (await remove()) navigation.goBack()
+        // Its Farm details is underneath and the farm is gone: back to My farms
+        if (await remove()) navigation.popTo('Home', { screen: 'Farms' })
     }
 
     function handleUseCurrentLocation() {
@@ -127,6 +140,16 @@ export default function FarmFormScreen() {
             });
     }
 
+    // A new farm starts at the owner's current location (Figma "Add farm"):
+    // they are usually standing on it, and the pin moves it otherwise
+    const startedLocating = useRef(false)
+    useEffect(() => {
+        if (!isNew || !data || data.coordinates || startedLocating.current) return
+        startedLocating.current = true
+        handleUseCurrentLocation()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isNew, data])
+
     function handleClickOnMap() {
         navigation.navigate('ChooseLocation', { farmId, coordinates: data?.coordinates })
     }
@@ -134,7 +157,7 @@ export default function FarmFormScreen() {
     return (
         <>
             <FormScreen
-                title={isNew ? 'Add Farm' : 'My Farm'}
+                title={isNew ? 'Add farm' : 'Edit farm'}
                 onBack={() => navigation.goBack()}
                 loading={loading}
                 error={error}
@@ -144,106 +167,113 @@ export default function FarmFormScreen() {
                 actions={
                     isNew ? (
                         <ActionButton
-                            label="Add Farm"
+                            label="Add farm"
+                            tone="brand"
+                            shape="pill"
+                            height={56}
                             onPress={handleSave}
                             loading={saving}
-                            disabled={!canSave}
                         />
                     ) : (
                         <>
-                            <ActionButton
-                                label="Delete Farm"
-                                icon="trash-can-outline"
-                                tone="danger"
-                                onPress={handleDelete}
-                                disabled={saving}
-                            />
+                            <Pressable onPress={handleDelete} disabled={saving} style={styles.deleteButton} accessibilityRole="button">
+                                <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.dangerInk} />
+                                <Text style={styles.deleteLabel}>Delete farm</Text>
+                            </Pressable>
                             <ActionButton
                                 label="Save changes"
                                 icon="check"
+                                tone="brand"
+                                shape="pill"
+                                height={56}
                                 onPress={handleSave}
                                 loading={saving}
-                                disabled={!canSave}
                             />
                         </>
                     )
                 }
             >
-                <FormField label="Farm Name" hint="Full farm name" required error={errors.name}>
-                    <AppTextInput
-                        value={data?.name ?? ''}
-                        onChangeText={(text) => change('name', text)}
-                        placeholder="Enter farm name"
-                        mode="flat"
-                    />
+                <FormField label="Farm name" hint="Full farm name" required error={errors.name}>
+                    <View>
+                        <AppTextInput
+                            value={data?.name ?? ''}
+                            onChangeText={(text) => change('name', text)}
+                            placeholder="Enter farm name"
+                            mode="flat"
+                            contentStyle={!isNew && data?.code ? styles.nameWithCode : undefined}
+                        />
+                        {/* The code is the farm's, set by the server: shown, never edited */}
+                        {!isNew && data?.code ? (
+                            <Text style={styles.codeSuffix} pointerEvents="none">{`· ${data.code}`}</Text>
+                        ) : null}
+                    </View>
                 </FormField>
 
                 {/* Location comes first: setting it fills in the address below,
                     which the farmer then only needs to check or correct */}
-                <FormField label="Location" required error={errors.coordinates}>
-                    <View style={formControlStyles.withTrailing}>
-                        <TouchableOpacity
-                            style={formControlStyles.locationButtons}
-                            onPress={handleUseCurrentLocation}
-                            disabled={locating}
-                        >
-
-                            {locating ?
-                                <ActivityIndicator
-                                    size={'small'} color={COLORS.white}
-                                ></ActivityIndicator>
-                                :
-                                <Text style={formControlStyles.locationButtonLabels}>
-                                    Use Current location
-                                </Text>
-                            }
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            onPress={handleClickOnMap}
-                            style={formControlStyles.locationButtons}
-                        >
-                            <Text style={formControlStyles.locationButtonLabels}>
-                                Click on the map
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-
-                    <View style={formControlStyles.withTrailing}>
-                        <AppTextInput
-                            value={formatCoordinates(data?.coordinates)}
-                            disabled={true}
-                        ></AppTextInput>
-                    </View>
+                <FormField
+                    label="Location"
+                    required
+                    error={errors.coordinates}
+                    helper={data?.coordinates ? 'Your current location is filled in. Tap the pin to pick or reset it on the map.' : undefined}
+                >
+                    <Pressable
+                        onPress={handleClickOnMap}
+                        style={[styles.locationField, errors.coordinates && styles.fieldInvalid]}
+                        accessibilityRole="button"
+                        accessibilityLabel="Pick the farm's location on the map"
+                    >
+                        {locating
+                            ? <ActivityIndicator size="small" color={COLORS.rdPrimary} />
+                            : <Text style={data?.coordinates ? styles.locationValue : styles.locationPlaceholder}>
+                                {data?.coordinates ? formatCoordinates(data.coordinates) : 'No location yet'}
+                            </Text>}
+                        <MaterialDesignIcons name="map-marker-outline" size={24} color={COLORS.rdPrimary} />
+                    </Pressable>
+                    {!data?.coordinates && !locating && (
+                        <Pressable onPress={handleUseCurrentLocation} accessibilityRole="button" hitSlop={8}>
+                            <Text style={styles.link}>Use current location</Text>
+                        </Pressable>
+                    )}
                 </FormField>
 
                 <FormField
-                    label="Farm Address"
-                    hint="Street, barangay, municipality, province"
+                    label="Farm address"
+                    hint="Filled in from the location. Edit it if needed."
                     required
                     error={errors.address}
                 >
-                    <View style={formControlStyles.withTrailing}>
-                        <AppTextInput
-                            value={data?.address ?? ''}
-                            onChangeText={(text) => change('address', text)}
-                            placeholder="Enter farm address"
-                            mode="flat"
-                            style={formControlStyles.grow}
-                        />
-
-                    </View>
-                </FormField>
-
-                <FormField label="Farming Practices">
                     <AppTextInput
-                        value={data?.farmingPractices ?? ''}
-                        onChangeText={(text) => change('farmingPractices', text)}
-                        placeholder="Describe your farming practices (e.g., irrigation, fertilization, pest control, harvesting methods)..."
+                        value={data?.address ?? ''}
+                        onChangeText={(text) => change('address', text)}
+                        placeholder="Fills in after you add the location"
                         mode="flat"
-                        multiline
-                        style={formControlStyles.textArea}
                     />
                 </FormField>
+
+                {/* Anyone can browse farms without an account, so the owner
+                    agrees to that before a farm goes up (Figma "Add farm") */}
+                {isNew && (
+                    <FormField label="" error={triedToAdd && !agreed ? 'Tick the box to agree before adding the farm.' : undefined}>
+                        <Pressable
+                            onPress={() => setAgreed((value) => !value)}
+                            style={styles.consentRow}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: agreed }}
+                        >
+                            <MaterialDesignIcons
+                                name={agreed ? 'checkbox-marked' : 'checkbox-blank-outline'}
+                                size={28}
+                                color={agreed ? COLORS.rdPrimary : COLORS.rdBorder}
+                            />
+                            <Text style={styles.consentText}>
+                                I understand that this farm's location, tree photos and my contact details{' '}
+                                <Text style={styles.consentStrong}>will be visible to anyone who opens the app</Text>.
+                                I can hide my contact details later in Profile {'>'} Edit information, or delete the farm.
+                            </Text>
+                        </Pressable>
+                    </FormField>
+                )}
             </FormScreen>
 
             <Snackbar
