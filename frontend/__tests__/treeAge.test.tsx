@@ -1,31 +1,9 @@
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import { Text } from 'react-native';
-import TreeDetailsScreen from '../src/screens/farm/TreeDetailsScreen';
 import { treeAge } from '../src/utils/treeAge';
 
 const TODAY = new Date(2026, 9, 24);
 
-const mockTree = {
-    id: '3',
-    name: 'Robusta',
-    coffeeType: 'robusta',
-    coordinates: [120.39, 16.55],
-    datePlanted: new Date(2024, 3, 10),
-    treeAge: '1 month',
-    qrCode: 'TREE-3',
-    farm: 'Kaamulan Estate',
-};
-
-jest.mock('@react-navigation/native', () => ({
-    useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn() }),
-    useRoute: () => ({ params: { tree: mockTree } }),
-}));
-jest.mock('../src/hooks/useBottomSafeSpace', () => ({ useBottomSafeSpace: () => 0 }));
-jest.mock('react-native-safe-area-context', () => ({
-    useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }),
-}));
-
+// The redesign took Tree age off the tree page (Figma Pass 5); the
+// calculation itself is kept and still checked here.
 describe('tree age', () => {
     test('counts years, months and days from the date planted to today', () => {
         expect(treeAge(new Date(2026, 8, 24), TODAY)).toBe('1 month');
@@ -55,18 +33,5 @@ describe('tree age', () => {
 
     test('an unreadable date reads as unknown', () => {
         expect(treeAge(new Date('not a date'), TODAY)).toBe('unknown');
-    });
-
-    test("Tree Details shows the age from the date planted, not the server's stale text", () => {
-        jest.useFakeTimers().setSystemTime(TODAY);
-        let rendered!: ReactTestRenderer.ReactTestRenderer;
-        ReactTestRenderer.act(() => {
-            rendered = ReactTestRenderer.create(<TreeDetailsScreen />);
-        });
-        const texts = rendered.root.findAllByType(Text).map((node) => node.props.children);
-        const label = texts.indexOf('Tree Age');
-
-        expect(texts[label + 1]).toBe('2 years, 6 months, 14 days');
-        jest.useRealTimers();
     });
 });

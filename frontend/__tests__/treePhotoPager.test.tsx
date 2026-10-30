@@ -1,8 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { Image, Modal, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Image, Modal, ScrollView, Text, useWindowDimensions } from 'react-native';
 import TreeDetailsScreen from '../src/screens/farm/TreeDetailsScreen';
-import { COLORS } from '../src/styles/theme';
 
 /**
  * The tree and leaf photos on Tree Details sit side by side and swipe; the
@@ -53,11 +52,11 @@ function pager(rendered: ReactTestRenderer.ReactTestRenderer) {
 }
 
 function pill(rendered: ReactTestRenderer.ReactTestRenderer, label: 'Tree' | 'Leaf') {
-    const text = rendered.root.findAllByType(Text).find((node) => node.props.children === label)!
-    // The label is drawn in the ink colour only while its pill is the selected one
-    const selected = StyleSheet.flatten(text.props.style).color === COLORS.inkText
+    const text = rendered.root.findAllByType(Text).find((node) => node.props.children === `${label} photo`)!
     let node = text.parent!
     while (typeof node.props.onPress !== 'function') node = node.parent!
+    // The chip says whether it is the selected one, and shows a tick when it is
+    const selected = node.props.accessibilityState?.selected === true
     return { selected, press: () => ReactTestRenderer.act(() => { node.props.onPress() }) }
 }
 

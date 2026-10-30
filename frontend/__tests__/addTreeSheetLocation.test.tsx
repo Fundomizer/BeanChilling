@@ -94,7 +94,7 @@ async function pickDatePlanted(tree: ReactTestRenderer.ReactTestRenderer, date: 
 }
 
 async function pressSave(tree: ReactTestRenderer.ReactTestRenderer) {
-    const save = tree.root.findAllByType(Button).find((b) => b.props.children === 'Save Tree');
+    const save = tree.root.findAllByType(Button).find((b) => b.props.children === 'Save tree');
     await act(async () => { save!.props.onPress() });
 }
 

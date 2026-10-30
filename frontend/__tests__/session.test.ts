@@ -23,8 +23,12 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 const USER = { user_id: 1, first_name: 'Robe', last_name: 'A', email: 'r@x.test', type: 'farm_owner' } as never;
 const SESSION = { accessToken: 'access', refreshToken: 'refresh', user: USER };
 
+const fetchMock = jest.fn(async () => ({ ok: true, status: 204 }));
+
 beforeEach(() => {
     setSessionExpiredHandler(null);
+    fetchMock.mockClear();
+    global.fetch = fetchMock as never;
 });
 
 test('signing out forgets the session in memory and returns to Login', () => {
@@ -52,4 +56,35 @@ test('signing out also removes the remembered session from disk', async () => {
 
 test('signing out with nothing stored does not throw', () => {
     expect(() => signOut()).not.toThrow();
+});
+
+test('signing out ends the session on the server with the refresh token', async () => {
+    setSession(SESSION);
+
+    signOut();
+    await Promise.resolve();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toMatch(/\/api\/auth\/logout$/);
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer refresh');
+    expect(JSON.parse(init.body as string)).toEqual({ access_token: 'access' });
+});
+
+test('signing out still works when the server cannot be reached', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('Network request failed') as never);
+    setSession(SESSION);
+
+    expect(() => signOut()).not.toThrow();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(getAccessToken()).toBeNull();
+});
+
+test('nothing is sent when nobody was signed in', async () => {
+    signOut();
+    await Promise.resolve();
+
+    expect(fetchMock).not.toHaveBeenCalled();
 });

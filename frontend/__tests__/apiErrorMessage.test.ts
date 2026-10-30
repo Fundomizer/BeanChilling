@@ -19,14 +19,12 @@ test('describes a single field validation failure with a friendly label', () => 
 });
 
 test('joins every message for a field, not just the first', () => {
-    // The farm form's roaster-access field can name several bad emails at once.
+    // One field can fail more than one check at once.
     const message = describeValidationDetails({
-        permissions: ['No coffee roaster account for a@b.test.', 'No coffee roaster account for c@d.test.'],
+        password: ['Length must be between 8 and 128.', 'Must not be your email.'],
     });
 
-    expect(message).toBe(
-        'Roaster access: No coffee roaster account for a@b.test. No coffee roaster account for c@d.test.',
-    );
+    expect(message).toBe('Password: Length must be between 8 and 128. Must not be your email.');
 });
 
 test('joins every failed field when more than one field is wrong', () => {

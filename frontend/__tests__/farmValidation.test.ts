@@ -12,9 +12,9 @@ function completeFarm() {
 
 test('a blank Add Farm screen is missing all three required fields', () => {
     expect(validateFarm(emptyFarm())).toEqual({
-        name: 'Farm name is required',
-        address: 'Address is required',
-        coordinates: 'Location is required',
+        name: 'Enter the farm name.',
+        address: 'Add the location first, or type the address.',
+        coordinates: 'Add the location. Tap Use current location, or the pin to pick it on the map.',
     });
 });
 
@@ -23,7 +23,7 @@ test('a fully filled farm has nothing to report', () => {
 });
 
 test('whitespace does not count as filling a field in', () => {
-    expect(validateFarm({ ...completeFarm(), name: '   ' }).name).toBe('Farm name is required');
+    expect(validateFarm({ ...completeFarm(), name: '   ' }).name).toBe('Enter the farm name.');
 });
 
 test('permissions and farming practices stay optional', () => {
@@ -35,10 +35,10 @@ test('permissions and farming practices stay optional', () => {
 });
 
 test('a farm with no coordinates is the one the fixture farms hit', () => {
-    const { coordinates, ...withoutLocation } = completeFarm();
+    const withoutLocation = { ...completeFarm(), coordinates: undefined };
 
-    expect(validateFarm(withoutLocation as ReturnType<typeof completeFarm>)).toEqual({
-        coordinates: 'Location is required',
+    expect(validateFarm(withoutLocation)).toEqual({
+        coordinates: 'Add the location. Tap Use current location, or the pin to pick it on the map.',
     });
 });
 

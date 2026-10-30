@@ -122,7 +122,7 @@ describe('the map menu labels have a fill of their own', () => {
         })
         const actions = tree.root.findByType(FAB.Group).props.actions as { label: string; containerStyle?: unknown }[]
 
-        expect(actions.map((action) => action.label)).toEqual(['Add Coffee Tree', 'Scan Leaf', 'Scan QR Code'])
+        expect(actions.map((action) => action.label)).toEqual(['Add Coffee Tree', 'Scan Leaf', 'Edit Boundary', 'Scan QR Code'])
         for (const action of actions) {
             expect(flat(action.containerStyle).backgroundColor).toBeTruthy()
         }

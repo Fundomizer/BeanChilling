@@ -39,13 +39,13 @@ const OTHER = { user_id: 2, first_name: 'Rita', last_name: 'R', email: 'rita@x.t
 
 const SAVED_HARVEST = {
     harvest_id: 7, farm_id: 3, farm_name: 'Highland', harvest_date: '2026-09-01', quantity: 40,
-    unit: 'kg', quality_grade: 'A', harvest_method: 'Selective picking', selling_price: null, notes: '',
+    unit: 'kg', quality_grade: 'A', harvest_method: 'Selective picking', notes: '',
 };
 
 function record(overrides: Partial<HarvestRecord> = {}): HarvestRecord {
     return {
         id: '', farmId: '3', farmName: 'Highland', harvestDate: '2026-09-25', quantity: '12', unit: 'kg',
-        qualityGrade: 'A', harvestMethod: 'Selective picking', sellingPrice: '', notes: '', ...overrides,
+        qualityGrade: 'A', harvestMethod: 'Selective picking', notes: '', ...overrides,
     };
 }
 
@@ -104,6 +104,18 @@ describe('saving while offline', () => {
 
         await expect(saveHarvest(record())).resolves.toBe('saved');
         expect(await getOutbox()).toEqual([]);
+    });
+
+    test('a record from the 3-field form is sent in kg without an empty grade or method', async () => {
+        let sent: Record<string, unknown> = {};
+        fetchMock.mockImplementationOnce(async (_url: string, init: { method?: string; body?: string } = {}) => {
+            sent = JSON.parse(init.body ?? '{}');
+            return reply(201, SAVED_HARVEST);
+        });
+
+        await saveHarvest(record({ unit: '', qualityGrade: '', harvestMethod: '' }));
+
+        expect(sent).toEqual({ farm_id: 3, harvest_date: '2026-09-25', quantity: 12, unit: 'kg', notes: '' });
     });
 
     test('a server that stops answering mid-save queues the change', async () => {
@@ -423,6 +435,8 @@ describe('trees on the phone', () => {
 
         expect(body).toMatchObject({ name: 'Renamed', leaf_photo_path: '/farms/3/leaf-1.jpg' });
         expect(body).not.toHaveProperty('tree_photo_path'); // not retaken, so not sent
+        // Latest edit wins on the server: the edit says when it was made, not when it uploaded
+        expect(body.edited_at).toBe(new Date(entry.createdAt).toISOString());
     });
 
     test('a new tree added offline keeps both photos and waits for its variety to be confirmed', async () => {
