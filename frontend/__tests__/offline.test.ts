@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ApiError, getJson, ServerUnreachableError } from '../src/services/apiClient';
+import { ApiError, getJson, sendJson, ServerUnreachableError } from '../src/services/apiClient';
 import { clearPersistedSession, clearSession, persistSession, setSession, signOut } from '../src/services/auth/session';
 import { getConnectivity, reportReachable } from '../src/services/offline/connectivity';
 
@@ -48,6 +48,34 @@ test('an unreachable server marks the app offline', async () => {
 
     await expect(getJson('/api/farms')).rejects.toBeInstanceOf(ServerUnreachableError);
 
+    expect(getConnectivity()).toBe('offline');
+});
+
+test('a request dropped while the phone switches networks is tried again before going offline', async () => {
+    fetchMock.mockImplementationOnce(networkDown).mockResolvedValueOnce(reply(200, FARMS));
+
+    await expect(getJson('/api/farms')).resolves.toEqual(FARMS);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(getConnectivity()).toBe('online');
+});
+
+test('a dropped write is never sent twice', async () => {
+    fetchMock.mockImplementationOnce(networkDown).mockResolvedValueOnce(reply(201, { harvest_id: 7 }));
+
+    await expect(sendJson('/api/harvests', 'POST', { quantity: 5 })).rejects.toBeInstanceOf(ServerUnreachableError);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test('a request that timed out is not tried again', async () => {
+    const timedOut = Object.assign(new Error('Aborted'), { name: 'AbortError' });
+    fetchMock.mockRejectedValue(timedOut);
+
+    // A path nothing has saved, so the failure isn't covered by saved data
+    await expect(getJson('/api/harvests')).rejects.toBeInstanceOf(ServerUnreachableError);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(getConnectivity()).toBe('offline');
 });
 

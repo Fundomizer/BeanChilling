@@ -48,6 +48,15 @@ function authHeaders(): Record<string, string> {
 const REQUEST_TIMEOUT_MS = 6000
 
 /**
+ * A request that fails at once, without a timeout, is usually one the phone
+ * dropped while switching networks (Wi-Fi to mobile data and back), not a
+ * server that's down. It's tried once more after this pause before the app
+ * says it's offline, so one dropped request doesn't put the whole app in
+ * offline mode until the next probe. Reads only (GET, and the health probe).
+ */
+const NETWORK_DROP_RETRY_MS = 1500
+
+/**
  * Cloudflare's own edge error pages when a tunnel's origin (the home
  * server's `cloudflared` process, or the Flask backend behind it) is down --
  * distinct from a real 502/504 the app itself might return, but the app has
@@ -87,6 +96,19 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
         clearTimeout(timeout)
         callerSignal?.removeEventListener('abort', forwardAbort)
     }
+}
+
+/**
+ * fetch's own "Network request failed": the connection broke before any
+ * answer. Not our timeout (an AbortError) and not a tunnel error page.
+ */
+function isNetworkDrop(err: unknown): boolean {
+    return err instanceof TypeError
+}
+
+function isRead(init: RequestInit): boolean {
+    const method = (init.method ?? 'GET').toUpperCase()
+    return method === 'GET' || method === 'HEAD'
 }
 
 /** The caller cancelled on purpose -- not a sign that the server is down. */
@@ -150,14 +172,30 @@ async function fetchWithFallback(path: string, init: RequestInit): Promise<Respo
         return response
     }
 
-    for (const base of second ? [first, second] : [first]) {
-        try {
-            const response = await attempt(base)
-            preferredBase = base
-            reportReachable()
-            return response
-        } catch (err) {
-            if (cancelledByCaller(init)) throw err
+    const bases = second ? [first, second] : [first]
+    // Only reads are tried again. A write whose answer was lost may already
+    // have been saved, and sending it twice would add a second tree or harvest.
+    let onlyDropped = isRead(init)
+
+    for (const retry of [false, true]) {
+        // Retried only when every failure was quick: a timeout has already
+        // waited long enough, and waiting again would only make it worse
+        if (retry) {
+            if (!onlyDropped) break
+            await new Promise((resolve) => setTimeout(resolve, NETWORK_DROP_RETRY_MS))
+            if (cancelledByCaller(init)) throw new ServerUnreachableError(path)
+        }
+
+        for (const base of bases) {
+            try {
+                const response = await attempt(base)
+                preferredBase = base
+                reportReachable()
+                return response
+            } catch (err) {
+                if (cancelledByCaller(init)) throw err
+                if (!isNetworkDrop(err)) onlyDropped = false
+            }
         }
     }
 
