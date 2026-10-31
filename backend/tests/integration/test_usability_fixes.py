@@ -237,74 +237,15 @@ def test_export_is_owner_only(client):
     assert client.get(f"/api/farms/{farm['farm_id']}/export").status_code == 401
 
 
-# Inquiries
+# No in-app messages: roasters have no account and reach owners by the
+# contact details on the farm page (paper, Table 8)
 
-_INQUIRY = {"name": "Aisley Ragel", "contact": "aisley@roastery.test", "message": "Which varieties grow on your farm?"}
 
-
-def test_a_roaster_sends_an_inquiry_and_the_owner_reads_it(client):
+def test_there_is_no_in_app_messaging(client):
     owner = _token(client)
     farm = _farm(client, owner)
 
-    sent = client.post(f"/api/farms/{farm['farm_id']}/inquiries", json=_INQUIRY)
+    sent = client.post(f"/api/farms/{farm['farm_id']}/inquiries", json={"name": "A", "contact": "a@b.test", "message": "Hi"})
 
-    assert sent.status_code == 201
-    # Nothing about the owner comes back to the roaster
-    assert sent.get_json() == {"sent": True}
-
-    inbox = client.get("/api/inquiries", headers=_headers(owner)).get_json()
-    assert len(inbox) == 1
-    assert inbox[0]["message"] == _INQUIRY["message"]
-    assert inbox[0]["farm_name"] == "Pico Farm"
-    assert inbox[0]["read"] is False
-
-    read = client.post(f"/api/inquiries/{inbox[0]['inquiry_id']}/read", headers=_headers(owner)).get_json()
-    assert read["read"] is True
-
-    logs = client.get("/api/activity-logs", headers=_headers(owner)).get_json()
-    assert any(log["category"] == "inquiry" for log in logs)
-
-    assert client.delete(f"/api/inquiries/{inbox[0]['inquiry_id']}", headers=_headers(owner)).status_code == 204
-    assert client.get("/api/inquiries", headers=_headers(owner)).get_json() == []
-
-
-def test_inquiries_are_private_to_the_farm_owner(client):
-    owner = _token(client)
-    farm = _farm(client, owner)
-    client.post(f"/api/farms/{farm['farm_id']}/inquiries", json=_INQUIRY)
-    inquiry_id = client.get("/api/inquiries", headers=_headers(owner)).get_json()[0]["inquiry_id"]
-    other = _token(client, _OTHER_OWNER)
-
-    assert client.get("/api/inquiries", headers=_headers(other)).get_json() == []
-    assert client.post(f"/api/inquiries/{inquiry_id}/read", headers=_headers(other)).status_code == 404
-    assert client.delete(f"/api/inquiries/{inquiry_id}", headers=_headers(other)).status_code == 404
-    assert client.get("/api/inquiries").status_code == 401
-
-
-def test_inquiries_are_validated(client):
-    owner = _token(client)
-    farm = _farm(client, owner)
-
-    missing = client.post(f"/api/farms/{farm['farm_id']}/inquiries", json={"name": "A"})
-    too_long = client.post(f"/api/farms/{farm['farm_id']}/inquiries", json={**_INQUIRY, "message": "x" * 1001})
-    no_farm = client.post("/api/farms/9999/inquiries", json=_INQUIRY)
-
-    assert missing.status_code == 400
-    assert set(missing.get_json()["details"]) == {"contact", "message"}
-    assert too_long.status_code == 400
-    assert no_farm.status_code == 404
-
-
-def test_inquiries_are_rate_limited_per_client(client):
-    owner = _token(client)
-    farm = _farm(client, owner)
-    url = f"/api/farms/{farm['farm_id']}/inquiries"
-
-    for _ in range(5):
-        assert client.post(url, json=_INQUIRY).status_code == 201
-    blocked = client.post(url, json=_INQUIRY)
-
-    assert blocked.status_code == 429
-    assert int(blocked.headers["Retry-After"]) > 0
-    # Another client is not affected
-    assert client.post(url, json=_INQUIRY, headers={"CF-Connecting-IP": "203.0.113.9"}).status_code == 201
+    assert sent.status_code in (404, 405)
+    assert client.get("/api/inquiries", headers=_headers(owner)).status_code == 404

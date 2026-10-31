@@ -28,17 +28,6 @@ class FarmWriteSchema(Schema):
     )
 
 
-class FarmInquirySchema(Schema):
-    """A roaster's message to a farm owner, sent without an account."""
-
-    class Meta:
-        unknown = EXCLUDE
-
-    name = fields.Str(required=True, validate=validate.Length(min=1, max=100))
-    contact = fields.Str(required=True, validate=validate.Length(min=3, max=255))
-    message = fields.Str(required=True, validate=validate.Length(min=1, max=1000))
-
-
 class BoundarySchema(Schema):
     """An owner-drawn outline: at least 3 corners, each [lng, lat]."""
 

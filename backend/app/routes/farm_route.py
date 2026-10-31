@@ -1,14 +1,12 @@
-from flask import Blueprint, current_app, jsonify, request, send_file
+from flask import Blueprint, jsonify, request, send_file
 from io import BytesIO
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from marshmallow import ValidationError
 
 from app.middleware.auth_middleware import roles_required
 from app.models import UserType
-from app.schemas.farm_schema import BoundarySchema, FarmInquirySchema, FarmWriteSchema
+from app.schemas.farm_schema import BoundarySchema, FarmWriteSchema
 from app.services.export_service import export_file_name, farm_workbook
-from app.services.inquiry_service import create_inquiry
-from app.utils.request import client_address
 from app.services.boundary_service import farm_boundary, reset_boundary, set_boundary
 from app.services.harvest_estimate_service import harvest_summary
 from app.services.farm_service import (
@@ -28,7 +26,6 @@ farm_bp = Blueprint("farm_bp", __name__, url_prefix="/api/farms")
 
 _farm_write_schema = FarmWriteSchema()
 _boundary_schema = BoundarySchema()
-_inquiry_schema = FarmInquirySchema()
 
 
 @farm_bp.route("", methods=["POST"])
@@ -180,26 +177,3 @@ def export(farm_id):
         download_name=export_file_name(farm),
     )
 
-
-@farm_bp.route("/<int:farm_id>/inquiries", methods=["POST"])
-@jwt_required(optional=True)
-def send_inquiry(farm_id):
-    """A roaster's message to the owner, sent from the farm's public page
-    without an account. The owner's contact details are never returned."""
-    farm = get_any_farm(farm_id)
-    if farm is None:
-        return jsonify({"error": "not_found"}), 404
-
-    try:
-        data = _inquiry_schema.load(request.get_json(silent=True) or {})
-    except ValidationError as err:
-        return jsonify({"error": "validation_error", "details": err.messages}), 400
-
-    wait = current_app.extensions["inquiry_throttle"].take(client_address())
-    if wait:
-        response = jsonify({"error": "too_many_inquiries", "retry_after": wait})
-        response.headers["Retry-After"] = str(wait)
-        return response, 429
-
-    create_inquiry(farm, **data)
-    return jsonify({"sent": True}), 201

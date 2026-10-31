@@ -58,7 +58,7 @@ def create_harvest(
     db.session.add(harvest)
     db.session.commit()
 
-    _log(harvest, f"Harvest logged - {quantity:g}{unit}")
+    _log(harvest, f"Harvest logged - {quantity:g} {unit}")
     return harvest
 
 

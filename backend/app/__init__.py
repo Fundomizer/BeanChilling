@@ -23,8 +23,6 @@ def create_app(config_class: type = Config) -> Flask:
     from app.services.login_throttle import LoginThrottle
 
     app.extensions["login_throttle"] = LoginThrottle()
-    from app.services.inquiry_throttle import InquiryThrottle
-    app.extensions["inquiry_throttle"] = InquiryThrottle()
 
     # Import models after db.init_app() so every table is registered on
     # SQLAlchemy's metadata before Flask-Migrate's autogenerate looks at it.
@@ -39,7 +37,6 @@ def create_app(config_class: type = Config) -> Flask:
     from app.routes.gis_route import location_bp
     from app.routes.harvest_route import harvest_bp
     from app.routes.health_route import health_bp
-    from app.routes.inquiry_route import inquiry_bp
     from app.routes.photo_route import photo_bp
     from app.routes.user_route import user_bp
     from app.routes.admin_routes.auth_admin_route import admin_auth_bp
@@ -57,7 +54,6 @@ def create_app(config_class: type = Config) -> Flask:
     app.register_blueprint(location_bp)
     app.register_blueprint(harvest_bp)
     app.register_blueprint(health_bp)
-    app.register_blueprint(inquiry_bp)
     app.register_blueprint(photo_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(admin_auth_bp)

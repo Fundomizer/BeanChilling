@@ -157,7 +157,7 @@ def test_activity_log_records_what_the_user_does_newest_first(client):
 
     categories = [log["category"] for log in logs]
     assert categories == ["record", "tree", "farm", "signup"]
-    assert logs[0]["title"] == "Harvest logged - 12kg"
+    assert logs[0]["title"] == "Harvest logged - 12 kg"
     assert logs[2]["title"] == "Farm added - Log Farm"
     assert logs[0]["farm_id"] == farm_id
     assert len(logs[0]["time"]) == 8  # HH:MM:SS, which the frontend stitches into an instant

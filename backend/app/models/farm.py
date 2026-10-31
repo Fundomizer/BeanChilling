@@ -57,7 +57,6 @@ class Farm(db.Model):
     # trees and harvests, while children can still be created by farm_id alone.
     trees = db.relationship("CoffeeTree", backref="farm", lazy="select", cascade="all, delete")
     harvests = db.relationship("HarvestRecord", backref="farm", lazy="select", cascade="all, delete")
-    inquiries = db.relationship("FarmInquiry", backref="farm", lazy="select", cascade="all, delete")
 
     @staticmethod
     def encode_coordinates(coordinates: list[float] | None) -> str | None:
