@@ -9,16 +9,12 @@ import urllib.error
 import pytest
 
 from app.services import dropbox_service
-from tests.legacy_roaster import legacy_roaster_token
 
 _OWNER = {"first_name": "Robe", "last_name": "Abadecio", "email": "robe@samcis.test", "password": "hunter2222", "type": "farm_owner"}
-_ROASTER = {"first_name": "Aisley", "last_name": "Ragel", "email": "aisley@samcis.test", "password": "hunter2222", "type": "coffee_roaster"}
+_OTHER_OWNER = {"first_name": "Aisley", "last_name": "Ragel", "email": "aisley@samcis.test", "password": "hunter2222", "type": "farm_owner"}
 
 
 def _token(client, user):
-    # Roasters can no longer register; an existing roaster account is made directly
-    if user.get("type") == "coffee_roaster":
-        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -68,13 +64,11 @@ def test_an_owner_gets_a_short_lived_token_and_their_farms_folder(client, dropbo
 
 def test_upload_sessions_are_owner_only_and_per_farm(client, dropbox):
     owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
     other_owner = _token(client, {**_OWNER, "email": "someone.else@samcis.test"})
     farm = _farm(client, owner)
     url = f"/api/farms/{farm['farm_id']}/photo-upload-sessions"
 
     assert client.post(url).status_code == 401
-    assert client.post(url, headers=_headers(roaster)).status_code == 403  # roasters only view
     assert client.post(url, headers=_headers(other_owner)).status_code == 404  # someone else's farm
 
 
@@ -188,7 +182,7 @@ def test_photo_paths_outside_the_farms_folder_are_rejected(client, dropbox, path
 # --- viewing a photo -------------------------------------------------------
 
 
-def _tree_with_photos(client, owner, fid, roaster_emails=()):
+def _tree_with_photos(client, owner, fid):
     return client.post(
         f"/api/farms/{fid}/coffee-trees",
         json=_tree_body(tree_photo_path=f"/farms/{fid}/tree-1.jpg"),
@@ -196,33 +190,23 @@ def _tree_with_photos(client, owner, fid, roaster_emails=()):
     ).get_json()
 
 
-def test_the_owner_is_sent_to_a_temporary_link_and_an_old_grant_is_not(client, db, dropbox):
-    from app.models import FarmUser, User
-
+def test_the_owner_is_sent_to_a_temporary_link(client, dropbox):
     owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
     farm = _farm(client, owner)
-    roaster_id = User.query.filter_by(email=_ROASTER["email"]).one().user_id
-    db.session.add(FarmUser(farm_id=farm["farm_id"], user_id=roaster_id, permissions=FarmUser.VIEW))
-    db.session.commit()
     tree = _tree_with_photos(client, owner, farm["farm_id"])
 
     response = client.get(tree["treePhotoUrl"], headers=_headers(owner))
     assert response.status_code == 302
     assert response.headers["Location"] == f"https://dl.dropboxusercontent.test/farms/{farm['farm_id']}/tree-1.jpg"
 
-    # A grant from when farms were shared no longer opens the photo to that
-    # signed-in roaster account (without signing in it is public, see below)
-    assert client.get(tree["treePhotoUrl"], headers=_headers(roaster)).status_code == 404
 
-
-def test_a_roaster_without_access_cannot_see_the_photo_or_tell_it_exists(client, dropbox):
+def test_another_owner_cannot_see_the_photo_or_tell_it_exists(client, dropbox):
     owner = _token(client, _OWNER)
-    roaster = _token(client, _ROASTER)
-    farm = _farm(client, owner)  # not shared
+    other = _token(client, _OTHER_OWNER)
+    farm = _farm(client, owner)
     tree = _tree_with_photos(client, owner, farm["farm_id"])
 
-    assert client.get(tree["treePhotoUrl"], headers=_headers(roaster)).status_code == 404
+    assert client.get(tree["treePhotoUrl"], headers=_headers(other)).status_code == 404
     assert dropbox["links"] == []  # never even asked Dropbox
 
 
@@ -237,7 +221,7 @@ def test_a_photo_that_was_never_uploaded_or_an_unknown_kind_is_404(client, dropb
 
 
 def test_a_guest_sees_tree_photos_without_signing_in(client, dropbox):
-    # Thesis Table 8: a roaster views tree profiles and photographs without logging in.
+    # Thesis Table 8: a other views tree profiles and photographs without logging in.
     owner = _token(client, _OWNER)
     farm = _farm(client, owner)
     tree = _tree_with_photos(client, owner, farm["farm_id"])

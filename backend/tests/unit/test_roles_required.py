@@ -43,7 +43,7 @@ def test_allows_a_matching_role(app, client, db):
 
 def test_rejects_a_non_matching_role(app, client, db):
     _register_probe_route(app)
-    token = _token_for(db, UserType.COFFEE_ROASTER)
+    token = _token_for(db, UserType.SYSTEM_ADMINISTRATOR)
 
     response = client.get("/api/_probe/farm-owner-only", headers={"Authorization": f"Bearer {token}"})
 

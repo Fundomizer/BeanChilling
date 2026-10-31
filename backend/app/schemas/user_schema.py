@@ -24,13 +24,6 @@ class ProfileUpdateSchema(Schema):
     show_contact = fields.Bool()
 
 
-class NotificationSettingsSchema(Schema):
-    class Meta:
-        unknown = EXCLUDE
-
-    enabled = fields.Bool(required=True)
-
-
 class ChangePasswordSchema(Schema):
     # Figure 25/40 ("Change Password"): current password for verification,
     # then a new one -- the confirm-new-password field is a frontend-only

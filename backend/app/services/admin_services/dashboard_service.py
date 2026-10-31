@@ -14,8 +14,6 @@ def get_dashboard_stats() -> dict:
     # Excludes the system admin
     user_stmt = db.select(
         _count_users_where(User.type == UserType.FARM_OWNER).label("farmers"),
-        _count_users_where(
-            User.type == UserType.COFFEE_ROASTER).label("roasters"),
         _count_users_where(User.is_active.is_(False)).label("suspended_users"),
         db.func.count(User.user_id).label("total_users"),
     ).where(User.type != UserType.SYSTEM_ADMINISTRATOR)
@@ -27,7 +25,6 @@ def get_dashboard_stats() -> dict:
         "total_farms": int(total_farms or 0),
         "total_users": int(users["total_users"]),
         "farmers": int(users["farmers"]),
-        "roasters": int(users["roasters"]),
         "suspended_users": int(users["suspended_users"]),
     }
 

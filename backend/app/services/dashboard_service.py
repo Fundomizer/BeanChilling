@@ -47,11 +47,8 @@ def _expected_periods(farm_ids: list[int], today: date) -> list[tuple[date, date
 def build_dashboard(user: User) -> dict:
     """Shape of DashboardDto (frontend/src/types/DashboardTypes.ts).
 
-    Farm owners and coffee roasters get tiles over the farms they can see (a
-    roaster's are the ones owners granted them). Roasters get no quick actions:
-    logging a harvest and scanning leaves for a new tree are owner tasks. Other
-    roles get a greeting and no tiles, which the screen renders as "Nothing to
-    show yet".
+    Farm owners get tiles over their farms. Other roles get a greeting and no
+    tiles, which the screen renders as "Nothing to show yet".
     """
     dashboard = {
         "role": user.type,
@@ -60,7 +57,7 @@ def build_dashboard(user: User) -> dict:
         "stats": [],
         "quick_actions": [],
     }
-    if user.type not in (UserType.FARM_OWNER, UserType.COFFEE_ROASTER):
+    if user.type != UserType.FARM_OWNER:
         return dashboard
 
     farms = list_farms_for_user(user.user_id)
@@ -106,6 +103,5 @@ def build_dashboard(user: User) -> dict:
         _measure("arabica", "Arabica", "arabica", arabica, _share(arabica, len(trees))),
         _measure("robusta", "Robusta", "robusta", robusta, _share(robusta, len(trees))),
     ]
-    if user.type == UserType.FARM_OWNER:
-        dashboard["quick_actions"] = _QUICK_ACTIONS
+    dashboard["quick_actions"] = _QUICK_ACTIONS
     return dashboard

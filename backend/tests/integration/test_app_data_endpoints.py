@@ -1,8 +1,7 @@
 """Integration tests for the read-side endpoints the Home, Harvest and Profile
 screens run on: the dashboard, the activity log, the harvest overview, the
-signed-in user's profile and their notification switch.
+signed-in user's profile.
 """
-from tests.legacy_roaster import legacy_roaster_token
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -11,19 +10,9 @@ _FARM_OWNER = {
     "type": "farm_owner",
 }
 
-_ROASTER = {
-    "first_name": "Aisley",
-    "last_name": "Ragel",
-    "email": "aisley@samcis.test",
-    "password": "hunter2222",
-    "type": "coffee_roaster",
-}
 
 
 def _token(client, user=_FARM_OWNER):
-    # Roasters can no longer register; an existing roaster account is made directly
-    if user.get("type") == "coffee_roaster":
-        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -153,15 +142,6 @@ def test_dashboard_counts_trees_planted_this_month(client):
     assert trend["direction"] == "up"
 
 
-def test_dashboard_for_a_roaster_with_no_access_is_empty_and_has_no_quick_actions(client):
-    token = _token(client, user=_ROASTER)
-
-    dashboard = client.get("/api/dashboard", headers=_headers(token)).get_json()
-
-    assert dashboard["role"] == "coffee_roaster"
-    assert dashboard["context_line"] == "No farms yet"
-    assert {stat["id"]: stat["body"]["value"] for stat in dashboard["stats"]}["farms"] == "0"
-    assert dashboard["quick_actions"] == []
 
 
 # --- activity log ----------------------------------------------------------
@@ -328,16 +308,6 @@ def test_nearby_farms_only_counts_farms_within_the_radius(client):
     assert benchmark["nearby_farms_kg"] == 60
 
 
-def test_a_roaster_with_no_farm_of_their_own_gets_no_nearby_benchmark(client):
-    owner = _token(client)
-    farm_id = _farm(client, owner)
-    client.patch(f"/api/farms/{farm_id}", json={"coordinates": [120.59, 16.40], "permissions": [_ROASTER["email"]]}, headers=_headers(owner))
-    roaster = _token(client, user=_ROASTER)
-
-    benchmark = client.get("/api/harvests/overview", headers=_headers(roaster)).get_json()["benchmark"]
-
-    assert benchmark["nearby_farms_kg"] is None
-    assert benchmark["nearby_farms_count"] == 0
 
 
 # --- profile ---------------------------------------------------------------
@@ -472,25 +442,5 @@ def test_password_change_requires_a_token(client):
     assert response.status_code == 401
 
 
-# --- notification settings -------------------------------------------------
 
 
-def test_notification_switch_defaults_on_and_can_be_turned_off(client):
-    token = _token(client)
-
-    initial = client.get("/api/settings/notifications", headers=_headers(token)).get_json()
-    assert initial["enabled"] is True
-    assert initial["topics"]
-
-    client.patch("/api/settings/notifications", json={"enabled": False}, headers=_headers(token))
-
-    assert client.get("/api/settings/notifications", headers=_headers(token)).get_json()["enabled"] is False
-
-
-def test_notification_topics_depend_on_the_role(client):
-    owner = client.get("/api/settings/notifications", headers=_headers(_token(client))).get_json()
-    roaster = client.get(
-        "/api/settings/notifications", headers=_headers(_token(client, user=_ROASTER))
-    ).get_json()
-
-    assert owner["topics"] != roaster["topics"]

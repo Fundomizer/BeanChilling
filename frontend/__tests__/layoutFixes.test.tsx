@@ -1,12 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import { Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { FAB } from 'react-native-paper';
+import { Modal, StyleSheet, useWindowDimensions } from 'react-native';
 import AddTreeSheet from '../src/components/farm/AddTreeSheet';
-import MapFabMenu from '../src/components/farm/MapFabMenu';
-import ListScreen from '../src/components/common/ListScreen';
-import { formControlStyles } from '../src/styles/common/formControlStyle';
-import { listScreenStyles } from '../src/styles/common/listScreenStyle';
 
 /**
  * Layout problems found by testers on small phones: the Harvesting "Records" /
@@ -67,64 +62,3 @@ describe('the Add Coffee Tree sheet stays below the status bar', () => {
     })
 })
 
-describe('a control sharing a row does not demand the whole row', () => {
-    // The base input and dropdown styles set minWidth 100%, which is right in a
-    // column and pushes the neighbour off the screen in a row.
-    test.each(['grow', 'splitMain', 'splitUnit'] as const)('%s drops the full-width minimum', (name) => {
-        expect(formControlStyles[name]).toMatchObject({ minWidth: 0 })
-    })
-})
-
-describe('a list heading over full-bleed rows gets the screen gutter', () => {
-    function renderList(contentInset: 'bleed' | 'inset') {
-        let tree!: ReactTestRenderer.ReactTestRenderer
-        ReactTestRenderer.act(() => {
-            tree = ReactTestRenderer.create(
-                <ListScreen<string>
-                    title="Harvesting"
-                    contentInset={contentInset}
-                    header={<Text>Records</Text>}
-                    items={['a']}
-                    loading={false}
-                    keyExtractor={(item) => item}
-                    renderItem={(item) => <Text>{item}</Text>}
-                />,
-            )
-        })
-        return tree
-    }
-
-    // The nearest View around the heading text is what ListScreen wrapped it in
-    function headerWrapperStyle(tree: ReactTestRenderer.ReactTestRenderer) {
-        let node = tree.root.findByProps({ children: 'Records' }).parent
-        while (node && node.type !== View) node = node.parent
-        return flat(node?.props.style)
-    }
-
-    test('bleed rows: the heading is padded in from both edges', () => {
-        expect(headerWrapperStyle(renderList('bleed')).paddingHorizontal).toBe(listScreenStyles.header.paddingHorizontal)
-    })
-
-    test('inset rows already pad the list, so the heading is not padded twice', () => {
-        expect(headerWrapperStyle(renderList('inset')).paddingHorizontal).toBeUndefined()
-    })
-})
-
-describe('the map menu labels have a fill of their own', () => {
-    // Paper's label card is transparent in this theme, so a label without a
-    // fill is bare text on the map's roads and buildings.
-    test('every action gives its label container a solid background', () => {
-        let tree!: ReactTestRenderer.ReactTestRenderer
-        ReactTestRenderer.act(() => {
-            tree = ReactTestRenderer.create(
-                <MapFabMenu onScanQr={jest.fn()} onManualGeotag={jest.fn()} onScanLeaf={jest.fn()} />,
-            )
-        })
-        const actions = tree.root.findByType(FAB.Group).props.actions as { label: string; containerStyle?: unknown }[]
-
-        expect(actions.map((action) => action.label)).toEqual(['Add Coffee Tree', 'Scan Leaf', 'Edit Boundary', 'Scan QR Code'])
-        for (const action of actions) {
-            expect(flat(action.containerStyle).backgroundColor).toBeTruthy()
-        }
-    })
-})

@@ -39,7 +39,7 @@ def test_to_dict_never_includes_the_password_hash(app, db):
     # when the object is constructed -- committed here so to_dict() sees it
     # the same way every real caller does (auth_service always commits
     # before returning a user).
-    user = User(first_name="Robe", last_name="Abadecio", email="a@b.test", type=UserType.COFFEE_ROASTER)
+    user = User(first_name="Robe", last_name="Abadecio", email="a@b.test", type=UserType.FARM_OWNER)
     user.set_password("whatever-123")
     db.session.add(user)
     db.session.commit()
@@ -47,5 +47,5 @@ def test_to_dict_never_includes_the_password_hash(app, db):
     data = user.to_dict()
 
     assert "hashed_password" not in data
-    assert data["type"] == UserType.COFFEE_ROASTER
+    assert data["type"] == UserType.FARM_OWNER
     assert data["is_active"] is True

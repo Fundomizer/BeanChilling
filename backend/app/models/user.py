@@ -16,13 +16,9 @@ class UserType:
     """
 
     FARM_OWNER = "farm_owner"
-    # Retired: roasters browse every farm without an account (the paper's
-    # update). Kept so existing rows still load; nobody can register or sign
-    # in as one any more (routes/auth_route.py).
-    COFFEE_ROASTER = "coffee_roaster"
     SYSTEM_ADMINISTRATOR = "system_administrator"
 
-    ALL = (FARM_OWNER, COFFEE_ROASTER, SYSTEM_ADMINISTRATOR)
+    ALL = (FARM_OWNER, SYSTEM_ADMINISTRATOR)
     SELF_REGISTERABLE = (FARM_OWNER,)
 
 
@@ -42,14 +38,11 @@ class User(db.Model):
     # (Figure 47). server_default is needed alongside default= so existing
     # rows get a value when this migrates in, not just new ones.
     is_active = db.Column(db.Boolean, nullable=False, default=True, server_default=db.text("1"))
-    # Profile fields the Edit Information screen collects, and the master
-    # notification switch on the Settings screen -- none were in the ERD dump.
+    # Profile fields the Edit Information screen collects -- none were in the
+    # ERD dump.
     phone_number = db.Column(db.String(50))
     address = db.Column(db.String(500))
     city_province = db.Column(db.String(255))
-    notifications_enabled = db.Column(
-        db.Boolean, nullable=False, default=True, server_default=db.text("1")
-    )
     # Thesis Table 8: the owner chooses whether roasters see their email and
     # phone on the farm pages. On by default, matching what Add Farm's consent
     # text tells them; the owner's name is always shown.

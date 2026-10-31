@@ -1,4 +1,3 @@
-from app.models import UserType
 from flask import Blueprint, current_app, jsonify, request
 from datetime import datetime, timezone
 
@@ -34,20 +33,10 @@ _register_schema = RegisterSchema()
 _login_schema = LoginSchema()
 
 
-# Roasters have no accounts any more: they browse every farm without one.
-# Said in so many words, so an older app build shows why rather than a
-# generic validation error.
-_ROASTER_ACCOUNTS_REMOVED = {
-    "error": "roaster_accounts_removed",
-    "message": "Coffee roasters don't need an account: browse the farms without signing in.",
-}
-
 
 @auth_bp.route("/register", methods=["POST"])
 def register():
     payload = request.get_json(silent=True) or {}
-    if payload.get("type") == UserType.COFFEE_ROASTER:
-        return jsonify(_ROASTER_ACCOUNTS_REMOVED), 400
     try:
         data = _register_schema.load(payload)
     except ValidationError as err:
@@ -83,11 +72,6 @@ def login():
     except AccountSuspendedError:
         return jsonify({"error": "account_suspended"}), 403
 
-    # A roaster account made before roasters went account-free: the password
-    # was right, but there is nothing to sign in to
-    if user.type == UserType.COFFEE_ROASTER:
-        return jsonify(_ROASTER_ACCOUNTS_REMOVED), 403
-
     throttle.record_success(data["email"])
 
     return jsonify({"user": user.to_dict(), **issue_tokens(user)})
@@ -96,9 +80,6 @@ def login():
 @jwt_required(refresh=True)
 def refresh():
     claims = get_jwt()
-    # A roaster session from before the change ends at its next refresh
-    if claims.get("role") == UserType.COFFEE_ROASTER:
-        return jsonify(_ROASTER_ACCOUNTS_REMOVED), 403
     access_token = create_access_token(
         identity=get_jwt_identity(),
         additional_claims={"role": claims.get("role"), "email": claims.get("email")},

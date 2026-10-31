@@ -32,11 +32,6 @@ class Farm(db.Model):
     # FarmTypes.ts) -- not in the original ERD dump.
     address = db.Column(db.String(500))
     farming_practices = db.Column(db.String(1000))
-    # Superseded by the farm_user grants (Farm.access_grants): the form's
-    # "Permissions" field now names coffee roasters who may view the farm, and
-    # that lives in farm_user. Nothing reads or writes this column any more;
-    # a later migration can drop it.
-    permissions = db.Column(db.JSON)
     coordinate = db.Column(db.String(255))  # farm pin, "<lat>,<lng>" like CoffeeTree.coordinate
     # Short human-readable code like "SCP-01", made once when the farm is
     # created (services/tree_code_service.py) and never changed, not even when
@@ -62,11 +57,6 @@ class Farm(db.Model):
     # trees and harvests, while children can still be created by farm_id alone.
     trees = db.relationship("CoffeeTree", backref="farm", lazy="select", cascade="all, delete")
     harvests = db.relationship("HarvestRecord", backref="farm", lazy="select", cascade="all, delete")
-    # Rows left from when owners could share a farm with roaster accounts.
-    # Nothing reads them any more; kept (not dropped) so no data is lost, and
-    # so deleting a farm still clears its old rows. The owner was never a row
-    # here -- farm_owner_id is the ownership link.
-    access_grants = db.relationship("FarmUser", backref="farm", lazy="select", cascade="all, delete")
     inquiries = db.relationship("FarmInquiry", backref="farm", lazy="select", cascade="all, delete")
 
     @staticmethod

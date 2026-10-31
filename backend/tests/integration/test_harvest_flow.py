@@ -2,7 +2,6 @@
 screens): create, list, view and edit a harvest record against a farm the
 signed-in owner actually owns.
 """
-from tests.legacy_roaster import legacy_roaster_token
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -11,19 +10,9 @@ _FARM_OWNER = {
     "type": "farm_owner",
 }
 
-_ROASTER = {
-    "first_name": "Aisley",
-    "last_name": "Ragel",
-    "email": "aisley@samcis.test",
-    "password": "hunter2222",
-    "type": "coffee_roaster",
-}
 
 
 def _token(client, user=_FARM_OWNER):
-    # Roasters can no longer register; an existing roaster account is made directly
-    if user.get("type") == "coffee_roaster":
-        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -171,14 +160,6 @@ def test_cannot_view_or_edit_someone_elses_harvest(client):
     assert client.get("/api/harvests", headers=_headers(other_token)).get_json() == []
 
 
-def test_coffee_roaster_cannot_log_a_harvest(client):
-    owner_token = _token(client)
-    farm_id = _farm(client, owner_token)["farm_id"]
-    roaster_token = _token(client, user=_ROASTER)
-
-    response = client.post("/api/harvests", json=_harvest_body(farm_id), headers=_headers(roaster_token))
-
-    assert response.status_code == 403
 
 
 def test_harvest_validation_rejects_bad_input(client):

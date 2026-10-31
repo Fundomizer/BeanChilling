@@ -44,10 +44,8 @@ def create_farm(owner_id: int, name: str, coordinates=None, **fields) -> Farm:
 
 
 def visible_to(user_id: int):
-    """SQL condition for the farms a signed-in user may look at: their own.
-    Farms are no longer shared with roaster accounts (roasters browse every
-    farm without one), so a farm_user row left from before grants nothing.
-    Anything that reads farm data (trees, harvests) filters on this so the
+    """SQL condition for the farms a signed-in user may look at: their own
+    (roasters browse every farm without an account). Anything that reads farm data (trees, harvests) filters on this so the
     rule lives in one place; anything that changes data uses get_owned_farm."""
     return Farm.farm_owner_id == user_id
 

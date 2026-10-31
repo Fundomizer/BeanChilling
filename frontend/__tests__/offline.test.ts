@@ -18,7 +18,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 });
 
 const OWNER = { user_id: 1, first_name: 'Robe', last_name: 'A', email: 'r@x.test', type: 'farm_owner' } as never;
-const OTHER = { user_id: 2, first_name: 'Rita', last_name: 'R', email: 'rita@x.test', type: 'coffee_roaster' } as never;
+const OTHER = { user_id: 2, first_name: 'Rita', last_name: 'R', email: 'rita@x.test', type: 'farm_owner' } as never;
 const FARMS = [{ farm_id: 1, name: 'Test Farm' }];
 
 function reply(status: number, body: unknown = {}) {

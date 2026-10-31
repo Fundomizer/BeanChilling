@@ -7,7 +7,6 @@ export interface DashboardStats {
     totalFarms: number;
     totalUsers: number;
     farmers: number;
-    roasters: number;
     suspendedUsers: number;
 }
 

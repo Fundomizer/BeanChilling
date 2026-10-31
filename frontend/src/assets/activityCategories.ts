@@ -16,7 +16,6 @@ export const ACTIVITY_ICONS: Record<string, string> = {
     record: 'clipboard-text',
     export: 'file-export',
     login: 'login',
-    support: 'help-circle',
     access: 'share-variant',
     failed_login: 'shield-alert-outline',
 }

@@ -2,7 +2,6 @@
 persisted (address, farming practices, map pin) and editing or
 deleting a farm the signed-in owner actually owns.
 """
-from tests.legacy_roaster import legacy_roaster_token
 _FARM_OWNER = {
     "first_name": "Robe",
     "last_name": "Abadecio",
@@ -11,19 +10,9 @@ _FARM_OWNER = {
     "type": "farm_owner",
 }
 
-_ROASTER = {
-    "first_name": "Aisley",
-    "last_name": "Ragel",
-    "email": "aisley@samcis.test",
-    "password": "hunter2222",
-    "type": "coffee_roaster",
-}
 
 
 def _token(client, user=_FARM_OWNER):
-    # Roasters can no longer register; an existing roaster account is made directly
-    if user.get("type") == "coffee_roaster":
-        return legacy_roaster_token(user)
     return client.post("/api/auth/register", json=user).get_json()["access_token"]
 
 
@@ -110,18 +99,6 @@ def test_cannot_edit_or_delete_someone_elses_farm(client):
     assert still_there.get_json()["name"] == "Test Farm"
 
 
-def test_coffee_roaster_cannot_edit_or_delete_a_farm(client):
-    owner_token = _token(client)
-    farm = _create_farm(client, owner_token)
-    roaster_token = _token(client, user=_ROASTER)
-
-    edit = client.patch(
-        f"/api/farms/{farm['farm_id']}", json={"name": "x"}, headers=_headers(roaster_token)
-    )
-    remove = client.delete(f"/api/farms/{farm['farm_id']}", headers=_headers(roaster_token))
-
-    assert edit.status_code == 403
-    assert remove.status_code == 403
 
 
 def test_deleting_a_farm_removes_it_along_with_its_trees_and_harvests(client):

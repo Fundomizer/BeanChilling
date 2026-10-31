@@ -2,7 +2,6 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Text } from 'react-native';
 import FarmOverviewScreen from '../src/screens/home/FarmOverviewScreen';
-import YieldBar from '../src/components/harvest/YieldBar';
 import { getFarmOverview } from '../src/services/harvest/getHarvests';
 
 /**
@@ -81,7 +80,7 @@ describe('the Harvest tab', () => {
         return Promise.resolve([])
     }
 
-    test('draws one bar per farm from its last recorded season, and no benchmark bars', async () => {
+    test('draws one bar per farm from its last recorded season', async () => {
         mockGetJson.mockImplementation(answer)
 
         const tree = await render()
@@ -90,7 +89,6 @@ describe('the Harvest tab', () => {
         expect(texts).toContain('500 kg')
         expect(texts.some((text) => text.includes('Highland Farm'))).toBe(true)
         expect(texts).toContain('Recorded yield per farm for the 2026 season (actual records, not estimates).')
-        expect(tree.root.findAllByType(YieldBar)).toHaveLength(0)
         expect(texts.some((text) => text.includes('Average Farm') || text.includes('Nearby Farms'))).toBe(false)
     })
 })

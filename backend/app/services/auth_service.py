@@ -17,7 +17,7 @@ from app.exceptions.auth_exceptions import (
 # Display labels for the "{role} Signup Successful" log entries shown in
 # Figures 10 and 30 -- SYSTEM_ADMINISTRATOR isn't here since that role never
 # goes through register_user() (see UserType's docstring).
-_ROLE_LABELS = {"farm_owner": "Farmer", "coffee_roaster": "Roaster"}
+_ROLE_LABELS = {"farm_owner": "Farmer"}
 
 
 def register_user(first_name: str, last_name: str, email: str, password: str, type: str) -> User:

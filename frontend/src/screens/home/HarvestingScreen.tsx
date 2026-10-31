@@ -25,7 +25,7 @@ export default function HarvestingScreen() {
     const { data, loading, error, reload } = useHarvests()
     const { data: farms } = useFarms()
     const bottomSpace = useBottomSafeSpace()
-    // A roaster account (being retired) only reads records shared with it
+    // Only owners sign in; the check keeps any other account read-only
     const canEdit = isFarmOwner()
     const justSaved = useRoute<RouteProp<RootStackParams, 'HarvestRecords'>>().params?.justSaved
     const [notice, setNotice] = useState<{ kg: string, offline: boolean } | null>(null)

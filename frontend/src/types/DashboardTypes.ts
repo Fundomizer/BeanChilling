@@ -13,7 +13,7 @@
  */
 
 /** Mirrors `UserType` in the admin client. */
-export type UserType = 'farm_owner' | 'coffee_roaster' | 'system_administrator'
+export type UserType = 'farm_owner' | 'system_administrator'
 
 export type TrendDirection = 'up' | 'down' | 'neutral'
 
@@ -42,19 +42,19 @@ export type StatBody =
 export type DashboardStat = {
     id: string
     label: string
-    /** Key into the illustration registry in assets/dashboard. */
+    /** The server's icon name for the tile; the redesigned Home draws its own. */
     iconKey: string
     body: StatBody
 }
 
 /**
  * A shortcut on the dashboard. The backend decides which ones a role gets; the
- * app decides where each id goes, the way the drawer maps its items to routes.
+ * app decides where each id goes.
  */
 export type QuickAction = {
     id: string
     label: string
-    /** Key into the glyph registry in assets/dashboardGlyphs. */
+    /** The server's icon name; the redesigned Home draws its own. */
     iconKey: string
 }
 

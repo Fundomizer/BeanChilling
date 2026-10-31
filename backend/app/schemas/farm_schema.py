@@ -16,8 +16,6 @@ class FarmWriteSchema(Schema):
     size = fields.Decimal(required=False, allow_none=True, places=2)
     address = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))
     farming_practices = fields.Str(required=False, allow_none=True, validate=validate.Length(max=1000))
-    # "permissions" (roaster emails to share the farm with) is gone with the
-    # roaster accounts; an older app that still sends it is ignored (EXCLUDE).
     # [longitude, latitude], the order the map uses
     coordinates = fields.List(fields.Float(), required=False, allow_none=True, validate=validate.Length(equal=2))
     # The farm's profile; see Farm.varieties

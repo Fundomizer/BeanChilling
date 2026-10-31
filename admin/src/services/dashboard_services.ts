@@ -15,7 +15,6 @@ interface DashboardSummaryDto {
         total_farms: number;
         total_users: number;
         farmers: number;
-        roasters: number;
         suspended_users: number;
     };
     recent_activity: DashboardActivityDto[];
@@ -38,7 +37,6 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
             totalFarms: res.stats.total_farms,
             totalUsers: res.stats.total_users,
             farmers: res.stats.farmers,
-            roasters: res.stats.roasters,
             suspendedUsers: res.stats.suspended_users,
         },
         recentActivity: res.recent_activity.map(toActivity),

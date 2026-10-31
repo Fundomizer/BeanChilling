@@ -9,7 +9,6 @@ import { addUser } from "@/services/users_services";
 
 const ROLE_OPTIONS: SelectOption[] = [
     { id: "farm_owner", label: "Farmer" },
-    { id: "coffee_roaster", label: "Roaster" },
 ];
 
 type Status =

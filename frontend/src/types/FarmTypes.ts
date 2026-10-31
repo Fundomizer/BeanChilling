@@ -39,8 +39,7 @@ export type Farm = {
     arabicaCount: string
     robustaCount: string
     trees?: CoffeeTree
-    /** "owner" may edit; "guest" is someone browsing without an account.
-     *  (Farms are no longer shared with roaster accounts.) */
+    /** "owner" may edit; "guest" is someone browsing without an account. */
     access: FarmAccess
 } & FarmProfile
 

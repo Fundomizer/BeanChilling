@@ -40,9 +40,7 @@ def create_app(config_class: type = Config) -> Flask:
     from app.routes.harvest_route import harvest_bp
     from app.routes.health_route import health_bp
     from app.routes.inquiry_route import inquiry_bp
-    from app.routes.notification_route import notification_bp
     from app.routes.photo_route import photo_bp
-    from app.routes.support_ticket_route import support_ticket_bp
     from app.routes.user_route import user_bp
     from app.routes.admin_routes.auth_admin_route import admin_auth_bp
     from app.routes.admin_routes.user_management_route import admin_users_bp
@@ -60,9 +58,7 @@ def create_app(config_class: type = Config) -> Flask:
     app.register_blueprint(harvest_bp)
     app.register_blueprint(health_bp)
     app.register_blueprint(inquiry_bp)
-    app.register_blueprint(notification_bp)
     app.register_blueprint(photo_bp)
-    app.register_blueprint(support_ticket_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(admin_auth_bp)
     app.register_blueprint(admin_users_bp)

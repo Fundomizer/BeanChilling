@@ -7,7 +7,6 @@ import currentUserFixture from './__fixtures__/currentUser.json';
 /** Display labels for the roles defined by the backend. */
 const ROLE_LABELS: Record<UserType, string> = {
     farm_owner: 'Farm owner',
-    coffee_roaster: 'Coffee roaster',
     system_administrator: 'System admin',
 }
 
