@@ -72,11 +72,11 @@ export async function chooseQrImage(): Promise<QrImageResult> {
     const response = await launchImageLibrary(PICKER_OPTIONS);
     if (response.didCancel) return { status: 'cancelled' };
     if (response.errorCode) {
-        return { status: 'failed', reason: response.errorMessage || 'Could not open the gallery.' };
+        return { status: 'failed', reason: response.errorMessage || "Couldn't open the gallery." };
     }
 
     const base64 = response.assets?.[0]?.base64;
-    if (!base64) return { status: 'failed', reason: 'Could not read that picture.' };
+    if (!base64) return { status: 'failed', reason: "Couldn't read that picture." };
 
     try {
         return decodeQrFromBase64(base64);

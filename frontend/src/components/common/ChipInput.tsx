@@ -67,7 +67,7 @@ export default function ChipInput({ values, onAdd, onRemove, placeholder, keyboa
                 />
             </View>
 
-            <IconButton name="plus" label="Add entry" onPress={commit} size={20} />
+            <IconButton name="plus" label="Add" onPress={commit} size={20} />
         </View>
     )
 }

@@ -42,9 +42,9 @@ export default function GuestScanQrScreen() {
     const hint = status.kind === 'error'
         ? status.message
         : status.kind === 'looking-up'
-            ? 'Looking up this tree...'
+            ? 'Looking up this tree…'
             : status.kind === 'reading-image'
-                ? 'Reading the picture...'
+                ? 'Reading the picture…'
                 : permission === 'denied'
                     ? 'Camera access is off. Allow it in settings, or pick a picture of the code.'
                     : 'Point the camera at the QR tag on the tree'

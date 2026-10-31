@@ -98,7 +98,7 @@ describe('Scanner result states (Figma Result / Uncertain / Rejected)', () => {
 
     beforeEach(() => mockNavigate.mockClear());
 
-    test('at 80% or more the variety is suggested, and the notes stay behind About this model', async () => {
+    test('at 80% or more the variety is suggested, and the notes stay behind Show model details', async () => {
         const tree = await scanned({ variety: 'arabica', confidence: 0.87, validated: false, notes: NOTES, plausible_leaf: true });
 
         expect(textOf(tree)).toContain('Coffee leaf detected');
@@ -106,7 +106,7 @@ describe('Scanner result states (Figma Result / Uncertain / Rejected)', () => {
         expect(selected(tree, 'Arabica')).toBe(true);
         expect(textOf(tree)).not.toContain('data_field_v2');
 
-        await press(tree, 'About this model');
+        await press(tree, 'Show model details');
         expect(textOf(tree)).toContain('data_field_v2');
     });
 
@@ -153,7 +153,7 @@ describe('Scanner result states (Figma Result / Uncertain / Rejected)', () => {
         });
         await press(tree, 'Choose from gallery');
 
-        expect(textOf(tree)).toContain('Checking the photo...');
+        expect(textOf(tree)).toContain('Checking the photo…');
         expect(textOf(tree)).not.toContain('Coffee leaf detected');
 
         await act(async () => {

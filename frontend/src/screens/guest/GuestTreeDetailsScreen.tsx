@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import ScreenHeader from "../../components/common/ScreenHeader";
 import Map from "../../components/farm/Map";
+import SwipeHintArrow from "../../components/farm/SwipeHintArrow";
 import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
 import FactRow from "../../components/roaster/FactRow";
 import { LEAF_ATTRIBUTES } from "../../constants/leafAttributes";
@@ -138,6 +139,11 @@ export default function GuestTreeDetailsScreen() {
                             )
                         })}
                     </View>
+
+                    {/* The photos swipe, which nothing else hints at (as on the owner's tree page) */}
+                    {heroWidth > 0 && (activePhoto === 'tree'
+                        ? <SwipeHintArrow side="right" target="leaf" onPress={() => showPhoto('leaf')} />
+                        : <SwipeHintArrow side="left" target="tree" onPress={() => showPhoto('tree')} />)}
                 </View>
 
                 <TreePhotoViewer

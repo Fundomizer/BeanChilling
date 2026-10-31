@@ -49,9 +49,9 @@ export default function FarmDetailsScreen() {
         async (signal?: AbortSignal) => (await getHarvests(signal)).filter((record) => record.farmId === farmId),
         [farmId],
     )
-    const { data: farm, loading, error, reload: reloadFarm } = useResource(fetchFarm, 'Could not load this farm')
-    const { data: summary, reload: reloadSummary } = useResource(fetchSummary, 'Could not load harvests')
-    const { data: records, reload: reloadRecords } = useResource(fetchRecords, 'Could not load harvests')
+    const { data: farm, loading, error, reload: reloadFarm } = useResource(fetchFarm, "Couldn't load this farm")
+    const { data: summary, reload: reloadSummary } = useResource(fetchSummary, "Couldn't load harvests")
+    const { data: records, reload: reloadRecords } = useResource(fetchRecords, "Couldn't load harvests")
 
     // Logging a harvest or editing the farm opens on top of this screen, so
     // refresh on return
@@ -93,13 +93,14 @@ export default function FarmDetailsScreen() {
                         <Pressable
                             onPress={handleExport}
                             disabled={exporting}
-                            style={styles.barIconAction}
+                            style={styles.barAction}
                             accessibilityRole="button"
                             accessibilityLabel="Export to Excel"
                         >
                             {exporting
                                 ? <ActivityIndicator size="small" color={COLORS.rdPrimary} />
-                                : <MaterialDesignIcons name="microsoft-excel" size={24} color={COLORS.rdPrimary} />}
+                                : <MaterialDesignIcons name="tray-arrow-down" size={20} color={COLORS.rdPrimary} />}
+                            <Text style={styles.barActionLabel}>Export</Text>
                         </Pressable>
                         <Pressable
                             onPress={() => navigation.navigate('FarmForm', { farmId })}
@@ -123,14 +124,6 @@ export default function FarmDetailsScreen() {
                                     {farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(farm.code)}</Text> : null}
                                 </Text>
                                 <Text style={roasterStyles.bodySecondary}>{farm.address || 'No address set'}</Text>
-                                <View style={styles.ownerRow}>
-                                    {farm.code ? (
-                                        <View style={styles.codeChip}>
-                                            <Text style={styles.codeChipLabel}>{farm.code}</Text>
-                                        </View>
-                                    ) : null}
-                                    <Text style={roasterStyles.bodySecondary}>Your farm</Text>
-                                </View>
                             </View>
 
                             {summary && (
@@ -143,7 +136,7 @@ export default function FarmDetailsScreen() {
                                 </SectionCard>
                             )}
 
-                            <SectionCard label="Recorded harvests · actual">
+                            <SectionCard label="Recorded harvests" card>
                                 {recent.length === 0 ? (
                                     <View style={styles.latestRow}>
                                         <Text style={roasterStyles.bodySecondary}>No harvests recorded yet</Text>

@@ -3,5 +3,5 @@ import { getHarvests } from '../services/harvest/getHarvests';
 import { useResource } from './useResource';
 
 export function useHarvests() {
-    return useResource<HarvestRecord[]>(getHarvests, 'Could not load your records')
+    return useResource<HarvestRecord[]>(getHarvests, "Couldn't load your records")
 }

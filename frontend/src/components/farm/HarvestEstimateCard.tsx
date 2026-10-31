@@ -67,7 +67,7 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
         <View style={roasterStyles.card}>
             <View style={styles.body}>
                 <View style={styles.badge}>
-                    <Text style={styles.badgeLabel}>Illustrative estimate</Text>
+                    <Text style={styles.badgeLabel}>Estimate</Text>
                 </View>
 
                 <View>
@@ -82,10 +82,10 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
 
                 <View>
                     <Text style={roasterStyles.bodySecondary}>Estimated yield (fresh cherry)</Text>
-                    <Text style={styles.figure}>{`${estimate.low_kg} – ${estimate.high_kg} kg`}</Text>
+                    <Text style={styles.figure}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
                     {green && (
                         <Text style={styles.green}>
-                            {`${green} (approx., about ${estimate.cherry_to_green_ratio ?? 5.5} kg cherry per kg green)`}
+                            {`${green} (${estimate.cherry_to_green_ratio ?? 5.5} kg cherry per kg green)`}
                         </Text>
                     )}
                     <Text style={roasterStyles.bodySecondary}>
@@ -98,7 +98,7 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                 <View style={styles.bars}>
                     <View style={styles.barBlock}>
                         <View style={styles.barLabels}>
-                            <Text style={roasterStyles.bodySecondary}>Last season · recorded</Text>
+                            <Text style={roasterStyles.bodySecondary}>Recorded last season</Text>
                             <Text style={styles.barValue}>{`${lastKg} kg`}</Text>
                         </View>
                         <View style={styles.track}>
@@ -107,8 +107,8 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                     </View>
                     <View style={styles.barBlock}>
                         <View style={styles.barLabels}>
-                            <Text style={roasterStyles.bodySecondary}>Next season · estimate</Text>
-                            <Text style={styles.barValue}>{`${estimate.low_kg} – ${estimate.high_kg} kg`}</Text>
+                            <Text style={roasterStyles.bodySecondary}>Estimated next season</Text>
+                            <Text style={styles.barValue}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
                         </View>
                         <View style={styles.track}>
                             <View

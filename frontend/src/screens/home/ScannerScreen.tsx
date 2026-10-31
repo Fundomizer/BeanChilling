@@ -178,7 +178,7 @@ export default function ScannerScreen() {
         try {
             rootNavigation.navigate('TreeDetails', { tree: await getCoffeeTreeById(treeId) });
         } catch (cause) {
-            setPhotoError(describeApiError(cause, {}, 'Could not look up this tree. Try again.'));
+            setPhotoError(describeApiError(cause, {}, "Couldn't look up this tree. Try again."));
         } finally {
             lookingUpTag.current = false;
         }
@@ -207,7 +207,7 @@ export default function ScannerScreen() {
             });
             retake();
         } catch (cause) {
-            setAddError(describeApiError(cause, {}, 'Could not load your farms. Try again.'));
+            setAddError(describeApiError(cause, {}, "Couldn't load your farms. Try again."));
         }
     }
 
@@ -252,7 +252,7 @@ export default function ScannerScreen() {
     const modelLink = result?.notes ? (
         <>
             <Pressable onPress={() => setShowModelDetails((shown) => !shown)} accessibilityRole="button" hitSlop={8}>
-                <Text style={styles.link}>{showModelDetails ? 'Hide model details' : 'About this model'}</Text>
+                <Text style={styles.link}>{showModelDetails ? 'Hide model details' : 'Show model details'}</Text>
             </Pressable>
             {showModelDetails && <Text style={roasterStyles.bodySecondary}>{result.notes}</Text>}
         </>
@@ -303,7 +303,7 @@ export default function ScannerScreen() {
                 {checking && (
                     <>
                         <View style={styles.card}>
-                            <Text style={roasterStyles.titleSmall}>Checking the photo...</Text>
+                            <Text style={roasterStyles.titleSmall}>Checking the photo…</Text>
                             <View style={styles.track}>
                                 <View style={[styles.working, result && styles.workingStep2]} />
                             </View>

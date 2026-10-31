@@ -40,11 +40,11 @@ export default function GuestMapScreen() {
 
     const { data: farm } = useGuestFarm(farmId)
     const loadTrees = useCallback((signal?: AbortSignal) => getCoffeeMarkers(farmId, signal), [farmId])
-    const { data: trees } = useResource<CoffeeTree[]>(loadTrees, "Could not load this farm's coffee trees")
+    const { data: trees } = useResource<CoffeeTree[]>(loadTrees, "Couldn't load this farm's coffee trees")
     const loadBoundary = useCallback((signal?: AbortSignal) => getFarmBoundary(farmId, signal), [farmId])
-    const { data: boundary } = useResource(loadBoundary, "Could not load this farm's boundary")
+    const { data: boundary } = useResource(loadBoundary, "Couldn't load this farm's boundary")
     const loadSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farmId, signal), [farmId])
-    const { data: summary } = useResource(loadSummary, 'Could not load harvests')
+    const { data: summary } = useResource(loadSummary, "Couldn't load harvests")
 
     const { mapStyle, toggleLabel, toggle } = useStreetsOrSatellite()
     const cameraRef = useRef<CameraRef>(null)
@@ -108,7 +108,7 @@ export default function GuestMapScreen() {
                     accessibilityLabel="Scan QR"
                 >
                     <MaterialDesignIcons name="qrcode-scan" size={24} color={COLORS.rdOnPrimary} />
-                    <Text style={styles.scanFabLabel}>Scan QR</Text>
+                    <Text style={styles.scanFabLabel}>Scan QR tag</Text>
                 </Pressable>
             </View>
 
@@ -125,8 +125,6 @@ export default function GuestMapScreen() {
 
             <TreeListSheet
                 visible={treeListVisible}
-                farmName={farm?.name ?? 'Farm'}
-                farmCode={farm?.code || undefined}
                 trees={allTrees}
                 onLocate={handleLocateTree}
                 onClose={() => setTreeListVisible(false)}
@@ -135,7 +133,6 @@ export default function GuestMapScreen() {
 
             <TreeListSheet
                 visible={selectedTree !== null}
-                farmName={farm?.name ?? 'Farm'}
                 trees={[]}
                 selected={selectedTree}
                 onLocate={handleLocateTree}

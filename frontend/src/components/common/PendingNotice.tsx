@@ -14,7 +14,7 @@ interface PendingNoticeProps {
 const WHY: Record<OutboxStatus, string> = {
     'pending': "is saved on this phone and hasn't uploaded yet",
     'awaiting-confirmation': 'is waiting for its variety to be confirmed before it uploads',
-    'needs-attention': "couldn't be uploaded -- the server turned it down",
+    'needs-attention': "couldn't be uploaded. The server turned it down.",
 };
 
 /**

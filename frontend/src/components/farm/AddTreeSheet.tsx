@@ -17,6 +17,7 @@ import { checkPhotoFoliage, NOT_A_LEAF_WARNING, NOT_A_TREE_WARNING } from '../..
 import PhotoSlot, { PhotoSource } from './PhotoSlot';
 import { LeafAttribute } from '../../constants/leafAttributes';
 import { COLORS } from '../../styles/theme';
+import { formFieldStyles } from '../../styles/common/formFieldStyle';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 
@@ -79,12 +80,12 @@ function formatDate(date: Date): string {
 const LOCATION_TIMEOUT_MS = 60000;
 
 const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
-    UNAUTHORIZED: "Could not get your location automatically -- permission is off in Settings.",
-    UNAVAILABLE: "Could not get your location automatically -- it is turned off on this device.",
-    TIMEOUT: "Could not get a GPS fix in time -- try again in the open, or place the pin on the map.",
+    UNAUTHORIZED: "Couldn't get your location. Location permission is off in Settings.",
+    UNAVAILABLE: "Couldn't get your location. Location is turned off on this phone.",
+    TIMEOUT: "Couldn't get a GPS fix in time. Try again in the open, or place the pin on the map.",
     CANCELLED: 'Location request was cancelled.',
 };
-const UNKNOWN_LOCATION_ERROR = "Could not get your location automatically.";
+const UNKNOWN_LOCATION_ERROR = "Couldn't get your location.";
 // Android's photo picker removes a gallery photo's GPS data before the app
 // sees it, and reading the phone's location now would record where the farmer
 // is standing today, not where the photo was taken.
@@ -336,7 +337,7 @@ export default function AddTreeSheet({
             setClassifyError(cause instanceof ServerUnreachableError
                 ? "You're offline. The variety will be suggested from this leaf once you're back online, "
                     + "and you'll confirm it before the tree uploads."
-                : 'Could not classify this leaf. Pick the variety manually below.');
+                : "Couldn't suggest a variety from this leaf. Pick it below.");
         } finally {
             setClassifying(false);
         }
@@ -392,7 +393,7 @@ export default function AddTreeSheet({
 
                     {/* Header */}
                     <View style={addTreeSheetStyles.headerRow}>
-                        <Text style={addTreeSheetStyles.title}>Add coffee tree</Text>
+                        <Text style={addTreeSheetStyles.title}>Add tree</Text>
                         <Pressable onPress={onCancel} style={addTreeSheetStyles.closeButton}>
                             <MaterialDesignIcons name={'close' as never} size={18} color={COLORS.mutedInk} />
                         </Pressable>
@@ -413,9 +414,8 @@ export default function AddTreeSheet({
                             start with photographing the tree itself, before the leaf
                             photo step. Taking it is also what reads this tree's GPS
                             location, below. */}
-                        <Text style={addTreeSheetStyles.requiredNote}>* Required. Save tree points out anything that is missing.</Text>
-
-                        <Text style={addTreeSheetStyles.label}>Tree photo *</Text>
+                        
+                        <Text style={addTreeSheetStyles.label}>Tree photo<Text style={formFieldStyles.requiredMark}>{'  Required'}</Text></Text>
                         <PhotoSlot uri={treePhotoUri} subject="tree" onPick={handleTreePhoto} invalid={showMissing && !treePhotoUri} />
                         {treeLooksWrong && (
                             <Text style={addTreeSheetStyles.errorText}>{NOT_A_TREE_WARNING}</Text>
@@ -425,12 +425,12 @@ export default function AddTreeSheet({
                             moment the tree photo is taken, so the farmer doesn't have
                             to plot an approximate pin by eye. "Adjust on map" is always
                             available: for whenever a fix can't be had, or to nudge it. */}
-                        <Text style={addTreeSheetStyles.label}>Location *</Text>
+                        <Text style={addTreeSheetStyles.label}>Location<Text style={formFieldStyles.requiredMark}>{'  Required'}</Text></Text>
                         <View style={[addTreeSheetStyles.coordBox, showMissing && !coordinates && addTreeSheetStyles.coordBoxInvalid]}>
                             {locatingGps && (
                                 <View style={addTreeSheetStyles.suggestionRow}>
                                     <ActivityIndicator size="small" color={COLORS.mutedInk} />
-                                    <Text style={addTreeSheetStyles.suggestionText}>Getting your location...</Text>
+                                    <Text style={addTreeSheetStyles.suggestionText}>Getting your location…</Text>
                                 </View>
                             )}
                             {!locatingGps && coordinates && (
@@ -470,7 +470,7 @@ export default function AddTreeSheet({
                         )}
 
                         {/* Leaf photo -- required: drives the CNN variety suggestion below */}
-                        <Text style={addTreeSheetStyles.label}>Leaf photo *</Text>
+                        <Text style={addTreeSheetStyles.label}>Leaf photo<Text style={formFieldStyles.requiredMark}>{'  Required'}</Text></Text>
                         <PhotoSlot
                             uri={leafPhotoUri}
                             subject="leaf"
@@ -486,7 +486,7 @@ export default function AddTreeSheet({
                         {classifying && (
                             <View style={addTreeSheetStyles.suggestionRow}>
                                 <ActivityIndicator size="small" color={COLORS.mutedInk} />
-                                <Text style={addTreeSheetStyles.suggestionText}>Classifying leaf...</Text>
+                                <Text style={addTreeSheetStyles.suggestionText}>Suggesting a variety…</Text>
                             </View>
                         )}
                         {suggestion && !classifying && (
@@ -505,7 +505,7 @@ export default function AddTreeSheet({
                         )}
 
                         {/* Coffee Type */}
-                        <Text style={addTreeSheetStyles.label}>Variety *</Text>
+                        <Text style={addTreeSheetStyles.label}>Variety<Text style={formFieldStyles.requiredMark}>{'  Required'}</Text></Text>
                         <View style={addTreeSheetStyles.typeRow}>
                             <Pressable
                                 onPress={() => setCoffeeType('arabica')}
@@ -555,20 +555,20 @@ export default function AddTreeSheet({
                             no slot for the leading leaf glyph.
                         */}
                         <Text style={addTreeSheetStyles.label}>
-                            Tree name <Text style={addTreeSheetStyles.labelOptional}>(optional)</Text>
+                            Tree name<Text style={formFieldStyles.requiredMark}>{'  Optional'}</Text>
                         </Text>
                         <TextInput
                             mode="outlined"
                             value={name}
                             onChangeText={setName}
-                            placeholder={coffeeType === 'arabica' ? 'Arabica 1' : 'Robusta 1'}
+                            placeholder="For example Mother tree"
                             left={<TextInput.Icon icon={LeafIcon} />}
                             style={addTreeSheetStyles.input}
                             outlineStyle={addTreeSheetStyles.inputOutline}
                         />
 
                         {/* Date Planted */}
-                        <Text style={addTreeSheetStyles.label}>Date planted *</Text>
+                        <Text style={addTreeSheetStyles.label}>Date planted<Text style={formFieldStyles.requiredMark}>{'  Required'}</Text></Text>
                         <Pressable
                             onPress={() => setShowDatePicker(true)}
                             style={[addTreeSheetStyles.dateBox, showMissing && !datePlanted && addTreeSheetStyles.coordBoxInvalid]}

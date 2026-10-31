@@ -20,7 +20,7 @@ export function useOwnerFarms() {
             summary: await getHarvestSummary(farm.id, signal).catch(() => null),
         })))
     }, [])
-    return useResource(load, 'Could not load your farms')
+    return useResource(load, "Couldn't load your farms")
 }
 
 /** The total of a farm's most recent finished season, or 0 with none. */

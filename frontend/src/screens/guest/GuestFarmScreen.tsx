@@ -30,7 +30,7 @@ export default function GuestFarmScreen() {
     const [filters, setFilters] = useState<FarmFilters>(NO_FARM_FILTERS)
     const [month, setMonth] = useState<number | null>(null)
     const fetchFarms = useCallback((signal?: AbortSignal) => getPublicFarms(month, signal), [month])
-    const { data: farms, loading, error, reload } = useResource(fetchFarms, 'Could not load farms')
+    const { data: farms, loading, error, reload } = useResource(fetchFarms, "Couldn't load farms")
     const shown = filterFarms(farms ?? [], filters)
     const filtering = hasFilters(filters, month)
 
@@ -68,7 +68,7 @@ export default function GuestFarmScreen() {
 
                 <View style={styles.stickyFilters}>
                     <Text style={styles.sectionTitle}>
-                        {filtering ? `Farms · ${shown.length} of ${(farms ?? []).length}` : 'Farms'}
+                        {filtering ? `${shown.length} of ${(farms ?? []).length} farms` : 'Farms'}
                     </Text>
                     <FarmFilterBar filters={filters} onChange={setFilters} month={month} onMonthChange={setMonth} />
                 </View>

@@ -66,7 +66,7 @@ export default function LoginScreen() {
         <View style={authStyles.screen}>
             <AuthCornerArt />
             <ScrollView contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
-            <Text style={authStyles.title}>Sign in</Text>
+            <Text style={authStyles.title}>Farm owner sign in</Text>
 
             <View style={authStyles.fields}>
                 <AppTextInput
@@ -112,7 +112,7 @@ export default function LoginScreen() {
 
             {/* Fixed at the bottom, so the keyboard or a small screen never hides them */}
             <ActionBar bottomSpace={bottomSpace} style={authStyles.actionBar}>
-                <ActionButton label="Browse as guest" tone="brandOutline" shape="pill" height={56} onPress={handleBrowseFarmsPress} />
+                <ActionButton label="Browse farms" tone="brandOutline" shape="pill" height={56} onPress={handleBrowseFarmsPress} />
                 <ActionButton
                     label="Sign in"
                     tone="brand"

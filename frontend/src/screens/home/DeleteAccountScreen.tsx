@@ -24,7 +24,7 @@ export default function DeleteAccountScreen() {
     const navigation = useNavigation<StackNavigationProp<RootStackParams>>();
     const { remove, submitting, error } = useDeleteAccount();
     const fetchFarms = useCallback((signal?: AbortSignal) => getFarms(signal), []);
-    const { data: farms } = useResource(fetchFarms, 'Could not load your farms');
+    const { data: farms } = useResource(fetchFarms, "Couldn't load your farms");
     const [typed, setTyped] = useState('');
     const [password, setPassword] = useState('');
     const [formError, setFormError] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export default function DeleteAccountScreen() {
 
     async function handleDelete() {
         if (typed.trim() !== CONFIRM_WORD) {
-            setFormError(`Type ${CONFIRM_WORD} to proceed.`);
+            setFormError(`Type ${CONFIRM_WORD} to continue.`);
             return;
         }
         if (!password) {
@@ -69,7 +69,7 @@ export default function DeleteAccountScreen() {
                         + "Printed QR tags will stop working. You can't undo this."}
                 </Text>
             </View>
-            <FormField label={`Type ${CONFIRM_WORD} to proceed`}>
+            <FormField label={`Type ${CONFIRM_WORD} to continue`}>
                 <AppTextInput value={typed} onChangeText={setTyped} autoCapitalize="characters" mode="flat" />
             </FormField>
             <FormField label="Your password">

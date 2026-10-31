@@ -48,15 +48,11 @@ export type RootStackParams = {
     GuestMap: { farmId: string },
     GuestTreeDetails: { tree: CoffeeTree },
     GuestScanQr: undefined,
-    // A roaster's message to the farm's owner, sent without an account
-    FarmInquiry: { farmId: string, farmName: string },
     FarmDetails: { farmId: string },
     // With a farm, the explanation ends with that farm's own numbers
     HowEstimated: { farmId?: string } | undefined,
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
-    // Roasters' messages to the owner (Profile > Inquiries)
-    Inquiries: undefined,
     Settings: undefined,
     EditInformation: undefined,
     ChangePassword: undefined,

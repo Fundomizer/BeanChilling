@@ -25,15 +25,15 @@ import { formatCoordinates } from '../../utils/coordinatesFormatter';
 const LOCATION_TIMEOUT_MS = 60000
 
 const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
-    UNAUTHORIZED: 'Could not use your location - permission is off in Settings',
-    UNAVAILABLE: 'Could not use your location - it is turned off on this device',
-    TIMEOUT: 'Could not find your location in time - try again in an open area',
+    UNAUTHORIZED: "Couldn't use your location. Location permission is off in Settings.",
+    UNAVAILABLE: "Couldn't use your location. Location is turned off on this phone.",
+    TIMEOUT: "Couldn't find your location in time. Try again in an open area.",
     CANCELLED: 'Location request was cancelled',
 }
 
-const UNKNOWN_LOCATION_ERROR = 'Could not get your location'
+const UNKNOWN_LOCATION_ERROR = "Couldn't get your location"
 
-const ADDRESS_LOOKUP_ERROR = 'Could not look up the address - you can type it in'
+const ADDRESS_LOOKUP_ERROR = "Couldn't look up the address. You can type it in."
 
 type FarmFormRoute = RouteProp<RootStackParams, 'FarmForm'>;
 type FarmFormNav = StackNavigationProp<RootStackParams, 'FarmForm'>;
@@ -192,12 +192,12 @@ export default function FarmFormScreen() {
                 }
                 headerAction={isNew ? undefined : <DeleteBarAction label="Delete farm" onPress={handleDelete} disabled={saving} />}
             >
-                <FormField label="Farm name" hint="Full farm name" required error={errors.name}>
+                <FormField label="Farm name" required error={errors.name}>
                     <View>
                         <AppTextInput
                             value={data?.name ?? ''}
                             onChangeText={(text) => change('name', text)}
-                            placeholder="Enter farm name"
+                            placeholder="For example Sagada Ridge Coffee Farm"
                             mode="flat"
                             contentStyle={!isNew && data?.code ? styles.nameWithCode : undefined}
                         />

@@ -41,12 +41,12 @@ export default function ServerConnectionScreen() {
 
     return (
         <FormScreen
-            title="Server Connection"
+            title="Server connection"
             onBack={() => navigation.goBack()}
             actions={
                 <>
-                    <ActionButton label="Save" icon="check" onPress={handleSave} />
-                    <ActionButton label="Reset to default" icon="restore" tone="outline" onPress={handleReset} />
+                    <ActionButton label="Save" icon="check" tone="brand" shape="pill" height={56} onPress={handleSave} />
+                    <ActionButton label="Reset to default" icon="restore" tone="brandOutline" shape="pill" height={56} onPress={handleReset} />
                 </>
             }
         >

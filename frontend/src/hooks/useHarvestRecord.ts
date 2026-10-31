@@ -5,7 +5,7 @@ import { describeApiError } from '../utils/apiErrorMessage';
 import { useEditableRecord } from './useEditableRecord';
 
 function describeSaveFailure(cause: unknown): string {
-    return describeApiError(cause, {}, 'Could not save this record')
+    return describeApiError(cause, {}, "Couldn't save this record")
 }
 
 /**
@@ -18,7 +18,7 @@ export function useHarvestRecord(id: string) {
     return useEditableRecord<HarvestRecord>({
         load,
         save,
-        loadError: 'Could not load this record',
+        loadError: "Couldn't load this record",
         saveError: describeSaveFailure,
     })
 }

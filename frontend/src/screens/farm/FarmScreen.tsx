@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import ActionBar, { TAB_SCAN_RISE } from '../../components/common/ActionBar';
+import ActionButton from '../../components/common/ActionButton';
 import AsyncState from '../../components/common/AsyncState';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import RoasterFarmCard from '../../components/farm/RoasterFarmCard';
@@ -12,7 +13,6 @@ import { isFarmOwner } from '../../services/auth/session';
 import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { farmScreenStyles as styles } from '../../styles/farm/farmScreenStyle';
-import { COLORS } from '../../styles/theme';
 import CardGrid from '../../components/common/CardGrid';
 
 type FarmNav = StackNavigationProp<RootStackParams>;
@@ -58,15 +58,18 @@ export default function FarmScreen() {
                 </AsyncState>
             </ScrollView>
 
+            {/* Fixed above the tab bar like Home's and Harvest's actions */}
             {canEdit && (
-                <Pressable
-                    onPress={() => navigation.navigate('FarmForm', { farmId: '' })}
-                    style={styles.fab}
-                    accessibilityRole="button"
-                >
-                    <MaterialDesignIcons name="plus" size={24} color={COLORS.rdOnPrimary} />
-                    <Text style={styles.fabLabel}>Add farm</Text>
-                </Pressable>
+                <ActionBar bottomSpace={TAB_SCAN_RISE}>
+                    <ActionButton
+                        label="Add farm"
+                        icon="plus"
+                        tone="brand"
+                        shape="pill"
+                        height={48}
+                        onPress={() => navigation.navigate('FarmForm', { farmId: '' })}
+                    />
+                </ActionBar>
             )}
         </View>
     )

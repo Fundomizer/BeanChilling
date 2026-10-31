@@ -56,8 +56,11 @@ export default function HarvestFormScreen() {
     useEffect(() => {
         if (blankDate) change('harvestDate', today)
     }, [blankDate, change, today])
-    const prefillFarm = isNew && data !== null && !data.farmId && openedFromFarm
-        ? (farms ?? []).find((farm) => farm.id === openedFromFarm)
+    // Opened from a farm, that farm; otherwise, an owner with one farm has
+    // nothing to choose, so it is filled in
+    const prefillFarm = isNew && data !== null && !data.farmId
+        ? (openedFromFarm ? (farms ?? []).find((farm) => farm.id === openedFromFarm)
+            : (farms ?? []).length === 1 ? farms![0] : undefined)
         : undefined
     useEffect(() => {
         if (!prefillFarm) return

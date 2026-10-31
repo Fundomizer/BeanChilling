@@ -27,7 +27,7 @@ interface RoasterFarmCardProps {
  */
 export default function RoasterFarmCard({ farm, onPress, showTrees = true }: RoasterFarmCardProps) {
     const fetchSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farm.id, signal), [farm.id])
-    const { data: summary } = useResource(fetchSummary, 'Could not load harvests')
+    const { data: summary } = useResource(fetchSummary, "Couldn't load harvests")
 
     const place = farm.address ? getLocality(farm.address) : 'No address set'
     const estimate = summary?.estimate
@@ -53,7 +53,7 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
 
 
             <View>
-                <Text style={roasterStyles.bodySecondary}>{farm.code ? `${farm.code} · ${place}` : place}</Text>
+                <Text style={roasterStyles.bodySecondary}>{place}</Text>
                 {showTrees && (
                     <Text style={roasterStyles.bodyText}>
                         {farmComposition(farm.treeCount, farm.arabicaCount, farm.robustaCount)}
@@ -75,8 +75,8 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                 </Text>
                 {estimate && (estimate.status === 'estimated' ? (
                     <Text style={[styles.estimate, styles.estimateReady]}>
-                        {`Est. next harvest ${estimate.low_kg}–${estimate.high_kg} kg cherry`
-                            + `${green ? `, ${green.replace('≈ ', '≈')}` : ''} (illustrative)`}
+                        {`Next harvest: est. ${estimate.low_kg}–${estimate.high_kg} kg cherry`
+                            + `${green ? `, ${green}` : ''}`}
                     </Text>
                 ) : (
                     <Text style={styles.estimate}>Not enough data to estimate the next harvest yet</Text>

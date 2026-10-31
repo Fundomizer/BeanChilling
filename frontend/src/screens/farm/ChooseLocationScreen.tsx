@@ -42,7 +42,7 @@ const NO_RESULTS = 'No places found'
 
 const PLACE_PROMPT = 'Tap the map to place your pin.'
 const PLACED_PROMPT = 'Pin placed. Move it or confirm below.'
-const LOCATING_PROMPT = 'Finding your current location...'
+const LOCATING_PROMPT = 'Finding your current location…'
 
 // A live fix can take a while, especially a cold first one -- same as every
 // other GetLocation call in the app (AddTreeSheet, FarmFormScreen). This one
@@ -131,7 +131,7 @@ export default function ChooseLocationScreen() {
     )
     const { data: treeMarkers } = useResource<CoffeeTree[]>(
         loadTreeMarkers,
-        "Could not load this farm's trees",
+        "Couldn't load this farm's trees",
     )
 
     const scaleBar = scaleBarFor(visibleCentre?.[1] ?? 0, visibleZoom, SCALE_BAR_MAX_WIDTH)

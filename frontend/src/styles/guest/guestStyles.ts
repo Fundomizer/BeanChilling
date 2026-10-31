@@ -39,15 +39,6 @@ export const guestFarmDetailsStyle = StyleSheet.create({
         ...TEXT_STYLES.headline,
         color: COLORS.rdText,
     },
-    ownerRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginTop: 4,
-    },
-    ownerText: {
-        flexShrink: 1,
-    },
     // Contact and View trees side by side; stacked when a large font can't fit both
     footerRow: {
         flexDirection: 'row',
@@ -62,17 +53,6 @@ export const guestFarmDetailsStyle = StyleSheet.create({
         flexGrow: 2,
         flexBasis: 200,
     },
-    codeChip: {
-        borderWidth: 1,
-        borderColor: COLORS.rdBorder,
-        borderRadius: RD_SHAPE.chip,
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-    },
-    codeChipLabel: {
-        ...TEXT_STYLES.tag,
-        color: COLORS.rdText,
-    },
     latestRow: {
         minHeight: 72,
         flexDirection: 'row',
@@ -86,6 +66,13 @@ export const guestFarmDetailsStyle = StyleSheet.create({
     rowPressed: {
         backgroundColor: COLORS.rdContainerHigh,
     },
+    // An icon-only action in the top bar (Delete)
+    barIconAction: {
+        width: 48,
+        height: 48,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     // The owner's "Edit" in the top bar
     barAction: {
         flexDirection: 'row',
@@ -98,12 +85,6 @@ export const guestFarmDetailsStyle = StyleSheet.create({
     barActions: {
         flexDirection: 'row',
         alignItems: 'center',
-    },
-    barIconAction: {
-        width: 48,
-        height: 48,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     barActionLabel: {
         ...TEXT_STYLES.labelLarge,

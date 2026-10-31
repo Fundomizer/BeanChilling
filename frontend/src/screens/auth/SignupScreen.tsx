@@ -40,7 +40,7 @@ export default function SignupScreen() {
 
     async function handleSignup() {
         if (!firstName || !lastName || !email || !password) {
-            setFormError('Please fill in every field and agree to the terms and policies.')
+            setFormError('Fill in every field.')
             return
         }
         if (password !== confirmPassword) {
@@ -48,7 +48,7 @@ export default function SignupScreen() {
             return
         }
         if (!agreeTermsCons) {
-            setFormError('Please agree to the Terms and Privacy Policy.')
+            setFormError('Agree to the Terms and Privacy Policy to continue.')
             return
         }
 
@@ -81,7 +81,7 @@ export default function SignupScreen() {
         <View style={authStyles.screen}>
             <AuthCornerArt />
             <ScrollView contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
-            <Text style={authStyles.title}>Create an account</Text>
+            <Text style={authStyles.title}>Create a farm owner account</Text>
 
             <View style={authStyles.fields}>
                 <AppTextInput
@@ -119,7 +119,7 @@ export default function SignupScreen() {
                 <AppCheckbox
                     status={agreeTermsCons ? 'checked' : 'unchecked'}
                     onPress={handleCheckboxPress}
-                    label="I agree to all Terms and Policies"
+                    label="I agree to the Terms and Privacy Policy"
                     position="leading"
                 />
                 <TermsModal visible={termsVisible} onAgree={handleAcceptTerms} onDecline={handleDeclineTerms} />

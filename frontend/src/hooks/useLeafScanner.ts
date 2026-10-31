@@ -20,7 +20,7 @@ export function useLeafScanner() {
             const classification = await classifyLeaf(photoUri);
             setResult(classification);
         } catch {
-            setError('Could not classify this photo. Check your connection and try again.');
+            setError("Couldn't classify this photo. Check your connection and try again.");
         } finally {
             setSubmitting(false);
         }

@@ -71,7 +71,7 @@ export function useTreeQrScan(onTree: (tree: CoffeeTree) => void) {
                 kind: 'error',
                 message: notFound
                     ? "This tree's QR code doesn't match any tree you can view."
-                    : describeApiError(cause, {}, 'Could not look up this tree. Try again.'),
+                    : describeApiError(cause, {}, "Couldn't look up this tree. Try again."),
             });
             busy.current = false;
         }
@@ -101,7 +101,7 @@ export function useTreeQrScan(onTree: (tree: CoffeeTree) => void) {
                 setStatus({ kind: 'error', message: 'No QR code could be found in that picture.' });
                 return;
             case 'unsupported':
-                setStatus({ kind: 'error', message: 'That picture could not be read. Try a PNG or JPEG.' });
+                setStatus({ kind: 'error', message: "Couldn't read that picture. Try a PNG or JPEG." });
                 return;
             case 'failed':
                 setStatus({ kind: 'error', message: result.reason });

@@ -9,7 +9,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 }
 
 function describeSaveFailure(cause: unknown): string {
-    return describeApiError(cause, ERROR_MESSAGES, 'Could not save your details')
+    return describeApiError(cause, ERROR_MESSAGES, "Couldn't save your details")
 }
 
 export function useUserProfile() {
@@ -19,7 +19,7 @@ export function useUserProfile() {
     return useEditableRecord<UserProfile>({
         load,
         save,
-        loadError: 'Could not load your details',
+        loadError: "Couldn't load your details",
         saveError: describeSaveFailure,
     })
 }

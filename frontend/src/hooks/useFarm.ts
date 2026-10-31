@@ -12,7 +12,7 @@ import { useResource } from './useResource';
  * know a typo is the problem.
  */
 function describeSaveFailure(cause: unknown): string {
-    return describeApiError(cause, {}, 'Could not save this farm')
+    return describeApiError(cause, {}, "Couldn't save this farm")
 }
 
 /**
@@ -27,7 +27,7 @@ export function useFarm(id: string) {
         load,
         save,
         remove,
-        loadError: 'Could not load this farm',
+        loadError: "Couldn't load this farm",
         saveError: describeSaveFailure,
     })
 }
@@ -40,6 +40,6 @@ export function useGuestFarm(id: string) {
 
     return useResource<FarmView>(
         fetchFarmDetails,
-        'Could not load farm details',
+        "Couldn't load farm details",
     );
 }

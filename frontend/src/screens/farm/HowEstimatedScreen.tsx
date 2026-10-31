@@ -44,7 +44,7 @@ function thisFarm(summary: HarvestSummaryDto): { heading: string; lines: string[
         return { heading: 'Not enough data to estimate yet', lines }
     }
 
-    const range = `${estimate.low_kg} – ${estimate.high_kg} kg`
+    const range = `${estimate.low_kg}–${estimate.high_kg} kg`
     const last = seasons[seasons.length - 1]
     if (last) {
         const span = formatSeasonSpan(last.start, last.end)
@@ -72,7 +72,7 @@ export default function HowEstimatedScreen() {
         (signal?: AbortSignal) => farmId ? getHarvestSummary(farmId, signal) : Promise.resolve(null),
         [farmId],
     )
-    const { data: summary } = useResource(fetchSummary, 'Could not load harvests')
+    const { data: summary } = useResource(fetchSummary, "Couldn't load harvests")
     const farmCard = summary ? thisFarm(summary) : null
 
     return (
@@ -85,7 +85,7 @@ export default function HowEstimatedScreen() {
                     </Text>
                 </Explainer>
 
-                <Explainer label="How it is worked out" heading="Four fixed steps, the same for every farm">
+                <Explainer label="How it is worked out" heading="Five fixed steps, the same for every farm">
                     {STEPS.map((step) => (
                         <Text key={step} style={roasterStyles.bodySecondary}>{step}</Text>
                     ))}

@@ -40,7 +40,7 @@ export async function saveQrImage(pngBase64: string, fileName: string): Promise<
         await CameraRoll.saveAsset(`file://${path}`, { type: 'photo', album: ALBUM });
         return { status: 'saved' };
     } catch (cause) {
-        return { status: 'failed', reason: cause instanceof Error ? cause.message : 'Could not save the image.' };
+        return { status: 'failed', reason: cause instanceof Error ? cause.message : "Couldn't save the image." };
     } finally {
         // Best effort: a leftover cache file is harmless, and the cache is the
         // system's to clear anyway.

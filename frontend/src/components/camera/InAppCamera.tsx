@@ -54,7 +54,7 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
             const photo = await cameraRef.current.capture();
             onCapture(await shrinkCameraPhoto(photo.uri));
         } catch {
-            setError('Could not take the photo. Try again.');
+            setError("Couldn't take the photo. Try again.");
             setCapturing(false);
         }
     }

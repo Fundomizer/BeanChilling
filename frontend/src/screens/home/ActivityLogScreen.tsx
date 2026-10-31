@@ -6,6 +6,7 @@ import ScreenHeader from '../../components/common/ScreenHeader';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { resolveActivityIcon } from '../../assets/activityCategories';
+import { activityLogLines } from '../../utils/activityPreview';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { activityLogStyles as styles } from '../../styles/home/activityLogStyle';
@@ -28,15 +29,17 @@ export default function ActivityLogScreen() {
                                 <View key={item.id} style={[styles.row, index > 0 && roasterStyles.factRowRule]}>
                                     <MaterialDesignIcons name={resolveActivityIcon(item.category) as never} size={24} color={COLORS.rdText} />
                                     <View style={styles.text}>
-                                        <Text style={roasterStyles.titleSmall}>{item.title}</Text>
-                                        {item.description ? <Text style={roasterStyles.bodySecondary}>{item.description}</Text> : null}
+                                        <Text style={roasterStyles.titleSmall}>{activityLogLines(item).headline}</Text>
+                                        {activityLogLines(item).detail ? <Text style={roasterStyles.bodySecondary}>{activityLogLines(item).detail}</Text> : null}
                                         <Text style={styles.time}>{formatRelativeTime(item.createdAt)}</Text>
                                     </View>
                                 </View>
                             ))}
                         </View>
                     )}
-                    <Text style={styles.caughtUp}>You're all caught up.</Text>
+                    {(data ?? []).length === 0 && (
+                        <Text style={styles.caughtUp}>Nothing yet. Farms, trees and harvests you add show up here.</Text>
+                    )}
                 </ScrollView>
             </AsyncState>
         </View>

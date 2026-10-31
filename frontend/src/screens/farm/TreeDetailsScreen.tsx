@@ -150,7 +150,7 @@ export default function TreeDetailsScreen() {
             await deleteCoffeeTree(tree);
             navigation.goBack();
         } catch (cause) {
-            setDeleteError(describeApiError(cause, {}, 'Could not delete this tree. Try again.'));
+            setDeleteError(describeApiError(cause, {}, "Couldn't delete this tree. Try again."));
         } finally {
             setDeleting(false);
         }
@@ -172,7 +172,7 @@ export default function TreeDetailsScreen() {
             } else if (result.status === 'denied') {
                 setQrNotice('Storage access is needed to save the code. You can still share it.')
             } else {
-                setQrNotice('Could not save the code as an image. You can still share it.')
+                setQrNotice("Couldn't save the code as an image. You can still share it.")
             }
         } finally {
             setSavingQr(false)
@@ -189,7 +189,7 @@ export default function TreeDetailsScreen() {
                     + `Scan to view its full traceability record.`,
             })
         } catch {
-            setQrNotice('Could not open the share sheet.')
+            setQrNotice("Couldn't open the share sheet.")
         }
     }
 
@@ -321,7 +321,7 @@ export default function TreeDetailsScreen() {
                         <View style={styles.qrActions}>
                             <Pressable style={styles.qrAction} onPress={handleSaveQrPress} disabled={savingQr} accessibilityRole="button">
                                 <MaterialDesignIcons name="tray-arrow-down" size={20} color={COLORS.rdPrimary} />
-                                <Text style={styles.qrActionLabel}>{savingQr ? 'Saving...' : 'Save QR'}</Text>
+                                <Text style={styles.qrActionLabel}>{savingQr ? 'Saving…' : 'Save QR'}</Text>
                             </Pressable>
                             <Pressable style={styles.qrAction} onPress={handleShareQrPress} accessibilityRole="button">
                                 <MaterialDesignIcons name="share-variant-outline" size={20} color={COLORS.rdPrimary} />
@@ -344,9 +344,10 @@ export default function TreeDetailsScreen() {
                     <FactRow label="Farm" value={farmLabel} />
                     <FactRow label="Date planted" value={formatDate(tree.datePlanted)} />
                     <FactRow label="Date documented" value={formatDate(tree.dateDocumented)} />
-                    {tree.leafAttributes && tree.leafAttributes.length > 0 && (
-                        <FactRow label="Leaf photo attributes" value={leafAttributeLabels(tree.leafAttributes)} />
-                    )}
+                    <FactRow
+                        label="Leaf photo attributes"
+                        value={tree.leafAttributes?.length ? leafAttributeLabels(tree.leafAttributes) : 'None recorded'}
+                    />
                     {treeTraitFacts(tree).map((fact) => (
                         <FactRow key={fact.label} label={fact.label} value={fact.value} />
                     ))}

@@ -1,8 +1,7 @@
 import { altitudeNumber } from '../src/services/farms/getFarms';
 import { greenRange } from '../src/services/harvest/getHarvestSummary';
-import { checkInquiry } from '../src/services/inquiries/inquiries';
 import { parseTrait } from '../src/components/farm/TreeTraitsFields';
-import { farmEvents } from '../src/utils/activityPreview';
+import { activityLogLines, farmEvents } from '../src/utils/activityPreview';
 import { farmProfileFacts } from '../src/utils/farmProfile';
 import { filterFarms, hasFilters, NO_FARM_FILTERS } from '../src/utils/farmFilters';
 import { treeLabel, treeTraitFacts } from '../src/utils/treeDisplayId';
@@ -62,7 +61,7 @@ describe('green coffee estimate', () => {
             expected_start: '2027-04-20', expected_end: '2027-05-18', last_season_kg: 500,
             green_low_kg: 70, green_high_kg: 100, cherry_to_green_ratio: 5.5,
         };
-        expect(greenRange(estimate)).toBe('≈ 70 – 100 kg green coffee');
+        expect(greenRange(estimate)).toBe('about 70–100 kg green coffee');
         expect(greenRange({ ...estimate, green_low_kg: undefined })).toBeNull();
         expect(greenRange({ status: 'not_enough_data', closed_seasons: 1, seasons_needed: 2 })).toBeNull();
     });
@@ -75,21 +74,19 @@ describe('home activity', () => {
             { id: '2', category: 'tree' },
             { id: '3', category: 'record' },
             { id: '4', category: 'failed_login' },
-            { id: '5', category: 'inquiry' },
+            { id: '5', category: 'harvest' },
             { id: '6' },
         ];
         expect(farmEvents(logs).map((log) => log.id)).toEqual(['2', '3', '5']);
     });
 });
 
-describe('roaster inquiry', () => {
-    test('says what is missing before sending', () => {
-        expect(checkInquiry({ name: '', contact: 'a', message: ' ' })).toEqual({
-            name: 'Enter your name or your roastery.',
-            contact: 'Enter an email or phone number the owner can reply to.',
-            message: 'Write a short message.',
-        });
-        expect(checkInquiry({ name: 'Aisley', contact: 'a@b.co', message: 'Hi' })).toEqual({});
+describe('activity log rows', () => {
+    test('says account events in the app\'s words and keeps the description as the detail', () => {
+        expect(activityLogLines({ title: 'User Logged In', description: 'Successful login.' })).toEqual({ headline: 'Signed in', detail: '' });
+        expect(activityLogLines({ title: 'Harvest logged - 35.5 kg', description: '35.5 kg recorded against Sagada Ridge Coffee Farm.' }))
+            .toEqual({ headline: 'Harvest logged', detail: '35.5 kg recorded against Sagada Ridge Coffee Farm' });
+        expect(activityLogLines({ title: 'Tree added - SCP-01-T129', description: '' })).toEqual({ headline: 'Tree added', detail: 'SCP-01-T129' });
     });
 });
 

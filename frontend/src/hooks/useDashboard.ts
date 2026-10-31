@@ -9,7 +9,7 @@ import { useResource } from './useResource';
  * a shape left over from when weather loaded alongside it.
  */
 export function useDashboard() {
-    const dashboard = useResource<Dashboard>(getDashboard, 'Could not load your dashboard')
+    const dashboard = useResource<Dashboard>(getDashboard, "Couldn't load your dashboard")
 
     return { dashboard, reloadDashboard: dashboard.reload }
 }

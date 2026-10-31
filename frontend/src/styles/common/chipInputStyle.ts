@@ -1,17 +1,18 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, COMPONENT_STYLES, TYPOGRAPHY } from '../theme';
+import { COLORS, TYPOGRAPHY } from '../theme';
 
 export const chipInputStyles = StyleSheet.create({
     box: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        minHeight: 44,
-        paddingHorizontal: 12,
-        borderRadius: COMPONENT_STYLES.textInputBorderRadius,
+        // The same outlined field as AppTextInput: 56dp, 12dp corners, card fill
+        minHeight: 56,
+        paddingHorizontal: 16,
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: COLORS.inputBorder,
-        backgroundColor: COLORS.inputSurface,
+        borderColor: COLORS.rdBorder,
+        backgroundColor: COLORS.rdCard,
     },
     entries: {
         flex: 1,
@@ -42,6 +43,6 @@ export const chipInputStyles = StyleSheet.create({
         padding: 0,
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
-        color: COLORS.brandText,
+        color: COLORS.rdText,
     },
 })

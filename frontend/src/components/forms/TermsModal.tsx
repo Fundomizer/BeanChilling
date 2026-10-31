@@ -21,15 +21,15 @@ interface TermsModalProps {
 const TERMS_SECTIONS = [
     {
         heading: '1. Acceptance of terms',
-        body: 'By creating an account you agree to these Terms and Policies. If you do not agree, please do not create an account.',
+        body: 'By creating an account you agree to these terms. If you do not agree, do not create an account.',
     },
     {
         heading: '2. Your account',
-        body: 'You are responsible for keeping your login details secure and for everything done through your account. Please provide accurate information when signing up.',
+        body: 'You are responsible for keeping your login details secure and for everything done through your account. Give accurate information when signing up.',
     },
     {
         heading: '3. Farms are public',
-        body: 'If you are a farmer and you create a farm, that farm becomes accessible to the public, including roasters and other guests using the app. This includes the farm name, address, map location, tree counts, coffee tree markers and the owner name. Contact details such as an email address or phone number are shown only if you add them. Do not add a farm if you are not comfortable with this information being visible.',
+        body: 'A farm you add can be seen by anyone who opens the app, including coffee roasters, without an account. This includes the farm name, address, map location and boundary, trees with their photos, harvest records and estimates, and your name. Your email and phone number are shown too, unless you turn this off in Profile > Edit information. Roasters contact you by these details; there are no messages in the app. Do not add a farm if you are not comfortable with this.',
     },
     {
         heading: '4. Location and photos',
@@ -37,7 +37,7 @@ const TERMS_SECTIONS = [
     },
     {
         heading: '5. Accuracy of information',
-        body: 'Leaf classification results and tree health indicators are estimates and should not replace professional agronomic advice. You are responsible for keeping your farm details accurate and up to date.',
+        body: 'Variety suggestions from leaf photos and harvest estimates can be wrong and do not replace professional agronomic advice. You are responsible for keeping your farm details accurate and up to date.',
     },
     {
         heading: '6. Changes to these terms',
@@ -70,7 +70,7 @@ function TermsSheet({ onAgree, onDecline }: Omit<TermsModalProps, 'visible'>) {
 
     return (
         <View style={styles.sheet}>
-            <Text style={styles.title}>Terms and Policies</Text>
+            <Text style={styles.title}>Terms and Privacy Policy</Text>
 
             <ScrollView
                 style={styles.scroll}

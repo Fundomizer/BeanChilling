@@ -50,7 +50,7 @@ export default function FarmOverviewScreen() {
             <ScreenHeader title="Harvest" left="none" variant="appBar" />
             <AsyncState loading={farms.loading} error={farms.error} onRetry={farms.reload} hasData={Boolean(farms.data)}>
                 <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-                    <SectionCard label="Yield by farm" padded>
+                    <SectionCard label="Yield by farm" padded card>
                         {rows.length === 0 && <Text style={roasterStyles.bodySecondary}>No farms yet.</Text>}
                         {rows.map((row) => (
                             <View key={row.farm.id} style={styles.yieldRow}>
@@ -71,7 +71,7 @@ export default function FarmOverviewScreen() {
                         {`Recorded yield per farm for ${years.length === 1 ? `the ${years[0]} season` : 'its last finished season'} (actual records, not estimates).`}
                     </Text>
 
-                    <SectionCard label="Recent harvests">
+                    <SectionCard label="Recent harvests" card>
                         {recent.length === 0 && (
                             <View style={styles.emptyRow}>
                                 <Text style={roasterStyles.bodySecondary}>No harvests recorded yet.</Text>

@@ -18,7 +18,7 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { useCallback } from 'react';
 // Clipboard is deprecated in core but still ships; no clipboard package is installed
-import { Clipboard, Linking, Pressable, ScrollView, Text, ToastAndroid, View } from 'react-native';
+import { Alert, Clipboard, Linking, Pressable, ScrollView, Text, ToastAndroid, View } from 'react-native';
 import ActionButton from '../../components/common/ActionButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { RootStackParams } from '../../types/navigationTypes';
@@ -47,6 +47,26 @@ function CopyButton({ value, what }: { value: string; what: string }) {
 }
 
 /**
+ * How a roaster reaches the owner: the email and phone number the owner shares
+ * on the farm page. Roasters have no account, so there is no in-app message;
+ * an owner who hides their details shows their name only.
+ */
+function contactOwner(email: string | null | undefined, phone: string | null | undefined) {
+    // A phone with no dialer or mail app can't open the link; copying still works
+    const open = (url: string, what: string) => Linking.openURL(url)
+        .catch(() => ToastAndroid.show(`No app here can open this. Copy the ${what} instead.`, ToastAndroid.LONG))
+    const call = { text: 'Call', onPress: () => { open(`tel:${phone}`, 'phone number') } }
+    const write = { text: 'Email', onPress: () => { open(`mailto:${email}`, 'email address') } }
+    if (email && phone) {
+        Alert.alert('Contact the owner', `${phone}\n${email}`, [{ text: 'Cancel', style: 'cancel' }, write, call])
+    } else if (phone) {
+        call.onPress()
+    } else if (email) {
+        write.onPress()
+    }
+}
+
+/**
  * Read-only farm page for a roaster (Figma "FarmDetails · Roaster"): the
  * harvest estimate first, then the latest actual harvest, what grows on the
  * farm, and how to reach its owner.
@@ -57,8 +77,9 @@ export default function GuestFarmDetailsScreen() {
 
     const { data: farm, loading, error, reload } = useGuestFarm(farmId)
     const fetchSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farmId, signal), [farmId])
-    const { data: summary } = useResource(fetchSummary, 'Could not load harvests')
+    const { data: summary } = useResource(fetchSummary, "Couldn't load harvests")
     const bottomSpace = useBottomSafeSpace();
+    const canContact = Boolean(farm?.showContact && (farm.email || farm.contactNo));
 
     return (
         <View style={[roasterStyles.screen, { paddingBottom: bottomSpace }]}>
@@ -73,16 +94,9 @@ export default function GuestFarmDetailsScreen() {
                                     {farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(farm.code)}</Text> : null}
                                 </Text>
                                 <Text style={roasterStyles.bodySecondary}>{farm.address || 'No address set'}</Text>
-                                <View style={styles.ownerRow}>
-                                    {farm.code ? (
-                                        <View style={styles.codeChip}>
-                                            <Text style={styles.codeChipLabel}>{farm.code}</Text>
-                                        </View>
-                                    ) : null}
-                                    <Text style={[roasterStyles.bodySecondary, styles.ownerText]} numberOfLines={1}>
-                                        {`Owner: ${farm.ownerName}`}
-                                    </Text>
-                                </View>
+                                <Text style={roasterStyles.bodySecondary} numberOfLines={1}>
+                                    {`Owner: ${farm.ownerName}`}
+                                </Text>
                             </View>
 
                             {summary && (
@@ -95,7 +109,7 @@ export default function GuestFarmDetailsScreen() {
                             )}
 
                             {summary && (
-                                <SectionCard label="Latest recorded harvest · actual">
+                                <SectionCard label="Latest recorded harvest">
                                     {summary.latest_harvest ? (
                                         <View style={styles.latestRow}>
                                             <Text style={roasterStyles.titleSmall}>
@@ -149,29 +163,30 @@ export default function GuestFarmDetailsScreen() {
                                         ) : null}
                                     </>
                                 ) : (
-                                    <FactRow label="Email and phone" value="Not shared. Send a message instead." />
+                                    <FactRow label="Email and phone" value="Not shared by the owner" />
                                 )}
                             </SectionCard>
 
                         </ScrollView>
 
                         {/* Both things a roaster does from here stay in reach: see the
-                            trees, or write to the owner (whether or not they share
-                            their email and phone) */}
+                            trees, or call or email the owner by the details they share */}
                         <View style={[roasterStyles.footer, styles.footerRow]}>
-                            <View style={styles.footerAction}>
-                                <ActionButton
-                                    label="Contact"
-                                    icon="email-outline"
-                                    tone="brandOutline"
-                                    shape="pill"
-                                    height={56}
-                                    onPress={() => navigation.navigate('FarmInquiry', { farmId, farmName: farm.name })}
-                                />
-                            </View>
+                            {canContact && (
+                                <View style={styles.footerAction}>
+                                    <ActionButton
+                                        label="Contact"
+                                        icon={farm.contactNo ? 'phone-outline' : 'email-outline'}
+                                        tone="brandOutline"
+                                        shape="pill"
+                                        height={56}
+                                        onPress={() => contactOwner(farm.email, farm.contactNo)}
+                                    />
+                                </View>
+                            )}
                             <View style={[styles.footerAction, styles.footerPrimary]}>
                                 <ActionButton
-                                    label="View trees on map"
+                                    label="Trees on map"
                                     icon="map-outline"
                                     tone="brand"
                                     shape="pill"

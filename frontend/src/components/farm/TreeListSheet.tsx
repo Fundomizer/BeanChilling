@@ -12,9 +12,6 @@ import ActionButton from '../common/ActionButton';
 
 interface TreeListSheetProps {
     visible: boolean;
-    farmName: string;
-    /** "Trees · SCP-01" when the farm has a code. */
-    farmCode?: string;
     trees: CoffeeTree[];
     /** Sends the map to this tree and closes the sheet. */
     onLocate: (tree: CoffeeTree) => void;
@@ -82,8 +79,6 @@ const TreeRow = memo(function TreeRow({ tree, onLocate }: { tree: CoffeeTree; on
  */
 export default function TreeListSheet({
     visible,
-    farmName,
-    farmCode,
     trees,
     onLocate,
     onClose,
@@ -108,7 +103,7 @@ export default function TreeListSheet({
 
                     <View style={styles.header}>
                         <Text style={styles.title} numberOfLines={1}>
-                            {selected ? 'Selected tree' : `Trees · ${farmCode ?? farmName}`}
+                            {selected ? 'Selected tree' : 'Trees'}
                         </Text>
                         <Pressable style={styles.closeButton} onPress={onClose} accessibilityRole="button">
                             <MaterialDesignIcons name="chevron-down" size={20} color={COLORS.rdOnPrimaryContainer} />

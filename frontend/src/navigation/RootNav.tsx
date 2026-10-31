@@ -13,7 +13,6 @@ import DeleteAccountScreen from "../screens/home/DeleteAccountScreen";
 import EditInformationScreen from "../screens/home/EditInformationScreen";
 import HarvestFormScreen from "../screens/home/HarvestFormScreen";
 import HarvestingScreen from "../screens/home/HarvestingScreen";
-import InquiriesScreen from "../screens/home/InquiriesScreen";
 import PendingChangesScreen from "../screens/home/PendingChangesScreen";
 import ServerConnectionScreen from "../screens/home/ServerConnectionScreen";
 import SettingsScreen from "../screens/home/SettingsScreen";
@@ -33,7 +32,6 @@ import GuestFarmsMapScreen from "@/screens/guest/GuestFarmsMapScreen";
 import GuestMapScreen from "@/screens/guest/GuestMapScreen";
 import GuestTreeDetailsScreen from "@/screens/guest/GuestTreeDetailsScreen";
 import GuestScanQrScreen from "@/screens/guest/GuestScanQrScreen";
-import FarmInquiryScreen from "@/screens/guest/FarmInquiryScreen";
 
 const Stack = createStackNavigator<RootStackParams>();
 
@@ -100,8 +98,6 @@ export default function RootNav() {
 
             {/* Farmer Navigation */}
             <Stack.Screen name="ActivityLogs" component={ActivityLogScreen}></Stack.Screen>
-            <Stack.Screen name="Inquiries" component={InquiriesScreen}></Stack.Screen>
-            <Stack.Screen name="FarmInquiry" component={FarmInquiryScreen}></Stack.Screen>
             <Stack.Screen name="Settings" component={SettingsScreen}></Stack.Screen>
             <Stack.Screen name="EditInformation" component={EditInformationScreen}></Stack.Screen>
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen}></Stack.Screen>

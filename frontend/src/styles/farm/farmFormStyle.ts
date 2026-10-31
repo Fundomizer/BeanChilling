@@ -13,7 +13,7 @@ export const farmFormStyles = StyleSheet.create({
         borderRadius: 12,
         borderWidth: 1,
         borderColor: COLORS.rdBorder,
-        backgroundColor: COLORS.rdContainerHigh,
+        backgroundColor: COLORS.rdCard,
     },
     // A tappable field that opens a picker (the harvest date): white like a text input
     pickerField: {

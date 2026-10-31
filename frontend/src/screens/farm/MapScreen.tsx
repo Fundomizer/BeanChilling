@@ -79,7 +79,7 @@ export default function MapScreen() {
     )
     const { data: coffeeMarkers, setData: setCoffeeMarkers, reload: reloadCoffeeMarkers } = useResource<CoffeeTree[]>(
         loadCoffeeMarkers,
-        "Could not load this farm's coffee trees",
+        "Couldn't load this farm's coffee trees",
     )
     // Editing or deleting a tree happens on TreeDetailsScreen, which stays on
     // the nav stack above this one rather than remounting it -- refetch on
@@ -92,7 +92,7 @@ export default function MapScreen() {
     const loadBoundary = useCallback((signal?: AbortSignal) => getFarmBoundary(farmId, signal), [farmId])
     const { data: boundary, setData: setBoundary, reload: reloadBoundary } = useResource<FarmBoundary>(
         loadBoundary,
-        "Could not load this farm's boundary",
+        "Couldn't load this farm's boundary",
     )
     useRefreshOnFocus(reloadBoundary)
 
@@ -289,9 +289,9 @@ export default function MapScreen() {
             if (cause instanceof ApiError && cause.status === 503) {
                 // The server has no Dropbox credentials yet. Don't lose the tree
                 // over that: save it without photos and say so.
-                notice = 'Tree saved without its photos - photo storage is not set up on the server yet.'
+                notice = "Tree saved without its photos. Photo storage isn't set up on the server yet."
             } else {
-                setSaveTreeError('Could not upload the photos. Check your connection and try again.')
+                setSaveTreeError("Couldn't upload the photos. Check your connection and try again.")
                 return
             }
         }
@@ -312,7 +312,7 @@ export default function MapScreen() {
             finishAddTree(details, addNext, notice)
         } catch (cause) {
             if (cause instanceof ServerUnreachableError) return keepOnPhone()
-            setSaveTreeError(describeApiError(cause, {}, 'Could not save this tree. Check your connection and try again.'))
+            setSaveTreeError(describeApiError(cause, {}, "Couldn't save this tree. Check your connection and try again."))
         }
     }
 
@@ -453,7 +453,7 @@ export default function MapScreen() {
                             disabled={draftCorners.length === 0 || savingBoundary}
                         />
                         <ActionButton
-                            label={savingBoundary ? 'Saving...' : 'Save boundary'}
+                            label={savingBoundary ? 'Saving…' : 'Save boundary'}
                             tone="tonal"
                             shape="pill"
                             height={48}
@@ -512,8 +512,6 @@ export default function MapScreen() {
 
             <TreeListSheet
                 visible={treeListVisible}
-                farmName={farm?.name ?? 'Farm'}
-                farmCode={farm?.code || undefined}
                 trees={coffeeMarkers ?? []}
                 onLocate={handleLocateTree}
                 onClose={() => setTreeListVisible(false)}
@@ -521,7 +519,6 @@ export default function MapScreen() {
 
             <TreeListSheet
                 visible={selectedTree !== null}
-                farmName={farm?.name ?? 'Farm'}
                 trees={[]}
                 selected={selectedTree}
                 onLocate={handleLocateTree}

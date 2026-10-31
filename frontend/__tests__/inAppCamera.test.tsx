@@ -90,6 +90,6 @@ describe('in-app camera', () => {
     });
 
     test('fails clearly when no camera host is mounted', async () => {
-        await expect(takePhoto()).resolves.toEqual({ status: 'failed', reason: 'Could not open the camera.' });
+        await expect(takePhoto()).resolves.toEqual({ status: 'failed', reason: "Couldn't open the camera." });
     });
 });

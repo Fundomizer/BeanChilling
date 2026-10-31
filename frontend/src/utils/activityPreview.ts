@@ -16,13 +16,14 @@ export function activityPreviewLines(log: { title: string; description: string }
     if (at > 0) {
         const headline = log.title.slice(0, at).trim()
         const subject = log.title.slice(at + separator.length).trim()
-        if (headline && subject) return { headline, detail: subject }
+        // Older harvest titles were written "240kg"; the rest of the app spaces units
+        if (headline && subject) return { headline, detail: subject.replace(/^([\d.,]+)(kg|g|lb|lbs)$/, '$1 $2') }
     }
     return { headline: log.title, detail: log.description }
 }
 
 /** What happened on the farms, as opposed to account events (sign-ins, password changes). */
-const FARM_EVENT_CATEGORIES = new Set(['farm', 'tree', 'record', 'harvest', 'inquiry'])
+const FARM_EVENT_CATEGORIES = new Set(['farm', 'tree', 'record', 'harvest'])
 
 /**
  * Home's Recent activity shows only farm events: a sign-in on the owner's own
@@ -31,4 +32,28 @@ const FARM_EVENT_CATEGORIES = new Set(['farm', 'tree', 'record', 'harvest', 'inq
  */
 export function farmEvents<T extends { category?: string }>(logs: T[]): T[] {
     return logs.filter((log) => FARM_EVENT_CATEGORIES.has(log.category ?? ''))
+}
+
+/** The backend's account titles, as the app says them. */
+const ACCOUNT_TITLES: Record<string, string> = {
+    'User Logged In': 'Signed in',
+    'User Logged Out': 'Signed out',
+    'User Registered': 'Account created',
+    'Password Changed': 'Password changed',
+    'Profile Updated': 'Profile updated',
+    'Failed Login Attempt': 'Failed sign-in attempt',
+}
+
+/**
+ * The two lines of a row in the full Activity log: the headline as on Home,
+ * the backend's Title Case account titles in the app's sentence case, and
+ * the description (which says more than the title's subject) as the detail.
+ * Account rows have no detail: "Successful login." only repeats "Signed in".
+ */
+export function activityLogLines(log: { title: string; description: string }): { headline: string; detail: string } {
+    const mapped = ACCOUNT_TITLES[log.title.trim()]
+    if (mapped) return { headline: mapped, detail: '' }
+    const { headline, detail } = activityPreviewLines(log)
+    const description = log.description.trim().replace(/\.$/, '')
+    return { headline, detail: description || detail }
 }

@@ -25,8 +25,8 @@ const PICKER_OPTIONS = { mediaType: 'photo', quality: PHOTO_QUALITY, maxWidth: M
 const PERMISSION_DENIED = 'Camera access is needed to take a photo.';
 const PERMISSION_BLOCKED =
     'Camera access is turned off. Turn it on in Settings > Apps > BeanChilling > Permissions.';
-const CAMERA_FAILED = 'Could not open the camera.';
-const GALLERY_FAILED = 'Could not open the gallery.';
+const CAMERA_FAILED = "Couldn't open the camera.";
+const GALLERY_FAILED = "Couldn't open the gallery.";
 
 export type PhotoResult =
     | { status: 'taken'; uri: string }

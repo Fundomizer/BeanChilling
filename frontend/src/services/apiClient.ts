@@ -14,7 +14,7 @@ import { applyPending } from './offline/pendingOverlay';
  */
 export class ServerUnreachableError extends Error {
     constructor(path: string) {
-        super(`Could not reach the server for ${path}`)
+        super(`Couldn't reach the server for ${path}`)
         this.name = 'ServerUnreachableError'
     }
 }

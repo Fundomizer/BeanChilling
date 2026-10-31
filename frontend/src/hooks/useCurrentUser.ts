@@ -3,5 +3,5 @@ import { getCurrentUser } from '../services/user/getCurrentUser';
 import { useResource } from './useResource';
 
 export function useCurrentUser() {
-    return useResource<DrawerUser>(getCurrentUser, 'Could not load your profile')
+    return useResource<DrawerUser>(getCurrentUser, "Couldn't load your profile")
 }

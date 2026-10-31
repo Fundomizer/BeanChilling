@@ -86,8 +86,8 @@ export default function TreeFormScreen() {
     const { data, error, saving, saveFailure, change, save: commit } = useEditableRecord<CoffeeTree>({
         load,
         save,
-        loadError: 'Could not open this tree',
-        saveError: 'Could not save this tree. Try again.',
+        loadError: "Couldn't open this tree",
+        saveError: "Couldn't save this tree. Try again.",
     })
 
     const [showDatePicker, setShowDatePicker] = useState(false)
@@ -150,7 +150,7 @@ export default function TreeFormScreen() {
         } catch (cause) {
             setClassifyError(cause instanceof ServerUnreachableError
                 ? "You're offline, so there's no suggestion for this leaf. Check the coffee type below yourself."
-                : 'Could not suggest a variety from this leaf. Check the coffee type below yourself.')
+                : "Couldn't suggest a variety from this leaf. Pick it below.")
         } finally {
             setClassifying(false)
         }
@@ -242,7 +242,7 @@ export default function TreeFormScreen() {
                 {classifying && (
                     <View style={treeFormStyles.suggestionRow}>
                         <ActivityIndicator size="small" color={COLORS.rdTextSecondary} />
-                        <Text style={treeFormStyles.suggestionText}>Suggesting a variety from the new leaf...</Text>
+                        <Text style={treeFormStyles.suggestionText}>Suggesting a variety from the new leaf…</Text>
                     </View>
                 )}
                 {suggestion && !classifying && (
@@ -261,7 +261,7 @@ export default function TreeFormScreen() {
 
             {photoError && <Text style={treeFormStyles.errorText}>{photoError}</Text>}
 
-            <FormField label="Leaf attributes (this leaf photo)">
+            <FormField label="Leaf photo attributes">
                 <LeafAttributeChecklist
                     selected={data?.leafAttributes ?? []}
                     onChange={(value) => change('leafAttributes', value)}
@@ -361,7 +361,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                     <>
                         <MaterialDesignIcons name={icon as never} size={24} color={COLORS.rdTextSecondary} />
                         <Text style={treeFormStyles.photoEmptyLabel}>
-                            {saved ? 'Photo could not be loaded' : 'No photo yet'}
+                            {saved ? "Couldn't load the photo" : 'No photo yet'}
                         </Text>
                     </>
                 )}
@@ -383,7 +383,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
                 >
                     <MaterialDesignIcons name={'camera-outline' as never} size={18} color={COLORS.rdOnPrimaryContainer} />
                     <Text style={treeFormStyles.photoButtonLabel}>
-                        {newUri ? 'Retake again' : saved ? 'Retake photo' : 'Take photo'}
+                        {newUri ? 'Retake photo' : saved ? 'Retake photo' : 'Take photo'}
                     </Text>
                 </Pressable>
                 {/* Figure 16 offers uploading an existing picture as well as the camera */}

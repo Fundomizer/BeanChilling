@@ -182,7 +182,7 @@ export default function GuestFarmsMapScreen() {
                             : navigation.navigate('GuestFarmDetails', { farmId: selected.id })}
                     />
                     <ActionButton
-                        label="View trees on map"
+                        label="Trees on map"
                         icon="map-outline"
                         tone="brand"
                         shape="pill"

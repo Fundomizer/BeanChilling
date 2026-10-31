@@ -55,7 +55,7 @@ export default function HarvestRecordRow({ record, farmCode, onPress, card = fal
                 {card ? <>{farm}{date}</> : <>{date}{farm}</>}
             </View>
             <Text style={card ? styles.kgSmall : styles.kg}>{`${record.quantity} kg`}</Text>
-            {card && onPress && <MaterialDesignIcons name="pencil-outline" size={24} color={COLORS.rdTextSecondary} />}
+            {card && onPress && <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />}
         </Pressable>
     )
 }

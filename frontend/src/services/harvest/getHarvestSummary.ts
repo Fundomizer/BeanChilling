@@ -59,5 +59,5 @@ export function greenRange(estimate: HarvestEstimateDto): string | null {
     if (estimate.status !== 'estimated' || estimate.green_low_kg === undefined || estimate.green_high_kg === undefined) {
         return null
     }
-    return `≈ ${estimate.green_low_kg} – ${estimate.green_high_kg} kg green coffee`
+    return `about ${estimate.green_low_kg}–${estimate.green_high_kg} kg green coffee`
 }

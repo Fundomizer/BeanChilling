@@ -85,8 +85,8 @@ export default function ScanQrScreen() {
                     {status.kind === 'scanning' && (
                         <Text style={styles.statusText}>Point the camera at a tree's QR code.</Text>
                     )}
-                    {status.kind === 'reading-image' && <Text style={styles.statusText}>Reading the picture...</Text>}
-                    {status.kind === 'looking-up' && <Text style={styles.statusText}>Looking up this tree...</Text>}
+                    {status.kind === 'reading-image' && <Text style={styles.statusText}>Reading the picture…</Text>}
+                    {status.kind === 'looking-up' && <Text style={styles.statusText}>Looking up this tree…</Text>}
                     {status.kind === 'error' && <Text style={styles.errorText}>{status.message}</Text>}
                 </View>
 

@@ -14,7 +14,7 @@ const ERROR_MESSAGES: Record<string, string> = {
     email_already_registered: 'An account with that email already exists.',
     too_many_attempts: 'Too many failed attempts. Wait a few minutes, then try again.',
     // An account made when roasters could sign up: there is nothing to sign in to now
-    roaster_accounts_removed: "Coffee roasters don't need an account. Use Browse as guest to see every farm.",
+    roaster_accounts_removed: "Coffee roasters don't need an account. Use Browse farms to see every farm.",
 }
 
 function toMessage(cause: unknown): string {

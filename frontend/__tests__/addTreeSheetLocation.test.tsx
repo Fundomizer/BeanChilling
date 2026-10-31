@@ -134,7 +134,7 @@ test('a GPS failure offers the manual-pin fallback instead of silently failing',
 
     await takeTreePhoto(tree);
 
-    expect(textOf(tree)).toContain("Could not get a GPS fix in time");
+    expect(textOf(tree)).toContain("Couldn't get a GPS fix in time");
     const link = byLabel(tree, 'Place the tree\'s pin on the map by hand');
     expect(link).toBeDefined();
 

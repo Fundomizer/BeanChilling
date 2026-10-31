@@ -24,16 +24,16 @@ export default function SettingsScreen() {
             <ScreenHeader title="Settings" left="back" variant="appBar" onLeftPress={() => navigation.goBack()} />
 
             <ScrollView contentContainerStyle={roasterStyles.body}>
-                <SectionCard label="Account and data">
+                <SectionCard label="Account and data" card>
                     <MenuRow
-                        title="Delete account and data"
+                        title="Delete account"
                         detail="Removes your account, farms, trees, harvests and contact details"
                         icon="trash-can-outline"
                         onPress={() => navigation.navigate('DeleteAccount')}
                     />
                 </SectionCard>
 
-                <SectionCard label="About">
+                <SectionCard label="About" card>
                     <MenuRow title="App version" detail={getAppVersionLabel()} icon="information-outline" />
                     <MenuRow
                         title="Server connection"

@@ -22,7 +22,7 @@ export default function ChangePasswordScreen() {
 
     async function handleSave() {
         if (!currentPassword || !newPassword || !confirmNewPassword) {
-            setFormError('Please fill in every field.');
+            setFormError('Fill in every field.');
             return;
         }
         if (newPassword !== confirmNewPassword) {
