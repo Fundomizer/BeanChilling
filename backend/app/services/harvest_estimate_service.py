@@ -122,7 +122,8 @@ def estimate_next_harvest(records: list[HarvestRecord], today: date | None = Non
         "expected_start": expected_start.isoformat(),
         "expected_end": expected_end.isoformat(),
         "last_season_kg": round(last["total_kg"], 2),
-        # Roasters buy green coffee: the same range after processing (approx.)
+        # The same range as green coffee, after processing (approx.): the
+        # form roasters work with
         "green_low_kg": _round_down(min(totals) / CHERRY_TO_GREEN_RATIO),
         "green_high_kg": _round_up(max(totals) / CHERRY_TO_GREEN_RATIO),
         "cherry_to_green_ratio": CHERRY_TO_GREEN_RATIO,

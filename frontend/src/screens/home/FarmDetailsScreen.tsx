@@ -21,7 +21,7 @@ import { COLORS } from '../../styles/theme';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { farmComposition } from '../../utils/farmComposition';
 import { formatLongDate } from '../../utils/formatHarvestDate';
-import { buyingFacts } from '../../utils/buyingInfo';
+import { farmProfileFacts } from '../../utils/farmProfile';
 import { exportFarm } from '../../services/farms/exportFarm';
 import { RootStackParams } from '../../types/navigationTypes';
 import { codeTail } from '../../utils/codeTail';
@@ -173,7 +173,7 @@ export default function FarmDetailsScreen() {
                                 {farm.coordinates && (
                                     <FactRow label="GPS coordinates" value={formatCoordinates(farm.coordinates)} />
                                 )}
-                                {buyingFacts(farm).map((fact) => (
+                                {farmProfileFacts(farm).map((fact) => (
                                     <FactRow key={fact.label} label={fact.label} value={fact.value} />
                                 ))}
                             </SectionCard>

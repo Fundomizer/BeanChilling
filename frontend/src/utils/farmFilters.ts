@@ -4,10 +4,9 @@ export type FarmFilters = {
     /** Typed search: the farm's name, code, address or a variety it grows. */
     query: string
     variety: 'arabica' | 'robusta' | null
-    forSale: boolean
 }
 
-export const NO_FARM_FILTERS: FarmFilters = { query: '', variety: null, forSale: false }
+export const NO_FARM_FILTERS: FarmFilters = { query: '', variety: null }
 
 function count(value: string): number {
     return Number(value.replace(/,/g, '')) || 0
@@ -23,7 +22,6 @@ export function filterFarms(farms: Farm[], filters: FarmFilters): Farm[] {
     return farms.filter((farm) => {
         if (filters.variety === 'arabica' && count(farm.arabicaCount) === 0) return false
         if (filters.variety === 'robusta' && count(farm.robustaCount) === 0) return false
-        if (filters.forSale && !farm.forSale) return false
         if (words.length === 0) return true
         const haystack = [farm.name, farm.code ?? '', farm.address, ...farm.varieties].join(' ').toLowerCase()
         return words.every((word) => haystack.includes(word))
@@ -31,5 +29,5 @@ export function filterFarms(farms: Farm[], filters: FarmFilters): Farm[] {
 }
 
 export function hasFilters(filters: FarmFilters, month: number | null): boolean {
-    return Boolean(filters.query.trim() || filters.variety || filters.forSale || month)
+    return Boolean(filters.query.trim() || filters.variety || month)
 }

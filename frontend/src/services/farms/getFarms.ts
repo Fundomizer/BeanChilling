@@ -1,5 +1,5 @@
 import { getJson, sendJson } from '../apiClient';
-import { BuyingInfo, emptyBuyingInfo, emptyFarm, Farm, FarmDto, FarmView, FarmViewDto, FarmWriteDto } from '../../types/FarmTypes';
+import { emptyFarmProfile, FarmProfile, emptyFarm, Farm, FarmDto, FarmView, FarmViewDto, FarmWriteDto } from '../../types/FarmTypes';
 
 /**
  * Fetches the farms the signed-in user owns, plus any an owner has shared with them
@@ -49,7 +49,7 @@ export async function getGuestFarm(id: string, signal?: AbortSignal): Promise<Fa
         email: "",
         contactNo: "",
         showContact: true,
-        ...emptyBuyingInfo(),
+        ...emptyFarmProfile(),
     };
     return toFarmView(await getJson<FarmViewDto>(`/api/farms/info/${id}`, signal))
 }
@@ -67,7 +67,6 @@ export async function saveFarm(farm: Farm): Promise<void> {
         altitude: altitudeNumber(farm.altitude),
         varieties: farm.varieties,
         processing_methods: farm.processingMethods,
-        for_sale: farm.forSale,
     }
 
     if (farm.id) {
@@ -101,7 +100,7 @@ function toFarm(dto: FarmDto): Farm {
         arabicaCount: numberOrBlank(dto.arabica_count),
         robustaCount: numberOrBlank(dto.robusta_count),
         access: dto.access ?? 'owner',
-        ...toBuyingInfo(dto),
+        ...toFarmProfile(dto),
     }
 }
 
@@ -119,16 +118,15 @@ function toFarmView(dto: FarmViewDto): FarmView {
         email: dto.email ?? "",
         contactNo: dto.phone_number ?? "",
         showContact: dto.show_contact ?? true,
-        ...toBuyingInfo(dto),
+        ...toFarmProfile(dto),
     }
 }
 
-function toBuyingInfo(dto: Pick<FarmDto, 'varieties' | 'processing_methods' | 'for_sale'> & { altitude?: number | null }): BuyingInfo {
+function toFarmProfile(dto: Pick<FarmDto, 'varieties' | 'processing_methods'> & { altitude?: number | null }): FarmProfile {
     return {
         altitude: typeof dto.altitude === 'number' ? String(dto.altitude) : '',
         varieties: dto.varieties ?? [],
         processingMethods: dto.processing_methods ?? [],
-        forSale: Boolean(dto.for_sale),
     }
 }
 

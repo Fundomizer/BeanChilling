@@ -76,7 +76,6 @@ def farm_workbook(farm: Farm) -> bytes:
         ("Size (ha)", _number(farm.size)),
         ("Varieties", ", ".join(farm.varieties or [])),
         ("Processing", ", ".join(farm.processing_methods or [])),
-        ("Coffee for sale", "Yes" if farm.for_sale else "No"),
         ("Trees", len(farm.trees)),
     )
     _sheet(workbook, "Farm", (("Field", lambda r: r[0]), ("Value", lambda r: r[1])), profile, first=True)

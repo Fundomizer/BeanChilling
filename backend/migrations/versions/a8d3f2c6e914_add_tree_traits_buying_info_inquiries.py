@@ -1,11 +1,14 @@
-"""add tree traits, farm buying info and farm_inquiry
+"""add tree traits, farm profile and farm_inquiry
 
 - coffee_tree: optional profiling measurements (height, canopy, vigor, age at
   first flowering and fruiting, yield per tree, notes). Tree name may now be
   blank; the column was already nullable.
-- farm: varieties, processing_methods (JSON lists) and for_sale, shown to
-  roasters on the farm's page.
+- farm: varieties and processing_methods (JSON lists), shown on the farm's
+  page.
 - farm_inquiry: messages roasters send an owner without an account.
+
+The app gives information only: nothing on it is for sale, so a farm has no
+"for sale" flag.
 
 Revision ID: a8d3f2c6e914
 Revises: c7f1d3e58a29
@@ -36,7 +39,6 @@ def upgrade():
     with op.batch_alter_table('farm') as batch_op:
         batch_op.add_column(sa.Column('varieties', sa.JSON(), nullable=True))
         batch_op.add_column(sa.Column('processing_methods', sa.JSON(), nullable=True))
-        batch_op.add_column(sa.Column('for_sale', sa.Boolean(), nullable=False, server_default=sa.false()))
 
     op.create_table(
         'farm_inquiry',
@@ -62,7 +64,6 @@ def downgrade():
     op.drop_table('farm_inquiry')
 
     with op.batch_alter_table('farm') as batch_op:
-        batch_op.drop_column('for_sale')
         batch_op.drop_column('processing_methods')
         batch_op.drop_column('varieties')
 

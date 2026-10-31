@@ -91,7 +91,6 @@ def get_farm_details(farm_id: int):
             Farm.altitude,
             Farm.varieties,
             Farm.processing_methods,
-            Farm.for_sale,
             db.func.concat(User.first_name, " ",
                            User.last_name).label("owner_name"),
             User.email,
@@ -120,7 +119,6 @@ def get_farm_details(farm_id: int):
         "altitude": row["altitude"],
         "varieties": row["varieties"] or [],
         "processing_methods": row["processing_methods"] or [],
-        "for_sale": bool(row["for_sale"]),
         "owner_name": row["owner_name"],
         # Left out, not just hidden by the app, when the owner turned
         # "Show my email and phone number" off.

@@ -108,7 +108,7 @@ export default function FarmInquiryScreen() {
                 <AppTextInput
                     value={draft.message}
                     onChangeText={(text) => change('message', text)}
-                    placeholder="For example: Do you have washed Typica for sale this season? How many kilos?"
+                    placeholder="For example: Which varieties grow on your farm, and when do you usually harvest?"
                     mode="flat"
                     multiline
                     maxLength={1000}

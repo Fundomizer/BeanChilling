@@ -48,19 +48,6 @@ export const guestFarmDetailsStyle = StyleSheet.create({
     ownerText: {
         flexShrink: 1,
     },
-    saleChip: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: RD_SHAPE.chip,
-        backgroundColor: COLORS.rdPrimary,
-    },
-    saleLabel: {
-        ...TEXT_STYLES.labelSmall,
-        color: COLORS.rdOnPrimary,
-    },
     codeChip: {
         borderWidth: 1,
         borderColor: COLORS.rdBorder,

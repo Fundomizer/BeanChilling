@@ -14,15 +14,13 @@
 import { CoffeeTree } from "./GISTypes"
 import { ProcessingMethod } from "../constants/processingMethods"
 
-/** What a roaster buys on, set by the owner on the farm form. */
-export type BuyingInfo = {
+/** The farm's profile, set by the owner on the farm form and shown on its page. */
+export type FarmProfile = {
     /** Metres above sea level, as typed; blank when unknown. */
     altitude: string
     /** Specific varieties grown, e.g. Typica, Catimor (free text). */
     varieties: string[]
     processingMethods: ProcessingMethod[]
-    /** Whether the owner has coffee to sell. */
-    forSale: boolean
 }
 
 export type Farm = {
@@ -44,7 +42,7 @@ export type Farm = {
     /** "owner" may edit; "guest" is someone browsing without an account.
      *  (Farms are no longer shared with roaster accounts.) */
     access: FarmAccess
-} & BuyingInfo
+} & FarmProfile
 
 export type FarmAccess = 'owner' | 'guest'
 
@@ -80,7 +78,6 @@ export type FarmDto = {
     coordinates?: [number, number]
     varieties?: string[]
     processing_methods?: ProcessingMethod[]
-    for_sale?: boolean
 }
 
 // Viewing shape/format. Used for the guests
@@ -100,7 +97,7 @@ export type FarmView = {
     contactNo: string,
     /** False when the owner chose not to share their email and phone with roasters. */
     showContact: boolean,
-} & BuyingInfo
+} & FarmProfile
 
 export interface FarmViewDto {
     id: string,
@@ -119,7 +116,6 @@ export interface FarmViewDto {
     altitude?: number | null,
     varieties?: string[],
     processing_methods?: ProcessingMethod[],
-    for_sale?: boolean,
 }
 
 /** Sent when saving. The id is absent when the farm is new. */
@@ -133,7 +129,6 @@ export type FarmWriteDto = {
     altitude: number | null
     varieties: string[]
     processing_methods: ProcessingMethod[]
-    for_sale: boolean
 }
 
 /** The blank farm the Add Farm screen starts from. */
@@ -149,12 +144,12 @@ export function emptyFarm(): Farm {
         arabicaCount: '',
         robustaCount: '',
         access: 'owner',
-        ...emptyBuyingInfo(),
+        ...emptyFarmProfile(),
     }
 }
 
-export function emptyBuyingInfo(): BuyingInfo {
-    return { altitude: '', varieties: [], processingMethods: [], forSale: false }
+export function emptyFarmProfile(): FarmProfile {
+    return { altitude: '', varieties: [], processingMethods: [] }
 }
 
 

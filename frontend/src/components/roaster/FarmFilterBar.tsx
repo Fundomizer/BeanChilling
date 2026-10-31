@@ -38,8 +38,8 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 }
 
 /**
- * Search and filters for Coffee farms: a search field, chips for variety and
- * "For sale", and the expected harvest month.
+ * Search and filters for Coffee farms: a search field, chips for variety, and
+ * the expected harvest month.
  */
 export default function FarmFilterBar({ filters, onChange, month, onMonthChange }: FarmFilterBarProps) {
     // The field shows every keystroke; the list follows after a short pause
@@ -88,11 +88,6 @@ export default function FarmFilterBar({ filters, onChange, month, onMonthChange 
                     label="Robusta"
                     selected={filters.variety === 'robusta'}
                     onPress={() => onChange({ ...filters, variety: filters.variety === 'robusta' ? null : 'robusta' })}
-                />
-                <Chip
-                    label="For sale"
-                    selected={filters.forSale}
-                    onPress={() => onChange({ ...filters, forSale: !filters.forSale })}
                 />
             </ScrollView>
 

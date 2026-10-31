@@ -3,7 +3,7 @@ import { greenRange } from '../src/services/harvest/getHarvestSummary';
 import { checkInquiry } from '../src/services/inquiries/inquiries';
 import { parseTrait } from '../src/components/farm/TreeTraitsFields';
 import { farmEvents } from '../src/utils/activityPreview';
-import { buyingFacts } from '../src/utils/buyingInfo';
+import { farmProfileFacts } from '../src/utils/farmProfile';
 import { filterFarms, hasFilters, NO_FARM_FILTERS } from '../src/utils/farmFilters';
 import { treeLabel, treeTraitFacts } from '../src/utils/treeDisplayId';
 
@@ -36,7 +36,7 @@ describe('more tree details', () => {
     });
 });
 
-describe('farm buying info', () => {
+describe('farm profile', () => {
     test('altitude is whole metres, or unknown', () => {
         expect(altitudeNumber('1400')).toBe(1400);
         expect(altitudeNumber('1,400 m')).toBe(1400);
@@ -44,16 +44,14 @@ describe('farm buying info', () => {
         expect(altitudeNumber('0')).toBeNull();
     });
 
-    test('roasters see the facts that are known, in order, and always whether coffee is for sale', () => {
-        expect(buyingFacts({ altitude: '1400', varieties: ['Typica', 'Catimor'], processingMethods: ['washed', 'honey'], forSale: true }))
+    test('roasters see the facts that are known, in order, and nothing about selling', () => {
+        expect(farmProfileFacts({ altitude: '1400', varieties: ['Typica', 'Catimor'], processingMethods: ['washed', 'honey'] }))
             .toEqual([
                 { label: 'Altitude', value: '1,400 m' },
                 { label: 'Varieties', value: 'Typica, Catimor' },
                 { label: 'Processing', value: 'Washed, Honey' },
-                { label: 'Coffee for sale', value: 'Yes' },
             ]);
-        expect(buyingFacts({ altitude: '', varieties: [], processingMethods: [], forSale: false }))
-            .toEqual([{ label: 'Coffee for sale', value: 'Not at the moment' }]);
+        expect(farmProfileFacts({ altitude: '', varieties: [], processingMethods: [] })).toEqual([]);
     });
 });
 
@@ -99,11 +97,11 @@ describe('Coffee farms search and filters', () => {
     // Only the fields the filters read
     const farm = (overrides: Record<string, unknown>) => ({
         id: '1', name: 'Pico Farm', code: 'PF-01', address: 'Km 5, Pico, La Trinidad, Benguet',
-        arabicaCount: '10', robustaCount: '0', varieties: ['Typica'], forSale: false, ...overrides,
+        arabicaCount: '10', robustaCount: '0', varieties: ['Typica'], ...overrides,
     }) as never
     const farms = [
         farm({}),
-        farm({ id: '2', name: 'Sablan Highland Farm', code: 'SHF-01', address: 'Sablan, Benguet', arabicaCount: '0', robustaCount: '1,200', varieties: [], forSale: true }),
+        farm({ id: '2', name: 'Sablan Highland Farm', code: 'SHF-01', address: 'Sablan, Benguet', arabicaCount: '0', robustaCount: '1,200', varieties: [] }),
     ]
     const ids = (list: { id: string }[]) => list.map((item) => item.id)
 
@@ -120,9 +118,8 @@ describe('Coffee farms search and filters', () => {
         expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, query: 'benguet trinidad' }))).toEqual(['1'])
     })
 
-    test('variety and For sale chips', () => {
+    test('variety chips', () => {
         expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, variety: 'robusta' }))).toEqual(['2'])
         expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, variety: 'arabica' }))).toEqual(['1'])
-        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, forSale: true }))).toEqual(['2'])
     })
 })

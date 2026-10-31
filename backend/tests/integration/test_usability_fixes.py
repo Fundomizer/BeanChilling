@@ -1,5 +1,5 @@
 """The usability-review fixes: deleting a harvest, the Excel export, optional
-tree names and traits, farm buying info and the green-coffee estimate, the
+tree names and traits, the farm profile and the green-coffee estimate, the
 Coffee farms filters, and roasters' inquiries."""
 from io import BytesIO
 
@@ -143,13 +143,13 @@ def test_tree_traits_are_validated(client):
     assert set(response.get_json()["details"]) == {"vigor", "height_cm"}
 
 
-# Farm buying info
+# Farm profile
 
-def test_roasters_see_the_farm_buying_info(client):
+def test_roasters_see_the_farm_profile(client):
     token = _token(client)
     farm = _farm(
         client, token, altitude=1400, varieties=["Typica", "Catimor"],
-        processing_methods=["washed", "honey"], for_sale=True,
+        processing_methods=["washed", "honey"],
     )
 
     for body in (
@@ -159,7 +159,7 @@ def test_roasters_see_the_farm_buying_info(client):
         assert body["altitude"] == 1400
         assert body["varieties"] == ["Typica", "Catimor"]
         assert body["processing_methods"] == ["washed", "honey"]
-        assert body["for_sale"] is True
+        assert "for_sale" not in body
 
 
 def test_unknown_processing_methods_are_refused(client):
@@ -200,7 +200,7 @@ def test_farm_list_filters(client):
 
 def test_owner_exports_the_farm_as_excel(client):
     token = _token(client)
-    farm = _farm(client, token, varieties=["Typica"], for_sale=True)
+    farm = _farm(client, token, varieties=["Typica"])
     _tree(client, token, farm["farm_id"], name="Mother tree", height_cm=180, leaf_attributes=["glossy_surface"])
     _tree(client, token, farm["farm_id"])
     _harvest(client, token, farm["farm_id"], "2025-05-01", 320)
@@ -224,7 +224,7 @@ def test_owner_exports_the_farm_as_excel(client):
     harvests = list(workbook["Harvests"].values)
     assert harvests[1][1] == 320.0
     profile = dict(list(workbook["Farm"].values)[1:])
-    assert profile["Coffee for sale"] == "Yes"
+    assert "Coffee for sale" not in profile
     assert profile["Varieties"] == "Typica"
 
 
@@ -239,7 +239,7 @@ def test_export_is_owner_only(client):
 
 # Inquiries
 
-_INQUIRY = {"name": "Aisley Ragel", "contact": "aisley@roastery.test", "message": "Do you sell washed Typica?"}
+_INQUIRY = {"name": "Aisley Ragel", "contact": "aisley@roastery.test", "message": "Which varieties grow on your farm?"}
 
 
 def test_a_roaster_sends_an_inquiry_and_the_owner_reads_it(client):

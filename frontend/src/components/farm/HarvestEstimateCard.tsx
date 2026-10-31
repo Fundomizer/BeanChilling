@@ -90,8 +90,8 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                     )}
                     <Text style={roasterStyles.bodySecondary}>
                         {totals
-                            ? `Lowest to highest season total so far (${totals}). Not a promise of supply.`
-                            : 'Lowest to highest season total so far. Not a promise of supply.'}
+                            ? `Lowest to highest season total so far (${totals}). An estimate, not a recorded figure.`
+                            : 'Lowest to highest season total so far. An estimate, not a recorded figure.'}
                     </Text>
                 </View>
 

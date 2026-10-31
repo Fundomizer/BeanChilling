@@ -20,7 +20,7 @@ class FarmWriteSchema(Schema):
     # roaster accounts; an older app that still sends it is ignored (EXCLUDE).
     # [longitude, latitude], the order the map uses
     coordinates = fields.List(fields.Float(), required=False, allow_none=True, validate=validate.Length(equal=2))
-    # What roasters buy on; see Farm.varieties
+    # The farm's profile; see Farm.varieties
     varieties = fields.List(
         fields.Str(validate=validate.Length(min=1, max=50)), required=False, allow_none=True,
         validate=validate.Length(max=10),
@@ -28,7 +28,6 @@ class FarmWriteSchema(Schema):
     processing_methods = fields.List(
         fields.Str(validate=validate.OneOf(PROCESSING_METHODS)), required=False, allow_none=True,
     )
-    for_sale = fields.Bool(required=False)
 
 
 class FarmInquirySchema(Schema):

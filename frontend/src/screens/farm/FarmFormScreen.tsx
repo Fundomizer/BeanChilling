@@ -254,7 +254,7 @@ export default function FarmFormScreen() {
                     />
                 </FormField>
 
-                {/* What roasters buy on, shown on the farm's public page. All optional */}
+                {/* The farm's profile, shown on its public page. All optional */}
                 <FormField label="Altitude (metres)" hint="Optional. Height above sea level, like 1400.">
                     <AppTextInput
                         value={data?.altitude ?? ''}
@@ -287,23 +287,6 @@ export default function FarmFormScreen() {
                     />
                 </FormField>
 
-                <FormField label="">
-                    <Pressable
-                        onPress={() => change('forSale', !data?.forSale)}
-                        style={styles.consentRow}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: Boolean(data?.forSale) }}
-                    >
-                        <MaterialDesignIcons
-                            name={data?.forSale ? 'checkbox-marked' : 'checkbox-blank-outline'}
-                            size={28}
-                            color={data?.forSale ? COLORS.rdPrimary : COLORS.rdBorder}
-                        />
-                        <Text style={styles.consentText}>
-                            I have coffee for sale. Roasters see a "For sale" tag on this farm.
-                        </Text>
-                    </Pressable>
-                </FormField>
 
                 {/* Anyone can browse farms without an account, so the owner
                     agrees to that before a farm goes up (Figma "Add farm") */}

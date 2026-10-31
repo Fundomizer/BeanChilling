@@ -50,13 +50,11 @@ class Farm(db.Model):
     # "automatic" -- worked out from the trees by services/boundary_service.py.
     boundary = db.Column(db.JSON)
 
-    # What a roaster buys on (shown on the farm's public page):
-    # the specific varieties grown, e.g. ["Typica", "Catimor"] (free text),
+    # The farm's profile, shown on its public page: the specific varieties
+    # grown, e.g. ["Typica", "Catimor"] (free text),
     varieties = db.Column(db.JSON)
-    # how the cherries are processed, from PROCESSING_METHODS,
+    # and how the cherries are processed, from PROCESSING_METHODS.
     processing_methods = db.Column(db.JSON)
-    # and whether the owner has coffee to sell.
-    for_sale = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     owner = db.relationship("User", foreign_keys=[farm_owner_id])
     bounds = db.relationship("Bounds", foreign_keys=[coords_id])
@@ -103,7 +101,6 @@ class Farm(db.Model):
             "farming_practices": self.farming_practices or "",
             "varieties": self.varieties or [],
             "processing_methods": self.processing_methods or [],
-            "for_sale": bool(self.for_sale),
         }
         if self.coordinate:
             lat, lng = (float(v) for v in self.coordinate.split(","))
