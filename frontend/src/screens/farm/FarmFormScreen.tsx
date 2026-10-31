@@ -178,21 +178,23 @@ export default function FarmFormScreen() {
                             loading={saving}
                         />
                     ) : (
-                        <>
-                            <Pressable onPress={handleDelete} disabled={saving} style={styles.deleteButton} accessibilityRole="button">
-                                <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.dangerInk} />
-                                <Text style={styles.deleteLabel}>Delete farm</Text>
-                            </Pressable>
-                            <ActionButton
-                                label="Save changes"
-                                icon="check"
-                                tone="brand"
-                                shape="pill"
-                                height={56}
-                                onPress={handleSave}
-                                loading={saving}
-                            />
-                        </>
+                        <ActionButton
+                            label="Save changes"
+                            icon="check"
+                            tone="brand"
+                            shape="pill"
+                            height={56}
+                            onPress={handleSave}
+                            loading={saving}
+                        />
+                    )
+                }
+                endActions={
+                    isNew ? undefined : (
+                        <Pressable onPress={handleDelete} disabled={saving} style={styles.deleteButton} accessibilityRole="button">
+                            <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.dangerInk} />
+                            <Text style={styles.deleteLabel}>Delete farm</Text>
+                        </Pressable>
                     )
                 }
             >

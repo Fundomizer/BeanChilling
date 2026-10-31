@@ -44,6 +44,20 @@ export const farmFilterBarStyles = StyleSheet.create({
     chipPressed: {
         opacity: 0.7,
     },
+    // The month picker, sized like the chips beside it
+    month: {
+        width: 210,
+        // The shared dropdown fills its row; in a row of chips it mustn't
+        minWidth: 0,
+        minHeight: 40,
+        height: 40,
+        paddingVertical: 0,
+        borderRadius: RD_SHAPE.chip,
+    },
+    monthSelected: {
+        borderColor: COLORS.rdPrimaryContainer,
+        backgroundColor: COLORS.rdPrimaryContainer,
+    },
     chipLabel: {
         ...TEXT_STYLES.labelLarge,
         color: COLORS.rdText,

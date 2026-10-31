@@ -10,9 +10,7 @@ import { getPublicFarms } from "@/services/farms/getFarms";
 import { filterFarms, FarmFilters, hasFilters, NO_FARM_FILTERS } from "@/utils/farmFilters";
 import { guestFarmListStyles as styles } from "@/styles/guest/guestStyles";
 import { roasterStyles } from "@/styles/roaster/roasterStyles";
-import { COLORS } from "@/styles/theme";
 import { RootStackParams } from "@/types/navigationTypes";
-import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { useCallback, useState } from "react";
@@ -37,81 +35,89 @@ export default function GuestFarmScreen() {
 
     return (
         <View style={roasterStyles.screen}>
-            <View style={styles.header}>
-                <View style={styles.headerRow}>
-                    <Text style={styles.wordmark}>BeanChilling</Text>
-                    <View>
-                        <ActionButton
-                            label="Farm owner sign in"
-                            icon="login"
-                            tone="brandOutline"
-                            shape="pill"
-                            height={48}
-                            onPress={() => navigation.navigate('Auth')}
-                        />
-                    </View>
+            {/* Only the compact bar stays put; the headline scrolls away to give the list room */}
+            <View style={styles.appBar}>
+                <Text style={styles.wordmark}>BeanChilling</Text>
+                <View>
+                    <ActionButton
+                        // Short, so it fits beside the wordmark; the sign-in screen says the rest
+                        label="Owner sign in"
+                        icon="login"
+                        tone="brandOutline"
+                        shape="pill"
+                        height={40}
+                        onPress={() => navigation.navigate('Auth')}
+                    />
                 </View>
-                <Text style={styles.headline}>Coffee farms</Text>
-                <Text style={roasterStyles.bodySecondary}>
-                    See each farm's trees, varieties and harvests. No account needed.
-                </Text>
             </View>
 
-            <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 16 + bottomSpace }]}>
-                <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(farms)}>
+            {/* Child 1, the search and filters, sticks to the top while the farms scroll under it */}
+            <ScrollView
+                contentContainerStyle={styles.body}
+                stickyHeaderIndices={[1]}
+                keyboardShouldPersistTaps="handled"
+            >
+                <View style={styles.intro}>
+                    <Text style={styles.headline}>Coffee farms</Text>
+                    <Text style={roasterStyles.bodySecondary}>
+                        See each farm's trees, varieties and harvests. No account needed.
+                    </Text>
                     <FarmsMapPreview farms={farms ?? []} onViewMap={() => navigation.navigate('GuestFarmsMap')} />
+                </View>
 
+                <View style={styles.stickyFilters}>
                     <Text style={styles.sectionTitle}>
                         {filtering ? `Farms · ${shown.length} of ${(farms ?? []).length}` : 'Farms'}
                     </Text>
                     <FarmFilterBar filters={filters} onChange={setFilters} month={month} onMonthChange={setMonth} />
-                    {shown.length === 0 && (
-                        <View style={styles.emptyResult}>
-                            <Text style={roasterStyles.bodySecondary}>
-                                {filtering ? 'No farm matches these filters.' : 'No farms have been added yet.'}
-                            </Text>
-                            {filtering && (
-                                <Pressable
-                                    onPress={() => {
-                                        setFilters(NO_FARM_FILTERS)
-                                        setMonth(null)
-                                    }}
-                                    accessibilityRole="button"
-                                    hitSlop={8}
-                                >
-                                    <Text style={styles.clearLink}>Clear filters</Text>
-                                </Pressable>
-                            )}
-                        </View>
-                    )}
-                    <CardGrid>
-                        {shown.map((farm) => (
-                            <RoasterFarmCard
-                                key={farm.id}
-                                farm={farm}
-                                onPress={() => navigation.navigate('GuestFarmDetails', { farmId: farm.id })}
-                            />
-                        ))}
-                    </CardGrid>
-                </AsyncState>
+                </View>
 
-                <Pressable
-                    onPress={() => navigation.navigate('GuestScanQr')}
-                    accessibilityRole="button"
-                    style={({ pressed }) => [styles.scanCard, pressed && styles.scanCardPressed]}
-                >
-                    <MaterialDesignIcons name="qrcode-scan" size={24} color={COLORS.rdPrimary} />
-                    <View style={styles.scanText}>
-                        <Text style={roasterStyles.titleSmall}>Scan a tree QR code</Text>
-                        <Text style={roasterStyles.bodySecondary}>
-                            Scan a tree's QR tag to see its variety, photos and location.
-                        </Text>
-                    </View>
-                    <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
-                </Pressable>
-
-                <Text style={styles.footnote}>Figures come from farm owners' records.</Text>
+                <View style={styles.results}>
+                    <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(farms)}>
+                        {shown.length === 0 && (
+                            <View style={styles.emptyResult}>
+                                <Text style={roasterStyles.bodySecondary}>
+                                    {filtering ? 'No farm matches these filters.' : 'No farms have been added yet.'}
+                                </Text>
+                                {filtering && (
+                                    <Pressable
+                                        onPress={() => {
+                                            setFilters(NO_FARM_FILTERS)
+                                            setMonth(null)
+                                        }}
+                                        accessibilityRole="button"
+                                        hitSlop={8}
+                                    >
+                                        <Text style={styles.clearLink}>Clear filters</Text>
+                                    </Pressable>
+                                )}
+                            </View>
+                        )}
+                        <CardGrid>
+                            {shown.map((farm) => (
+                                <RoasterFarmCard
+                                    key={farm.id}
+                                    farm={farm}
+                                    onPress={() => navigation.navigate('GuestFarmDetails', { farmId: farm.id })}
+                                />
+                            ))}
+                        </CardGrid>
+                    </AsyncState>
+                    <Text style={styles.footnote}>Figures come from farm owners' records.</Text>
+                </View>
             </ScrollView>
+
+            {/* Scanning a tag is what a roaster on a farm visit came to do: always in reach */}
+            <View style={[roasterStyles.footer, styles.scanBar, { paddingBottom: 12 + bottomSpace }]}>
+                <ActionButton
+                    label="Scan a tree's QR tag"
+                    icon="qrcode-scan"
+                    tone="brand"
+                    shape="pill"
+                    height={56}
+                    onPress={() => navigation.navigate('GuestScanQr')}
+                />
+            </View>
         </View>
     )
 }

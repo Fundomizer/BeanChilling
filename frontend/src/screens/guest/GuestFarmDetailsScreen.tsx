@@ -153,26 +153,32 @@ export default function GuestFarmDetailsScreen() {
                                 )}
                             </SectionCard>
 
-                            {/* Always there, so the page never ends without a way to reach the owner */}
-                            <ActionButton
-                                label="Contact the farm"
-                                icon="email-outline"
-                                tone="brandOutline"
-                                shape="pill"
-                                height={48}
-                                onPress={() => navigation.navigate('FarmInquiry', { farmId, farmName: farm.name })}
-                            />
                         </ScrollView>
 
-                        <View style={roasterStyles.footer}>
-                            <ActionButton
-                                label="View trees on map"
-                                icon="map-outline"
-                                tone="brand"
-                                shape="pill"
-                                height={56}
-                                onPress={() => navigation.navigate('GuestMap', { farmId })}
-                            />
+                        {/* Both things a roaster does from here stay in reach: see the
+                            trees, or write to the owner (whether or not they share
+                            their email and phone) */}
+                        <View style={[roasterStyles.footer, styles.footerRow]}>
+                            <View style={styles.footerAction}>
+                                <ActionButton
+                                    label="Contact"
+                                    icon="email-outline"
+                                    tone="brandOutline"
+                                    shape="pill"
+                                    height={56}
+                                    onPress={() => navigation.navigate('FarmInquiry', { farmId, farmName: farm.name })}
+                                />
+                            </View>
+                            <View style={[styles.footerAction, styles.footerPrimary]}>
+                                <ActionButton
+                                    label="View trees on map"
+                                    icon="map-outline"
+                                    tone="brand"
+                                    shape="pill"
+                                    height={56}
+                                    onPress={() => navigation.navigate('GuestMap', { farmId })}
+                                />
+                            </View>
                         </View>
                     </>
                 )}

@@ -123,30 +123,30 @@ export default function HarvestFormScreen() {
             hasData={Boolean(data)}
             saveError={saveFailure}
             actions={
-                <>
-                    <ActionButton
-                        label={isNew ? 'Save harvest' : 'Save changes'}
-                        icon={isNew ? 'plus' : 'check'}
-                        tone="brand"
-                        shape="pill"
-                        height={56}
-                        onPress={handleSave}
-                        loading={saving}
-                        disabled={Boolean(pending)}
-                    />
-                    {/* A typo like 3200 kg for 320 would skew the estimate for good */}
-                    {!isNew && !pending && (
-                        <Pressable
-                            onPress={handleDelete}
-                            disabled={saving}
-                            style={farmFormStyles.deleteButton}
-                            accessibilityRole="button"
-                        >
-                            <MaterialDesignIcons name="trash-can-outline" size={20} color={COLORS.dangerInk} />
-                            <Text style={farmFormStyles.deleteLabel}>Delete harvest</Text>
-                        </Pressable>
-                    )}
-                </>
+                <ActionButton
+                    label={isNew ? 'Save harvest' : 'Save changes'}
+                    icon={isNew ? 'plus' : 'check'}
+                    tone="brand"
+                    shape="pill"
+                    height={56}
+                    onPress={handleSave}
+                    loading={saving}
+                    disabled={Boolean(pending)}
+                />
+            }
+            endActions={
+                // A typo like 3200 kg for 320 would skew the estimate for good
+                !isNew && !pending ? (
+                    <Pressable
+                        onPress={handleDelete}
+                        disabled={saving}
+                        style={farmFormStyles.deleteButton}
+                        accessibilityRole="button"
+                    >
+                        <MaterialDesignIcons name="trash-can-outline" size={20} color={COLORS.dangerInk} />
+                        <Text style={farmFormStyles.deleteLabel}>Delete harvest</Text>
+                    </Pressable>
+                ) : undefined
             }
         >
             {pending && (

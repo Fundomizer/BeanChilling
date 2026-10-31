@@ -17,15 +17,21 @@ interface FormScreenProps {
     /** The labelled fields. */
     children: ReactNode;
     /**
-     * Buttons pinned under the fields. Add Farm has one, Edit Farm has delete
-     * and save.
+     * The form's main action (Save, Send), fixed at the bottom of the screen so
+     * it never scrolls out of reach on a long form.
      */
     actions?: ReactNode;
+    /**
+     * Rarer actions at the end of the fields (Delete farm, Delete harvest):
+     * kept out of the fixed bar so they sit apart from Save.
+     */
+    endActions?: ReactNode;
 }
 
 /**
  * The form shape shared by Edit Information, Add and Edit Farm, and the
- * harvesting record forms: a back header, scrolling fields, then the buttons.
+ * harvesting record forms: a back header, scrolling fields, and the main
+ * button in a bar that stays put.
  */
 export default function FormScreen({
     title,
@@ -37,8 +43,9 @@ export default function FormScreen({
     saveError = null,
     children,
     actions,
+    endActions,
 }: FormScreenProps) {
-    // Keeps the Save button clear of the phone's navigation bar once scrolled to the end
+    // Keeps the fixed bar (or the last field, without one) clear of the phone's navigation bar
     const bottomSpace = useBottomSafeSpace()
     
     return (
@@ -49,16 +56,27 @@ export default function FormScreen({
                 <ScrollView
                     contentContainerStyle={[
                         formScreenStyles.content,
-                        { paddingBottom: formScreenStyles.content.paddingBottom + bottomSpace },
+                        { paddingBottom: formScreenStyles.content.paddingBottom + (actions ? 0 : bottomSpace) },
                     ]}
                     keyboardShouldPersistTaps="handled"
                 >
                     {children}
 
-                    {saveError && <Text style={formScreenStyles.saveError}>{saveError}</Text>}
+                    {!actions && saveError && <Text style={formScreenStyles.saveError}>{saveError}</Text>}
 
-                    {actions && <View style={formScreenStyles.actions}>{actions}</View>}
+                    {endActions && <View style={formScreenStyles.endActions}>{endActions}</View>}
                 </ScrollView>
+
+                {actions && (
+                    // The bar runs edge to edge; its buttons keep to the readable column
+                    <View style={[formScreenStyles.footer, { paddingBottom: 12 + bottomSpace }]}>
+                        <View style={formScreenStyles.footerInner}>
+                            {/* Next to the button, where the user is looking when it fails */}
+                            {saveError && <Text style={formScreenStyles.saveError}>{saveError}</Text>}
+                            {actions}
+                        </View>
+                    </View>
+                )}
             </AsyncState>
         </View>
     )

@@ -7,9 +7,10 @@ import { farmFilterBarStyles as styles } from '../../styles/roaster/farmFilterBa
 import { COLORS } from '../../styles/theme';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+// Short, so the picker fits beside the chips even at a large font size
 const MONTH_OPTIONS = [
-    { label: 'Any harvest month', value: 0 },
-    ...MONTHS.map((month, index) => ({ label: `Harvest in ${month}`, value: index + 1 })),
+    { label: 'Harvest month', value: 0 },
+    ...MONTHS.map((month, index) => ({ label: `${month} harvest`, value: index + 1 })),
 ]
 
 // Long enough not to filter on every keystroke, short enough to feel instant
@@ -38,8 +39,9 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 }
 
 /**
- * Search and filters for Coffee farms: a search field, chips for variety, and
- * the expected harvest month.
+ * Search and filters for Coffee farms: a search field, then one row of chips
+ * for variety and the expected harvest month. It stays at the top of the
+ * screen while the farm list scrolls under it.
  */
 export default function FarmFilterBar({ filters, onChange, month, onMonthChange }: FarmFilterBarProps) {
     // The field shows every keystroke; the list follows after a short pause
@@ -89,16 +91,18 @@ export default function FarmFilterBar({ filters, onChange, month, onMonthChange 
                     selected={filters.variety === 'robusta'}
                     onPress={() => onChange({ ...filters, variety: filters.variety === 'robusta' ? null : 'robusta' })}
                 />
+                {/* In the chip row rather than under it, so the bar that stays on
+                    screen while the list scrolls is two rows, not three */}
+                <AppDropdown
+                    data={MONTH_OPTIONS}
+                    labelField="label"
+                    valueField="value"
+                    value={month ?? 0}
+                    placeholder="Harvest month"
+                    onChange={(choice) => onMonthChange(choice.value ? Number(choice.value) : null)}
+                    style={[styles.month, month ? styles.monthSelected : null]}
+                />
             </ScrollView>
-
-            <AppDropdown
-                data={MONTH_OPTIONS}
-                labelField="label"
-                valueField="value"
-                value={month ?? 0}
-                placeholder="Any harvest month"
-                onChange={(choice) => onMonthChange(choice.value ? Number(choice.value) : null)}
-            />
         </View>
     )
 }

@@ -15,14 +15,26 @@ export const formScreenStyles = StyleSheet.create({
         paddingBottom: 32,
     },
     saveError: {
-        marginTop: 8,
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.body,
         color: COLORS.dangerInk,
     },
-    actions: {
+    // Delete and the like, at the end of the fields
+    endActions: {
         marginTop: 'auto',
         paddingTop: 24,
         gap: 12,
+    },
+    // The main action, fixed under the scrolling fields
+    footer: {
+        paddingTop: 12,
+        paddingHorizontal: RD_SHAPE.gutter,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: COLORS.rdBorderSubtle,
+        backgroundColor: COLORS.rdSurface,
+    },
+    footerInner: {
+        ...READABLE_COLUMN,
+        gap: 8,
     },
 })

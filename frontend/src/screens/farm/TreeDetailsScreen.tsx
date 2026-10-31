@@ -6,10 +6,10 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import QRCode from 'react-native-qrcode-svg';
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import ActionButton from "../../components/common/ActionButton";
 import FactRow from "../../components/roaster/FactRow";
 import { roasterStyles } from "../../styles/roaster/roasterStyles";
 import { guestTreeDetailsStyles as heroStyles } from "../../styles/guest/guestTreeDetailsStyles";
+import { guestFarmDetailsStyle as farmDetailsStyles } from "../../styles/guest/guestStyles";
 import PendingNotice from "../../components/common/PendingNotice";
 import TreePhotoViewer from "../../components/farm/TreePhotoViewer";
 import SwipeHintArrow from "../../components/farm/SwipeHintArrow";
@@ -198,6 +198,20 @@ export default function TreeDetailsScreen() {
                 left="back"
                 variant="appBar"
                 onLeftPress={() => navigation.goBack()}
+                // In the bar, like Edit on Farm details, so it is in reach from
+                // anywhere on this long page
+                right={canEdit ? (
+                    <Pressable
+                        onPress={handleEditPress}
+                        disabled={deleting}
+                        style={farmDetailsStyles.barAction}
+                        accessibilityRole="button"
+                        accessibilityLabel="Edit tree"
+                    >
+                        <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
+                        <Text style={farmDetailsStyles.barActionLabel}>Edit</Text>
+                    </Pressable>
+                ) : undefined}
             />
 
             <ScrollView contentContainerStyle={[heroStyles.body, { paddingBottom: 16 + bottomSpace }]}>
@@ -330,20 +344,8 @@ export default function TreeDetailsScreen() {
                     ))}
                 </View>
 
-                {/* Edit above Delete: Edit is used far more often, and Delete
-                    still confirms before it fires */}
-                {canEdit && (
-                    <ActionButton
-                        label="Edit tree"
-                        icon="pencil-outline"
-                        tone="brandOutline"
-                        shape="pill"
-                        height={56}
-                        onPress={handleEditPress}
-                        disabled={deleting}
-                    />
-                )}
-
+                {/* Edit is in the top bar; Delete stays down here, away from it,
+                    and still confirms before it fires */}
                 {canEdit && (
                     <Pressable
                         onPress={handleDeletePress}

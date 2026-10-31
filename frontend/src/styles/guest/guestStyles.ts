@@ -48,6 +48,20 @@ export const guestFarmDetailsStyle = StyleSheet.create({
     ownerText: {
         flexShrink: 1,
     },
+    // Contact and View trees side by side; stacked when a large font can't fit both
+    footerRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 12,
+    },
+    footerAction: {
+        flexGrow: 1,
+        flexBasis: 130,
+    },
+    footerPrimary: {
+        flexGrow: 2,
+        flexBasis: 200,
+    },
     codeChip: {
         borderWidth: 1,
         borderColor: COLORS.rdBorder,
@@ -91,20 +105,36 @@ export const guestFarmDetailsStyle = StyleSheet.create({
 })
 /** Coffee farms, the roaster's start screen (Figma "Start · Coffee farms"). */
 export const guestFarmListStyles = StyleSheet.create({
-    header: {
-        backgroundColor: COLORS.rdShell,
-        paddingTop: 16,
-        paddingBottom: 20,
-        paddingHorizontal: RD_SHAPE.gutter,
-        gap: 4,
-    },
-    headerRow: {
+    // The bar that stays at the top: the wordmark and Owner sign in
+    appBar: {
+        minHeight: 64,
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 8,
-        marginBottom: 12,
+        paddingHorizontal: RD_SHAPE.gutter,
+        paddingVertical: 8,
+        backgroundColor: COLORS.rdShell,
+    },
+    intro: {
+        gap: 8,
+        paddingTop: 8,
+    },
+    // Opaque, so the cards scrolling under it don't show through
+    stickyFilters: {
+        gap: 8,
+        paddingTop: 12,
+        paddingBottom: 12,
+        backgroundColor: COLORS.rdSurface,
+    },
+    results: {
+        gap: 12,
+        paddingBottom: 16,
+    },
+    scanBar: {
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: COLORS.rdBorderSubtle,
     },
     wordmark: {
         fontFamily: TYPOGRAPHY.fontFamily,
@@ -126,20 +156,6 @@ export const guestFarmListStyles = StyleSheet.create({
         ...TEXT_STYLES.titleMedium,
         color: COLORS.rdText,
         marginTop: 4,
-    },
-    scanCard: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 16,
-        padding: 16,
-        borderRadius: RD_SHAPE.card,
-        backgroundColor: COLORS.rdCard,
-    },
-    scanCardPressed: {
-        backgroundColor: COLORS.rdContainerHigh,
-    },
-    scanText: {
-        flex: 1,
     },
     footnote: {
         ...TEXT_STYLES.labelMedium,
