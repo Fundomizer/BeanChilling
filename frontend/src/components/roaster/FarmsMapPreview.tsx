@@ -4,6 +4,7 @@ import { useMapStyle } from '../../hooks/useMapStyle';
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
 import { Farm } from '../../types/FarmTypes';
 import { frameCoordinates } from '../../utils/mapFraming';
+import { farmsWithLabels, toLabelFarms } from '../../utils/farmLabelLayout';
 import Map from '../farm/Map';
 import FarmPinMarker from './FarmPinMarker';
 
@@ -22,7 +23,7 @@ interface FarmsMapPreviewProps {
  */
 export default function FarmsMapPreview({ farms, onViewMap }: FarmsMapPreviewProps) {
     const { mapStyle } = useMapStyle()
-    const { width } = useWindowDimensions()
+    const { width, fontScale } = useWindowDimensions()
     const located = farms.filter((farm) => farm.coordinates)
     // The card spans the screen less its gutters; the margins keep a pin's
     // label (centred on the farm) inside the card
@@ -32,6 +33,8 @@ export default function FarmsMapPreview({ farms, onViewMap }: FarmsMapPreviewPro
         PIN_MARGIN,
         12,
     )
+    const labelled = farmsWithLabels(toLabelFarms(located), zoom, null, fontScale)
+    const drawOrder = [...located].sort((x, y) => Number(labelled.has(x.id)) - Number(labelled.has(y.id)))
 
     return (
         <Pressable
@@ -43,12 +46,13 @@ export default function FarmsMapPreview({ farms, onViewMap }: FarmsMapPreviewPro
             {centre && (
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">
                     <Map mapStyle={mapStyle} centre={centre} zoom={zoom} minZoom={0} interactive={false}>
-                        {located.map((farm) => (
+                        {drawOrder.map((farm) => (
                             <FarmPinMarker
                                 key={farm.id}
                                 coordinate={farm.coordinates as [number, number]}
                                 name={farm.name}
                                 code={farm.code}
+                                compact={!labelled.has(farm.id)}
                             />
                         ))}
                     </Map>

@@ -16,6 +16,7 @@ import { roasterStyles } from "../../styles/roaster/roasterStyles";
 import { COLORS } from "../../styles/theme";
 import { RootStackParams } from "../../types/navigationTypes";
 import { frameCoordinates } from "../../utils/mapFraming";
+import { farmsWithLabels, toLabelFarms } from "../../utils/farmLabelLayout";
 
 type FarmsMapNav = StackNavigationProp<RootStackParams, 'GuestFarmsMap'>;
 
@@ -35,7 +36,7 @@ export default function GuestFarmsMapScreen() {
     const selected = (farms ?? []).find((farm) => farm.id === selectedId) ?? null
     const ownsSelected = owner && selected?.access === 'owner'
 
-    const { width, height } = useWindowDimensions()
+    const { width, height, fontScale } = useWindowDimensions()
     const located = (farms ?? []).filter((farm) => farm.coordinates)
     // The map fills the screen below the 64dp bar; the margins keep each
     // farm's label, centred on it, clear of the edges and the style pill
@@ -44,6 +45,11 @@ export default function GuestFarmsMapScreen() {
         { width, height: height - 64 },
         { x: 150, y: 80 },
     )
+    // Where the user has zoomed to; the labels are laid out again for it
+    const [shownZoom, setShownZoom] = useState<number | null>(null)
+    const labelled = farmsWithLabels(toLabelFarms(located), shownZoom ?? zoom, selectedId, fontScale)
+    // Pins first, labels last, so a label draws over a pin rather than under it
+    const drawOrder = [...located].sort((a, b) => Number(labelled.has(a.id)) - Number(labelled.has(b.id)))
 
     return (
         <View style={[styles.screen, { paddingBottom: bottomSpace }]}>
@@ -54,13 +60,21 @@ export default function GuestFarmsMapScreen() {
                         <Text style={roasterStyles.bodySecondary}>No farm has a location set yet.</Text>
                     </View>
                 ) : farms && centre ? (
-                    <Map mapStyle={mapStyle} centre={centre} zoom={zoom} minZoom={0} uncontrolledCamera>
-                        {located.map((farm) => (
+                    <Map
+                        mapStyle={mapStyle}
+                        centre={centre}
+                        zoom={zoom}
+                        minZoom={0}
+                        uncontrolledCamera
+                        onRegionChange={(_centre, newZoom) => setShownZoom(newZoom)}
+                    >
+                        {drawOrder.map((farm) => (
                             <FarmPinMarker
                                 key={farm.id}
                                 coordinate={farm.coordinates as [number, number]}
                                 name={farm.name}
                                 code={farm.code}
+                                compact={!labelled.has(farm.id)}
                                 selected={farm.id === selectedId}
                                 onPress={() => setSelectedId(farm.id)}
                             />
