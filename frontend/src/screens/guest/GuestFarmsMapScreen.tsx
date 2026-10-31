@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CameraRef } from "@maplibre/maplibre-react-native";
 import { ActivityIndicator, Text, View, useWindowDimensions } from "react-native";
 import RoasterFarmCard from "../../components/farm/RoasterFarmCard";
 import ActionButton from "../../components/common/ActionButton";
@@ -17,6 +18,9 @@ import { COLORS } from "../../styles/theme";
 import { RootStackParams } from "../../types/navigationTypes";
 import { frameCoordinates } from "../../utils/mapFraming";
 import { farmsWithLabels, toLabelFarms } from "../../utils/farmLabelLayout";
+import { FARM_FIT_MAX_ZOOM, FARM_FOCUS_ZOOM, farmsShowingTrees, TREES_FROM_ZOOM } from "../../utils/farmMapTrees";
+import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { CoffeeTree } from "../../types/GISTypes";
 
 type FarmsMapNav = StackNavigationProp<RootStackParams, 'GuestFarmsMap'>;
 
@@ -51,6 +55,54 @@ export default function GuestFarmsMapScreen() {
     // Pins first, labels last, so a label draws over a pin rather than under it
     const drawOrder = [...located].sort((a, b) => Number(labelled.has(a.id)) - Number(labelled.has(b.id)))
 
+    // Trees: the tapped farm's, and every farm's once zoomed in close.
+    // Loaded once per farm and kept, so zooming in and out doesn't refetch.
+    const [treesByFarm, setTreesByFarm] = useState<Record<string, CoffeeTree[]>>({})
+    const requested = useRef(new Set<string>())
+    const treeFarmIds = farmsShowingTrees(located.map((farm) => farm.id), shownZoom ?? zoom, selectedId)
+    useEffect(() => {
+        for (const farmId of treeFarmIds) {
+            if (requested.current.has(farmId)) continue
+            requested.current.add(farmId)
+            getCoffeeMarkers(farmId)
+                .then((trees) => setTreesByFarm((current) => ({ ...current, [farmId]: trees })))
+                // Not loaded (offline, say): the next time it's needed, try again
+                .catch(() => requested.current.delete(farmId))
+        }
+    }, [treeFarmIds])
+    const shownTrees = treeFarmIds.flatMap((farmId) => treesByFarm[farmId] ?? [])
+
+    // A tapped farm is flown to, close enough to see its trees. The move is
+    // replaced with an empty one once it has played, or MapLibre would replay
+    // it (snapping the map back) whenever the screen re-renders.
+    const cameraRef = useRef<CameraRef>(null)
+    const moveCamera = useCallback((centre: [number, number], toZoom: number) => {
+        cameraRef.current?.setCamera({ centerCoordinate: centre, zoomLevel: toZoom, animationMode: 'easeTo', animationDuration: 600 })
+        setTimeout(() => cameraRef.current?.setCamera({}), 900)
+    }, [])
+    // Roughly the map left above the farm sheet, where the trees should fit
+    const visibleMap = { width, height: (height - 64) * 0.5 }
+    const focusFarm = useCallback((coordinates: [number, number]) => moveCamera(coordinates, FARM_FOCUS_ZOOM), [moveCamera])
+
+    // Once the picked farm's trees are in, fit the map to all of them
+    const fitted = useRef<string | null>(null)
+    const selectedTrees = selectedId ? treesByFarm[selectedId] : undefined
+    useEffect(() => {
+        if (!selectedId || !selectedTrees?.length || fitted.current === selectedId) return
+        fitted.current = selectedId
+        const frame = frameCoordinates(selectedTrees.map((tree) => tree.coordinates), visibleMap, { x: 40, y: 40 }, FARM_FIT_MAX_ZOOM)
+        // The farm sheet pushes the map up rather than covering it, so the
+        // map's own centre is already the middle of what is showing
+        if (frame.centre) moveCamera(frame.centre, Math.max(frame.zoom, TREES_FROM_ZOOM))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedId, selectedTrees, moveCamera])
+
+    function openTree(tree: CoffeeTree) {
+        const farm = located.find((f) => String(f.id) === String(tree.farmId))
+        if (owner && farm?.access === 'owner') navigation.navigate('TreeDetails', { tree })
+        else navigation.navigate('GuestTreeDetails', { tree })
+    }
+
     return (
         <View style={[styles.screen, { paddingBottom: bottomSpace }]}>
             <ScreenHeader title="Farm map" left="back" variant="appBar" onLeftPress={() => navigation.goBack()} />
@@ -61,14 +113,20 @@ export default function GuestFarmsMapScreen() {
                     </View>
                 ) : farms && centre ? (
                     <Map
+                        ref={cameraRef}
                         mapStyle={mapStyle}
+                        coffeeMarkers={shownTrees}
+                        markerVariant="roaster"
+                        onPinPress={openTree}
                         centre={centre}
                         zoom={zoom}
                         minZoom={0}
                         uncontrolledCamera
                         onRegionChange={(_centre, newZoom) => setShownZoom(newZoom)}
                     >
-                        {drawOrder.map((farm) => (
+                        {/* A farm whose trees are drawn steps its label aside: the label
+                            would sit on the trees, and the card below names the farm */}
+                        {drawOrder.filter((farm) => !(treeFarmIds.includes(farm.id) && treesByFarm[farm.id]?.length)).map((farm) => (
                             <FarmPinMarker
                                 key={farm.id}
                                 coordinate={farm.coordinates as [number, number]}
@@ -76,7 +134,10 @@ export default function GuestFarmsMapScreen() {
                                 code={farm.code}
                                 compact={!labelled.has(farm.id)}
                                 selected={farm.id === selectedId}
-                                onPress={() => setSelectedId(farm.id)}
+                                onPress={() => {
+                                    setSelectedId(farm.id)
+                                    focusFarm(farm.coordinates as [number, number])
+                                }}
                             />
                         ))}
                     </Map>

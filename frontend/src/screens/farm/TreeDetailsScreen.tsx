@@ -28,6 +28,7 @@ import { fileUri } from "../../services/offline/photoFiles";
 import { COLORS } from "../../styles/theme";
 import { treeIdLabel, treeLabel, treeTraitFacts } from "../../utils/treeDisplayId";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
+import { codeTail } from "../../utils/codeTail";
 
 const QR_SIZE = 104
 
@@ -80,7 +81,7 @@ export default function TreeDetailsScreen() {
 
     const isArabica = tree.coffeeType === 'arabica';
     // "SAMCIS Coffee Plantation · SCP-01": the farm code is the display ID less its tree number
-    const farmLabel = tree.displayId ? `${tree.farm} · ${tree.displayId.replace(/-T\d+$/, '')}` : tree.farm;
+    const farmLabel = tree.displayId ? `${tree.farm}${codeTail(tree.displayId.replace(/-T\d+$/, ''))}` : tree.farm;
     // A photo taken offline is shown from the phone until it has uploaded
     function photoFor(which: 'tree' | 'leaf') {
         const localPhoto = which === 'tree' ? tree.localTreePhoto : tree.localLeafPhoto;

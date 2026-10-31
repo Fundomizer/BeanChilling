@@ -18,6 +18,7 @@ import { RootStackParams } from "../../types/navigationTypes";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { formatDate } from "../../utils/dateFormatter";
 import { treeLabel, treeTraitFacts } from "../../utils/treeDisplayId";
+import { codeTail } from "../../utils/codeTail";
 
 type GuestTreeNav = StackNavigationProp<RootStackParams, 'GuestTreeDetails'>;
 
@@ -50,7 +51,7 @@ export default function GuestTreeDetailsScreen() {
         .filter((item) => tree.leafAttributes?.includes(item.value))
         .map((item) => item.label)
         .join(', ')
-    const farmLabel = tree.displayId ? `${tree.farm} · ${tree.displayId.replace(/-T\d+$/, '')}` : tree.farm
+    const farmLabel = tree.displayId ? `${tree.farm}${codeTail(tree.displayId.replace(/-T\d+$/, ''))}` : tree.farm
 
     function showPhoto(which: 'tree' | 'leaf') {
         setActivePhoto(which)

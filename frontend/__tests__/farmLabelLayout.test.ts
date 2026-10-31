@@ -1,4 +1,5 @@
 import { farmsWithLabels, labelWidth, projectToPoints } from '../src/utils/farmLabelLayout';
+import { FARM_FIT_MAX_ZOOM, farmsShowingTrees, TREES_FROM_ZOOM } from '../src/utils/farmMapTrees';
 
 // Roughly where the snapshot farms are: three within a few hundred metres in
 // Baguio, and Sagada Ridge about 45 km north
@@ -53,4 +54,22 @@ test('no two labels overlap at any zoom', () => {
 
 test('a larger font size needs more room', () => {
     expect(labelWidth('My farm', 'MF-01', 1.5)).toBeGreaterThan(labelWidth('My farm', 'MF-01'))
+})
+
+describe('trees on the all-farms map', () => {
+    const ids = ['17', '22', '23']
+
+    test('zoomed out, only the tapped farm shows its trees', () => {
+        expect(farmsShowingTrees(ids, 12, null)).toEqual([])
+        expect(farmsShowingTrees(ids, 12, '23')).toEqual(['23'])
+        expect(farmsShowingTrees(ids, 12, 'gone')).toEqual([])
+    })
+
+    test('close in, every farm shows its trees', () => {
+        expect(farmsShowingTrees(ids, TREES_FROM_ZOOM, null)).toEqual(ids)
+    })
+
+    test('the fit may zoom close enough for trees 2 to 3 m apart to separate', () => {
+        expect(FARM_FIT_MAX_ZOOM).toBeGreaterThanOrEqual(20)
+    })
 })
