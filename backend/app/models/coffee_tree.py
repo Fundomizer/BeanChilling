@@ -19,6 +19,9 @@ LEAF_ATTRIBUTES = (
 )
 
 
+VIGOR_LEVELS = ("low", "medium", "high")
+
+
 def _pluralize(count: int, unit: str) -> str:
     return f"{count} {unit}" if count == 1 else f"{count} {unit}s"
 
@@ -69,6 +72,21 @@ class CoffeeTree(db.Model):
     # is created and never reused. Together with the farm's code it makes the
     # code people read, e.g. "SCP-01-T001" (see `display_id`).
     tree_number = db.Column(db.Integer)
+    # Optional measurements for profiling a tree (the adviser's list). All
+    # blank until the owner fills in "More tree details".
+    height_cm = db.Column(db.Integer)
+    canopy_cm = db.Column(db.Integer)
+    vigor = db.Column(db.String(10))  # one of VIGOR_LEVELS
+    first_flowering_months = db.Column(db.Integer)  # tree age at its first flowers
+    first_fruiting_months = db.Column(db.Integer)  # tree age at its first cherries
+    yield_per_tree_kg = db.Column(db.Numeric(8, 2))
+    notes = db.Column(db.String(1000))
+
+    @property
+    def label(self) -> str:
+        """What to call the tree in messages: its name, or its code when the
+        owner left the name blank."""
+        return self.name or self.display_id or "Tree"
 
     @property
     def display_id(self) -> str | None:
@@ -101,6 +119,13 @@ class CoffeeTree(db.Model):
             "treePhotoUrl": self._photo_url("tree", self.tree_photo_path),
             "leafPhotoUrl": self._photo_url("leaf", self.leaf_photo_path),
             "leafAttributes": self.leaf_attributes or [],
+            "heightCm": self.height_cm,
+            "canopyCm": self.canopy_cm,
+            "vigor": self.vigor,
+            "firstFloweringMonths": self.first_flowering_months,
+            "firstFruitingMonths": self.first_fruiting_months,
+            "yieldPerTreeKg": float(self.yield_per_tree_kg) if self.yield_per_tree_kg is not None else None,
+            "notes": self.notes,
         }
 
     def to_guest_dict(self) -> dict:

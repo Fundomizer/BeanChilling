@@ -23,6 +23,10 @@ SEASON_GAP_DAYS = 90
 MIN_SEASONS = 2
 MAX_SEASONS = 3
 ROUND_TO_KG = 10
+# Kilograms of fresh cherry for one kilogram of green coffee once processed.
+# Real farms range about 5-6.25 : 1 depending on variety and processing; this
+# is a middle value, so the green figures are labelled approximate.
+CHERRY_TO_GREEN_RATIO = 5.5
 
 
 def _kg(record: HarvestRecord) -> float:
@@ -118,6 +122,10 @@ def estimate_next_harvest(records: list[HarvestRecord], today: date | None = Non
         "expected_start": expected_start.isoformat(),
         "expected_end": expected_end.isoformat(),
         "last_season_kg": round(last["total_kg"], 2),
+        # Roasters buy green coffee: the same range after processing (approx.)
+        "green_low_kg": _round_down(min(totals) / CHERRY_TO_GREEN_RATIO),
+        "green_high_kg": _round_up(max(totals) / CHERRY_TO_GREEN_RATIO),
+        "cherry_to_green_ratio": CHERRY_TO_GREEN_RATIO,
         "seasons_used": [_iso(s) for s in used],
     }
 

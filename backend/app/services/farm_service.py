@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -86,6 +88,10 @@ def get_farm_details(farm_id: int):
             Farm.tree_count,
             Farm.arabica_count,
             Farm.robusta_count,
+            Farm.altitude,
+            Farm.varieties,
+            Farm.processing_methods,
+            Farm.for_sale,
             db.func.concat(User.first_name, " ",
                            User.last_name).label("owner_name"),
             User.email,
@@ -111,6 +117,10 @@ def get_farm_details(farm_id: int):
         "tree_count": row["tree_count"],
         "arabica_count": row["arabica_count"],
         "robusta_count": row["robusta_count"],
+        "altitude": row["altitude"],
+        "varieties": row["varieties"] or [],
+        "processing_methods": row["processing_methods"] or [],
+        "for_sale": bool(row["for_sale"]),
         "owner_name": row["owner_name"],
         # Left out, not just hidden by the app, when the owner turned
         # "Show my email and phone number" off.
@@ -123,6 +133,53 @@ def get_farm_details(farm_id: int):
 def list_all_farms() -> list[Farm]:
     """Every farm, for browsing without an account (read-only)."""
     return Farm.query.options(*_EAGER_LOAD).order_by(Farm.farm_id).all()
+
+
+def filter_farms(
+    farms: list[Farm],
+    variety: str | None = None,
+    municipality: str | None = None,
+    harvest_month: int | None = None,
+    today: date | None = None,
+) -> list[Farm]:
+    """The Coffee farms list's search and filters, all optional:
+    - variety: "arabica"/"robusta" (trees of that type), or a variety the
+      owner listed (e.g. "Typica"), any case;
+    - municipality: text found in the farm's address;
+    - harvest_month: 1-12, the month falls inside the estimated next harvest.
+    Done in Python: a farm list is small, and the estimate isn't a column."""
+    # Imported here: harvest_service (under the estimate) imports this module
+    from app.services.harvest_estimate_service import estimate_next_harvest
+
+    def matches_variety(farm: Farm) -> bool:
+        wanted = variety.strip().lower()
+        if wanted == "arabica":
+            return farm.arabica_count > 0
+        if wanted == "robusta":
+            return farm.robusta_count > 0
+        return any(wanted in name.lower() for name in farm.varieties or [])
+
+    def in_harvest_window(farm: Farm) -> bool:
+        estimate = estimate_next_harvest(farm.harvests, today)
+        if estimate["status"] != "estimated":
+            return False
+        start = date.fromisoformat(estimate["expected_start"])
+        end = date.fromisoformat(estimate["expected_end"])
+        month, last = (start.year, start.month), (end.year, end.month)
+        while month <= last:
+            if month[1] == harvest_month:
+                return True
+            month = (month[0] + month[1] // 12, month[1] % 12 + 1)
+        return False
+
+    if variety and variety.strip():
+        farms = [farm for farm in farms if matches_variety(farm)]
+    if municipality and municipality.strip():
+        place = municipality.strip().lower()
+        farms = [farm for farm in farms if place in (farm.address or "").lower()]
+    if harvest_month:
+        farms = [farm for farm in farms if in_harvest_window(farm)]
+    return farms
 
 
 def get_any_farm(farm_id: int) -> Farm | None:

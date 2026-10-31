@@ -11,7 +11,6 @@ from app.services.tree_code_service import take_tree_number
 
 def create_tree(
     farm_id: int,
-    name: str,
     type: str,
     date_planted: date,
     lat: float,
@@ -20,10 +19,15 @@ def create_tree(
     tree_photo_path: str | None = None,
     leaf_photo_path: str | None = None,
     leaf_attributes: list[str] | None = None,
+    name: str | None = None,
+    **traits,
 ) -> CoffeeTree:
+    # `traits`: the optional measurements (height_cm, vigor, notes...) the
+    # schema lets through; see CoffeeTree.
     tree = CoffeeTree(
         farm_id=farm_id,
-        name=name,
+        # Blank means "no name": the tree is then called by its code
+        name=name or None,
         type=type,
         date_planted=date_planted,
         date_documented=date.today(),
@@ -36,6 +40,7 @@ def create_tree(
         leaf_attributes=_ordered_attributes(leaf_attributes),
         tree_number=take_tree_number(farm_id),
         edited_at=as_utc_naive(None),
+        **traits,
     )
     db.session.add(tree)
     db.session.commit()
@@ -44,7 +49,7 @@ def create_tree(
     activity_log_service.record(
         user_id=farm.farm_owner_id,
         farm_id=farm_id,
-        title=f"New plant added - {name}",
+        title=f"New plant added - {tree.label}",
         description=f"A new {type} tree was documented on {farm.name}.",
         category="tree",
     )
@@ -94,6 +99,8 @@ def update_tree(
         # Both arrive together from CoffeeTreeWriteSchema (lat/lng, not a
         # combined pair), so an edit that moves the pin always sends both.
         tree.coordinate = f"{lat},{lng}"
+    if "name" in fields:
+        fields["name"] = fields["name"] or None
     if "leaf_attributes" in fields:
         fields["leaf_attributes"] = _ordered_attributes(fields["leaf_attributes"])
     for key, value in fields.items():
@@ -103,15 +110,15 @@ def update_tree(
     activity_log_service.record(
         user_id=tree.farm.farm_owner_id,
         farm_id=tree.farm_id,
-        title=f"Plant updated - {tree.name}",
-        description=f"{tree.name}'s profile was edited.",
+        title=f"Plant updated - {tree.label}",
+        description=f"{tree.label}'s profile was edited.",
         category="tree",
     )
     return tree
 
 
 def delete_tree(tree: CoffeeTree) -> None:
-    farm_id, name, owner_id = tree.farm_id, tree.name, tree.farm.farm_owner_id
+    farm_id, name, owner_id = tree.farm_id, tree.label, tree.farm.farm_owner_id
     photos = [tree.tree_photo_path, tree.leaf_photo_path]
     db.session.delete(tree)
     db.session.commit()

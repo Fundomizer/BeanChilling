@@ -11,6 +11,7 @@ from app.services.harvest_service import (
     QUALITY_GRADES,
     UNITS,
     create_harvest,
+    delete_harvest,
     get_harvest_for_user,
     get_owned_harvest,
     list_harvests_for_user,
@@ -91,3 +92,14 @@ def update(harvest_id):
     data.pop("farm_id", None)
     update_harvest(harvest, **data)
     return jsonify(harvest.to_dict())
+
+
+@harvest_bp.route("/<int:harvest_id>", methods=["DELETE"])
+@roles_required(UserType.FARM_OWNER)
+def remove(harvest_id):
+    harvest = get_owned_harvest(harvest_id, int(get_jwt_identity()))
+    if harvest is None:
+        return jsonify({"error": "not_found"}), 404
+
+    delete_harvest(harvest)
+    return "", 204

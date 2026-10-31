@@ -6,6 +6,9 @@ from app.models._table_options import MYSQL_TABLE_OPTIONS
 from app.models.coffee_tree import CoffeeTree
 
 
+PROCESSING_METHODS = ("washed", "natural", "honey", "other")
+
+
 class Farm(db.Model):
     __tablename__ = "farm"
     __table_args__ = MYSQL_TABLE_OPTIONS
@@ -47,6 +50,14 @@ class Farm(db.Model):
     # "automatic" -- worked out from the trees by services/boundary_service.py.
     boundary = db.Column(db.JSON)
 
+    # What a roaster buys on (shown on the farm's public page):
+    # the specific varieties grown, e.g. ["Typica", "Catimor"] (free text),
+    varieties = db.Column(db.JSON)
+    # how the cherries are processed, from PROCESSING_METHODS,
+    processing_methods = db.Column(db.JSON)
+    # and whether the owner has coffee to sell.
+    for_sale = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+
     owner = db.relationship("User", foreign_keys=[farm_owner_id])
     bounds = db.relationship("Bounds", foreign_keys=[coords_id])
     # cascade="all, delete" (no delete-orphan): removing a farm removes its
@@ -58,6 +69,7 @@ class Farm(db.Model):
     # so deleting a farm still clears its old rows. The owner was never a row
     # here -- farm_owner_id is the ownership link.
     access_grants = db.relationship("FarmUser", backref="farm", lazy="select", cascade="all, delete")
+    inquiries = db.relationship("FarmInquiry", backref="farm", lazy="select", cascade="all, delete")
 
     @staticmethod
     def encode_coordinates(coordinates: list[float] | None) -> str | None:
@@ -89,6 +101,9 @@ class Farm(db.Model):
             "robusta_count": self.robusta_count,
             "address": self.address or "",
             "farming_practices": self.farming_practices or "",
+            "varieties": self.varieties or [],
+            "processing_methods": self.processing_methods or [],
+            "for_sale": bool(self.for_sale),
         }
         if self.coordinate:
             lat, lng = (float(v) for v in self.coordinate.split(","))

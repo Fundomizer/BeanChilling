@@ -106,6 +106,24 @@ def update_harvest(harvest: HarvestRecord, edited_at=None, **fields) -> HarvestR
     return harvest
 
 
+def delete_harvest(harvest: HarvestRecord) -> None:
+    """For a record logged by mistake (a typo would otherwise skew the
+    estimate for good). The estimate is worked out from the records each
+    time, so it follows on its own."""
+    owner_id, farm_id = harvest.farm.farm_owner_id, harvest.farm_id
+    description = f"{float(harvest.raw_yield or 0):g} {harvest.unit} from {harvest.farm.name} was deleted."
+    db.session.delete(harvest)
+    db.session.commit()
+
+    activity_log_service.record(
+        user_id=owner_id,
+        farm_id=farm_id,
+        title="Harvest record removed",
+        description=description,
+        category="record",
+    )
+
+
 def total_yield_kg(user_id: int) -> float:
     """Grand total across every farm visible to the user, in kilograms -- the
     Dashboard's "Total Yield" tile (thesis Figure 8). Same unit-conversion

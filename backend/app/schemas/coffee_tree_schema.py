@@ -1,6 +1,6 @@
 from marshmallow import EXCLUDE, Schema, fields, validate
 
-from app.models.coffee_tree import LEAF_ATTRIBUTES
+from app.models.coffee_tree import LEAF_ATTRIBUTES, VIGOR_LEVELS
 
 
 class CoffeeTreeWriteSchema(Schema):
@@ -11,7 +11,8 @@ class CoffeeTreeWriteSchema(Schema):
     # offline; left out for an edit made online, where "now" is right.
     edited_at = fields.DateTime(required=False)
 
-    name = fields.Str(required=True, validate=validate.Length(min=1, max=255))
+    # Optional: a tree with no name is called by its code (SCP-01-T001)
+    name = fields.Str(required=False, allow_none=True, validate=validate.Length(max=255))
     type = fields.Str(required=True, validate=validate.OneOf(["arabica", "robusta"]))
     date_planted = fields.Date(required=True)
     lat = fields.Float(required=True)
@@ -28,3 +29,12 @@ class CoffeeTreeWriteSchema(Schema):
     leaf_attributes = fields.List(
         fields.Str(validate=validate.OneOf(LEAF_ATTRIBUTES)), required=False, allow_none=True
     )
+
+    # "More tree details": all optional, blank (None) clears a value
+    height_cm = fields.Int(required=False, allow_none=True, validate=validate.Range(min=0, max=2000))
+    canopy_cm = fields.Int(required=False, allow_none=True, validate=validate.Range(min=0, max=2000))
+    vigor = fields.Str(required=False, allow_none=True, validate=validate.OneOf(VIGOR_LEVELS))
+    first_flowering_months = fields.Int(required=False, allow_none=True, validate=validate.Range(min=0, max=600))
+    first_fruiting_months = fields.Int(required=False, allow_none=True, validate=validate.Range(min=0, max=600))
+    yield_per_tree_kg = fields.Float(required=False, allow_none=True, validate=validate.Range(min=0, max=1000))
+    notes = fields.Str(required=False, allow_none=True, validate=validate.Length(max=1000))
