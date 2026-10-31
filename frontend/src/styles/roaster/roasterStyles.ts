@@ -19,18 +19,36 @@ export const roasterStyles = StyleSheet.create({
     section: {
         gap: 8,
     },
+    // A ledger block: facts on the page between hairline rules, no box
+    ledger: {
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: COLORS.rdBorderSubtle,
+    },
+    ledgerPadded: {
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: COLORS.rdBorderSubtle,
+        paddingVertical: 14,
+    },
     sectionLabel: {
         ...TEXT_STYLES.labelSmall,
         color: COLORS.rdTextSecondary,
     },
+    // A card is for something you tap or the one highlighted figure: white
+    // with a parchment hairline, no shadow
     card: {
         backgroundColor: COLORS.rdCard,
         borderRadius: RD_SHAPE.card,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorderSubtle,
         overflow: 'hidden',
     },
     cardPadded: {
         backgroundColor: COLORS.rdCard,
         borderRadius: RD_SHAPE.card,
+        borderWidth: 1,
+        borderColor: COLORS.rdBorderSubtle,
         padding: 16,
         gap: 12,
     },
@@ -61,9 +79,10 @@ export const roasterStyles = StyleSheet.create({
         color: COLORS.rdPrimary,
         textDecorationLine: 'underline',
     },
+    // 44 dp: the smallest comfortable tap target
     factTrailing: {
-        width: 40,
-        height: 40,
+        width: 44,
+        height: 44,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: -8,

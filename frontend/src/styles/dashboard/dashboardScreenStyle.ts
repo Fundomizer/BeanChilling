@@ -1,17 +1,17 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY, READABLE_COLUMN } from '../theme';
 
 /** The owner's Home (Figma "Home · Farm Owner / Farmer"). */
 export const homeStyles = StyleSheet.create({
+    // The greeting is quiet; the harvest figure below is the loud thing
     header: {
-        backgroundColor: COLORS.rdShell,
         paddingTop: 16,
-        paddingBottom: 24,
+        paddingBottom: 4,
         paddingHorizontal: RD_SHAPE.gutter,
     },
     greeting: {
-        ...TEXT_STYLES.headline,
-        color: COLORS.rdText,
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdTextSecondary,
     },
     body: {
         ...READABLE_COLUMN,
@@ -22,6 +22,109 @@ export const homeStyles = StyleSheet.create({
     },
     pressed: {
         backgroundColor: COLORS.rdContainerHigh,
+    },
+    hero: {
+        gap: 4,
+        paddingTop: 8,
+        paddingBottom: 12,
+    },
+    heroPeriod: {
+        fontFamily: TYPOGRAPHY.displayFamily,
+        fontSize: 32,
+        lineHeight: 38,
+        color: COLORS.rdText,
+    },
+    heroKg: {
+        fontFamily: TYPOGRAPHY.displayFamily,
+        fontSize: 44,
+        lineHeight: 50,
+        color: COLORS.rdHarvest,
+    },
+    heroBars: {
+        gap: 6,
+        paddingTop: 12,
+    },
+    heroBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    heroBarLabel: {
+        ...TEXT_STYLES.labelSmall,
+        fontWeight: TYPOGRAPHY.weights.regular,
+        color: COLORS.rdTextSecondary,
+        width: 150,
+    },
+    heroTrack: {
+        flex: 1,
+        height: 6,
+        borderRadius: 3,
+        backgroundColor: COLORS.rdContainerHigh,
+        overflow: 'hidden',
+    },
+    heroFill: {
+        height: 6,
+        borderRadius: 3,
+        backgroundColor: COLORS.rdHarvest,
+    },
+    heroRange: {
+        position: 'absolute',
+        top: 0,
+        height: 6,
+        borderRadius: 3,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: COLORS.rdHarvest,
+        backgroundColor: COLORS.rdHarvestContainer,
+    },
+    heroBarValue: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdText,
+        minWidth: 72,
+        textAlign: 'right',
+    },
+    heroFarm: {
+        paddingTop: 12,
+        gap: 2,
+    },
+    heroFarmName: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdPrimary,
+        paddingRight: 32,
+    },
+    heroChevron: {
+        position: 'absolute',
+        right: 0,
+        top: 10,
+    },
+    pressedText: {
+        opacity: 0.6,
+    },
+    line: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        minHeight: 52,
+        paddingVertical: 10,
+    },
+    lineRule: {
+        borderTopWidth: 1,
+        borderTopColor: COLORS.rdBorderSubtle,
+    },
+    lineLabel: {
+        ...TEXT_STYLES.bodyLarge,
+        color: COLORS.rdText,
+        flex: 1,
+    },
+    lineValue: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdText,
+    },
+    activityDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        marginTop: 2,
     },
     latestCard: {
         flexDirection: 'row',
@@ -73,10 +176,10 @@ export const homeStyles = StyleSheet.create({
         paddingVertical: 12,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 16,
-        paddingLeft: 16,
-        paddingRight: 12,
-        borderBottomWidth: StyleSheet.hairlineWidth,
+        gap: 12,
+        paddingLeft: 4,
+        paddingRight: 4,
+        borderBottomWidth: 1,
         borderBottomColor: COLORS.rdBorderSubtle,
     },
     activityText: {
@@ -87,7 +190,7 @@ export const homeStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 16,
-        paddingHorizontal: 16,
+        paddingHorizontal: 4,
         paddingVertical: 12,
     },
     seeAllLabel: {
