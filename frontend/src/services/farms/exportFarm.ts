@@ -1,0 +1,65 @@
+import { PermissionsAndroid, Platform } from 'react-native';
+import { DocumentDirectoryPath, DownloadDirectoryPath, downloadFile, scanFile, unlink } from '@dr.pogodin/react-native-fs';
+import { getEffectiveApiBase } from '../apiBaseOverride';
+import { getJson } from '../apiClient';
+import { getAccessToken } from '../auth/session';
+import { getConnectivity } from '../offline/connectivity';
+
+/**
+ * The owner's "Export to Excel" (GET /api/farms/<id>/export): the farm, its
+ * trees and harvests as an .xlsx file, saved where the phone's Files app and
+ * Excel or Sheets can open it -- the Downloads folder on Android.
+ */
+
+export type ExportResult =
+    | { status: 'saved'; fileName: string; folder: string }
+    | { status: 'offline' }
+    | { status: 'failed'; reason: string }
+
+/** Android 9 and older still need the storage permission to write Downloads. */
+async function canWriteDownloads(): Promise<boolean> {
+    if (Platform.OS !== 'android' || Number(Platform.Version) >= 29) return true
+    const outcome = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
+    return outcome === PermissionsAndroid.RESULTS.GRANTED
+}
+
+function download(farmId: string, toFile: string) {
+    const token = getAccessToken()
+    return downloadFile({
+        fromUrl: `${getEffectiveApiBase()}/api/farms/${farmId}/export`,
+        toFile,
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }).promise
+}
+
+export async function exportFarm(farmId: string, farmCode: string | undefined): Promise<ExportResult> {
+    // Built by the server from the live records, so there's nothing to offer offline
+    if (getConnectivity() === 'offline') return { status: 'offline' }
+    if (!(await canWriteDownloads())) return { status: 'failed', reason: 'The app needs permission to save files.' }
+
+    const onAndroid = Platform.OS === 'android'
+    const folder = onAndroid ? DownloadDirectoryPath : DocumentDirectoryPath
+    // A timestamp keeps an earlier export from being overwritten
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')
+    const fileName = `${farmCode || `farm-${farmId}`}-beanchilling-${stamp}.xlsx`
+    const path = `${folder}/${fileName}`
+
+    try {
+        let result = await download(farmId, path)
+        if (result.statusCode === 401) {
+            // An expired access token: any API read refreshes it, then try once more
+            await getJson('/api/auth/me')
+            result = await download(farmId, path)
+        }
+        if (result.statusCode !== 200) {
+            await unlink(path).catch(() => undefined)
+            return { status: 'failed', reason: `The server couldn't make the file (error ${result.statusCode}).` }
+        }
+        // So it shows up in the Files app straight away
+        if (onAndroid) await scanFile(path).catch(() => undefined)
+        return { status: 'saved', fileName, folder: onAndroid ? 'Downloads' : 'Files › BeanChilling' }
+    } catch (cause) {
+        await unlink(path).catch(() => undefined)
+        return { status: 'failed', reason: cause instanceof Error ? cause.message : 'Could not save the file.' }
+    }
+}

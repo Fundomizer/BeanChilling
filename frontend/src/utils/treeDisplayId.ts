@@ -1,4 +1,4 @@
-import { CoffeeTree } from "../types/GISTypes";
+import { CoffeeTree, TreeTraits } from "../types/GISTypes";
 
 /** What to show as the tree's ID: the server-assigned code, or a queue note for a tree not uploaded yet. */
 export function treeIdLabel(tree: Pick<CoffeeTree, 'displayId' | 'syncState'>): string | null {
@@ -15,4 +15,28 @@ export function treePinLabel(tree: Pick<CoffeeTree, 'displayId' | 'coffeeType'>)
     const letter = tree.coffeeType === 'robusta' ? 'R' : 'A';
     const match = /-T(\d+)$/.exec(tree.displayId ?? '');
     return match ? `${letter}${Number(match[1])}` : letter;
+}
+
+/**
+ * What to call a tree in words: the name the owner gave it, or -- the name
+ * being optional -- its ID, or its variety while it has no ID yet.
+ */
+export function treeLabel(tree: Pick<CoffeeTree, 'name' | 'displayId' | 'coffeeType'>): string {
+    return tree.name?.trim() || tree.displayId || (tree.coffeeType === 'robusta' ? 'Robusta tree' : 'Arabica tree');
+}
+
+/** The recorded "More tree details" as fact rows; nothing for a blank field. */
+export function treeTraitFacts(tree: TreeTraits): { label: string; value: string }[] {
+    const rows: [string, number | string | null | undefined, string][] = [
+        ['Height', tree.heightCm, ' cm'],
+        ['Canopy width', tree.canopyCm, ' cm'],
+        ['Vigor', tree.vigor ? tree.vigor[0].toUpperCase() + tree.vigor.slice(1) : null, ''],
+        ['Age at first flowering', tree.firstFloweringMonths, ' months'],
+        ['Age at first fruiting', tree.firstFruitingMonths, ' months'],
+        ['Yield per tree', tree.yieldPerTreeKg, ' kg'],
+        ['Notes', tree.notes, ''],
+    ]
+    return rows
+        .filter(([, value]) => value !== null && value !== undefined && value !== '')
+        .map(([label, value, unit]) => ({ label, value: `${value}${unit}` }))
 }

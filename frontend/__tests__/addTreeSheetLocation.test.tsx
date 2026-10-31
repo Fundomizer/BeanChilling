@@ -310,7 +310,7 @@ test('saving sends the resolved coordinate, address and the date the farmer pick
         coordinates: [120.6, 16.4],
         address: 'Kennon Road, Benguet',
         datePlanted: planted,
-    }));
+    }), false);
 });
 
 test('a new session clears the date planted too', async () => {

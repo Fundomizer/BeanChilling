@@ -74,7 +74,9 @@ export const homeStyles = StyleSheet.create({
         color: COLORS.rdText,
     },
     activityRow: {
-        height: 72,
+        // At least 72 tall; taller when a large font size wraps the text
+        minHeight: 72,
+        paddingVertical: 12,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 16,

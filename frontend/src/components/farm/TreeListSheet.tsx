@@ -6,7 +6,7 @@ import { CoffeeTree } from '../../types/GISTypes';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { syncBadge } from '../../utils/syncBadge';
-import { treeIdLabel, treePinLabel } from '../../utils/treeDisplayId';
+import { treeIdLabel, treeLabel, treePinLabel } from '../../utils/treeDisplayId';
 import ActionButton from '../common/ActionButton';
 
 interface TreeListSheetProps {
@@ -37,7 +37,7 @@ function plantedLine(tree: CoffeeTree): string {
 
 function TreeRow({ tree, onLocate }: { tree: CoffeeTree; onLocate?: () => void }) {
     const isArabica = tree.coffeeType === 'arabica';
-    const id = treeIdLabel(tree) ?? tree.name;
+    const id = treeIdLabel(tree) ?? treeLabel(tree);
     const content = (
         <>
             <View style={[styles.avatar, { backgroundColor: isArabica ? COLORS.rdArabica : COLORS.rdRobusta }]}>

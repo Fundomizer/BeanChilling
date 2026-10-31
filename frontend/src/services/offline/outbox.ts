@@ -31,6 +31,14 @@ export type TreeWriteBody = {
      * added while offline has none until sync.ts looks it up on upload. */
     address?: string
     leaf_attributes?: LeafAttribute[]
+    /** "More tree details"; null clears a value */
+    height_cm?: number | null
+    canopy_cm?: number | null
+    vigor?: 'low' | 'medium' | 'high' | null
+    first_flowering_months?: number | null
+    first_fruiting_months?: number | null
+    yield_per_tree_kg?: number | null
+    notes?: string | null
 }
 
 export type VarietySuggestion = {
@@ -43,6 +51,7 @@ export type VarietySuggestion = {
 export type OutboxChange =
     | { kind: 'harvest.create'; body: HarvestRecordWriteDto; farmName: string }
     | { kind: 'harvest.update'; harvestId: string; body: HarvestRecordWriteDto; farmName: string }
+    | { kind: 'harvest.delete'; harvestId: string; harvestDate: string; farmName: string }
     | {
         kind: 'tree.create'
         farmId: string

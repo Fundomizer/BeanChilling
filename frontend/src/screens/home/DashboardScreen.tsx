@@ -14,7 +14,7 @@ import { retryPreferredBase } from '../../services/apiClient';
 import { formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
-import { activityPreviewLines } from '../../utils/activityPreview';
+import { activityPreviewLines, farmEvents } from '../../utils/activityPreview';
 import { formatLongDate, timeUntil } from '../../utils/formatHarvestDate';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
@@ -33,6 +33,7 @@ function activityGlyph(category?: string): { name: string; color: string } {
     if (category === 'tree') return { name: 'pine-tree', color: COLORS.rdPrimary }
     if (category === 'record' || category === 'harvest') return { name: 'basket-outline', color: COLORS.rdHarvest }
     if (category === 'farm') return { name: 'tractor-variant', color: COLORS.rdPrimary }
+    if (category === 'inquiry') return { name: 'email-outline', color: COLORS.rdPrimary }
     return { name: 'history', color: COLORS.rdTextSecondary }
 }
 
@@ -52,6 +53,8 @@ export default function DashboardScreen() {
     useRefreshOnFocus(reloadDashboard)
     useRefreshOnFocus(activity.reload)
     useRefreshOnFocus(farms.reload)
+
+    const recentFarmEvents = farmEvents(activity.data ?? [])
 
     function reloadAll() {
         // Pull-to-refresh also re-checks the home server, so a request that
@@ -182,7 +185,7 @@ export default function DashboardScreen() {
                 <View style={styles.section}>
                     <Text style={roasterStyles.titleSmall}>Recent activity</Text>
                     <View style={roasterStyles.card}>
-                        {(activity.data ?? []).slice(0, ACTIVITY_PREVIEW_COUNT).map((log) => {
+                        {recentFarmEvents.slice(0, ACTIVITY_PREVIEW_COUNT).map((log) => {
                             const { headline, detail } = activityPreviewLines(log)
                             const glyph = activityGlyph(log.category)
                             return (
@@ -197,9 +200,11 @@ export default function DashboardScreen() {
                                 </View>
                             )
                         })}
-                        {activity.data && activity.data.length === 0 && (
+                        {activity.data && recentFarmEvents.length === 0 && (
                             <View style={styles.activityRow}>
-                                <Text style={roasterStyles.bodySecondary}>Nothing yet</Text>
+                                <Text style={roasterStyles.bodySecondary}>
+                                    Nothing yet. Trees you add and harvests you log show up here.
+                                </Text>
                             </View>
                         )}
                         <Pressable

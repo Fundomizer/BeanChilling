@@ -29,10 +29,12 @@ function describe(entry: OutboxEntry): { title: string; place: string } {
             return { title: `New harvest record (${formatHarvestDate(entry.body.harvest_date)})`, place: entry.farmName }
         case 'harvest.update':
             return { title: `Edited harvest record (${formatHarvestDate(entry.body.harvest_date)})`, place: entry.farmName }
+        case 'harvest.delete':
+            return { title: `Deleted harvest record (${formatHarvestDate(entry.harvestDate)})`, place: entry.farmName }
         case 'tree.create':
-            return { title: `New tree: ${entry.body.name}`, place: entry.farmName }
+            return { title: `New tree: ${entry.body.name || VARIETY_NAMES[entry.body.type]}`, place: entry.farmName }
         case 'tree.update':
-            return { title: `Edited tree: ${entry.body.name}`, place: '' }
+            return { title: `Edited tree: ${entry.body.name || VARIETY_NAMES[entry.body.type]}`, place: '' }
         case 'tree.delete':
             return { title: `Deleted tree: ${entry.name}`, place: '' }
     }

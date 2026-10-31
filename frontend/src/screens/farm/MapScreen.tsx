@@ -114,12 +114,15 @@ export default function MapScreen() {
     const [treeSessionKey, setTreeSessionKey] = useState(0)
     // Filled in from a leaf scan ("Add as new tree"); null for a tree started on the map
     const [treeDraft, setTreeDraft] = useState<NewTreeDraft | null>(null)
+    // "Save & add next": what the next tree starts with
+    const [treeCarryOver, setTreeCarryOver] = useState<Pick<OtherTreeDetails, 'coffeeType' | 'datePlanted'> | null>(null)
 
     // Arrived from the Scanner with a leaf scan: open the sheet straight away,
     // already holding the leaf photo, its variety, attributes and location
     useEffect(() => {
         if (!newTree) return
         setTreeDraft(newTree)
+        setTreeCarryOver(null)
         setManualPin(null)
         setTreeSessionKey((key) => key + 1)
         setAddTreeSheetVisible(true)
@@ -194,6 +197,7 @@ export default function MapScreen() {
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {
         setTreeDraft(null)
+        setTreeCarryOver(null)
         setManualPin(null)
         setTreeSessionKey((key) => key + 1)
         setAddTreeSheetVisible(true)
@@ -225,10 +229,26 @@ export default function MapScreen() {
         setAddTreeSheetVisible(false);
     }
 
-    async function handleSaveTree(details: OtherTreeDetails) {
+    /** A tree was saved: close the sheet, or start the next one on the same row. */
+    function finishAddTree(details: OtherTreeDetails, addNext: boolean, notice: string | null) {
+        if (addNext) {
+            setTreeCarryOver({ coffeeType: details.coffeeType, datePlanted: details.datePlanted })
+            setTreeDraft(null)
+            setManualPin(null)
+            setTreeSessionKey((key) => key + 1)
+            setSaveTreeError(notice ?? 'Tree saved. Take the next tree\'s photo.')
+            return
+        }
+        setTreeCarryOver(null)
+        setAddTreeSheetVisible(false)
+        if (notice) setSaveTreeError(notice)
+    }
+
+    async function handleSaveTree(details: OtherTreeDetails, addNext = false) {
         if (!farm) return;
 
-        const name = details.name || (details.coffeeType === 'arabica' ? 'Arabica' : 'Robusta')
+        // Blank is fine: a tree with no name is called by its ID (SCP-01-T001)
+        const name = details.name
 
         // Offline -- or the server dropping out partway -- the tree waits on
         // the phone; the map shows it at once (marked) from the outbox
@@ -246,8 +266,7 @@ export default function MapScreen() {
                 },
                 { tree: details.treePhotoUri, leaf: details.leafPhotoUri },
             )
-            setAddTreeSheetVisible(false)
-            setSaveTreeError("Saved on this phone. It will upload once you're back online and have confirmed its variety.")
+            finishAddTree(details, addNext, "Saved on this phone. It will upload once you're back online and have confirmed its variety.")
         }
         if (getConnectivity() === 'offline') return keepOnPhone()
 
@@ -285,8 +304,7 @@ export default function MapScreen() {
             })
             setCoffeeMarkers([...(coffeeMarkers ?? []), savedTree]);
             reloadBoundary()
-            setAddTreeSheetVisible(false);
-            if (notice) setSaveTreeError(notice)
+            finishAddTree(details, addNext, notice)
         } catch (cause) {
             if (cause instanceof ServerUnreachableError) return keepOnPhone()
             setSaveTreeError(describeApiError(cause, {}, 'Could not save this tree. Check your connection and try again.'))
@@ -521,6 +539,7 @@ export default function MapScreen() {
                 visible={addTreeSheetVisible}
                 sessionKey={treeSessionKey}
                 draft={treeDraft}
+                carryOver={treeCarryOver}
                 manualPin={manualPin}
                 onRequestManualPin={handleRequestManualPin}
                 onSave={handleSaveTree}

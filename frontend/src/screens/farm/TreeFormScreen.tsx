@@ -10,6 +10,7 @@ import FormScreen from '../../components/common/FormScreen';
 import OptionPills, { PillOption } from '../../components/common/OptionPills';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import LeafAttributeChecklist from '../../components/farm/LeafAttributeChecklist';
+import TreeTraitsFields from '../../components/farm/TreeTraitsFields';
 import { useEditableRecord } from '../../hooks/useEditableRecord';
 import { saveTreeEdit } from '../../services/gis/getCoffeeMarkers';
 import { choosePhoto, takePhoto } from '../../services/photos/capturePhoto';
@@ -33,8 +34,6 @@ const VARIETIES: PillOption<CoffeeTree['coffeeType']>[] = [
 ]
 
 const VARIETY_NAMES: Record<CoffeeTree['coffeeType'], string> = { arabica: 'Arabica', robusta: 'Robusta' }
-
-const NAME_REQUIRED = 'Tree name is required'
 
 type TreeFormRoute = RouteProp<RootStackParams, 'TreeForm'>;
 type TreeFormNav = StackNavigationProp<RootStackParams, 'TreeForm'>;
@@ -105,8 +104,6 @@ export default function TreeFormScreen() {
             .catch(() => { /* the coordinates alone are still the tree's place */ })
     }, [pickedCoordinates, change])
 
-    const nameError = data && !data.name.trim() ? NAME_REQUIRED : null
-
     async function handleRetake(kind: PhotoKind, source: PhotoSource) {
         const photo = source === 'camera' ? await takePhoto() : await choosePhoto()
         if (photo.status === 'failed') {
@@ -174,7 +171,7 @@ export default function TreeFormScreen() {
     }
 
     async function handleSave() {
-        if (!data || nameError) return
+        if (!data) return
 
         // The details screen holds the tree as a route param, so it has to be
         // handed the saved copy - there is no refetch to pick it up.
@@ -199,7 +196,7 @@ export default function TreeFormScreen() {
                     height={56}
                     onPress={handleSave}
                     loading={saving}
-                    disabled={Boolean(nameError) || classifying}
+                    disabled={classifying}
                 />
             }
         >
@@ -212,11 +209,11 @@ export default function TreeFormScreen() {
                 </View>
             </FormField>
 
-            <FormField label="Tree name" required error={nameError}>
+            <FormField label="Tree name" hint="Optional. Left blank, the tree is called by its ID.">
                 <AppTextInput
                     value={data?.name ?? ''}
                     onChangeText={(text) => change('name', text)}
-                    placeholder="Enter tree name"
+                    placeholder={treeIdLabel(tree) ?? 'For example Mother tree'}
                     mode="flat"
                 />
             </FormField>
@@ -322,6 +319,8 @@ export default function TreeFormScreen() {
                     />
                 )}
             </FormField>
+
+            {data && <TreeTraitsFields traits={data} onChange={(key, value) => change(key, value as CoffeeTree[typeof key])} />}
 
             <FormField label="Date documented">
                 <View style={treeFormStyles.readOnlyField}>

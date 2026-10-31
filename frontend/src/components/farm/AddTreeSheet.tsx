@@ -38,7 +38,8 @@ export interface AddTreeSheetProps {
     manualPin: [number, number] | null;
     /** The farmer wants to place (or adjust) the pin on the map by hand. */
     onRequestManualPin: () => void;
-    onSave: (details: OtherTreeDetails) => void | Promise<void>;
+    /** `addNext`: keep the sheet open for the next tree once this one is saved. */
+    onSave: (details: OtherTreeDetails, addNext: boolean) => void | Promise<void>;
     onCancel: () => void;
     /**
      * A tree started from a leaf scan (Scanner -> "Add as new tree"): its leaf
@@ -47,7 +48,16 @@ export interface AddTreeSheetProps {
      * on the scan's result, for that leaf photo.
      */
     draft?: NewTreeDraft | null;
+    /**
+     * After "Save & add next": the variety and planting date of the tree just
+     * saved, which the next tree on the row usually shares. Still editable.
+     */
+    carryOver?: Pick<OtherTreeDetails, 'coffeeType' | 'datePlanted'> | null;
 }
+
+// Phone GPS is often off by a few metres, and coffee trees stand about 1.5 to
+// 2.5 m apart: past this, the pin may land on the neighbouring tree.
+export const GPS_ACCURACY_WARN_M = 3;
 
 /**
  * Kept local rather than taken from utils/dateFormatter: the sheet shows a
@@ -104,6 +114,7 @@ export default function AddTreeSheet({
     onSave,
     onCancel,
     draft = null,
+    carryOver = null,
 }: AddTreeSheetProps) {
     // Keeps Save Tree above the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
@@ -155,6 +166,8 @@ export default function AddTreeSheet({
     const [address, setAddress] = useState<string | null>(null);
     const [locatingGps, setLocatingGps] = useState(false);
     const [locationError, setLocationError] = useState<string | null>(null);
+    // How far off the GPS fix may be, in metres; null for a pin placed by hand
+    const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
     // A manual pin (from the map) is the farmer's own correction -- a GPS fix
     // that was already in flight when they placed it must not overwrite it
     // once that fix comes back late.
@@ -187,9 +200,14 @@ export default function AddTreeSheet({
         setAddress(null);
         setLocatingGps(false);
         setLocationError(null);
+        setGpsAccuracy(null);
         manualOverride.current = false;
         locationFromLeaf.current = false;
         setFromScan(Boolean(draft));
+        if (carryOver) {
+            setCoffeeType(carryOver.coffeeType);
+            setDatePlanted(carryOver.datePlanted);
+        }
         if (draft) {
             setLeafPhotoUri(draft.leafPhotoUri);
             setLeafAttributes(draft.leafAttributes);
@@ -218,8 +236,9 @@ export default function AddTreeSheet({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [manualPin]);
 
-    function applyCoordinates(coords: [number, number]) {
+    function applyCoordinates(coords: [number, number], accuracy: number | null = null) {
         setCoordinates(coords);
+        setGpsAccuracy(accuracy);
         setLocationError(null);
         setAddress(null);
         getAddressForCoordinates(coords)
@@ -238,7 +257,7 @@ export default function AddTreeSheet({
             // The farmer may have placed a manual pin, or swapped the photo,
             // while this fix was still in flight -- either way it's stale.
             if (manualOverride.current || round !== treePhotoRound.current) return;
-            applyCoordinates([location.longitude, location.latitude]);
+            applyCoordinates([location.longitude, location.latitude], location.accuracy ?? null);
         } catch (reason) {
             if (manualOverride.current || round !== treePhotoRound.current) return;
             setLocationError(isLocationError(reason) ? LOCATION_ERRORS[reason.code] : UNKNOWN_LOCATION_ERROR);
@@ -323,7 +342,7 @@ export default function AddTreeSheet({
         }
     }
 
-    async function handleSave() {
+    async function handleSave(addNext = false) {
         // Photos and a location are all required (Figure 14, and the
         // adviser's guidance that a tree's coordinate should not be vague).
         // The button stays pressable so pressing it can say what's missing --
@@ -345,7 +364,7 @@ export default function AddTreeSheet({
                 treePhotoUri: treePhotoUri ?? undefined,
                 leafPhotoUri: leafPhotoUri ?? undefined,
                 leafAttributes,
-            });
+            }, addNext);
         } finally {
             setSaving(false);
         }
@@ -436,6 +455,13 @@ export default function AddTreeSheet({
                                 </View>
                             )}
                         </View>
+
+                        {coordinates && gpsAccuracy !== null && gpsAccuracy > GPS_ACCURACY_WARN_M && (
+                            <Text style={addTreeSheetStyles.warningText}>
+                                {`GPS is only accurate to about ±${Math.round(gpsAccuracy)} m here, and trees stand closer `
+                                    + 'than that. Tap Adjust and put the pin on this exact tree.'}
+                            </Text>
+                        )}
 
                         {locationFromLeaf.current && coordinates && (
                             <Text style={addTreeSheetStyles.hintText}>
@@ -587,7 +613,7 @@ export default function AddTreeSheet({
                             styling this needs; react-native's Button has none of them */}
                         <Button
                             mode="contained"
-                            onPress={handleSave}
+                            onPress={() => handleSave()}
                             // Only while something is in flight. Missing fields don't
                             // disable it: pressing says what's missing instead.
                             disabled={classifying || saving}
@@ -597,6 +623,18 @@ export default function AddTreeSheet({
                             labelStyle={addTreeSheetStyles.saveButtonLabel}
                         >
                             Save tree
+                        </Button>
+                        {/* Walking a row of trees: save this one and start the next
+                            with the same variety and planting date */}
+                        <Button
+                            mode="outlined"
+                            onPress={() => handleSave(true)}
+                            disabled={classifying || saving}
+                            style={addTreeSheetStyles.nextButton}
+                            contentStyle={addTreeSheetStyles.saveButtonContent}
+                            labelStyle={addTreeSheetStyles.nextButtonLabel}
+                        >
+                            Save & add next
                         </Button>
                     </View>
                 </View>

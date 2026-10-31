@@ -69,6 +69,14 @@ async function syncEntry(entry: OutboxEntry): Promise<Outcome> {
                 // not when it finally uploaded.
                 await sendJson(`/api/harvests/${entry.harvestId}`, 'PATCH', { ...entry.body, edited_at: editedAt(entry) })
                 break
+            case 'harvest.delete':
+                try {
+                    await sendJson(`/api/harvests/${entry.harvestId}`, 'DELETE')
+                } catch (cause) {
+                    // Already gone is what a delete wanted anyway
+                    if (!(cause instanceof ApiError && cause.status === 404)) throw cause
+                }
+                break
             case 'tree.create':
                 if (!entry.varietyConfirmed) return await suggestVariety(entry)
                 await sendJson(`/api/farms/${entry.farmId}/coffee-trees`, 'POST', {
@@ -207,7 +215,9 @@ export async function pendingChangeFor(kind: 'harvest' | 'tree', id: string | nu
     const entries = await getOutbox()
     return entries.find((entry) => {
         if (localIdOf(entry) === recordId) return true
-        if (kind === 'harvest') return entry.kind === 'harvest.update' && entry.harvestId === recordId
+        if (kind === 'harvest') {
+            return (entry.kind === 'harvest.update' || entry.kind === 'harvest.delete') && entry.harvestId === recordId
+        }
         return (entry.kind === 'tree.update' || entry.kind === 'tree.delete') && entry.treeId === recordId
     }) ?? null
 }

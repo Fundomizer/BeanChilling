@@ -8,11 +8,26 @@ export type MapStyle = {
     icon: string,
 }
 
-export type CoffeeTree = {
+/**
+ * Optional measurements for profiling a tree ("More tree details"); null or
+ * absent when not recorded. Names match the API's camelCase fields.
+ */
+export type TreeTraits = {
+    heightCm?: number | null,
+    canopyCm?: number | null,
+    vigor?: 'low' | 'medium' | 'high' | null,
+    firstFloweringMonths?: number | null,
+    firstFruitingMonths?: number | null,
+    yieldPerTreeKg?: number | null,
+    notes?: string | null,
+}
+
+export type CoffeeTree = TreeTraits & {
     coordinates: [number, number],
     /** Reverse-geocoded from `coordinates`; null wherever the geocoder has nothing to say about it. */
     address?: string | null,
     id: string | number, // TODO change this to its proper variable type later on
+    /** What the owner called it; blank when they didn't (then see treeLabel). */
     name: string,
     coffeeType: "arabica" | "robusta",
     farm: string,
@@ -39,12 +54,12 @@ export type CoffeeTree = {
 /**
  * Coffee Tree type for importing mock data from json file from fixtures
  */
-export type CoffeeTreeJSON = {
+export type CoffeeTreeJSON = TreeTraits & {
     coordinates: number[];
     address?: string | null;
     /** A string ("local-...") for a tree added offline and not uploaded yet. */
     id: number | string;
-    name: string;
+    name: string | null;
     coffeeType: string;
     farm: string;
     farmId: number;

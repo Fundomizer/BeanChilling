@@ -26,7 +26,7 @@ import { confirmDestructive } from "../../utils/confirmDestructive";
 import { discardChange, pendingChangeFor } from "../../services/offline/sync";
 import { fileUri } from "../../services/offline/photoFiles";
 import { COLORS } from "../../styles/theme";
-import { treeIdLabel } from "../../utils/treeDisplayId";
+import { treeIdLabel, treeLabel, treeTraitFacts } from "../../utils/treeDisplayId";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 
 const QR_SIZE = 104
@@ -119,7 +119,7 @@ export default function TreeDetailsScreen() {
         const confirmed = await confirmDestructive({
             title: 'Discard the waiting change?',
             message: pending && String(tree.id).startsWith('local-')
-                ? `"${tree.name}" hasn't been uploaded, so discarding it loses it for good, photos included.`
+                ? `"${treeLabel(tree)}" hasn't been uploaded, so discarding it loses it for good, photos included.`
                 : "Your change to this tree hasn't been uploaded, so it goes back to how it was last saved.",
             confirmLabel: 'Discard',
             cancelLabel: 'Keep it',
@@ -136,7 +136,7 @@ export default function TreeDetailsScreen() {
         // One tap used to delete the record outright. It can't be undone, and a
         // printed copy of its QR code stops working, so both are said up front.
         const confirmed = await confirmDestructive({
-            title: `Delete tree ${tree.displayId ?? tree.name}?`,
+            title: `Delete tree ${tree.displayId ?? treeLabel(tree)}?`,
             message: 'Its photos, leaf results and QR record will be removed. The QR tag on the tree will stop working.',
             confirmLabel: 'Delete tree',
         });
@@ -183,7 +183,7 @@ export default function TreeDetailsScreen() {
 
         try {
             await Share.share({
-                message: `${tree.name} (${tree.displayId ?? tree.qrCode}) at ${tree.farm}. `
+                message: `${treeLabel(tree)} (${tree.displayId ?? tree.qrCode}) at ${tree.farm}. `
                     + `Scan to view its full traceability record.`,
             })
         } catch {
@@ -194,7 +194,7 @@ export default function TreeDetailsScreen() {
     return (
         <View style={roasterStyles.screen}>
             <ScreenHeader
-                title={tree.displayId ?? tree.name}
+                title={tree.displayId ?? treeLabel(tree)}
                 left="back"
                 variant="appBar"
                 onLeftPress={() => navigation.goBack()}
@@ -325,6 +325,9 @@ export default function TreeDetailsScreen() {
                     {tree.leafAttributes && tree.leafAttributes.length > 0 && (
                         <FactRow label="Leaf photo attributes" value={leafAttributeLabels(tree.leafAttributes)} />
                     )}
+                    {treeTraitFacts(tree).map((fact) => (
+                        <FactRow key={fact.label} label={fact.label} value={fact.value} />
+                    ))}
                 </View>
 
                 {/* Edit above Delete: Edit is used far more often, and Delete

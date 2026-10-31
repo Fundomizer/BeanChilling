@@ -54,6 +54,8 @@ export type RootStackParams = {
     HowEstimated: { farmId?: string } | undefined,
     Home: NavigatorScreenParams<HomeTabParams> | undefined,
     ActivityLogs: undefined,
+    // Roasters' messages to the owner (Profile > Inquiries)
+    Inquiries: undefined,
     Settings: undefined,
     EditInformation: undefined,
     ChangePassword: undefined,
@@ -62,8 +64,9 @@ export type RootStackParams = {
     FarmForm: { farmId: string, pickedCoordinates?: [number, number] },
     // justSaved: the snackbar after logging a harvest from this list
     HarvestRecords: { justSaved?: { kg: string, offline: boolean } } | undefined,
-    // farmId fills in the farm when logging from that farm's page
-    HarvestForm: { harvestId: string, farmId?: string },
+    // farmId fills in the farm when logging from that farm's page;
+    // pastSeason opens the calendar at once, for a harvest from an earlier year
+    HarvestForm: { harvestId: string, farmId?: string, pastSeason?: boolean },
     ViewMap: { farmId: string, newTree?: NewTreeDraft },
     TreeDetails: { tree: CoffeeTree },
     // pickedCoordinates comes back from Pick location ("Move pin")

@@ -9,8 +9,9 @@ export type PillOption<T> = {
 }
 
 interface OptionPillsProps<T> {
-    options: PillOption<T>[];
-    selected: T;
+    options: readonly PillOption<T>[];
+    /** One value, or a list when several can be picked (each tap toggles). */
+    selected: T | readonly T[];
     onSelect: (value: T) => void;
 }
 
@@ -29,7 +30,7 @@ export default function OptionPills<T extends string>({
     return (
         <View style={optionPillsStyles.row}>
             {options.map((option) => {
-                const isSelected = option.value === selected
+                const isSelected = Array.isArray(selected) ? selected.includes(option.value) : option.value === selected
 
                 return (
                     <Pressable

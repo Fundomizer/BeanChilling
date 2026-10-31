@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { Snackbar } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
 import AsyncState from '../../components/common/AsyncState';
 import ScreenHeader from '../../components/common/ScreenHeader';
@@ -20,6 +21,8 @@ import { COLORS } from '../../styles/theme';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { farmComposition } from '../../utils/farmComposition';
 import { formatLongDate } from '../../utils/formatHarvestDate';
+import { buyingFacts } from '../../utils/buyingInfo';
+import { exportFarm } from '../../services/farms/exportFarm';
 import { RootStackParams } from '../../types/navigationTypes';
 
 type FarmDetailsRoute = RouteProp<RootStackParams, 'FarmDetails'>;
@@ -57,6 +60,21 @@ export default function FarmDetailsScreen() {
             reloadRecords()
         }, [reloadFarm, reloadSummary, reloadRecords]),
     )
+
+    const [exporting, setExporting] = useState(false)
+    const [exportNotice, setExportNotice] = useState<string | null>(null)
+
+    async function handleExport() {
+        if (!farm || exporting) return
+        setExporting(true)
+        const result = await exportFarm(farm.id, farm.code)
+        setExporting(false)
+        setExportNotice(
+            result.status === 'saved' ? `Saved to ${result.folder} as ${result.fileName}`
+                : result.status === 'offline' ? 'Export needs a connection. Try again when online.'
+                    : `Couldn't export: ${result.reason}`,
+        )
+    }
 
     const recent = [...(records ?? [])].sort((a, b) => b.harvestDate.localeCompare(a.harvestDate))
 
@@ -104,6 +122,7 @@ export default function FarmDetailsScreen() {
                                     <HarvestEstimateCard
                                         summary={summary}
                                         onHowEstimated={() => navigation.navigate('HowEstimated', { farmId })}
+                                        onAddPastHarvest={() => navigation.navigate('HarvestForm', { harvestId: '', farmId, pastSeason: true })}
                                     />
                                 </SectionCard>
                             )}
@@ -153,6 +172,9 @@ export default function FarmDetailsScreen() {
                                 {farm.coordinates && (
                                     <FactRow label="GPS coordinates" value={formatCoordinates(farm.coordinates)} />
                                 )}
+                                {buyingFacts(farm).map((fact) => (
+                                    <FactRow key={fact.label} label={fact.label} value={fact.value} />
+                                ))}
                             </SectionCard>
 
                             <ActionButton
@@ -162,6 +184,15 @@ export default function FarmDetailsScreen() {
                                 shape="pill"
                                 height={48}
                                 onPress={() => navigation.navigate('ViewMap', { farmId })}
+                            />
+                            <ActionButton
+                                label={exporting ? 'Exporting...' : 'Export to Excel'}
+                                icon="microsoft-excel"
+                                tone="brandOutline"
+                                shape="pill"
+                                height={48}
+                                onPress={handleExport}
+                                loading={exporting}
                             />
                         </ScrollView>
 
@@ -178,6 +209,14 @@ export default function FarmDetailsScreen() {
                     </>
                 )}
             </AsyncState>
+
+            <Snackbar
+                visible={exportNotice !== null}
+                onDismiss={() => setExportNotice(null)}
+                duration={Snackbar.DURATION_LONG}
+            >
+                {exportNotice ?? ''}
+            </Snackbar>
         </View>
     )
 }

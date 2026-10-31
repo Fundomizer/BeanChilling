@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
-import { HarvestSummaryDto, formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
+import { HarvestSummaryDto, formatExpectedPeriod, greenRange } from '../../services/harvest/getHarvestSummary';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
 import { formatSeasonSpan } from '../../utils/formatHarvestDate';
@@ -8,6 +8,8 @@ import { formatSeasonSpan } from '../../utils/formatHarvestDate';
 interface HarvestEstimateCardProps {
     summary: HarvestSummaryDto;
     onHowEstimated: () => void;
+    /** The owner's own farm: offers logging an earlier season's harvest. */
+    onAddPastHarvest?: () => void;
 }
 
 /**
@@ -16,7 +18,7 @@ interface HarvestEstimateCardProps {
  * two bars, and the way into "How this is estimated". The owner's Farm details
  * keeps the list form of the same numbers (HarvestEstimateGroup).
  */
-export default function HarvestEstimateCard({ summary, onHowEstimated }: HarvestEstimateCardProps) {
+export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPastHarvest }: HarvestEstimateCardProps) {
     const estimate = summary.estimate
 
     if (estimate.status !== 'estimated') {
@@ -24,13 +26,31 @@ export default function HarvestEstimateCard({ summary, onHowEstimated }: Harvest
         const recorded = seasons === 0
             ? 'This farm has no recorded harvests from a finished season yet.'
             : `This farm has recorded harvests from ${seasons} ${seasons === 1 ? 'season' : 'seasons'}.`
+        const missing = Math.max(estimate.seasons_needed - seasons, 1)
         return (
-            <View style={roasterStyles.cardPadded}>
-                <Text style={roasterStyles.titleSmall}>Not enough data to estimate yet</Text>
-                <Text style={roasterStyles.bodySecondary}>
-                    {`${recorded} An estimate needs harvests from at least ${estimate.seasons_needed} seasons, `
-                        + 'so no harvest period or yield is shown. Recorded harvests and tree counts are below.'}
-                </Text>
+            <View style={roasterStyles.card}>
+                <View style={styles.body}>
+                    <Text style={roasterStyles.titleSmall}>
+                        {`Not enough data yet · ${missing} more ${missing === 1 ? 'season' : 'seasons'} needed`}
+                    </Text>
+                    <Text style={roasterStyles.bodySecondary}>
+                        {onAddPastHarvest
+                            ? `${recorded} An estimate needs harvests from at least ${estimate.seasons_needed} seasons. `
+                                + 'If you have records from earlier years, add them to get an estimate now.'
+                            : `${recorded} An estimate needs harvests from at least ${estimate.seasons_needed} seasons, `
+                                + 'so no harvest period or yield is shown. Recorded harvests and tree counts are below.'}
+                    </Text>
+                </View>
+                {onAddPastHarvest && (
+                    <Pressable
+                        onPress={onAddPastHarvest}
+                        accessibilityRole="button"
+                        style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
+                    >
+                        <Text style={styles.linkLabel}>Add a past harvest</Text>
+                        <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdPrimary} />
+                    </Pressable>
+                )}
             </View>
         )
     }
@@ -41,6 +61,7 @@ export default function HarvestEstimateCard({ summary, onHowEstimated }: Harvest
     // Both bars share one scale, so the estimate reads against the last season
     const scale = Math.max(estimate.high_kg, estimate.last_season_kg) || 1
     const lastKg = Math.round(estimate.last_season_kg)
+    const green = greenRange(estimate)
 
     return (
         <View style={roasterStyles.card}>
@@ -62,6 +83,11 @@ export default function HarvestEstimateCard({ summary, onHowEstimated }: Harvest
                 <View>
                     <Text style={roasterStyles.bodySecondary}>Estimated yield (fresh cherry)</Text>
                     <Text style={styles.figure}>{`${estimate.low_kg} – ${estimate.high_kg} kg`}</Text>
+                    {green && (
+                        <Text style={styles.green}>
+                            {`${green} (approx., about ${estimate.cherry_to_green_ratio ?? 5.5} kg cherry per kg green)`}
+                        </Text>
+                    )}
                     <Text style={roasterStyles.bodySecondary}>
                         {totals
                             ? `Lowest to highest season total so far (${totals}). Not a promise of supply.`
@@ -134,6 +160,10 @@ const styles = StyleSheet.create({
     figure: {
         ...TEXT_STYLES.figure,
         color: COLORS.rdHarvest,
+    },
+    green: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdText,
     },
     bars: {
         gap: 12,

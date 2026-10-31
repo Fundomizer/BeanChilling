@@ -4,9 +4,10 @@ import { enqueue, TreeWriteBody } from "../offline/outbox";
 import { keepPhoto } from "../offline/photoFiles";
 import { sendOrQueue, WriteOutcome } from "../offline/sendOrQueue";
 import { uploadTreePhoto } from "../photos/photoStorage";
-import { CoffeeTree, CoffeeTreeJSON } from "../../types/GISTypes";
+import { CoffeeTree, CoffeeTreeJSON, TreeTraits } from "../../types/GISTypes";
 import { LeafAttribute } from "../../constants/leafAttributes";
 import { toIsoDate } from "../../utils/isoDate";
+import { treeLabel } from "../../utils/treeDisplayId";
 
 /**
  * Fetches the coffee trees documented under a farm.
@@ -89,6 +90,7 @@ export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos =
         lat: coffee.coordinates[1],
         address: coffee.address,
         leaf_attributes: coffee.leafAttributes ?? [],
+        ...traitsBody(coffee),
         ...(photos.treePhotoPath && { tree_photo_path: photos.treePhotoPath }),
         ...(photos.leafPhotoPath && { leaf_photo_path: photos.leafPhotoPath }),
     }
@@ -104,12 +106,12 @@ export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos =
 export async function deleteCoffeeTree(coffee: CoffeeTree): Promise<WriteOutcome> {
     return sendOrQueue(
         () => sendJson(`/api/farms/${coffee.farmId}/coffee-trees/${coffee.id}`, 'DELETE'),
-        { kind: 'tree.delete', farmId: String(coffee.farmId), treeId: String(coffee.id), name: coffee.name },
+        { kind: 'tree.delete', farmId: String(coffee.farmId), treeId: String(coffee.id), name: treeLabel(coffee) },
     )
 }
 
 /** The fields the API takes for a tree, from what the app holds. */
-function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address' | 'leafAttributes'>): TreeWriteBody {
+function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address' | 'leafAttributes'> & TreeTraits): TreeWriteBody {
     return {
         name: tree.name,
         type: tree.coffeeType,
@@ -118,7 +120,22 @@ function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' |
         lat: tree.coordinates[1],
         ...(tree.address && { address: tree.address }),
         leaf_attributes: tree.leafAttributes ?? [],
+        ...traitsBody(tree),
     }
+}
+
+/** "More tree details" as the API names them; a field never set is left out. */
+function traitsBody(tree: TreeTraits) {
+    const fields = {
+        height_cm: tree.heightCm,
+        canopy_cm: tree.canopyCm,
+        vigor: tree.vigor,
+        first_flowering_months: tree.firstFloweringMonths,
+        first_fruiting_months: tree.firstFruitingMonths,
+        yield_per_tree_kg: tree.yieldPerTreeKg,
+        notes: tree.notes,
+    }
+    return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined))
 }
 
 /** Photos as the camera left them (local file URIs), not uploaded yet. */
@@ -193,6 +210,7 @@ export async function saveTreeEdit(
 function toCoffeeTree(raw: CoffeeTreeJSON): CoffeeTree {
     return {
         ...raw,
+        name: raw.name ?? '',
         coordinates: [raw.coordinates[0], raw.coordinates[1]],
         coffeeType: raw.coffeeType as CoffeeTree['coffeeType'],
         leafAttributes: (raw.leafAttributes ?? []) as LeafAttribute[],

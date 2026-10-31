@@ -27,6 +27,7 @@ interface ProfileMenuItem {
  */
 const MENU_ITEMS: ProfileMenuItem[] = [
     { label: 'Edit information', detail: 'Name, email, phone', icon: 'square-edit-outline', route: 'EditInformation' },
+    { label: 'Inquiries', detail: 'Messages from roasters', icon: 'email-outline', route: 'Inquiries' },
     { label: 'Change password', icon: 'lock-outline', route: 'ChangePassword' },
     { label: 'Settings', icon: 'cog-outline', route: 'Settings' },
     { label: 'Activity log', icon: 'history', route: 'ActivityLogs' },

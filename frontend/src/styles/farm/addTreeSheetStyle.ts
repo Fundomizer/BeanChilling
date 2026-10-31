@@ -256,4 +256,21 @@ export const addTreeSheetStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.bold,
         color: COLORS.onTabBar,
     },
+    nextButton: {
+        borderRadius: 26,
+        borderColor: COLORS.rdPrimary,
+    },
+    nextButtonLabel: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.lead,
+        fontWeight: TYPOGRAPHY.weights.bold,
+        color: COLORS.rdPrimary,
+    },
+    warningText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.normal,
+        color: COLORS.dangerInk,
+        marginTop: -8,
+        marginBottom: 16,
+    },
 })

@@ -9,6 +9,7 @@ import RootNav from './src/navigation/RootNav';
 import ConnectionBanner from './src/components/common/ConnectionBanner';
 import CameraHost from './src/components/camera/CameraHost';
 import ConfirmHost from './src/components/common/ConfirmHost';
+import UndoDeleteHost from './src/components/common/UndoDeleteHost';
 import { navigationRef } from './src/navigation/navigationRef';
 import { PaperProvider } from 'react-native-paper';
 import { COLORS, PAPER_THEME } from './src/styles/theme';
@@ -25,6 +26,7 @@ function App() {
 				<AppContent />
 				<CameraHost />
 				<ConfirmHost />
+				<UndoDeleteHost />
 			</PaperProvider>
 		</SafeAreaProvider>
 	);

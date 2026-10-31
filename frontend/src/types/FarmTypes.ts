@@ -12,6 +12,18 @@
  */
 
 import { CoffeeTree } from "./GISTypes"
+import { ProcessingMethod } from "../constants/processingMethods"
+
+/** What a roaster buys on, set by the owner on the farm form. */
+export type BuyingInfo = {
+    /** Metres above sea level, as typed; blank when unknown. */
+    altitude: string
+    /** Specific varieties grown, e.g. Typica, Catimor (free text). */
+    varieties: string[]
+    processingMethods: ProcessingMethod[]
+    /** Whether the owner has coffee to sell. */
+    forSale: boolean
+}
 
 export type Farm = {
     id: string
@@ -32,7 +44,7 @@ export type Farm = {
     /** "owner" may edit; "guest" is someone browsing without an account.
      *  (Farms are no longer shared with roaster accounts.) */
     access: FarmAccess
-}
+} & BuyingInfo
 
 export type FarmAccess = 'owner' | 'guest'
 
@@ -42,7 +54,7 @@ export type FarmDto = {
     farm_id: number
     name: string
     farm_owner_id: number
-    altitude: number // TODO might not need this at all
+    altitude: number | null
     size: number // TODO might not need this at all
     processes: string
     tree_count: number
@@ -66,11 +78,14 @@ export type FarmDto = {
     arabica_count?: number
     robusta_count?: number
     coordinates?: [number, number]
+    varieties?: string[]
+    processing_methods?: ProcessingMethod[]
+    for_sale?: boolean
 }
 
 // Viewing shape/format. Used for the guests
 
-export interface FarmView {
+export type FarmView = {
     id: string,
     name: string,
     /** Short code such as SCP-01; blank on a farm made before codes existed. */
@@ -85,7 +100,7 @@ export interface FarmView {
     contactNo: string,
     /** False when the owner chose not to share their email and phone with roasters. */
     showContact: boolean,
-}
+} & BuyingInfo
 
 export interface FarmViewDto {
     id: string,
@@ -101,6 +116,10 @@ export interface FarmViewDto {
     email: string | null,
     phone_number: string | null,
     show_contact?: boolean,
+    altitude?: number | null,
+    varieties?: string[],
+    processing_methods?: ProcessingMethod[],
+    for_sale?: boolean,
 }
 
 /** Sent when saving. The id is absent when the farm is new. */
@@ -111,6 +130,10 @@ export type FarmWriteDto = {
     address: string
     farming_practices: string
     coordinates?: [number, number]
+    altitude: number | null
+    varieties: string[]
+    processing_methods: ProcessingMethod[]
+    for_sale: boolean
 }
 
 /** The blank farm the Add Farm screen starts from. */
@@ -126,7 +149,12 @@ export function emptyFarm(): Farm {
         arabicaCount: '',
         robustaCount: '',
         access: 'owner',
+        ...emptyBuyingInfo(),
     }
+}
+
+export function emptyBuyingInfo(): BuyingInfo {
+    return { altitude: '', varieties: [], processingMethods: [], forSale: false }
 }
 
 

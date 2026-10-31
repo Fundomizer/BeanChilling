@@ -17,6 +17,7 @@ import { COLORS, TEXT_STYLES } from "../../styles/theme";
 import { RootStackParams } from "../../types/navigationTypes";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { formatDate } from "../../utils/dateFormatter";
+import { treeLabel, treeTraitFacts } from "../../utils/treeDisplayId";
 
 type GuestTreeNav = StackNavigationProp<RootStackParams, 'GuestTreeDetails'>;
 
@@ -69,7 +70,7 @@ export default function GuestTreeDetailsScreen() {
     return (
         <View style={roasterStyles.screen}>
             <ScreenHeader
-                title={tree.displayId ?? tree.name}
+                title={tree.displayId ?? treeLabel(tree)}
                 left="back"
                 variant="appBar"
                 onLeftPress={() => navigation.goBack()}
@@ -177,6 +178,9 @@ export default function GuestTreeDetailsScreen() {
                     <FactRow label="Date planted" value={formatDate(tree.datePlanted)} />
                     <FactRow label="Date documented" value={formatDate(tree.dateDocumented)} />
                     <FactRow label="Leaf photo attributes" value={leafAttributes || 'None recorded'} />
+                    {treeTraitFacts(tree).map((fact) => (
+                        <FactRow key={fact.label} label={fact.label} value={fact.value} />
+                    ))}
                 </View>
             </ScrollView>
         </View>

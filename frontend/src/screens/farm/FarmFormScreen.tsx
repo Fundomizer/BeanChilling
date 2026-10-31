@@ -9,6 +9,9 @@ import ActionButton from '../../components/common/ActionButton';
 import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
 import AppTextInput from '../../components/wrappers/AppTextInput';
+import ChipInput from '../../components/common/ChipInput';
+import OptionPills from '../../components/common/OptionPills';
+import { PROCESSING_METHODS } from '../../constants/processingMethods';
 import { useFarm } from '../../hooks/useFarm';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { farmFormStyles as styles } from '../../styles/farm/farmFormStyle';
@@ -249,6 +252,57 @@ export default function FarmFormScreen() {
                         placeholder="Fills in after you add the location"
                         mode="flat"
                     />
+                </FormField>
+
+                {/* What roasters buy on, shown on the farm's public page. All optional */}
+                <FormField label="Altitude (metres)" hint="Optional. Height above sea level, like 1400.">
+                    <AppTextInput
+                        value={data?.altitude ?? ''}
+                        onChangeText={(text) => change('altitude', text.replace(/[^\d]/g, ''))}
+                        placeholder="For example 1400"
+                        keyboardType="number-pad"
+                        mode="flat"
+                    />
+                </FormField>
+
+                <FormField label="Varieties grown" hint="Optional. Type one, like Typica or Catimor, then add it.">
+                    <ChipInput
+                        values={data?.varieties ?? []}
+                        onAdd={(variety) => change('varieties', [...(data?.varieties ?? []), variety])}
+                        onRemove={(variety) => change('varieties', (data?.varieties ?? []).filter((v) => v !== variety))}
+                        placeholder="Add a variety"
+                    />
+                </FormField>
+
+                <FormField label="Processing" hint="Optional. Tick every method you use.">
+                    <OptionPills
+                        options={PROCESSING_METHODS}
+                        selected={data?.processingMethods ?? []}
+                        onSelect={(method) => {
+                            const current = data?.processingMethods ?? []
+                            change('processingMethods', current.includes(method)
+                                ? current.filter((m) => m !== method)
+                                : [...current, method])
+                        }}
+                    />
+                </FormField>
+
+                <FormField label="">
+                    <Pressable
+                        onPress={() => change('forSale', !data?.forSale)}
+                        style={styles.consentRow}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: Boolean(data?.forSale) }}
+                    >
+                        <MaterialDesignIcons
+                            name={data?.forSale ? 'checkbox-marked' : 'checkbox-blank-outline'}
+                            size={28}
+                            color={data?.forSale ? COLORS.rdPrimary : COLORS.rdBorder}
+                        />
+                        <Text style={styles.consentText}>
+                            I have coffee for sale. Roasters see a "For sale" tag on this farm.
+                        </Text>
+                    </Pressable>
                 </FormField>
 
                 {/* Anyone can browse farms without an account, so the owner

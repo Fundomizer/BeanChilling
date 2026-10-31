@@ -3,6 +3,7 @@ import { CoffeeTreeJSON } from '../../types/GISTypes';
 import { toIsoDate } from '../../utils/isoDate';
 import { ageFrom } from '../../utils/treeAge';
 import { localIdOf, OutboxEntry } from './outbox';
+import { harvestsBeingDeleted } from '../harvest/deleteHarvest';
 
 /**
  * Lays the changes still waiting in the outbox over a server answer, so a
@@ -14,7 +15,7 @@ import { localIdOf, OutboxEntry } from './outbox';
  * last said. Paths it doesn't know are returned untouched.
  */
 export function applyPending(path: string, body: unknown, entries: OutboxEntry[]): unknown {
-    if (entries.length === 0) return body
+    if (entries.length === 0 && harvestsBeingDeleted().size === 0) return body
 
     if (path === '/api/harvests' && Array.isArray(body)) {
         return harvestList(body as HarvestRecordDto[], entries)
@@ -22,7 +23,7 @@ export function applyPending(path: string, body: unknown, entries: OutboxEntry[]
 
     const harvest = /^\/api\/harvests\/([^/]+)$/.exec(path)
     if (harvest && harvest[1] !== 'options' && body && typeof body === 'object') {
-        return harvestList([body as HarvestRecordDto], entries)[0] ?? body
+        return harvestList([body as HarvestRecordDto], entries, false)[0] ?? body
     }
 
     const trees = /^\/api\/farms\/([^/]+)\/coffee-trees$/.exec(path)
@@ -33,8 +34,14 @@ export function applyPending(path: string, body: unknown, entries: OutboxEntry[]
     return body
 }
 
-function harvestList(list: HarvestRecordDto[], entries: OutboxEntry[]): HarvestRecordDto[] {
-    const updated = list.map((record) => {
+function harvestList(list: HarvestRecordDto[], entries: OutboxEntry[], hideDeleted = true): HarvestRecordDto[] {
+    // Deleted, waiting to upload or still undoable: gone from the lists already
+    const deleted = new Set(hideDeleted ? [
+        ...harvestsBeingDeleted(),
+        ...entries.flatMap((entry) => (entry.kind === 'harvest.delete' ? [entry.harvestId] : [])),
+    ] : [])
+
+    const updated = list.filter((record) => !deleted.has(String(record.harvest_id))).map((record) => {
         const update = entries.find(
             (entry) => entry.kind === 'harvest.update' && entry.harvestId === String(record.harvest_id),
         )
@@ -43,7 +50,7 @@ function harvestList(list: HarvestRecordDto[], entries: OutboxEntry[]): HarvestR
     })
 
     const created: HarvestRecordDto[] = entries.flatMap((entry) =>
-        entry.kind === 'harvest.create'
+        entry.kind === 'harvest.create' && !deleted.has(localIdOf(entry))
             ? [{
                 harvest_id: localIdOf(entry),
                 ...fromHarvestBody(entry.body),
@@ -86,6 +93,13 @@ function treeList(farmId: string, list: CoffeeTreeJSON[], entries: OutboxEntry[]
                 ...tree,
                 name: update.body.name,
                 coffeeType: update.body.type,
+                heightCm: update.body.height_cm,
+                canopyCm: update.body.canopy_cm,
+                vigor: update.body.vigor,
+                firstFloweringMonths: update.body.first_flowering_months,
+                firstFruitingMonths: update.body.first_fruiting_months,
+                yieldPerTreeKg: update.body.yield_per_tree_kg,
+                notes: update.body.notes,
                 leafAttributes: update.body.leaf_attributes ?? [],
                 datePlanted: update.body.date_planted,
                 treeAge: ageFrom(update.body.date_planted),

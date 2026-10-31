@@ -14,6 +14,11 @@ export type HarvestEstimateDto =
         expected_start: string
         expected_end: string
         last_season_kg: number
+        /** The same range as green coffee, after processing (approx.) */
+        green_low_kg?: number
+        green_high_kg?: number
+        /** kg of fresh cherry per kg of green coffee the server assumed */
+        cherry_to_green_ratio?: number
     }
     | { status: 'not_enough_data'; closed_seasons: number; seasons_needed: number }
 
@@ -47,4 +52,12 @@ export function formatExpectedPeriod(start: string, end: string): string {
     const to = MONTHS[endMonth - 1]
     if (startYear !== endYear) return `${from} ${startYear} – ${to} ${endYear}`
     return from === to ? `${from} ${startYear}` : `${from} – ${to} ${startYear}`
+}
+
+/** "≈ 70 – 100 kg green coffee", or null when the server sent no green figures. */
+export function greenRange(estimate: HarvestEstimateDto): string | null {
+    if (estimate.status !== 'estimated' || estimate.green_low_kg === undefined || estimate.green_high_kg === undefined) {
+        return null
+    }
+    return `≈ ${estimate.green_low_kg} – ${estimate.green_high_kg} kg green coffee`
 }
