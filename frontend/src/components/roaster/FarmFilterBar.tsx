@@ -28,6 +28,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
             onPress={onPress}
             accessibilityRole="button"
             accessibilityState={{ selected }}
+            hitSlop={4}
             style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.chipPressed]}
         >
             {selected && <MaterialDesignIcons name="check" size={18} color={COLORS.rdOnPrimaryContainer} />}

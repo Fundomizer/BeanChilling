@@ -1,5 +1,6 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { memo, useCallback } from 'react';
+import { FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { treeListSheetStyles as styles } from '../../styles/farm/treeListSheetStyle';
 import { COLORS } from '../../styles/theme';
 import { CoffeeTree } from '../../types/GISTypes';
@@ -35,7 +36,8 @@ function plantedLine(tree: CoffeeTree): string {
     return `Planted ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 }
 
-function TreeRow({ tree, onLocate }: { tree: CoffeeTree; onLocate?: () => void }) {
+// Memoised: a farm can have hundreds of trees, and a row only changes with its tree
+const TreeRow = memo(function TreeRow({ tree, onLocate }: { tree: CoffeeTree; onLocate?: (tree: CoffeeTree) => void }) {
     const isArabica = tree.coffeeType === 'arabica';
     const id = treeIdLabel(tree) ?? treeLabel(tree);
     const content = (
@@ -58,13 +60,18 @@ function TreeRow({ tree, onLocate }: { tree: CoffeeTree; onLocate?: () => void }
         </>
     );
     return onLocate ? (
-        <Pressable style={styles.row} onPress={onLocate} accessibilityRole="button" accessibilityLabel={`Locate ${id}`}>
+        <Pressable
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            onPress={() => onLocate(tree)}
+            accessibilityRole="button"
+            accessibilityLabel={`Locate ${id}`}
+        >
             {content}
         </Pressable>
     ) : (
         <View style={styles.row}>{content}</View>
     );
-}
+});
 
 /**
  * The farm's documented trees as a list (Figma "Map · Trees sheet"), or the
@@ -86,6 +93,10 @@ export default function TreeListSheet({
 }: TreeListSheetProps) {
     // The last tree in a long list can scroll clear of the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
+    const renderTree = useCallback(
+        ({ item }: { item: CoffeeTree }) => <TreeRow tree={item} onLocate={onLocate} />,
+        [onLocate],
+    );
 
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -124,9 +135,16 @@ export default function TreeListSheet({
                             {emptyText}
                         </Text>
                     ) : (
-                        <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 12 + bottomSpace }]}>
-                            {trees.map((tree) => <TreeRow key={tree.id} tree={tree} onLocate={() => onLocate(tree)} />)}
-                        </ScrollView>
+                        // Virtualised: only the rows on screen are drawn, so a farm
+                        // of hundreds of trees opens as fast as one of ten
+                        <FlatList
+                            data={trees}
+                            keyExtractor={(tree) => String(tree.id)}
+                            renderItem={renderTree}
+                            contentContainerStyle={[styles.list, { paddingBottom: 12 + bottomSpace }]}
+                            initialNumToRender={12}
+                            windowSize={7}
+                        />
                     )}
                 </View>
             </View>

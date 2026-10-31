@@ -3,6 +3,7 @@ import AsyncState from "@/components/common/AsyncState";
 import RoasterFarmCard from "@/components/farm/RoasterFarmCard";
 import FarmsMapPreview from "@/components/roaster/FarmsMapPreview";
 import FarmFilterBar from "@/components/roaster/FarmFilterBar";
+import CardGrid from "@/components/common/CardGrid";
 import { useBottomSafeSpace } from "@/hooks/useBottomSafeSpace";
 import { useResource } from "@/hooks/useResource";
 import { getPublicFarms } from "@/services/farms/getFarms";
@@ -83,13 +84,15 @@ export default function GuestFarmScreen() {
                             )}
                         </View>
                     )}
-                    {shown.map((farm) => (
-                        <RoasterFarmCard
-                            key={farm.id}
-                            farm={farm}
-                            onPress={() => navigation.navigate('GuestFarmDetails', { farmId: farm.id })}
-                        />
-                    ))}
+                    <CardGrid>
+                        {shown.map((farm) => (
+                            <RoasterFarmCard
+                                key={farm.id}
+                                farm={farm}
+                                onPress={() => navigation.navigate('GuestFarmDetails', { farmId: farm.id })}
+                            />
+                        ))}
+                    </CardGrid>
                 </AsyncState>
 
                 <Pressable

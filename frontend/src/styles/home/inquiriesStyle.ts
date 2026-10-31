@@ -1,8 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 export const inquiriesStyles = StyleSheet.create({
     body: {
+        ...READABLE_COLUMN,
         padding: RD_SHAPE.gutter,
         gap: 16,
     },

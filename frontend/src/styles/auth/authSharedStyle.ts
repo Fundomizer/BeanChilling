@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS, SPACING, TEXT_STYLES, TYPOGRAPHY } from "../theme";
+import { COLORS, READABLE_COLUMN, SPACING, TEXT_STYLES, TYPOGRAPHY } from "../theme";
 
 export const authSharedStyles = StyleSheet.create({
     rootView: {
@@ -46,6 +46,7 @@ export const authStyles = StyleSheet.create({
         backgroundColor: COLORS.rdSurface,
     },
     content: {
+        ...READABLE_COLUMN,
         flexGrow: 1,
         justifyContent: 'center',
         paddingHorizontal: 24,

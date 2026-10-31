@@ -5,7 +5,7 @@ import { COLORS, TEXT_STYLES } from '../theme';
 export const farmFormStyles = StyleSheet.create({
     // The location reads as a field, but it is set from the GPS or the map
     locationField: {
-        height: 56,
+        minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -17,7 +17,7 @@ export const farmFormStyles = StyleSheet.create({
     },
     // A tappable field that opens a picker (the harvest date): white like a text input
     pickerField: {
-        height: 56,
+        minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -68,7 +68,7 @@ export const farmFormStyles = StyleSheet.create({
         fontWeight: '700',
     },
     deleteButton: {
-        height: 48,
+        minHeight: 48,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',

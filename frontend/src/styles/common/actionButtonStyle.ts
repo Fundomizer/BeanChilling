@@ -4,7 +4,7 @@ import { CARD_SHADOW_SOFT, COLORS, COMPONENT_STYLES, TEXT_STYLES, TYPOGRAPHY } f
 /** The designs draw these 46dp tall, full width inside the form gutter. */
 export const actionButtonStyles = StyleSheet.create({
     button: {
-        height: 46,
+        minHeight: 46,
         // The redesign softens every button well past the 5dp the auth screens
         // use, so this is set here rather than on the shared token.
         borderRadius: 16,

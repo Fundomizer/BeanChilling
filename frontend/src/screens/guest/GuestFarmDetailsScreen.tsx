@@ -22,6 +22,7 @@ import { Clipboard, Linking, Pressable, ScrollView, Text, ToastAndroid, View } f
 import ActionButton from '../../components/common/ActionButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { RootStackParams } from '../../types/navigationTypes';
+import { codeTail } from '../../utils/codeTail';
 
 type FarmDetailsRoute = RouteProp<RootStackParams, 'GuestFarmDetails'>;
 type FarmDetailsNav = StackNavigationProp<RootStackParams, 'GuestFarmDetails'>;
@@ -69,7 +70,7 @@ export default function GuestFarmDetailsScreen() {
                             <View style={styles.roasterTitleBlock}>
                                 <Text style={styles.roasterFarmName}>
                                     {farm.name}
-                                    {farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${farm.code}`}</Text> : null}
+                                    {farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(farm.code)}</Text> : null}
                                 </Text>
                                 <Text style={roasterStyles.bodySecondary}>{farm.address || 'No address set'}</Text>
                                 <View style={styles.ownerRow}>

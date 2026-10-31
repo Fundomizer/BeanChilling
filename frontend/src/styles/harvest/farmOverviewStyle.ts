@@ -1,15 +1,17 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 /** The Harvest tab and Harvest records (Figma "Harvest · Farm Overview", "HarvestRecords"). */
 export const harvestStyles = StyleSheet.create({
     body: {
+        ...READABLE_COLUMN,
         padding: RD_SHAPE.gutter,
         paddingTop: 8,
         paddingBottom: 32,
         gap: 12,
     },
     list: {
+        ...READABLE_COLUMN,
         padding: RD_SHAPE.gutter,
         paddingTop: 8,
         gap: 12,

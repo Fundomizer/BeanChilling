@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 import { COLORS } from '../../styles/theme';
 import { asyncStateStyles } from '../../styles/common/asyncStateStyle';
+import LoadingCards from './LoadingCards';
 
 interface AsyncStateProps {
     loading: boolean;
@@ -14,6 +15,11 @@ interface AsyncStateProps {
     hasData?: boolean;
     /** Lets a caller reserve space so the layout does not jump. */
     style?: StyleProp<ViewStyle>;
+    /**
+     * What loading looks like: card shapes for a page of cards (the default),
+     * or a spinner for a small spot such as the profile header.
+     */
+    placeholder?: 'cards' | 'spinner';
     children: ReactNode;
 }
 
@@ -29,9 +35,17 @@ export default function AsyncState({
     onRetry,
     hasData = false,
     style,
+    placeholder = 'cards',
     children,
 }: AsyncStateProps) {
     if (loading && !hasData) {
+        if (placeholder === 'cards') {
+            return (
+                <View style={style}>
+                    <LoadingCards />
+                </View>
+            )
+        }
         return (
             <View style={[asyncStateStyles.block, style]}>
                 <ActivityIndicator color={COLORS.brandText} />

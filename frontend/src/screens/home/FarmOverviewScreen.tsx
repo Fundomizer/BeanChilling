@@ -13,6 +13,7 @@ import { isFarmOwner } from '../../services/auth/session';
 import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { harvestStyles as styles } from '../../styles/harvest/farmOverviewStyle';
+import { codeTail } from '../../utils/codeTail';
 
 type FarmOverviewNav = StackNavigationProp<RootStackParams>;
 
@@ -55,7 +56,7 @@ export default function FarmOverviewScreen() {
                                 <View style={styles.yieldLabels}>
                                     <Text style={[roasterStyles.bodyText, styles.yieldName]} numberOfLines={1}>
                                         {row.farm.name}
-                                        {row.farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${row.farm.code}`}</Text> : null}
+                                        {row.farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(row.farm.code)}</Text> : null}
                                     </Text>
                                     <Text style={styles.yieldKg}>{`${Math.round(row.kg).toLocaleString()} kg`}</Text>
                                 </View>

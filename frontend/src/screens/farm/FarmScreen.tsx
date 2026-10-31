@@ -13,6 +13,7 @@ import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { farmScreenStyles as styles } from '../../styles/farm/farmScreenStyle';
 import { COLORS } from '../../styles/theme';
+import CardGrid from '../../components/common/CardGrid';
 
 type FarmNav = StackNavigationProp<RootStackParams>;
 
@@ -44,14 +45,16 @@ export default function FarmScreen() {
                     {(data ?? []).length === 0 && (
                         <Text style={roasterStyles.bodySecondary}>No farms yet. Add your first farm to start mapping its trees.</Text>
                     )}
-                    {(data ?? []).map((farm) => (
-                        <RoasterFarmCard
-                            key={farm.id}
-                            farm={farm}
-                            showTrees={false}
-                            onPress={() => navigation.navigate('FarmDetails', { farmId: farm.id })}
-                        />
-                    ))}
+                    <CardGrid>
+                        {(data ?? []).map((farm) => (
+                            <RoasterFarmCard
+                                key={farm.id}
+                                farm={farm}
+                                showTrees={false}
+                                onPress={() => navigation.navigate('FarmDetails', { farmId: farm.id })}
+                            />
+                        ))}
+                    </CardGrid>
                 </AsyncState>
             </ScrollView>
 

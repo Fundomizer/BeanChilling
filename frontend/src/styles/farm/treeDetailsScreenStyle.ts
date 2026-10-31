@@ -28,7 +28,7 @@ export const treeDetailsScreenStyles = StyleSheet.create({
     },
     qrAction: {
         flex: 1,
-        height: 56,
+        minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -55,7 +55,7 @@ export const treeDetailsScreenStyles = StyleSheet.create({
         color: COLORS.rdPrimary,
     },
     deleteButton: {
-        height: 48,
+        minHeight: 48,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',

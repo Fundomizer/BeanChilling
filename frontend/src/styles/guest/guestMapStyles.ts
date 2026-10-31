@@ -43,7 +43,7 @@ export const guestMapStyles = StyleSheet.create({
         position: 'absolute',
         right: 16,
         bottom: 16,
-        height: 56,
+        minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,

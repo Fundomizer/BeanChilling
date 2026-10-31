@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 /** The owner's Home (Figma "Home · Farm Owner / Farmer"). */
 export const homeStyles = StyleSheet.create({
@@ -14,6 +14,7 @@ export const homeStyles = StyleSheet.create({
         color: COLORS.rdText,
     },
     body: {
+        ...READABLE_COLUMN,
         paddingHorizontal: RD_SHAPE.gutter,
         paddingVertical: 8,
         paddingBottom: 32,
@@ -39,12 +40,15 @@ export const homeStyles = StyleSheet.create({
         ...TEXT_STYLES.body,
         color: COLORS.rdHarvest,
     },
+    // Side by side, or stacked when the two labels can't both fit
     actions: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         gap: 12,
     },
     action: {
-        flex: 1,
+        flexGrow: 1,
+        flexBasis: 150,
     },
     section: {
         gap: 8,

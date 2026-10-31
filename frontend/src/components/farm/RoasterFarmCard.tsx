@@ -10,6 +10,7 @@ import { Farm } from '../../types/FarmTypes';
 import { farmComposition } from '../../utils/farmComposition';
 import { formatLongDate } from '../../utils/formatHarvestDate';
 import { getLocality } from '../../utils/getLocality';
+import { codeTail } from '../../utils/codeTail';
 
 interface RoasterFarmCardProps {
     farm: Farm;
@@ -45,7 +46,7 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
             <View style={styles.titleRow}>
                 <Text style={styles.name} numberOfLines={2}>
                     {farm.name}
-                    {farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${farm.code}`}</Text> : null}
+                    {farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(farm.code)}</Text> : null}
                 </Text>
                 <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
             </View>

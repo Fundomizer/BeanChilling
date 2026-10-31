@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 /**
  * Shared by the roaster redesign's screens (Figma "Start · Coffee farms" and
@@ -12,6 +12,7 @@ export const roasterStyles = StyleSheet.create({
         backgroundColor: COLORS.rdSurface,
     },
     body: {
+        ...READABLE_COLUMN,
         padding: RD_SHAPE.gutter,
         gap: 16,
     },
@@ -84,6 +85,7 @@ export const roasterStyles = StyleSheet.create({
         color: COLORS.rdCodeGrey,
     },
     footer: {
+        ...READABLE_COLUMN,
         paddingHorizontal: RD_SHAPE.gutter,
         paddingTop: 12,
         paddingBottom: 12,

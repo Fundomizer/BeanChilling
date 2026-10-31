@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 /** Profile (Figma "Profile"): the person on the shell band, then one card of rows. */
 export const profileScreenStyles = StyleSheet.create({
     content: {
+        ...READABLE_COLUMN,
         paddingBottom: 32,
     },
     hero: {

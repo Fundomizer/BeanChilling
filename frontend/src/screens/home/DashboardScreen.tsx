@@ -19,6 +19,7 @@ import { formatLongDate, timeUntil } from '../../utils/formatHarvestDate';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
 import { homeStyles as styles } from '../../styles/dashboard/dashboardScreenStyle';
+import { codeTail } from '../../utils/codeTail';
 
 type DashboardNavProp = CompositeNavigationProp<
     BottomTabNavigationProp<HomeTabParams, 'Home'>,
@@ -99,7 +100,7 @@ export default function DashboardScreen() {
                                 <Text style={roasterStyles.sectionLabel}>Latest harvest</Text>
                                 <Text style={roasterStyles.titleSmall}>
                                     {latest.farm.name}
-                                    {latest.farm.code ? <Text style={roasterStyles.codeSuffix}>{` · ${latest.farm.code}`}</Text> : null}
+                                    {latest.farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(latest.farm.code)}</Text> : null}
                                 </Text>
                                 <Text style={roasterStyles.bodyText}>
                                     {`${formatLongDate(latest.summary!.latest_harvest!.harvest_date)} · ${latest.summary!.latest_harvest!.quantity_kg} kg`}

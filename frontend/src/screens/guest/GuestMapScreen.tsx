@@ -20,6 +20,7 @@ import { guestMapStyles as styles } from "../../styles/guest/guestMapStyles";
 import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
+import { codeTail } from '../../utils/codeTail';
 
 type GuestMapNav = StackNavigationProp<RootStackParams, 'GuestMap'>;
 
@@ -62,7 +63,7 @@ export default function GuestMapScreen() {
         <View style={styles.screen}>
             <ScreenHeader
                 title={farm?.name ?? 'Farm'}
-                titleSuffix={farm?.code ? ` · ${farm.code}` : undefined}
+                titleSuffix={farm?.code ? codeTail(farm.code) : undefined}
                 left="back"
                 variant="appBar"
                 onLeftPress={() => navigation.goBack()}

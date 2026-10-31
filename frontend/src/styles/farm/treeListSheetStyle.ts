@@ -69,6 +69,9 @@ export const treeListSheetStyles = StyleSheet.create({
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: COLORS.rdBorderSubtle,
     },
+    rowPressed: {
+        backgroundColor: COLORS.rdContainerHigh,
+    },
     avatar: {
         width: AVATAR_SIZE,
         height: AVATAR_SIZE,

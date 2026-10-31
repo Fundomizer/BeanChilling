@@ -233,6 +233,31 @@ export const RD_SHAPE = {
     gutter: 16,
 } as const
 
+/**
+ * Phones and tablets. Content stops growing at a readable line length and
+ * sits centred on a tablet, instead of stretching edge to edge; lists of
+ * cards switch to two columns from TWO_COLUMNS_FROM wide.
+ */
+export const LAYOUT = {
+    readableWidth: 640,
+    wideWidth: 960,
+    twoColumnsFrom: 600,
+} as const
+
+/** Spread into a scroll view's content style: full width on a phone, a centred column on a tablet. */
+export const READABLE_COLUMN = {
+    width: '100%',
+    maxWidth: LAYOUT.readableWidth,
+    alignSelf: 'center',
+} as const
+
+/** The same for lists that go two columns wide (Coffee farms, My farms). */
+export const WIDE_COLUMN = {
+    width: '100%',
+    maxWidth: LAYOUT.wideWidth,
+    alignSelf: 'center',
+} as const
+
 export const SPACING = {
     // TODO Add spacing here
     container: {

@@ -32,6 +32,7 @@ import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
 import { LeafAttribute } from "../../constants/leafAttributes";
 import { NewTreeDraft, RootStackParams } from "../../types/navigationTypes";
+import { codeTail } from '../../utils/codeTail';
 
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
@@ -337,7 +338,7 @@ export default function MapScreen() {
             ) : (
                 <ScreenHeader
                     title={farm?.name ?? 'Farm'}
-                    titleSuffix={farm?.code ? ` · ${farm.code}` : undefined}
+                    titleSuffix={farm?.code ? codeTail(farm.code) : undefined}
                     left="back"
                     variant="appBar"
                     onLeftPress={() => navigation.goBack()}

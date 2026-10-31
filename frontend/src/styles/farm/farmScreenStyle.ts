@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, WIDE_COLUMN } from '../theme';
 
 /** My farms (Figma "Farms · Farm Owner"). */
 export const farmScreenStyles = StyleSheet.create({
     body: {
+        ...WIDE_COLUMN,
         padding: RD_SHAPE.gutter,
         // Room for the last card to scroll clear of "Add farm"
         paddingBottom: 96,
@@ -14,7 +15,7 @@ export const farmScreenStyles = StyleSheet.create({
         position: 'absolute',
         right: RD_SHAPE.gutter,
         bottom: 16,
-        height: 56,
+        minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,

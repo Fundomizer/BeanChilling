@@ -39,6 +39,8 @@ export default function OptionPills<T extends string>({
                         style={[optionPillsStyles.pill, isSelected ? optionPillsStyles.pillSelected : optionPillsStyles.pillUnselected]}
                         accessibilityRole="button"
                         accessibilityState={{ selected: isSelected }}
+                        // 40dp tall as designed; the slop makes the touch target 48dp
+                        hitSlop={4}
                     >
                         {isSelected && <MaterialDesignIcons name="check" size={20} color={COLORS.rdOnPrimaryContainer} />}
                         <Text style={optionPillsStyles.label}>{option.label}</Text>

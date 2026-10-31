@@ -19,7 +19,7 @@ type TreeMarkerProps = {
 }
 
 /** Only draws the pin: Map.tsx works out which pin a tap meant from the map's own tap. */
-export default function TreeMarker({ coffeeTree, variant = 'default', selected = false }: TreeMarkerProps) {
+function TreeMarker({ coffeeTree, variant = 'default', selected = false }: TreeMarkerProps) {
     const robusta = coffeeTree.coffeeType === 'robusta';
 
     if (variant === 'roaster') {
@@ -71,3 +71,16 @@ export default function TreeMarker({ coffeeTree, variant = 'default', selected =
         </MarkerView>
     );
 }
+
+// Memoised: the map re-renders on every selection and sheet change, and a farm
+// can have hundreds of pins. A pin only redraws when its own tree changes.
+export default React.memo(TreeMarker, (before, after) =>
+    before.selected === after.selected
+    && before.variant === after.variant
+    && before.coffeeTree.id === after.coffeeTree.id
+    && before.coffeeTree.coffeeType === after.coffeeTree.coffeeType
+    && before.coffeeTree.syncState === after.coffeeTree.syncState
+    && before.coffeeTree.displayId === after.coffeeTree.displayId
+    && before.coffeeTree.coordinates[0] === after.coffeeTree.coordinates[0]
+    && before.coffeeTree.coordinates[1] === after.coffeeTree.coordinates[1],
+);

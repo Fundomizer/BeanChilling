@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 /** The owner's scanner (Figma "Scanner · Capture / Analyzing / Result / Uncertain / Rejected"). */
 export const scannerScreenStyles = StyleSheet.create({
@@ -20,6 +20,7 @@ export const scannerScreenStyles = StyleSheet.create({
         textAlign: 'center',
     },
     body: {
+        ...READABLE_COLUMN,
         padding: RD_SHAPE.gutter,
         paddingBottom: 32,
         gap: 12,
@@ -124,7 +125,7 @@ export const scannerScreenStyles = StyleSheet.create({
     },
     choice: {
         flex: 1,
-        height: 40,
+        minHeight: 40,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',

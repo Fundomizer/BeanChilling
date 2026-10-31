@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from "../theme";
+import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY, WIDE_COLUMN } from "../theme";
 
 export const guestFarmDetailsStyle = StyleSheet.create({
     // Still used by the owner's Farm details and "How this is estimated"
@@ -73,7 +73,7 @@ export const guestFarmDetailsStyle = StyleSheet.create({
         color: COLORS.rdText,
     },
     latestRow: {
-        height: 72,
+        minHeight: 72,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -90,7 +90,7 @@ export const guestFarmDetailsStyle = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        height: 48,
+        minHeight: 48,
         paddingHorizontal: 12,
     },
     barActionLabel: {
@@ -113,8 +113,10 @@ export const guestFarmListStyles = StyleSheet.create({
     },
     headerRow: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: 8,
         marginBottom: 12,
     },
     wordmark: {
@@ -128,6 +130,7 @@ export const guestFarmListStyles = StyleSheet.create({
         color: COLORS.rdText,
     },
     body: {
+        ...WIDE_COLUMN,
         paddingHorizontal: RD_SHAPE.gutter,
         paddingTop: 8,
         gap: 12,

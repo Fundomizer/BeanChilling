@@ -52,7 +52,7 @@ export const screenHeaderStyles = StyleSheet.create({
     },
     // Roaster redesign top bar (ScreenHeader variant="appBar")
     appBar: {
-        height: 64,
+        minHeight: 64,
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 4,

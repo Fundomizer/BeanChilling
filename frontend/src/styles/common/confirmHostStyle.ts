@@ -33,7 +33,7 @@ export const confirmHostStyles = StyleSheet.create({
         gap: 8,
     },
     cancel: {
-        height: 48,
+        minHeight: 48,
         paddingHorizontal: 16,
         justifyContent: 'center',
     },
@@ -42,7 +42,7 @@ export const confirmHostStyles = StyleSheet.create({
         color: COLORS.rdOnPrimaryContainer,
     },
     confirm: {
-        height: 48,
+        minHeight: 48,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
@@ -52,7 +52,7 @@ export const confirmHostStyles = StyleSheet.create({
     },
     // The safe choice, filled, when emphasis is on cancelling (Sign out with changes waiting)
     keep: {
-        height: 48,
+        minHeight: 48,
         justifyContent: 'center',
         paddingHorizontal: 16,
         borderRadius: 24,

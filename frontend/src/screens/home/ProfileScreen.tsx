@@ -60,7 +60,7 @@ export default function ProfileScreen() {
                             </Pressable>
                         </View>
                     ) : (
-                        <AsyncState loading={loading} hasData={Boolean(user)}>
+                        <AsyncState loading={loading} hasData={Boolean(user)} placeholder="spinner">
                             <Avatar
                                 uri={user?.avatarUrl}
                                 size={96}

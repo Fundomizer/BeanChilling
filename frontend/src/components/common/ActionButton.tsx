@@ -87,7 +87,8 @@ export default function ActionButton({
                 tone === 'brand' && actionButtonStyles.brand,
                 tone === 'tonal' && actionButtonStyles.tonal,
                 tone === 'brandOutline' && actionButtonStyles.brandOutline,
-                height !== undefined && (shape === 'pill' ? { height, borderRadius: height / 2 } : { height }),
+                // minHeight, not height: a large font size grows the button instead of clipping its label
+                height !== undefined && (shape === 'pill' ? { minHeight: height, borderRadius: height / 2 } : { minHeight: height }),
                 inactive && actionButtonStyles.inactive,
                 pressed && actionButtonStyles.pressed,
             ]}

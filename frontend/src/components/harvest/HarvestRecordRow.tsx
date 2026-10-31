@@ -5,6 +5,7 @@ import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { HarvestRecord } from '../../types/HarvestTypes';
 import { formatLongDate } from '../../utils/formatHarvestDate';
 import { syncBadge } from '../../utils/syncBadge';
+import { codeTail } from '../../utils/codeTail';
 
 interface HarvestRecordRowProps {
     record: HarvestRecord;
@@ -27,7 +28,7 @@ export default function HarvestRecordRow({ record, farmCode, onPress, card = fal
     const farm = (
         <Text style={card ? styles.farmStrong : roasterStyles.bodySecondary} numberOfLines={2}>
             {record.farmName}
-            {farmCode ? <Text style={roasterStyles.codeSuffix}>{` · ${farmCode}`}</Text> : null}
+            {farmCode ? <Text style={roasterStyles.codeSuffix}>{codeTail(farmCode)}</Text> : null}
         </Text>
     )
     const date = <Text style={card ? styles.dateSmall : roasterStyles.titleSmall}>{formatLongDate(record.harvestDate)}</Text>

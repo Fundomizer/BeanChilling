@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, READABLE_COLUMN } from '../theme';
 
 /** The roaster's read-only tree page (Figma "TreeDetails · Roaster"). */
 export const guestTreeDetailsStyles = StyleSheet.create({
     body: {
+        ...READABLE_COLUMN,
         padding: RD_SHAPE.gutter,
         gap: 12,
     },
