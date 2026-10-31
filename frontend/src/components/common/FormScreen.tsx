@@ -22,10 +22,10 @@ interface FormScreenProps {
      */
     actions?: ReactNode;
     /**
-     * Rarer actions at the end of the fields (Delete farm, Delete harvest):
-     * kept out of the fixed bar so they sit apart from Save.
+     * A rarer action in the top bar (Delete farm, Delete harvest): always in
+     * reach, never scrolled away, and well apart from Save at the bottom.
      */
-    endActions?: ReactNode;
+    headerAction?: ReactNode;
 }
 
 /**
@@ -43,14 +43,14 @@ export default function FormScreen({
     saveError = null,
     children,
     actions,
-    endActions,
+    headerAction,
 }: FormScreenProps) {
     // Keeps the fixed bar (or the last field, without one) clear of the phone's navigation bar
     const bottomSpace = useBottomSafeSpace()
     
     return (
         <View style={formScreenStyles.root}>
-            <ScreenHeader title={title} left="back" variant="appBar" onLeftPress={onBack} />
+            <ScreenHeader title={title} left="back" variant="appBar" onLeftPress={onBack} right={headerAction} />
 
             <AsyncState loading={loading} error={error} onRetry={onRetry} hasData={hasData}>
                 <ScrollView
@@ -64,7 +64,6 @@ export default function FormScreen({
 
                     {!actions && saveError && <Text style={formScreenStyles.saveError}>{saveError}</Text>}
 
-                    {endActions && <View style={formScreenStyles.endActions}>{endActions}</View>}
                 </ScrollView>
 
                 {actions && (

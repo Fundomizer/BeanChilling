@@ -2,6 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ActionButton from '../../components/common/ActionButton';
+import ActionBar, { TAB_SCAN_RISE } from '../../components/common/ActionBar';
 import AsyncState from '../../components/common/AsyncState';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import SectionCard from '../../components/roaster/SectionCard';
@@ -87,25 +88,30 @@ export default function FarmOverviewScreen() {
                         ))}
                     </SectionCard>
 
-                    {canEdit && (
-                        <ActionButton
-                            label="Log harvest"
-                            icon="basket-outline"
-                            tone="brand"
-                            shape="pill"
-                            height={56}
-                            onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
-                        />
-                    )}
-                    <ActionButton
-                        label="View all harvest records"
-                        tone="brandOutline"
-                        shape="pill"
-                        height={56}
-                        onPress={() => navigation.navigate('HarvestRecords')}
-                    />
                 </ScrollView>
             </AsyncState>
+
+            {/* Fixed above the tab bar, never scrolled away */}
+            {/* Clear of the Scan button, which rises out of the tab bar below */}
+            <ActionBar bottomSpace={TAB_SCAN_RISE}>
+                <ActionButton
+                    label="All records"
+                    tone="brandOutline"
+                    shape="pill"
+                    height={48}
+                    onPress={() => navigation.navigate('HarvestRecords')}
+                />
+                {canEdit && (
+                    <ActionButton
+                        label="Log harvest"
+                        icon="basket-outline"
+                        tone="brand"
+                        shape="pill"
+                        height={48}
+                        onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
+                    />
+                )}
+            </ActionBar>
         </View>
     )
 }

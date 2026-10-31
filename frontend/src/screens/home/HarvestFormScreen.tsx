@@ -7,6 +7,7 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import FormScreen from '../../components/common/FormScreen';
+import DeleteBarAction from '../../components/common/DeleteBarAction';
 import FormField from '../../components/common/FormField';
 import ActionButton from '../../components/common/ActionButton';
 import PendingNotice from '../../components/common/PendingNotice';
@@ -134,20 +135,8 @@ export default function HarvestFormScreen() {
                     disabled={Boolean(pending)}
                 />
             }
-            endActions={
-                // A typo like 3200 kg for 320 would skew the estimate for good
-                !isNew && !pending ? (
-                    <Pressable
-                        onPress={handleDelete}
-                        disabled={saving}
-                        style={farmFormStyles.deleteButton}
-                        accessibilityRole="button"
-                    >
-                        <MaterialDesignIcons name="trash-can-outline" size={20} color={COLORS.dangerInk} />
-                        <Text style={farmFormStyles.deleteLabel}>Delete harvest</Text>
-                    </Pressable>
-                ) : undefined
-            }
+            // A typo like 3200 kg for 320 would skew the estimate for good
+            headerAction={!isNew && !pending ? <DeleteBarAction label="Delete harvest" onPress={handleDelete} disabled={saving} /> : undefined}
         >
             {pending && (
                 <PendingNotice state={pending} noun="record" onDiscard={handleDiscard} discarding={discarding} />

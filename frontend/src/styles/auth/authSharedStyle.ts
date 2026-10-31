@@ -121,4 +121,9 @@ export const authStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
+    // The fixed Sign in / Sign up bar: on the auth background, no rule above it
+    actionBar: {
+        backgroundColor: 'transparent',
+        borderTopWidth: 0,
+    },
 })

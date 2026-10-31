@@ -4,6 +4,7 @@ import RoasterFarmCard from "@/components/farm/RoasterFarmCard";
 import FarmsMapPreview from "@/components/roaster/FarmsMapPreview";
 import FarmFilterBar from "@/components/roaster/FarmFilterBar";
 import CardGrid from "@/components/common/CardGrid";
+import ActionBar from "@/components/common/ActionBar";
 import { useBottomSafeSpace } from "@/hooks/useBottomSafeSpace";
 import { useResource } from "@/hooks/useResource";
 import { getPublicFarms } from "@/services/farms/getFarms";
@@ -107,17 +108,26 @@ export default function GuestFarmScreen() {
                 </View>
             </ScrollView>
 
-            {/* Scanning a tag is what a roaster on a farm visit came to do: always in reach */}
-            <View style={[roasterStyles.footer, styles.scanBar, { paddingBottom: 12 + bottomSpace }]}>
+            {/* Always in reach: the map of every farm, and scanning a tag, which is
+                what a roaster on a farm visit came to do */}
+            <ActionBar bottomSpace={bottomSpace}>
                 <ActionButton
-                    label="Scan a tree's QR tag"
+                    label="Map"
+                    icon="map-outline"
+                    tone="brandOutline"
+                    shape="pill"
+                    height={56}
+                    onPress={() => navigation.navigate('GuestFarmsMap')}
+                />
+                <ActionButton
+                    label="Scan QR tag"
                     icon="qrcode-scan"
                     tone="brand"
                     shape="pill"
                     height={56}
                     onPress={() => navigation.navigate('GuestScanQr')}
                 />
-            </View>
+            </ActionBar>
         </View>
     )
 }

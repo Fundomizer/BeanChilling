@@ -9,6 +9,9 @@ import LoginScreen from '../src/screens/auth/LoginScreen';
  */
 
 const mockNavigate = jest.fn();
+// Sign in keeps its buttons clear of the navigation bar; the tab navigator it
+// reads that from isn't part of this test
+jest.mock('../src/hooks/useBottomSafeSpace', () => ({ useBottomSafeSpace: () => 0 }));
 jest.mock('@react-navigation/native', () => ({
     useNavigation: () => ({ navigate: mockNavigate }),
 }));

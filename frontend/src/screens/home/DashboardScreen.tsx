@@ -5,6 +5,7 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import ActionButton from '../../components/common/ActionButton';
+import ActionBar, { TAB_SCAN_RISE } from '../../components/common/ActionBar';
 import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
@@ -131,29 +132,6 @@ export default function DashboardScreen() {
                     )}
                 </AsyncState>
 
-                <View style={styles.actions}>
-                    <View style={styles.action}>
-                        <ActionButton
-                            label="Log harvest"
-                            icon="plus"
-                            tone="brand"
-                            shape="pill"
-                            height={48}
-                            onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
-                        />
-                    </View>
-                    <View style={styles.action}>
-                        <ActionButton
-                            label="Scan & add tree"
-                            icon="pine-tree"
-                            tone="brandOutline"
-                            shape="pill"
-                            height={48}
-                            onPress={() => navigation.navigate('Scanner')}
-                        />
-                    </View>
-                </View>
-
                 <View style={styles.section}>
                     <Text style={roasterStyles.titleSmall}>Overview</Text>
                     <View style={styles.stats}>
@@ -219,6 +197,27 @@ export default function DashboardScreen() {
                     </View>
                 </View>
             </ScrollView>
+
+            {/* The two everyday actions stay above the tab bar, never scrolled away */}
+            {/* Clear of the Scan button, which rises out of the tab bar below */}
+            <ActionBar bottomSpace={TAB_SCAN_RISE}>
+                <ActionButton
+                    label="Scan & add tree"
+                    icon="pine-tree"
+                    tone="brandOutline"
+                    shape="pill"
+                    height={48}
+                    onPress={() => navigation.navigate('Scanner')}
+                />
+                <ActionButton
+                    label="Log harvest"
+                    icon="plus"
+                    tone="brand"
+                    shape="pill"
+                    height={48}
+                    onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
+                />
+            </ActionBar>
         </View>
     )
 }

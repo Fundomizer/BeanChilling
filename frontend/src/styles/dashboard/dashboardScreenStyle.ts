@@ -40,16 +40,6 @@ export const homeStyles = StyleSheet.create({
         ...TEXT_STYLES.body,
         color: COLORS.rdHarvest,
     },
-    // Side by side, or stacked when the two labels can't both fit
-    actions: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 12,
-    },
-    action: {
-        flexGrow: 1,
-        flexBasis: 150,
-    },
     section: {
         gap: 8,
     },

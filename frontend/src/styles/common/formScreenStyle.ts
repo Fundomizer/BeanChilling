@@ -19,12 +19,6 @@ export const formScreenStyles = StyleSheet.create({
         fontSize: TYPOGRAPHY.sizes.body,
         color: COLORS.dangerInk,
     },
-    // Delete and the like, at the end of the fields
-    endActions: {
-        marginTop: 'auto',
-        paddingTop: 24,
-        gap: 12,
-    },
     // The main action, fixed under the scrolling fields
     footer: {
         paddingTop: 12,

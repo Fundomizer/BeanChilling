@@ -94,6 +94,17 @@ export const guestFarmDetailsStyle = StyleSheet.create({
         minHeight: 48,
         paddingHorizontal: 12,
     },
+    // Several actions in the top bar (Export and Edit, Delete and Edit)
+    barActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    barIconAction: {
+        width: 48,
+        height: 48,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     barActionLabel: {
         ...TEXT_STYLES.labelLarge,
         color: COLORS.rdPrimary,
@@ -131,10 +142,6 @@ export const guestFarmListStyles = StyleSheet.create({
     results: {
         gap: 12,
         paddingBottom: 16,
-    },
-    scanBar: {
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: COLORS.rdBorderSubtle,
     },
     wordmark: {
         fontFamily: TYPOGRAPHY.fontFamily,

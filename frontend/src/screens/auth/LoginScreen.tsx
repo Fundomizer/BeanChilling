@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import ActionButton from "../../components/common/ActionButton";
+import ActionBar from "../../components/common/ActionBar";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import AppCheckbox from "../../components/wrappers/AppCheckbox";
 import AppTextInput from "../../components/wrappers/AppTextInput";
 import AuthCornerArt from "../../components/forms/AuthCornerArt";
@@ -22,6 +24,8 @@ type LoginNavProp = CompositeNavigationProp<
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
+    // Keeps the fixed buttons clear of the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace();
     const { login, submitting, error } = useAuth();
     // Ticked by default: a farmer checks their own plots on their own phone,
     // so being signed out on every app start is the wrong default here.
@@ -97,32 +101,28 @@ export default function LoginScreen() {
                 />
             </View>
 
-            <ActionButton
-                label="Sign in"
-                tone="brand"
-                shape="pill"
-                height={56}
-                onPress={handleLoginPress}
-                disabled={!canSubmit}
-                loading={submitting}
-            />
-
             <Text style={authStyles.switchLine}>
                 {"Don't have an account?  "}
                 <Text onPress={handleGoToSingupPress} style={authStyles.switchLink}>Sign up</Text>
             </Text>
 
-            <View style={authStyles.orRow}>
-                <View style={authStyles.orRule} />
-                <Text style={authStyles.orLabel}>or</Text>
-                <View style={authStyles.orRule} />
-            </View>
-
-            <ActionButton label="Browse as guest" tone="brandOutline" shape="pill" height={56} onPress={handleBrowseFarmsPress} />
-
             <Text style={authStyles.version}>{getAppVersionLabel()}</Text>
             <Text onPress={handleServerConnectionPress} style={authStyles.serverLink}>Server connection</Text>
             </ScrollView>
+
+            {/* Fixed at the bottom, so the keyboard or a small screen never hides them */}
+            <ActionBar bottomSpace={bottomSpace} style={authStyles.actionBar}>
+                <ActionButton label="Browse as guest" tone="brandOutline" shape="pill" height={56} onPress={handleBrowseFarmsPress} />
+                <ActionButton
+                    label="Sign in"
+                    tone="brand"
+                    shape="pill"
+                    height={56}
+                    onPress={handleLoginPress}
+                    disabled={!canSubmit}
+                    loading={submitting}
+                />
+            </ActionBar>
         </View>
     )
 }

@@ -3,6 +3,8 @@ import { StackNavigationProp } from "@react-navigation/stack";
 import { ScrollView, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import ActionButton from "../../components/common/ActionButton";
+import ActionBar from "../../components/common/ActionBar";
+import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { AuthStackParams } from "../../types/navigationTypes";
 
 import { useState } from "react";
@@ -20,6 +22,8 @@ type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
 export default function SignupScreen() {
 
     const navigation = useNavigation<SignupNavProp>();
+    // Keeps the fixed buttons clear of the phone's navigation bar
+    const bottomSpace = useBottomSafeSpace();
     const { signup, submitting, error: apiError } = useAuth();
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
@@ -128,21 +132,24 @@ export default function SignupScreen() {
                 </View>
             )}
 
-            <ActionButton
-                label="Sign up"
-                tone="brand"
-                shape="pill"
-                height={56}
-                onPress={handleSignup}
-                loading={submitting}
-                disabled={submitting}
-            />
-
             <Text style={authStyles.switchLine}>
                 {'Already have an account?  '}
                 <Text onPress={handleGoToLoginPress} style={authStyles.switchLink}>Sign in</Text>
             </Text>
             </ScrollView>
+
+            {/* Fixed at the bottom: the form is long, and the keyboard covers its end */}
+            <ActionBar bottomSpace={bottomSpace} style={authStyles.actionBar}>
+                <ActionButton
+                    label="Sign up"
+                    tone="brand"
+                    shape="pill"
+                    height={56}
+                    onPress={handleSignup}
+                    loading={submitting}
+                    disabled={submitting}
+                />
+            </ActionBar>
         </View>
     )
 }

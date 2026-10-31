@@ -7,6 +7,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { RootStackParams } from "../../types/navigationTypes";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import FactRow from "../../components/roaster/FactRow";
+import DeleteBarAction from "../../components/common/DeleteBarAction";
 import { roasterStyles } from "../../styles/roaster/roasterStyles";
 import { guestTreeDetailsStyles as heroStyles } from "../../styles/guest/guestTreeDetailsStyles";
 import { guestFarmDetailsStyle as farmDetailsStyles } from "../../styles/guest/guestStyles";
@@ -202,21 +203,27 @@ export default function TreeDetailsScreen() {
                 // In the bar, like Edit on Farm details, so it is in reach from
                 // anywhere on this long page
                 right={canEdit ? (
-                    <Pressable
-                        onPress={handleEditPress}
-                        disabled={deleting}
-                        style={farmDetailsStyles.barAction}
-                        accessibilityRole="button"
-                        accessibilityLabel="Edit tree"
-                    >
-                        <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
-                        <Text style={farmDetailsStyles.barActionLabel}>Edit</Text>
-                    </Pressable>
+                    // Both in the bar, never scrolled away; Delete still confirms
+                    <View style={farmDetailsStyles.barActions}>
+                        <DeleteBarAction label="Delete tree" onPress={handleDeletePress} busy={deleting} />
+                        <Pressable
+                            onPress={handleEditPress}
+                            disabled={deleting}
+                            style={farmDetailsStyles.barAction}
+                            accessibilityRole="button"
+                            accessibilityLabel="Edit tree"
+                        >
+                            <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
+                            <Text style={farmDetailsStyles.barActionLabel}>Edit</Text>
+                        </Pressable>
+                    </View>
                 ) : undefined}
             />
 
             <ScrollView contentContainerStyle={[heroStyles.body, { paddingBottom: 16 + bottomSpace }]}>
                 {!tree.displayId && treeIdLabel(tree) && <Text style={roasterStyles.bodySecondary}>{treeIdLabel(tree)}</Text>}
+                {/* Where the user is looking after tapping Delete in the bar */}
+                {deleteError && <Text style={styles.deleteError}>{deleteError}</Text>}
                 {pending && isFarmOwner() && (
                     <PendingNotice state={pending} noun="tree" onDiscard={handleDiscardPending} discarding={discarding} />
                 )}
@@ -345,22 +352,6 @@ export default function TreeDetailsScreen() {
                     ))}
                 </View>
 
-                {/* Edit is in the top bar; Delete stays down here, away from it,
-                    and still confirms before it fires */}
-                {canEdit && (
-                    <Pressable
-                        onPress={handleDeletePress}
-                        disabled={deleting}
-                        style={styles.deleteButton}
-                        accessibilityRole="button"
-                    >
-                        <MaterialDesignIcons name="trash-can-outline" size={20} color={COLORS.dangerInk} />
-                        <Text style={styles.deleteButtonLabel}>
-                            {deleting ? 'Deleting...' : 'Delete tree'}
-                        </Text>
-                    </Pressable>
-                )}
-                {deleteError && <Text style={styles.deleteError}>{deleteError}</Text>}
             </ScrollView>
 
             {/* What Save QR captures: never seen, parked far off-screen at print size */}

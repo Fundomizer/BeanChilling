@@ -172,4 +172,9 @@ export const scannerScreenStyles = StyleSheet.create({
         color: COLORS.dangerInk,
         textAlign: 'center',
     },
+    // A failed add, just above the fixed action bar
+    barError: {
+        paddingHorizontal: 16,
+        paddingTop: 8,
+    },
 })

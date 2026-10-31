@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { Snackbar } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
+import ActionBar from '../../components/common/ActionBar';
 import AsyncState from '../../components/common/AsyncState';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import HarvestEstimateCard from '../../components/farm/HarvestEstimateCard';
@@ -87,15 +88,29 @@ export default function FarmDetailsScreen() {
                 variant="appBar"
                 onLeftPress={() => navigation.goBack()}
                 right={
-                    <Pressable
-                        onPress={() => navigation.navigate('FarmForm', { farmId })}
-                        style={styles.barAction}
-                        accessibilityRole="button"
-                        accessibilityLabel="Edit farm"
-                    >
-                        <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
-                        <Text style={styles.barActionLabel}>Edit</Text>
-                    </Pressable>
+                    // In the bar, so they never scroll away with the page
+                    <View style={styles.barActions}>
+                        <Pressable
+                            onPress={handleExport}
+                            disabled={exporting}
+                            style={styles.barIconAction}
+                            accessibilityRole="button"
+                            accessibilityLabel="Export to Excel"
+                        >
+                            {exporting
+                                ? <ActivityIndicator size="small" color={COLORS.rdPrimary} />
+                                : <MaterialDesignIcons name="microsoft-excel" size={24} color={COLORS.rdPrimary} />}
+                        </Pressable>
+                        <Pressable
+                            onPress={() => navigation.navigate('FarmForm', { farmId })}
+                            style={styles.barAction}
+                            accessibilityRole="button"
+                            accessibilityLabel="Edit farm"
+                        >
+                            <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
+                            <Text style={styles.barActionLabel}>Edit</Text>
+                        </Pressable>
+                    </View>
                 }
             />
             <AsyncState loading={loading} error={error} onRetry={reloadFarm} hasData={Boolean(farm)}>
@@ -177,27 +192,17 @@ export default function FarmDetailsScreen() {
                                     <FactRow key={fact.label} label={fact.label} value={fact.value} />
                                 ))}
                             </SectionCard>
+                        </ScrollView>
 
+                        <ActionBar>
                             <ActionButton
-                                label="View trees on map"
+                                label="Trees on map"
                                 icon="map-outline"
                                 tone="brandOutline"
                                 shape="pill"
-                                height={48}
+                                height={56}
                                 onPress={() => navigation.navigate('ViewMap', { farmId })}
                             />
-                            <ActionButton
-                                label={exporting ? 'Exporting...' : 'Export to Excel'}
-                                icon="microsoft-excel"
-                                tone="brandOutline"
-                                shape="pill"
-                                height={48}
-                                onPress={handleExport}
-                                loading={exporting}
-                            />
-                        </ScrollView>
-
-                        <View style={roasterStyles.footer}>
                             <ActionButton
                                 label="Log harvest"
                                 icon="basket-outline"
@@ -206,7 +211,7 @@ export default function FarmDetailsScreen() {
                                 height={56}
                                 onPress={() => navigation.navigate('HarvestForm', { harvestId: '', farmId })}
                             />
-                        </View>
+                        </ActionBar>
                     </>
                 )}
             </AsyncState>

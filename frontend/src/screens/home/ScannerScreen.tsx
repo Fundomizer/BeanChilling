@@ -7,6 +7,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import GetLocation from 'react-native-get-location';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import ActionButton from '../../components/common/ActionButton';
+import ActionBar from '../../components/common/ActionBar';
 import InAppCamera from '../../components/camera/InAppCamera';
 import LeafAttributeChecklist from '../../components/farm/LeafAttributeChecklist';
 import { COLORS } from '../../styles/theme';
@@ -319,9 +320,6 @@ export default function ScannerScreen() {
                                 <MaterialDesignIcons name="dots-horizontal" size={20} color={COLORS.rdText} />
                             </View>
                         </View>
-                        <Pressable onPress={retake} accessibilityRole="button" style={styles.centerLink}>
-                            <Text style={styles.link}>Cancel</Text>
-                        </Pressable>
                     </>
                 )}
 
@@ -330,8 +328,6 @@ export default function ScannerScreen() {
                         <Text style={roasterStyles.titleSmall}>Couldn't check this leaf</Text>
                         <Text style={roasterStyles.bodySecondary}>{error} You can still add the tree and choose its variety yourself.</Text>
                         {varietyChoice}
-                        <ActionButton label="Add as new tree" tone="brand" shape="pill" height={56} onPress={addAsNewTree} />
-                        <ActionButton label="Retake photo" icon="camera-outline" tone="brandOutline" shape="pill" height={56} onPress={retake} />
                     </View>
                 )}
 
@@ -353,12 +349,7 @@ export default function ScannerScreen() {
                                 'Plain background and daylight, no shadows',
                                 'Hold steady until the photo is sharp',
                             ].map((tip) => <Text key={tip} style={roasterStyles.bodyText}>{`•  ${tip}`}</Text>)}
-                            <ActionButton label="Retake photo" icon="camera-outline" tone="brand" shape="pill" height={56} onPress={retake} />
                         </View>
-                        <Pressable onPress={pickFromGallery} accessibilityRole="button" style={styles.centerLink}>
-                            <MaterialDesignIcons name="image-outline" size={20} color={COLORS.rdPrimary} />
-                            <Text style={styles.link}>Choose from gallery</Text>
-                        </Pressable>
                         <Pressable onPress={addAsNewTree} accessibilityRole="button" style={styles.centerLink}>
                             <Text style={styles.link}>Add tree anyway</Text>
                         </Pressable>
@@ -386,19 +377,8 @@ export default function ScannerScreen() {
                                 Leaf attributes <Text style={styles.subheadNote}>(optional) · this leaf</Text>
                             </Text>
                             <LeafAttributeChecklist selected={leafAttributes} onChange={setLeafAttributes} />
-                            <ActionButton
-                                label={`Add as new tree${selectedVariety ? ` (${NAME[selectedVariety]})` : ''}`}
-                                icon="check"
-                                tone="brand"
-                                shape="pill"
-                                height={56}
-                                onPress={addAsNewTree}
-                            />
                         </View>
-                        <View style={styles.footerRow}>
-                            <ActionButton label="Retake photo" icon="camera-outline" tone="brandOutline" shape="pill" height={48} onPress={retake} />
-                            {modelLink}
-                        </View>
+                        {modelLink}
                     </>
                 )}
 
@@ -423,13 +403,36 @@ export default function ScannerScreen() {
                         </Text>
                         <LeafAttributeChecklist selected={leafAttributes} onChange={setLeafAttributes} />
                         {modelLink}
-                        <ActionButton label="Add as new tree" tone="brand" shape="pill" height={56} onPress={addAsNewTree} />
-                        <ActionButton label="Retake photo" icon="camera-outline" tone="brandOutline" shape="pill" height={56} onPress={retake} />
                     </View>
                 )}
 
-                {addError && <Text style={styles.errorText}>{addError}</Text>}
             </ScrollView>
+
+            {/* The next step is fixed at the bottom, whatever the result and however
+                long the card above it */}
+            {addError && <Text style={[styles.errorText, styles.barError]}>{addError}</Text>}
+            {checking ? (
+                <ActionBar>
+                    <ActionButton label="Cancel" tone="brandOutline" shape="pill" height={56} onPress={retake} />
+                </ActionBar>
+            ) : rejected ? (
+                <ActionBar>
+                    <ActionButton label="Gallery" icon="image-outline" tone="brandOutline" shape="pill" height={56} onPress={pickFromGallery} />
+                    <ActionButton label="Retake photo" icon="camera-outline" tone="brand" shape="pill" height={56} onPress={retake} />
+                </ActionBar>
+            ) : (result || error) ? (
+                <ActionBar>
+                    <ActionButton label="Retake photo" icon="camera-outline" tone="brandOutline" shape="pill" height={56} onPress={retake} />
+                    <ActionButton
+                        label={`Add as new tree${selectedVariety ? ` (${NAME[selectedVariety]})` : ''}`}
+                        icon="check"
+                        tone="brand"
+                        shape="pill"
+                        height={56}
+                        onPress={addAsNewTree}
+                    />
+                </ActionBar>
+            ) : null}
         </View>
     );
 }

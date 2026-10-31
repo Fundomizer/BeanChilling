@@ -8,6 +8,7 @@ import { Snackbar, Text } from 'react-native-paper';
 import ActionButton from '../../components/common/ActionButton';
 import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
+import DeleteBarAction from '../../components/common/DeleteBarAction';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import ChipInput from '../../components/common/ChipInput';
 import OptionPills from '../../components/common/OptionPills';
@@ -189,14 +190,7 @@ export default function FarmFormScreen() {
                         />
                     )
                 }
-                endActions={
-                    isNew ? undefined : (
-                        <Pressable onPress={handleDelete} disabled={saving} style={styles.deleteButton} accessibilityRole="button">
-                            <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.dangerInk} />
-                            <Text style={styles.deleteLabel}>Delete farm</Text>
-                        </Pressable>
-                    )
-                }
+                headerAction={isNew ? undefined : <DeleteBarAction label="Delete farm" onPress={handleDelete} disabled={saving} />}
             >
                 <FormField label="Farm name" hint="Full farm name" required error={errors.name}>
                     <View>
