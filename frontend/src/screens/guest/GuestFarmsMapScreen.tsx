@@ -18,7 +18,7 @@ import { COLORS } from "../../styles/theme";
 import { RootStackParams } from "../../types/navigationTypes";
 import { frameCoordinates } from "../../utils/mapFraming";
 import { farmsWithLabels, toLabelFarms } from "../../utils/farmLabelLayout";
-import { FARM_FIT_MAX_ZOOM, FARM_FOCUS_ZOOM, farmsShowingTrees, TREES_FROM_ZOOM } from "../../utils/farmMapTrees";
+import { FARM_FIT_MAX_ZOOM, FARM_FOCUS_ZOOM, farmsShowingTrees, farmsToLoad, legibleZoom } from "../../utils/farmMapTrees";
 import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
 import { CoffeeTree } from "../../types/GISTypes";
 
@@ -59,9 +59,9 @@ export default function GuestFarmsMapScreen() {
     // Loaded once per farm and kept, so zooming in and out doesn't refetch.
     const [treesByFarm, setTreesByFarm] = useState<Record<string, CoffeeTree[]>>({})
     const requested = useRef(new Set<string>())
-    const treeFarmIds = farmsShowingTrees(located.map((farm) => farm.id), shownZoom ?? zoom, selectedId)
+    const loadIds = farmsToLoad(located.map((farm) => farm.id), shownZoom ?? zoom, selectedId)
     useEffect(() => {
-        for (const farmId of treeFarmIds) {
+        for (const farmId of loadIds) {
             if (requested.current.has(farmId)) continue
             requested.current.add(farmId)
             getCoffeeMarkers(farmId)
@@ -69,7 +69,9 @@ export default function GuestFarmsMapScreen() {
                 // Not loaded (offline, say): the next time it's needed, try again
                 .catch(() => requested.current.delete(farmId))
         }
-    }, [treeFarmIds])
+    }, [loadIds])
+    // A farm is its name until its trees stand apart on screen
+    const treeFarmIds = farmsShowingTrees(treesByFarm, shownZoom ?? zoom)
     const shownTrees = treeFarmIds.flatMap((farmId) => treesByFarm[farmId] ?? [])
 
     // A tapped farm is flown to, close enough to see its trees. The move is
@@ -93,7 +95,9 @@ export default function GuestFarmsMapScreen() {
         const frame = frameCoordinates(selectedTrees.map((tree) => tree.coordinates), visibleMap, { x: 40, y: 40 }, FARM_FIT_MAX_ZOOM)
         // The farm sheet pushes the map up rather than covering it, so the
         // map's own centre is already the middle of what is showing
-        if (frame.centre) moveCamera(frame.centre, Math.max(frame.zoom, TREES_FROM_ZOOM))
+        // At least close enough for the trees to stand apart
+        const needed = legibleZoom(selectedTrees.map((tree) => tree.coordinates))
+        if (frame.centre) moveCamera(frame.centre, Math.max(frame.zoom, needed))
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedId, selectedTrees, moveCamera])
 
@@ -126,7 +130,7 @@ export default function GuestFarmsMapScreen() {
                     >
                         {/* A farm whose trees are drawn steps its label aside: the label
                             would sit on the trees, and the card below names the farm */}
-                        {drawOrder.filter((farm) => !(treeFarmIds.includes(farm.id) && treesByFarm[farm.id]?.length)).map((farm) => (
+                        {drawOrder.filter((farm) => !treeFarmIds.includes(farm.id)).map((farm) => (
                             <FarmPinMarker
                                 key={farm.id}
                                 coordinate={farm.coordinates as [number, number]}

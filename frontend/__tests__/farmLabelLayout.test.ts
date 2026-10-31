@@ -1,5 +1,5 @@
 import { farmsWithLabels, labelWidth, projectToPoints } from '../src/utils/farmLabelLayout';
-import { FARM_FIT_MAX_ZOOM, farmsShowingTrees, TREES_FROM_ZOOM } from '../src/utils/farmMapTrees';
+import { FARM_FIT_MAX_ZOOM, farmsShowingTrees, farmsToLoad, legibleZoom, TREES_LOAD_FROM_ZOOM } from '../src/utils/farmMapTrees';
 
 // Roughly where the snapshot farms are: three within a few hundred metres in
 // Baguio, and Sagada Ridge about 45 km north
@@ -57,19 +57,33 @@ test('a larger font size needs more room', () => {
 })
 
 describe('trees on the all-farms map', () => {
-    const ids = ['17', '22', '23']
+    // Sagada Ridge's trees: a 4 x 3 grid about 2.6 m apart
+    const grid = [0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((col) =>
+        [120.6714 + col * 0.000024, 16.5812 + row * 0.000027] as [number, number]))
+    const trees = grid.map((coordinates) => ({ coordinates }))
 
-    test('zoomed out, only the tapped farm shows its trees', () => {
-        expect(farmsShowingTrees(ids, 12, null)).toEqual([])
-        expect(farmsShowingTrees(ids, 12, '23')).toEqual(['23'])
-        expect(farmsShowingTrees(ids, 12, 'gone')).toEqual([])
+    test('trees load for the tapped farm, and for all farms once fairly close in', () => {
+        const ids = ['17', '22', '23']
+        expect(farmsToLoad(ids, 12, null)).toEqual([])
+        expect(farmsToLoad(ids, 12, '23')).toEqual(['23'])
+        expect(farmsToLoad(ids, TREES_LOAD_FROM_ZOOM, null)).toEqual(ids)
     })
 
-    test('close in, every farm shows its trees', () => {
-        expect(farmsShowingTrees(ids, TREES_FROM_ZOOM, null)).toEqual(ids)
+    test('trees 2.6 m apart only stand apart very close in', () => {
+        const zoom = legibleZoom(grid)
+        expect(zoom).toBeGreaterThan(19)
+        expect(zoom).toBeLessThanOrEqual(FARM_FIT_MAX_ZOOM)
     })
 
-    test('the fit may zoom close enough for trees 2 to 3 m apart to separate', () => {
-        expect(FARM_FIT_MAX_ZOOM).toBeGreaterThanOrEqual(20)
+    test('trees spread wider stand apart sooner', () => {
+        const wide = grid.map(([lng, lat]) => [120.6714 + (lng - 120.6714) * 10, 16.5812 + (lat - 16.5812) * 10] as [number, number])
+        expect(legibleZoom(wide)).toBeLessThan(legibleZoom(grid))
+    })
+
+    test('a farm shows its name until its trees stand apart, then its trees', () => {
+        expect(farmsShowingTrees({ '23': trees }, 16)).toEqual([])
+        expect(farmsShowingTrees({ '23': trees }, 18)).toEqual([])
+        expect(farmsShowingTrees({ '23': trees }, FARM_FIT_MAX_ZOOM)).toEqual(['23'])
+        expect(farmsShowingTrees({ '23': [] }, FARM_FIT_MAX_ZOOM)).toEqual([])
     })
 })
