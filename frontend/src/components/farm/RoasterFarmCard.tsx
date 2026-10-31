@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useResource } from '../../hooks/useResource';
-import { getHarvestSummary } from '../../services/harvest/getHarvestSummary';
+import { getHarvestSummary, greenRange } from '../../services/harvest/getHarvestSummary';
+import { processingLabel } from '../../constants/processingMethods';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
 import { Farm } from '../../types/FarmTypes';
@@ -29,6 +30,10 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
 
     const place = farm.address ? getLocality(farm.address) : 'No address set'
     const estimate = summary?.estimate
+    const green = estimate ? greenRange(estimate) : null
+    // Varieties and processing in one line, e.g. "Typica, Catimor · Washed"
+    const buying = [farm.varieties.join(', '), farm.processingMethods.map(processingLabel).join(', ')]
+        .filter(Boolean).join(' · ')
 
     return (
         <Pressable
@@ -45,6 +50,13 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                 <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
             </View>
 
+            {farm.forSale && (
+                <View style={styles.saleChip}>
+                    <MaterialDesignIcons name="tag-outline" size={16} color={COLORS.rdOnPrimary} />
+                    <Text style={styles.saleLabel}>For sale</Text>
+                </View>
+            )}
+
             <View>
                 <Text style={roasterStyles.bodySecondary}>{farm.code ? `${farm.code} · ${place}` : place}</Text>
                 {showTrees && (
@@ -52,6 +64,11 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                         {farmComposition(farm.treeCount, farm.arabicaCount, farm.robustaCount)}
                     </Text>
                 )}
+                {buying || farm.altitude ? (
+                    <Text style={roasterStyles.bodySecondary}>
+                        {[buying, farm.altitude ? `${Number(farm.altitude).toLocaleString()} m` : ''].filter(Boolean).join(' · ')}
+                    </Text>
+                ) : null}
             </View>
 
             <View style={styles.harvestBlock}>
@@ -63,7 +80,8 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                 </Text>
                 {estimate && (estimate.status === 'estimated' ? (
                     <Text style={[styles.estimate, styles.estimateReady]}>
-                        {`Est. next harvest ${estimate.low_kg}–${estimate.high_kg} kg (illustrative)`}
+                        {`Est. next harvest ${estimate.low_kg}–${estimate.high_kg} kg cherry`
+                            + `${green ? `, ${green.replace('≈ ', '≈')}` : ''} (illustrative)`}
                     </Text>
                 ) : (
                     <Text style={styles.estimate}>Not enough data to estimate the next harvest yet</Text>
@@ -92,6 +110,20 @@ const styles = StyleSheet.create({
         ...TEXT_STYLES.titleMedium,
         flex: 1,
         color: COLORS.rdText,
+    },
+    saleChip: {
+        alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: RD_SHAPE.chip,
+        backgroundColor: COLORS.rdPrimary,
+    },
+    saleLabel: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdOnPrimary,
     },
     harvestBlock: {
         paddingTop: 4,

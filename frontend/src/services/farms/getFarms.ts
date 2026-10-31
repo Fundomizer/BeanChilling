@@ -15,6 +15,17 @@ export async function getFarms(signal?: AbortSignal): Promise<Farm[]> {
 }
 
 /**
+ * Every farm, for browsing without an account. With a month (1-12), only the
+ * farms whose estimated next harvest falls in it -- worked out on the server,
+ * which has the estimate.
+ */
+export async function getPublicFarms(harvestMonth: number | null, signal?: AbortSignal): Promise<Farm[]> {
+    const path = harvestMonth ? `/api/farms?harvest_month=${harvestMonth}` : '/api/farms'
+    const dto = await getJson<FarmDto[]>(path, signal)
+    return (dto ?? []).map(toFarm)
+}
+
+/**
  * Fetches one farm for the edit form. A blank id means the user is adding one,
  * so the caller gets an empty farm rather than a request.
  */

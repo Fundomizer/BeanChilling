@@ -4,6 +4,7 @@ import { checkInquiry } from '../src/services/inquiries/inquiries';
 import { parseTrait } from '../src/components/farm/TreeTraitsFields';
 import { farmEvents } from '../src/utils/activityPreview';
 import { buyingFacts } from '../src/utils/buyingInfo';
+import { filterFarms, hasFilters, NO_FARM_FILTERS } from '../src/utils/farmFilters';
 import { treeLabel, treeTraitFacts } from '../src/utils/treeDisplayId';
 
 jest.mock('../src/utils/loadEnv', () => ({ API_BASE: 'http://api.test' }));
@@ -93,3 +94,35 @@ describe('roaster inquiry', () => {
         expect(checkInquiry({ name: 'Aisley', contact: 'a@b.co', message: 'Hi' })).toEqual({});
     });
 });
+
+describe('Coffee farms search and filters', () => {
+    // Only the fields the filters read
+    const farm = (overrides: Record<string, unknown>) => ({
+        id: '1', name: 'Pico Farm', code: 'PF-01', address: 'Km 5, Pico, La Trinidad, Benguet',
+        arabicaCount: '10', robustaCount: '0', varieties: ['Typica'], forSale: false, ...overrides,
+    }) as never
+    const farms = [
+        farm({}),
+        farm({ id: '2', name: 'Sablan Highland Farm', code: 'SHF-01', address: 'Sablan, Benguet', arabicaCount: '0', robustaCount: '1,200', varieties: [], forSale: true }),
+    ]
+    const ids = (list: { id: string }[]) => list.map((item) => item.id)
+
+    test('no filters keeps every farm', () => {
+        expect(ids(filterFarms(farms, NO_FARM_FILTERS))).toEqual(['1', '2'])
+        expect(hasFilters(NO_FARM_FILTERS, null)).toBe(false)
+        expect(hasFilters(NO_FARM_FILTERS, 5)).toBe(true)
+    })
+
+    test('search matches name, code, town or variety, every word', () => {
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, query: 'sablan' }))).toEqual(['2'])
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, query: 'typica' }))).toEqual(['1'])
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, query: 'pf-01' }))).toEqual(['1'])
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, query: 'benguet trinidad' }))).toEqual(['1'])
+    })
+
+    test('variety and For sale chips', () => {
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, variety: 'robusta' }))).toEqual(['2'])
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, variety: 'arabica' }))).toEqual(['1'])
+        expect(ids(filterFarms(farms, { ...NO_FARM_FILTERS, forSale: true }))).toEqual(['2'])
+    })
+})

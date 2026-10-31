@@ -14,13 +14,15 @@ import { formatSeasonSpan } from '../../utils/formatHarvestDate';
 /**
  * Plain-language version of the estimate method (Figma "How this is
  * estimated"). Keep it in step with backend/app/services/harvest_estimate_service.py:
- * SEASON_GAP_DAYS, MIN_SEASONS, MAX_SEASONS and ROUND_TO_KG.
+ * SEASON_GAP_DAYS, MIN_SEASONS, MAX_SEASONS, ROUND_TO_KG and CHERRY_TO_GREEN_RATIO.
  */
 const STEPS = [
     '1. Harvests less than 90 days apart count as one season.',
     "2. Each finished season's kg are added up. A season still running is left out.",
     '3. Estimated yield = lowest to highest total of the last 3 finished seasons, rounded to 10 kg.',
     "4. Expected period = the last season's months, one year later.",
+    '5. Green coffee ≈ fresh cherry ÷ 5.5, the usual weight lost in processing (farms range about 5 to 6). '
+        + 'An approximation for planning, not a weighed figure.',
 ]
 
 /** "420 kg" or "180 + 320 = 500 kg" */

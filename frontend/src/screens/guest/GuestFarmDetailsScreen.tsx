@@ -12,6 +12,7 @@ import { COLORS } from '@/styles/theme';
 import { formatCoordinates } from '@/utils/coordinatesFormatter';
 import { farmComposition } from '@/utils/farmComposition';
 import { formatLongDate } from '@/utils/formatHarvestDate';
+import { buyingFacts } from '@/utils/buyingInfo';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -80,6 +81,12 @@ export default function GuestFarmDetailsScreen() {
                                     <Text style={[roasterStyles.bodySecondary, styles.ownerText]} numberOfLines={1}>
                                         {`Owner: ${farm.ownerName}`}
                                     </Text>
+                                    {farm.forSale && (
+                                        <View style={styles.saleChip}>
+                                            <MaterialDesignIcons name="tag-outline" size={16} color={COLORS.rdOnPrimary} />
+                                            <Text style={styles.saleLabel}>For sale</Text>
+                                        </View>
+                                    )}
                                 </View>
                             </View>
 
@@ -120,6 +127,9 @@ export default function GuestFarmDetailsScreen() {
                                 {farm.coordinates && (
                                     <FactRow label="GPS coordinates" value={formatCoordinates(farm.coordinates)} />
                                 )}
+                                {buyingFacts(farm).map((fact) => (
+                                    <FactRow key={fact.label} label={fact.label} value={fact.value} />
+                                ))}
                             </SectionCard>
 
                             <SectionCard label="Owner & contact">
@@ -144,9 +154,19 @@ export default function GuestFarmDetailsScreen() {
                                         ) : null}
                                     </>
                                 ) : (
-                                    <FactRow label="Email and phone" value="Not shared by the owner" />
+                                    <FactRow label="Email and phone" value="Not shared. Send a message instead." />
                                 )}
                             </SectionCard>
+
+                            {/* Always there, so the page never ends without a way to reach the owner */}
+                            <ActionButton
+                                label="Contact the farm"
+                                icon="email-outline"
+                                tone="brandOutline"
+                                shape="pill"
+                                height={48}
+                                onPress={() => navigation.navigate('FarmInquiry', { farmId, farmName: farm.name })}
+                            />
                         </ScrollView>
 
                         <View style={roasterStyles.footer}>
