@@ -1,6 +1,6 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import type { CameraRef } from "@maplibre/maplibre-react-native";
@@ -21,6 +21,7 @@ import { COLORS } from "../../styles/theme";
 import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import { codeTail } from '../../utils/codeTail';
+import { farmFitPoints, useFitFarmOnce } from "../../hooks/useFitFarmOnce";
 
 type GuestMapNav = StackNavigationProp<RootStackParams, 'GuestMap'>;
 
@@ -47,6 +48,9 @@ export default function GuestMapScreen() {
 
     const { mapStyle, toggleLabel, toggle } = useStreetsOrSatellite()
     const cameraRef = useRef<CameraRef>(null)
+    // Open on the whole farm: its outline and its trees spread out
+    const fitPoints = useMemo(() => farmFitPoints(boundary, trees), [boundary, trees])
+    useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM)
     const [treeListVisible, setTreeListVisible] = useState(false)
     // A tapped pin shows that tree in a sheet first (Figma "Map · Tree selected · Roaster")
     const [selectedTree, setSelectedTree] = useState<CoffeeTree | null>(null)

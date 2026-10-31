@@ -1,6 +1,6 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Pressable, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Snackbar } from "react-native-paper";
@@ -33,6 +33,7 @@ import { CoffeeTree } from "../../types/GISTypes";
 import { LeafAttribute } from "../../constants/leafAttributes";
 import { NewTreeDraft, RootStackParams } from "../../types/navigationTypes";
 import { codeTail } from '../../utils/codeTail';
+import { farmFitPoints, useFitFarmOnce } from "../../hooks/useFitFarmOnce";
 
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
@@ -194,6 +195,9 @@ export default function MapScreen() {
     }
 
     const cameraRef = useRef<CameraRef>(null)
+    // Open on the whole farm: its outline and its trees spread out
+    const fitPoints = useMemo(() => farmFitPoints(boundary, coffeeMarkers), [boundary, coffeeMarkers])
+    useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM, 210)
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {

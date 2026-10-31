@@ -18,8 +18,10 @@ import { COLORS } from "../../styles/theme";
 import { RootStackParams } from "../../types/navigationTypes";
 import { frameCoordinates } from "../../utils/mapFraming";
 import { farmsWithLabels, toLabelFarms } from "../../utils/farmLabelLayout";
-import { FARM_FIT_MAX_ZOOM, FARM_FOCUS_ZOOM, farmsShowingTrees, farmsToLoad, legibleZoom } from "../../utils/farmMapTrees";
+import { FARM_FIT_MAX_ZOOM, FARM_FOCUS_ZOOM, farmsShowingTrees, farmsToLoad } from "../../utils/farmMapTrees";
 import { getCoffeeMarkers } from "../../services/gis/getCoffeeMarkers";
+import { BoundaryRing, getFarmBoundary } from "../../services/farms/getBoundary";
+import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
 import { CoffeeTree } from "../../types/GISTypes";
 
 type FarmsMapNav = StackNavigationProp<RootStackParams, 'GuestFarmsMap'>;
@@ -58,14 +60,24 @@ export default function GuestFarmsMapScreen() {
     // Trees: the tapped farm's, and every farm's once zoomed in close.
     // Loaded once per farm and kept, so zooming in and out doesn't refetch.
     const [treesByFarm, setTreesByFarm] = useState<Record<string, CoffeeTree[]>>({})
+    // Each farm's outline, loaded with its trees: it shows where the farm is
+    // even while the farm is still drawn as its name
+    const [boundaryByFarm, setBoundaryByFarm] = useState<Record<string, BoundaryRing>>({})
     const requested = useRef(new Set<string>())
     const loadIds = farmsToLoad(located.map((farm) => farm.id), shownZoom ?? zoom, selectedId)
     useEffect(() => {
         for (const farmId of loadIds) {
             if (requested.current.has(farmId)) continue
             requested.current.add(farmId)
-            getCoffeeMarkers(farmId)
-                .then((trees) => setTreesByFarm((current) => ({ ...current, [farmId]: trees })))
+            // Together, so fitting the map to a tapped farm sees both at once.
+            // A missing outline is fine: the trees and name still show.
+            Promise.all([getCoffeeMarkers(farmId), getFarmBoundary(farmId).catch(() => null)])
+                .then(([trees, boundary]) => {
+                    if (boundary?.polygon) {
+                        setBoundaryByFarm((current) => ({ ...current, [farmId]: boundary.polygon as BoundaryRing }))
+                    }
+                    setTreesByFarm((current) => ({ ...current, [farmId]: trees }))
+                })
                 // Not loaded (offline, say): the next time it's needed, try again
                 .catch(() => requested.current.delete(farmId))
         }
@@ -86,20 +98,22 @@ export default function GuestFarmsMapScreen() {
     const visibleMap = { width, height: (height - 64) * 0.5 }
     const focusFarm = useCallback((coordinates: [number, number]) => moveCamera(coordinates, FARM_FOCUS_ZOOM), [moveCamera])
 
-    // Once the picked farm's trees are in, fit the map to all of them
+    // Once the picked farm's trees (and outline, when it has one) are in, fit
+    // the map to the whole farm: its outline, which surrounds the trees, or
+    // else the trees themselves
     const fitted = useRef<string | null>(null)
     const selectedTrees = selectedId ? treesByFarm[selectedId] : undefined
+    const selectedBoundary = selectedId ? boundaryByFarm[selectedId] : undefined
     useEffect(() => {
         if (!selectedId || !selectedTrees?.length || fitted.current === selectedId) return
         fitted.current = selectedId
-        const frame = frameCoordinates(selectedTrees.map((tree) => tree.coordinates), visibleMap, { x: 40, y: 40 }, FARM_FIT_MAX_ZOOM)
+        const points = selectedBoundary?.length ? selectedBoundary : selectedTrees.map((tree) => tree.coordinates)
+        const frame = frameCoordinates(points, visibleMap, { x: 24, y: 24 }, FARM_FIT_MAX_ZOOM)
         // The farm sheet pushes the map up rather than covering it, so the
         // map's own centre is already the middle of what is showing
-        // At least close enough for the trees to stand apart
-        const needed = legibleZoom(selectedTrees.map((tree) => tree.coordinates))
-        if (frame.centre) moveCamera(frame.centre, Math.max(frame.zoom, needed))
+        if (frame.centre) moveCamera(frame.centre, frame.zoom)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedId, selectedTrees, moveCamera])
+    }, [selectedId, selectedTrees, selectedBoundary, moveCamera])
 
     function openTree(tree: CoffeeTree) {
         const farm = located.find((f) => String(f.id) === String(tree.farmId))
@@ -128,6 +142,9 @@ export default function GuestFarmsMapScreen() {
                         uncontrolledCamera
                         onRegionChange={(_centre, newZoom) => setShownZoom(newZoom)}
                     >
+                        {loadIds.map((farmId) => boundaryByFarm[farmId] ? (
+                            <FarmBoundaryLayer key={`boundary-${farmId}`} sourceId={`farm-boundary-${farmId}`} ring={boundaryByFarm[farmId]} />
+                        ) : null)}
                         {/* A farm whose trees are drawn steps its label aside: the label
                             would sit on the trees, and the card below names the farm */}
                         {drawOrder.filter((farm) => !treeFarmIds.includes(farm.id)).map((farm) => (

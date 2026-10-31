@@ -11,13 +11,15 @@ type Props = {
     ring: [number, number][]
     /** The outline being edited, before it's saved (Figma "Edit boundary": brown fill, dark edge). */
     draft?: boolean
+    /** Unique per farm, on a map that draws several farms' outlines at once. */
+    sourceId?: string
 }
 
 /**
  * The farm's outline on the map: a soft fill with an edge. Rendered as a child
  * of Map (inside the MapView) because MapLibre draws layers, not views.
  */
-export default function FarmBoundaryLayer({ ring, draft = false }: Props) {
+export default function FarmBoundaryLayer({ ring, draft = false, sourceId }: Props) {
     if (ring.length < 3) return null
     const closed = ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]
         ? ring
@@ -27,7 +29,7 @@ export default function FarmBoundaryLayer({ ring, draft = false }: Props) {
         properties: {},
         geometry: { type: 'Polygon', coordinates: [closed] },
     }
-    const id = draft ? 'farm-boundary-draft' : 'farm-boundary'
+    const id = sourceId ?? (draft ? 'farm-boundary-draft' : 'farm-boundary')
     return (
         <ShapeSource id={id} shape={shape}>
             <FillLayer id={`${id}-fill`} style={draft ? DRAFT_FILL : FILL} />

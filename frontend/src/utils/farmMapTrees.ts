@@ -19,8 +19,8 @@ export const FARM_FOCUS_ZOOM = 17
 /** The closest the map may zoom to fit a farm's trees (the map allows 24). */
 export const FARM_FIT_MAX_ZOOM = 21
 
-/** A tree pin is 36dp across; a little less apart still reads as separate pins. */
-const PIN_SPACING_DP = 30
+/** A tree pin is 36dp across; pins this far apart (centre to centre) still read as separate. */
+const PIN_SPACING_DP = 26
 const EARTH_CIRCUMFERENCE_M = 40075016.686
 const WORLD_AT_ZOOM_0 = 512
 
