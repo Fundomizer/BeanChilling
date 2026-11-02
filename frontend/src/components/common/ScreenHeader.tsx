@@ -70,6 +70,7 @@ export default function ScreenHeader({
                 )}
                 <Text
                     style={[screenHeaderStyles.appBarTitle, left === 'none' && screenHeaderStyles.appBarTitleInset, dark && screenHeaderStyles.appBarTitleDark]}
+                    accessibilityRole="header"
                     numberOfLines={1}
                 >
                     {title}

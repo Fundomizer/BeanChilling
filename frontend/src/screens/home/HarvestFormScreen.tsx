@@ -68,7 +68,21 @@ export default function HarvestFormScreen() {
         change('farmName', prefillFarm.name)
     }, [prefillFarm, change])
 
+    // What stops a save, said next to the field and again beside the button
+    const quantityKg = Number((data?.quantity ?? '').trim().replace(',', '.'))
+    const problems = {
+        farmId: data && !data.farmId ? 'Choose the farm this harvest came from.' : undefined,
+        harvestDate: data && !data.harvestDate ? 'Pick the day it was picked.' : undefined,
+        quantity: data && (!(data.quantity ?? '').trim() || !Number.isFinite(quantityKg) || quantityKg <= 0)
+            ? 'Enter the kg of fresh cherry picked, more than 0.' : undefined,
+    }
+    const [tried, setTried] = useState(false)
+    const shown: Partial<typeof problems> = tried ? problems : {}
+    const summary = Object.values(problems).filter(Boolean)
+
     async function handleSave() {
+        setTried(true)
+        if (summary.length > 0) return
         if (!(await save())) return
         // Logged from Harvest records: back there, which says it was saved
         // (Figma "HarvestRecords · just saved")
@@ -125,7 +139,7 @@ export default function HarvestFormScreen() {
             error={error}
             onRetry={reload}
             hasData={Boolean(data)}
-            saveError={saveFailure}
+            saveError={saveFailure ?? (tried && summary.length > 0 ? (summary.length === 1 ? summary[0] : `${summary.length} things to fill in first.`) : null)}
             actions={
                 <ActionButton
                     label={isNew ? 'Save harvest' : 'Save changes'}
@@ -147,11 +161,8 @@ export default function HarvestFormScreen() {
 
             <FormField
                 label="Farm"
-                helper={isNew
-                    ? openedFromFarm && data?.farmId === openedFromFarm
-                        ? 'Filled in from the farm you opened. Change it if needed.'
-                        : undefined
-                    : 'The farm this harvest came from.'}
+                required
+                error={shown.farmId}
             >
                 <AppDropdown
                     data={(farms ?? []).map((farm) => ({
@@ -173,11 +184,8 @@ export default function HarvestFormScreen() {
 
             <FormField
                 label="Harvest date"
-                helper={pastSeason && data?.harvestDate === today
-                    ? 'Pick the day an earlier season was picked. Any past year works.'
-                    : data?.harvestDate === today
-                    ? "Today's date. Tap the calendar to change it."
-                    : isNew ? undefined : 'The day the coffee was picked.'}
+                required
+                error={shown.harvestDate}
             >
                 {/* One field, the calendar inside it (Figma "Log harvest"): tapping anywhere picks the date */}
                 <Pressable
@@ -211,7 +219,8 @@ export default function HarvestFormScreen() {
 
             <FormField
                 label="Quantity harvested (kg of fresh cherry)"
-                helper="Numbers only, like 12.5. A comma (12,5) also works."
+                required
+                error={shown.quantity}
             >
                 <AppTextInput
                     value={data?.quantity ?? ''}

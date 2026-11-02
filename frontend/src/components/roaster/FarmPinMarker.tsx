@@ -18,10 +18,12 @@ interface FarmPinMarkerProps {
      * (utils/farmLabelLayout.ts). Tapping it picks the farm like the label does.
      */
     compact?: boolean;
+    /** The signed-in owner's own farm: a leaf outline and a home pin, so it stands apart from the others. */
+    own?: boolean;
 }
 
 /** A farm on the roaster's farm maps: a white pill reading "Farm name · CODE". */
-export default function FarmPinMarker({ coordinate, name, code, onPress, selected = false, compact = false }: FarmPinMarkerProps) {
+export default function FarmPinMarker({ coordinate, name, code, onPress, selected = false, compact = false, own = false }: FarmPinMarkerProps) {
     return (
         <MarkerView coordinate={coordinate}>
             <Pressable
@@ -30,11 +32,11 @@ export default function FarmPinMarker({ coordinate, name, code, onPress, selecte
                 pointerEvents={onPress ? 'auto' : 'none'}
                 // The pin alone is small; the slop keeps it an easy tap
                 hitSlop={compact ? 10 : undefined}
-                style={[compact ? styles.compact : styles.pill, selected && styles.pillSelected]}
+                style={[compact ? styles.compact : styles.pill, own && styles.pillOwn, selected && styles.pillSelected]}
                 accessibilityRole={onPress ? 'button' : undefined}
-                accessibilityLabel={code ? `${name}, ${code}` : name}
+                accessibilityLabel={`${code ? `${name}, ${code}` : name}${own ? ', your farm' : ''}`}
             >
-                <MaterialDesignIcons name="map-marker" size={16} color={selected ? COLORS.rdOnPrimary : COLORS.rdPrimary} />
+                <MaterialDesignIcons name={own ? 'home-map-marker' : 'map-marker'} size={16} color={selected ? COLORS.rdOnPrimary : COLORS.rdPrimary} />
                 {!compact && (
                     <Text style={[styles.label, selected && styles.labelSelected]}>
                         {name}
@@ -77,6 +79,11 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.2,
         shadowRadius: 2,
         elevation: 2,
+    },
+    // The owner's own farm among the others: a leaf outline
+    pillOwn: {
+        borderWidth: 2,
+        borderColor: COLORS.rdPrimary,
     },
     pillSelected: {
         backgroundColor: COLORS.rdPrimary,

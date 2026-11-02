@@ -154,6 +154,7 @@ export default function GuestFarmsMapScreen() {
                                 name={farm.name}
                                 code={farm.code}
                                 compact={!labelled.has(farm.id)}
+                                own={owner && farm.access === 'owner'}
                                 selected={farm.id === selectedId}
                                 onPress={() => {
                                     setSelectedId(farm.id)
@@ -175,6 +176,10 @@ export default function GuestFarmsMapScreen() {
             {selected && (
                 <View style={styles.farmSheet}>
                     <View style={styles.sheetHandle} />
+                    {/* The owner's own farm among the others (the adviser asked for this to be unmistakable) */}
+                    {owner && (
+                        <Text style={styles.sheetTag}>{ownsSelected ? 'Your farm' : "Another owner's farm"}</Text>
+                    )}
                     <RoasterFarmCard
                         farm={selected}
                         onPress={() => ownsSelected

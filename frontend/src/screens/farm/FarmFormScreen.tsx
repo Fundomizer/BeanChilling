@@ -167,7 +167,12 @@ export default function FarmFormScreen() {
                 error={error}
                 onRetry={reload}
                 hasData={Boolean(data)}
-                saveError={saveFailure}
+                // Pressed with something missing: the fields say what, and so does
+                // the line beside the button, which is where the user is looking
+                saveError={saveFailure ?? (triedToAdd && (Object.keys(missing).length > 0 || (isNew && !agreed))
+                    ? [Object.keys(missing).length > 0 ? 'Fill in the fields marked Required' : '', isNew && !agreed ? 'tick the box to agree' : '']
+                        .filter(Boolean).join(' and ').replace(/^tick/, 'Tick') + '.'
+                    : null)}
                 actions={
                     isNew ? (
                         <ActionButton
@@ -214,7 +219,6 @@ export default function FarmFormScreen() {
                     label="Location"
                     required
                     error={errors.coordinates}
-                    helper={data?.coordinates ? 'Tap the pin to move it or pick a new spot on the map.' : undefined}
                 >
                     <Pressable
                         onPress={handleClickOnMap}
@@ -238,7 +242,6 @@ export default function FarmFormScreen() {
 
                 <FormField
                     label="Farm address"
-                    hint="Filled in from the location. Edit it if needed."
                     required
                     error={errors.address}
                 >
@@ -251,7 +254,7 @@ export default function FarmFormScreen() {
                 </FormField>
 
                 {/* The farm's profile, shown on its public page. All optional */}
-                <FormField label="Altitude (metres)" hint="Optional. Height above sea level, like 1400.">
+                <FormField label="Altitude (metres)">
                     <AppTextInput
                         value={data?.altitude ?? ''}
                         onChangeText={(text) => change('altitude', text.replace(/[^\d]/g, ''))}
@@ -261,16 +264,16 @@ export default function FarmFormScreen() {
                     />
                 </FormField>
 
-                <FormField label="Varieties grown" hint="Optional. Type one, like Typica or Catimor, then add it.">
+                <FormField label="Varieties grown">
                     <ChipInput
                         values={data?.varieties ?? []}
                         onAdd={(variety) => change('varieties', [...(data?.varieties ?? []), variety])}
                         onRemove={(variety) => change('varieties', (data?.varieties ?? []).filter((v) => v !== variety))}
-                        placeholder="Add a variety"
+                        placeholder="Typica, Catimor…"
                     />
                 </FormField>
 
-                <FormField label="Processing" hint="Optional. Tick every method you use.">
+                <FormField label="Processing">
                     <OptionPills
                         options={PROCESSING_METHODS}
                         selected={data?.processingMethods ?? []}

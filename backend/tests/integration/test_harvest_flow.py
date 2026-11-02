@@ -189,3 +189,18 @@ def test_harvest_options_are_served(client):
 def test_harvest_endpoints_require_a_token(client):
     assert client.get("/api/harvests").status_code == 401
     assert client.post("/api/harvests", json={}).status_code == 401
+
+
+def test_a_zero_or_negative_harvest_is_refused(client):
+    """An empty quantity field once saved as 0 kg and skewed the estimate."""
+    token = _token(client)
+    farm_id = _farm(client, token)
+
+    for quantity in (0, -5):
+        response = client.post(
+            "/api/harvests",
+            headers=_headers(token),
+            json={"farm_id": farm_id, "harvest_date": "2026-05-18", "quantity": quantity},
+        )
+        assert response.status_code == 400
+        assert "quantity" in response.get_json()["details"]

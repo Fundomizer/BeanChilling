@@ -11,7 +11,8 @@ class HarvestRecordWriteSchema(Schema):
 
     farm_id = fields.Int(required=True)
     harvest_date = fields.Date(required=True)
-    quantity = fields.Float(required=True, validate=validate.Range(min=0))
+    # A harvest of 0 kg is a mistake, not a record: it would skew the estimate
+    quantity = fields.Float(required=True, validate=validate.Range(min=0, min_inclusive=False))
     # The Log harvest screen asks only for farm, date and kg, so the rest are
     # optional; a missing unit means kg (create_harvest's default).
     unit = fields.Str(required=False, validate=validate.Length(min=1, max=50))

@@ -196,7 +196,12 @@ export default function MapScreen() {
 
     const cameraRef = useRef<CameraRef>(null)
     // Open on the whole farm: its outline and its trees spread out
-    const fitPoints = useMemo(() => farmFitPoints(boundary, coffeeMarkers), [boundary, coffeeMarkers])
+    // Fit the trees when there are any: the outline is drawn 15 m around them,
+    // and fitting it left the pins touching (the trees stand 2 to 3 m apart)
+    const fitPoints = useMemo(
+        () => (coffeeMarkers && coffeeMarkers.length > 0 ? coffeeMarkers.map((tree) => tree.coordinates) : farmFitPoints(boundary, coffeeMarkers)),
+        [boundary, coffeeMarkers],
+    )
     useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM, 210)
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */

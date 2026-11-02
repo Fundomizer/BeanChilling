@@ -32,6 +32,12 @@ export const guestMapStyles = StyleSheet.create({
         backgroundColor: COLORS.rdCard,
         marginTop: -24,
     },
+    // "Your farm" / "Another owner's farm" above the card on the all-farms map
+    sheetTag: {
+        ...TEXT_STYLES.labelSmall,
+        color: COLORS.rdPrimary,
+        marginBottom: 4,
+    },
     sheetHandle: {
         alignSelf: 'center',
         width: 32,
