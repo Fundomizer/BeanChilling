@@ -21,7 +21,10 @@ import { Logger } from '@maplibre/maplibre-react-native';
 type MapLibreLog = { message: string; level: string; tag?: string };
 
 const STYLE_SPEC_GAPS = /\[ParseStyle\]: (layer doesn't support this property|source must have tiles)/;
-const DOWNLOAD_FAILURES = /Request failed|Failed to load (sprite|tile|glyph)|Error processing the request|stream was reset/;
+// "Failed to load source … timeout" and "Unable to resolve host" are the tile
+// server being out of reach (the emulator's network, or no signal on a farm);
+// glClientWaitSync is the emulator's GPU, not the app.
+const DOWNLOAD_FAILURES = /Request failed|Failed to load (sprite|tile|glyph|source)|Error processing the request|stream was reset|Unable to resolve host|timeout|glClientWaitSync/;
 
 export type MapLogRoute = 'drop' | 'quiet' | 'default';
 

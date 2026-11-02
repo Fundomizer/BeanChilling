@@ -18,10 +18,13 @@ import { choosePhoto, hasCameraPermission, requestCameraAccess } from '../../ser
 import { getFarms } from '../../services/farms/getFarms';
 import { getCoffeeTreeById } from '../../services/gis/getCoffeeMarkers';
 import { parseTreeCode } from '../../services/qr/treeCode';
+import { decodeQrFromBase64 } from '../../services/qr/decodeQrImage';
+import { readFile } from '@dr.pogodin/react-native-fs';
 import { LeafAttribute } from '../../constants/leafAttributes';
 import { LeafClassification } from '../../types/ScannerTypes';
 import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import { describeApiError } from '../../utils/apiErrorMessage';
+import { ApiError } from '../../services/apiClient';
 import { nearestTo } from '../../utils/pinHitTest';
 
 /** The model must be at least this sure before a variety is suggested (selected for the owner). */
@@ -149,13 +152,30 @@ export default function ScannerScreen() {
     }
 
     async function pickFromGallery() {
+        setPhotoError(null); // a notice from the last picture would otherwise outlive it
         const photo = await choosePhoto();
         if (photo.status === 'failed') {
             setPhotoError(photo.reason);
             return;
         }
+        if (photo.status !== 'taken') return;
+        // A picture of a QR tag opens that tree, as the live camera would; only
+        // a picture with no code in it goes to the leaf classifier
+        try {
+            const code = decodeQrFromBase64(await readFile(photo.uri.replace(/^file:\/\//, ''), 'base64'));
+            if (code.status === 'found') {
+                if (parseTreeCode(code.value)) {
+                    await openTagged(code.value);
+                } else {
+                    setPhotoError('That QR code is not a BeanChilling tree code.');
+                }
+                return;
+            }
+        } catch {
+            // Unreadable as an image file: let the classifier report it
+        }
         // A gallery photo carries no location the app can read
-        if (photo.status === 'taken') scanPhoto(photo.uri, null);
+        scanPhoto(photo.uri, null);
     }
 
     function retake() {
@@ -178,7 +198,10 @@ export default function ScannerScreen() {
         try {
             rootNavigation.navigate('TreeDetails', { tree: await getCoffeeTreeById(treeId) });
         } catch (cause) {
-            setPhotoError(describeApiError(cause, {}, "Couldn't look up this tree. Try again."));
+            // A tag for a tree that was deleted, or one this owner can't see
+            setPhotoError(cause instanceof ApiError && cause.status === 404
+                ? "This tree's QR code doesn't match any tree you can view."
+                : describeApiError(cause, {}, "Couldn't look up this tree. Try again."));
         } finally {
             lookingUpTag.current = false;
         }
