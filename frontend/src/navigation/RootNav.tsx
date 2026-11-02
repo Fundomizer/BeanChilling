@@ -1,5 +1,7 @@
 import GuestFarmScreen from "@/screens/guest/GuestFarmScreen";
 import { createStackNavigator } from "@react-navigation/stack";
+import { stackMotion } from './motion';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useEffect, useState } from "react";
 import ChooseLocationScreen from "../screens/farm/ChooseLocationScreen";
 import FarmFormScreen from "../screens/farm/FarmFormScreen";
@@ -73,12 +75,14 @@ export default function RootNav() {
         return () => setSessionExpiredHandler(null)
     }, [])
 
+    const reducedMotion = useReducedMotion()
     if (initialRoute === null) return null
 
     return (
-        <Stack.Navigator initialRouteName={initialRoute} screenOptions={{
-            header: () => null // Removes the header
-        }}>
+        <Stack.Navigator initialRouteName={initialRoute} screenOptions={({ route }) => ({
+            header: () => null, // Removes the header
+            ...stackMotion(route.name, reducedMotion),
+        })}>
             {/* Main Navigation */}
             <Stack.Screen name="Auth" component={AuthStackNav}></Stack.Screen>
             <Stack.Screen name="Home" component={HomeBottomTabNav}></Stack.Screen>

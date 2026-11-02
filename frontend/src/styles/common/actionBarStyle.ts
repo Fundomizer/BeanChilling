@@ -20,6 +20,9 @@ export const actionBarStyles = StyleSheet.create({
         flexGrow: 1,
         flexBasis: 130,
     },
+    cellStacked: {
+        flexBasis: '100%',
+    },
     primary: {
         flexGrow: 2,
         flexBasis: 170,

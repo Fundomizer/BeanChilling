@@ -14,7 +14,8 @@ export function useTwoColumns(): boolean {
  */
 export default function CardGrid({ children }: { children: ReactNode }) {
     const twoColumns = useTwoColumns()
-    if (!twoColumns) return <>{children}</>
+    // One card alone keeps the full width: a lone half-width card looks unfinished
+    if (!twoColumns || Children.count(children) < 2) return <>{children}</>
     return (
         <View style={styles.grid}>
             {Children.map(children, (child) => (child ? <View style={styles.cell}>{child}</View> : null))}

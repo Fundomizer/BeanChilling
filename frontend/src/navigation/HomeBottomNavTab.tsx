@@ -1,3 +1,4 @@
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AppTabBar from '../components/navigation/AppTabBar';
 import DashboardScreen from '../screens/home/DashboardScreen';
@@ -18,6 +19,7 @@ const Tab = createBottomTabNavigator<HomeTabParams>()
  * The map lost its tab and is reached from My Farm instead.
  */
 export default function HomeBottomTabNav() {
+    const reducedMotion = useReducedMotion()
     // Classifying a leaf is part of documenting a tree, which only owners do
     const showScanner = isFarmOwner()
 
@@ -31,6 +33,8 @@ export default function HomeBottomTabNav() {
             screenOptions={{
                 // Each screen supplies its own ScreenHeader, matching the designs
                 headerShown: false,
+                // Tabs shift sideways into place; plain switch with reduced motion
+                animation: reducedMotion ? 'none' : 'shift',
             }}>
             <Tab.Screen name='Home' component={DashboardScreen} />
             <Tab.Screen name='Farms' component={FarmScreen} />

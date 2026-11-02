@@ -89,7 +89,7 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                                         color={COLORS.rdOnInverseBar}
                                     />
                                 </View>
-                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]}>
+                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
                                     Scan
                                 </Text>
                             </View>
@@ -102,7 +102,7 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                                         color={isFocused ? COLORS.rdOnPrimaryContainer : COLORS.rdTextSecondary}
                                     />
                                 </View>
-                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]}>
+                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
                                     {String(label)}
                                 </Text>
                             </View>
