@@ -202,14 +202,14 @@ export default function TreeFormScreen() {
         >
             <FormField
                 label="Tree ID"
-                helper="Assigned automatically: farm code + tree number. It never changes, so QR codes keep working."
+                helper="Set by the farm; the QR tag uses it."
             >
                 <View style={treeFormStyles.readOnlyField}>
                     <Text style={treeFormStyles.readOnlyId}>{treeIdLabel(tree) ?? '—'}</Text>
                 </View>
             </FormField>
 
-            <FormField label="Tree name" hint="Optional. Left blank, the tree is called by its ID.">
+            <FormField label="Tree name">
                 <AppTextInput
                     value={data?.name ?? ''}
                     onChangeText={(text) => change('name', text)}

@@ -94,9 +94,6 @@ export default function GuestFarmDetailsScreen() {
                                     {farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(farm.code)}</Text> : null}
                                 </Text>
                                 <Text style={roasterStyles.bodySecondary}>{farm.address || 'No address set'}</Text>
-                                <Text style={roasterStyles.bodySecondary} numberOfLines={1}>
-                                    {`Owner: ${farm.ownerName}`}
-                                </Text>
                             </View>
 
                             {summary && (

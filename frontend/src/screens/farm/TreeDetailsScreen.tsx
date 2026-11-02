@@ -21,6 +21,7 @@ import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
 import { isFarmOwner } from "../../services/auth/session";
 import { LEAF_ATTRIBUTES, LeafAttribute } from "../../constants/leafAttributes";
 import { saveQrImage } from "../../services/qr/saveQrImage";
+import { useLargeFont } from '../../hooks/useLargeFont';
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { describeApiError } from "../../utils/apiErrorMessage";
 import { confirmDestructive } from "../../utils/confirmDestructive";
@@ -47,6 +48,7 @@ function leafAttributeLabels(attributes: LeafAttribute[]): string {
 }
 
 export default function TreeDetailsScreen() {
+    const largeFont = useLargeFont()
 
     const navigation = useNavigation<TreeDetailsNav>();
     const route = useRoute<RouteProp<RootStackParams, 'TreeDetails'>>()
@@ -214,7 +216,7 @@ export default function TreeDetailsScreen() {
                             accessibilityLabel="Edit tree"
                         >
                             <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
-                            <Text style={farmDetailsStyles.barActionLabel}>Edit</Text>
+                            {!largeFont && <Text style={farmDetailsStyles.barActionLabel}>Edit</Text>}
                         </Pressable>
                     </View>
                 ) : undefined}

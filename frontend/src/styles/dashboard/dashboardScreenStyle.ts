@@ -4,7 +4,9 @@ import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY, READABLE_COLUMN } from '../t
 /** The owner's Home (Figma "Home · Farm Owner / Farmer"). */
 export const homeStyles = StyleSheet.create({
     // The greeting is quiet; the harvest figure below is the loud thing
+    // Keeps to the same column as the body, so the greeting lines up with it on a tablet or in landscape
     header: {
+        ...READABLE_COLUMN,
         paddingTop: 16,
         paddingBottom: 4,
         paddingHorizontal: RD_SHAPE.gutter,
@@ -49,14 +51,26 @@ export const homeStyles = StyleSheet.create({
         alignItems: 'center',
         gap: 12,
     },
+    // Label on its own line, the track under it, the value under that
+    heroBarStacked: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 4,
+        paddingBottom: 6,
+    },
     heroBarLabel: {
         ...TEXT_STYLES.labelSmall,
         fontWeight: TYPOGRAPHY.weights.regular,
         color: COLORS.rdTextSecondary,
         width: 150,
     },
+    heroBarLabelStacked: {
+        width: '100%',
+    },
     heroTrack: {
         flex: 1,
+        alignSelf: 'stretch',
+        minWidth: 80,
         height: 6,
         borderRadius: 3,
         backgroundColor: COLORS.rdContainerHigh,

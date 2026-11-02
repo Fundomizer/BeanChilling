@@ -1,4 +1,4 @@
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -10,13 +10,14 @@ import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
 import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
+import { useLargeFont } from '../../hooks/useLargeFont';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { retryPreferredBase } from '../../services/apiClient';
 import { formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { activityPreviewLines, farmEvents } from '../../utils/activityPreview';
-import { formatLongDate, timeUntil } from '../../utils/formatHarvestDate';
+import { timeUntil } from '../../utils/formatHarvestDate';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
 import { homeStyles as styles } from '../../styles/dashboard/dashboardScreenStyle';
@@ -73,6 +74,9 @@ export default function DashboardScreen() {
     const trees = all.reduce((sum, entry) => sum + (Number(entry.farm.treeCount.replace(/,/g, '')) || 0), 0)
     const yieldKg = Math.round(all.reduce((sum, entry) => sum + lastSeasonKg(entry.summary), 0))
     const estimate = latest?.summary?.estimate
+    // At a large font size the bar's label and value no longer fit beside the track
+    const { width } = useWindowDimensions()
+    const stackBars = useLargeFont() || width < 360
 
     return (
         <View style={roasterStyles.screen}>
@@ -96,21 +100,21 @@ export default function DashboardScreen() {
                         <Text style={roasterStyles.bodySecondary}>Next harvest</Text>
                         {estimate?.status === 'estimated' ? (
                             <>
-                                <Text style={styles.heroPeriod}>{formatExpectedPeriod(estimate.expected_start, estimate.expected_end)}</Text>
-                                <Text style={styles.heroKg}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
+                                <Text style={styles.heroPeriod} maxFontSizeMultiplier={1.4}>{formatExpectedPeriod(estimate.expected_start, estimate.expected_end)}</Text>
+                                <Text style={styles.heroKg} maxFontSizeMultiplier={1.4}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
                                 <Text style={roasterStyles.bodySecondary}>
-                                    {['kg of fresh cherry, an estimate', timeUntil(estimate.expected_start)].filter(Boolean).join(' · ')}
+                                    {['Fresh cherry, estimated', timeUntil(estimate.expected_start)].filter(Boolean).join(' · ')}
                                 </Text>
                                 <View style={styles.heroBars}>
-                                    <View style={styles.heroBar}>
-                                        <Text style={styles.heroBarLabel}>Recorded last season</Text>
+                                    <View style={[styles.heroBar, stackBars && styles.heroBarStacked]}>
+                                        <Text style={[styles.heroBarLabel, stackBars && styles.heroBarLabelStacked]}>Recorded last season</Text>
                                         <View style={styles.heroTrack}>
                                             <View style={[styles.heroFill, { width: `${(estimate.last_season_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%` }]} />
                                         </View>
                                         <Text style={styles.heroBarValue}>{`${Math.round(estimate.last_season_kg)} kg`}</Text>
                                     </View>
-                                    <View style={styles.heroBar}>
-                                        <Text style={styles.heroBarLabel}>Estimated next season</Text>
+                                    <View style={[styles.heroBar, stackBars && styles.heroBarStacked]}>
+                                        <Text style={[styles.heroBarLabel, stackBars && styles.heroBarLabelStacked]}>Estimated next season</Text>
                                         <View style={styles.heroTrack}>
                                             <View style={[styles.heroRange, {
                                                 left: `${(estimate.low_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%`,
@@ -143,9 +147,6 @@ export default function DashboardScreen() {
                                 <Text style={styles.heroFarmName} numberOfLines={1}>
                                     {latest.farm.name}
                                     {latest.farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(latest.farm.code)}</Text> : null}
-                                </Text>
-                                <Text style={roasterStyles.bodySecondary}>
-                                    {`Latest harvest ${formatLongDate(latest.summary!.latest_harvest!.harvest_date)} · ${latest.summary!.latest_harvest!.quantity_kg} kg`}
                                 </Text>
                                 <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdPrimary} style={styles.heroChevron} />
                             </Pressable>

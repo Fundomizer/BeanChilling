@@ -11,6 +11,7 @@ import ScreenHeader from '../../components/common/ScreenHeader';
 import HarvestEstimateCard from '../../components/farm/HarvestEstimateCard';
 import FactRow from '../../components/roaster/FactRow';
 import SectionCard from '../../components/roaster/SectionCard';
+import { useLargeFont } from '../../hooks/useLargeFont';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { useResource } from '../../hooks/useResource';
 import { getFarm } from '../../services/farms/getFarms';
@@ -64,6 +65,8 @@ export default function FarmDetailsScreen() {
     )
 
     const [exporting, setExporting] = useState(false)
+    // The title needs the room: icons only in the bar at a large font size
+    const largeFont = useLargeFont()
     const [exportNotice, setExportNotice] = useState<string | null>(null)
 
     async function handleExport() {
@@ -100,7 +103,7 @@ export default function FarmDetailsScreen() {
                             {exporting
                                 ? <ActivityIndicator size="small" color={COLORS.rdPrimary} />
                                 : <MaterialDesignIcons name="tray-arrow-down" size={20} color={COLORS.rdPrimary} />}
-                            <Text style={styles.barActionLabel}>Export</Text>
+                            {!largeFont && <Text style={styles.barActionLabel}>Export</Text>}
                         </Pressable>
                         <Pressable
                             onPress={() => navigation.navigate('FarmForm', { farmId })}
@@ -109,7 +112,7 @@ export default function FarmDetailsScreen() {
                             accessibilityLabel="Edit farm"
                         >
                             <MaterialDesignIcons name="pencil-outline" size={20} color={COLORS.rdPrimary} />
-                            <Text style={styles.barActionLabel}>Edit</Text>
+                            {!largeFont && <Text style={styles.barActionLabel}>Edit</Text>}
                         </Pressable>
                     </View>
                 }

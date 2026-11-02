@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useResource } from '../../hooks/useResource';
-import { getHarvestSummary, greenRange } from '../../services/harvest/getHarvestSummary';
+import { getHarvestSummary } from '../../services/harvest/getHarvestSummary';
 import { processingLabel } from '../../constants/processingMethods';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
@@ -31,7 +31,6 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
 
     const place = farm.address ? getLocality(farm.address) : 'No address set'
     const estimate = summary?.estimate
-    const green = estimate ? greenRange(estimate) : null
     // Varieties and processing in one line, e.g. "Typica, Catimor · Washed"
     const profile = [farm.varieties.join(', '), farm.processingMethods.map(processingLabel).join(', ')]
         .filter(Boolean).join(' · ')
@@ -75,11 +74,10 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                 </Text>
                 {estimate && (estimate.status === 'estimated' ? (
                     <Text style={[styles.estimate, styles.estimateReady]}>
-                        {`Next harvest: est. ${estimate.low_kg}–${estimate.high_kg} kg cherry`
-                            + `${green ? `, ${green}` : ''}`}
+                        {`Next harvest: est. ${estimate.low_kg}–${estimate.high_kg} kg`}
                     </Text>
                 ) : (
-                    <Text style={styles.estimate}>Not enough data to estimate the next harvest yet</Text>
+                    <Text style={styles.estimate}>Next harvest: not enough data yet</Text>
                 ))}
             </View>
         </Pressable>

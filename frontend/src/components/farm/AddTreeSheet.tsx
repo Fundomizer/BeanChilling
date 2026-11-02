@@ -458,8 +458,7 @@ export default function AddTreeSheet({
 
                         {coordinates && gpsAccuracy !== null && gpsAccuracy > GPS_ACCURACY_WARN_M && (
                             <Text style={addTreeSheetStyles.warningText}>
-                                {`GPS is only accurate to about ±${Math.round(gpsAccuracy)} m here, and trees stand closer `
-                                    + 'than that. Tap Adjust and put the pin on this exact tree.'}
+                                {`GPS is ±${Math.round(gpsAccuracy)} m here. Tap Adjust and put the pin on this exact tree.`}
                             </Text>
                         )}
 
@@ -580,7 +579,7 @@ export default function AddTreeSheet({
                             </Text>
                             <CalendarIcon />
                         </Pressable>
-                        <Text style={addTreeSheetStyles.hintText}>The tree's age is worked out from this date.</Text>
+                        
 
                         {showDatePicker && (
                             <DateTimePicker

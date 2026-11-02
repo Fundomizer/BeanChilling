@@ -61,7 +61,7 @@ export default function GuestFarmScreen() {
                 <View style={styles.intro}>
                     <Text style={styles.headline}>Coffee farms</Text>
                     <Text style={roasterStyles.bodySecondary}>
-                        See each farm's trees, varieties and harvests. No account needed.
+                        Every farm's trees and harvests. No account needed.
                     </Text>
                     <FarmsMapPreview farms={farms ?? []} onViewMap={() => navigation.navigate('GuestFarmsMap')} />
                 </View>
@@ -104,7 +104,6 @@ export default function GuestFarmScreen() {
                             ))}
                         </CardGrid>
                     </AsyncState>
-                    <Text style={styles.footnote}>Figures come from farm owners' records.</Text>
                 </View>
             </ScrollView>
 

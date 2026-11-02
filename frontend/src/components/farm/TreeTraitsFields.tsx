@@ -92,7 +92,7 @@ export default function TreeTraitsFields({ traits, onChange }: TreeTraitsFieldsP
                         </FormField>
                     ))}
 
-                    <FormField label="Vigor" hint="How strongly the tree is growing. Tap again to clear.">
+                    <FormField label="Vigor">
                         <OptionPills
                             options={VIGOR}
                             selected={traits.vigor ?? []}

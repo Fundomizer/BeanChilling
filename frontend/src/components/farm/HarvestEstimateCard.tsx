@@ -3,7 +3,6 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { HarvestSummaryDto, formatExpectedPeriod, greenRange } from '../../services/harvest/getHarvestSummary';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
-import { formatSeasonSpan } from '../../utils/formatHarvestDate';
 
 interface HarvestEstimateCardProps {
     summary: HarvestSummaryDto;
@@ -23,9 +22,6 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
 
     if (estimate.status !== 'estimated') {
         const seasons = estimate.closed_seasons
-        const recorded = seasons === 0
-            ? 'This farm has no recorded harvests from a finished season yet.'
-            : `This farm has recorded harvests from ${seasons} ${seasons === 1 ? 'season' : 'seasons'}.`
         const missing = Math.max(estimate.seasons_needed - seasons, 1)
         return (
             <View style={roasterStyles.card}>
@@ -35,10 +31,8 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                     </Text>
                     <Text style={roasterStyles.bodySecondary}>
                         {onAddPastHarvest
-                            ? `${recorded} An estimate needs harvests from at least ${estimate.seasons_needed} seasons. `
-                                + 'If you have records from earlier years, add them to get an estimate now.'
-                            : `${recorded} An estimate needs harvests from at least ${estimate.seasons_needed} seasons, `
-                                + 'so no harvest period or yield is shown. Recorded harvests and tree counts are below.'}
+                            ? `An estimate needs ${estimate.seasons_needed} finished seasons. Add earlier harvests to get one now.`
+                            : `An estimate needs ${estimate.seasons_needed} finished seasons of recorded harvests.`}
                     </Text>
                 </View>
                 {onAddPastHarvest && (
@@ -55,9 +49,6 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
         )
     }
 
-    const seasons = summary.seasons ?? []
-    const last = seasons[seasons.length - 1]
-    const totals = seasons.map((season) => `${season.start.slice(0, 4)}: ${Math.round(season.total_kg)} kg`).join(', ')
     // Both bars share one scale, so the estimate reads against the last season
     const scale = Math.max(estimate.high_kg, estimate.last_season_kg) || 1
     const lastKg = Math.round(estimate.last_season_kg)
@@ -73,11 +64,6 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                 <View>
                     <Text style={roasterStyles.bodySecondary}>Expected harvest period</Text>
                     <Text style={styles.period}>{formatExpectedPeriod(estimate.expected_start, estimate.expected_end)}</Text>
-                    <Text style={roasterStyles.bodySecondary}>
-                        {last
-                            ? `Same months as the last season (${formatSeasonSpan(last.start, last.end, true)}), one year later.`
-                            : 'Same months as the last season, one year later.'}
-                    </Text>
                 </View>
 
                 <View>
@@ -85,14 +71,9 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                     <Text style={styles.figure}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
                     {green && (
                         <Text style={styles.green}>
-                            {`${green} (${estimate.cherry_to_green_ratio ?? 5.5} kg cherry per kg green)`}
+                            {green}
                         </Text>
                     )}
-                    <Text style={roasterStyles.bodySecondary}>
-                        {totals
-                            ? `Lowest to highest season total so far (${totals}). An estimate, not a recorded figure.`
-                            : 'Lowest to highest season total so far. An estimate, not a recorded figure.'}
-                    </Text>
                 </View>
 
                 <View style={styles.bars}>
