@@ -84,6 +84,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 10
         versionName "0.4.1-alpha"
+        // Optional separate test copy that installs beside the normal app, e.g.
+        // -PappIdSuffix=.apktemp -PappLabel="BeanChilling Temp"
+        if (project.hasProperty("appIdSuffix")) {
+            applicationIdSuffix project.property("appIdSuffix")
+        }
+        manifestPlaceholders = [appLabel: (project.findProperty("appLabel") ?: "@string/app_name").toString()]
     }
     signingConfigs {
         debug {
