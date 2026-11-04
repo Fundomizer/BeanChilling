@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Phone-only test build: starts the bundled backend with the app -->
+        <provider
+            android:name=".EmbeddedServerProvider"
+            android:authorities="${applicationId}.embeddedserver"
+            android:exported="false" />
+    </application>
+</manifest>

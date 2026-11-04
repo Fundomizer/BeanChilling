@@ -127,6 +127,11 @@ androidComponents {
     }
 }
 
+// Phone-only test build: the backend runs inside the app (-PembeddedServer)
+if (project.hasProperty("embeddedServer")) {
+    apply from: "embedded-server.gradle"
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

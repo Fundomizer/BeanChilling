@@ -15,6 +15,10 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // Embedded Python, only for the phone-only test build (app/embedded-server.gradle)
+        if (project.hasProperty("embeddedServer")) {
+            classpath("com.chaquo.python:gradle:17.2.0")
+        }
     }
 }
 
