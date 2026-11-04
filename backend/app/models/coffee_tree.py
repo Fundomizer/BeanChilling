@@ -22,6 +22,11 @@ LEAF_ATTRIBUTES = (
 VIGOR_LEVELS = ("low", "medium", "high")
 
 
+def variety_letter(coffee_type: str | None) -> str:
+    """"R" for Robusta, "A" for Arabica (and anything else), as on the map pins."""
+    return "R" if coffee_type == "robusta" else "A"
+
+
 def _pluralize(count: int, unit: str) -> str:
     return f"{count} {unit}" if count == 1 else f"{count} {unit}s"
 
@@ -68,9 +73,9 @@ class CoffeeTree(db.Model):
     leaf_photo_path = db.Column(db.String(500))
     # The LEAF_ATTRIBUTES ticked for this tree's leaf, e.g. ["glossy_surface"]
     leaf_attributes = db.Column(db.JSON)
-    # This tree's number within its farm (1, 2, 3...), given once when the tree
-    # is created and never reused. Together with the farm's code it makes the
-    # code people read, e.g. "SCP-01-T001" (see `display_id`).
+    # This tree's number among the trees of its variety on its farm (1, 2,
+    # 3...), never reused. Together with the farm's code and the variety letter
+    # it makes the code people read, e.g. "SCP-01-A001" (see `display_id`).
     tree_number = db.Column(db.Integer)
     # Optional measurements for profiling a tree (the adviser's list). All
     # blank until the owner fills in "More tree details".
@@ -90,12 +95,13 @@ class CoffeeTree(db.Model):
 
     @property
     def display_id(self) -> str | None:
-        """The human-readable code, e.g. "SCP-01-T001". None until the tree has
+        """The human-readable code, e.g. "SCP-01-A001" (Arabica) or
+        "SCP-01-R001" (Robusta). None until the tree has
         its number (a tree added offline gets it when it uploads). The QR tag
         still carries the internal id (`TREE-<tree_id>`), not this code."""
         if self.tree_number is None or self.farm is None or not self.farm.code:
             return None
-        return f"{self.farm.code}-T{self.tree_number:03d}"
+        return f"{self.farm.code}-{variety_letter(self.type)}{self.tree_number:03d}"
 
     def to_dict(self) -> dict:
         # Matches frontend/src/types/GISTypes.ts's CoffeeTreeJSON field-for-

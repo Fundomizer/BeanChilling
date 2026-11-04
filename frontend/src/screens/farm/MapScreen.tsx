@@ -257,7 +257,7 @@ export default function MapScreen() {
     async function handleSaveTree(details: OtherTreeDetails, addNext = false) {
         if (!farm) return;
 
-        // Blank is fine: a tree with no name is called by its ID (SCP-01-T001)
+        // Blank is fine: a tree with no name is called by its ID (SCP-01-A001)
         const name = details.name
 
         // Offline -- or the server dropping out partway -- the tree waits on

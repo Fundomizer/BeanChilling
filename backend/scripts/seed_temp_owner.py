@@ -113,11 +113,16 @@ def main() -> None:
         db.session.flush()
 
         trees = _trees(rng)
-        for number, tree in enumerate(trees, start=1):
+        counts = {"arabica": 0, "robusta": 0}
+        for day, tree in enumerate(trees, start=1):
+            # Arabica and Robusta count separately (A1, A2... and R1, R2...)
+            variety = "robusta" if tree.get("type") == "robusta" else "arabica"
+            counts[variety] += 1
             db.session.add(CoffeeTree(
-                farm_id=farm.farm_id, tree_number=number, date_documented=created + timedelta(days=number), **tree,
+                farm_id=farm.farm_id, tree_number=counts[variety], date_documented=created + timedelta(days=day), **tree,
             ))
-        farm.next_tree_number = len(trees) + 1
+        farm.next_arabica_number = counts["arabica"] + 1
+        farm.next_robusta_number = counts["robusta"] + 1
 
         def log(day: date, title: str, description: str, category: str, farm_id=None):
             db.session.add(ActivityLog(

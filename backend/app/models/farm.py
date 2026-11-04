@@ -37,9 +37,11 @@ class Farm(db.Model):
     # created (services/tree_code_service.py) and never changed, not even when
     # the farm is renamed, so the tree codes built from it stay valid.
     code = db.Column(db.String(30), unique=True, index=True)
-    # The number the next tree on this farm gets. It only ever goes up, so a
-    # deleted tree's number is never given to another tree.
-    next_tree_number = db.Column(db.Integer, nullable=False, default=1, server_default=db.text("1"))
+    # The number the next Arabica / Robusta tree on this farm gets. Each
+    # variety counts on its own (A1, A2... and R1, R2...). They only ever go
+    # up, so a deleted tree's number is never given to another tree.
+    next_arabica_number = db.Column(db.Integer, nullable=False, default=1, server_default=db.text("1"))
+    next_robusta_number = db.Column(db.Integer, nullable=False, default=1, server_default=db.text("1"))
 
     # The outline the owner drew by hand: [[lng, lat], ...], closed. None means
     # "automatic" -- worked out from the trees by services/boundary_service.py.

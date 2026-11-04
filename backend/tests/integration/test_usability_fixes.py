@@ -109,7 +109,7 @@ def test_a_tree_needs_no_name_and_keeps_its_traits(client):
     assert created.status_code == 201
     tree = created.get_json()
     assert tree["name"] is None
-    assert tree["displayId"].endswith("-T001")
+    assert tree["displayId"].endswith("-A001")
     assert (tree["heightCm"], tree["canopyCm"], tree["vigor"]) == (180, 150, "high")
     assert (tree["firstFloweringMonths"], tree["firstFruitingMonths"]) == (30, 36)
     assert (tree["yieldPerTreeKg"], tree["notes"]) == (2.5, "Near the creek")
@@ -216,7 +216,7 @@ def test_owner_exports_the_farm_as_excel(client):
     trees = list(workbook["Trees"].values)
     assert trees[0][:3] == ("Tree ID", "Name", "Variety")
     assert len(trees) == 3
-    assert trees[1][0] == f"{farm['code']}-T001"
+    assert trees[1][0] == f"{farm['code']}-A001"
     assert trees[1][1] == "Mother tree"
     assert trees[1][3] == 16.40 and trees[1][4] == 120.59
     assert "glossy surface" in trees[1]

@@ -84,7 +84,7 @@ export default function TreeDetailsScreen() {
 
     const isArabica = tree.coffeeType === 'arabica';
     // "SAMCIS Coffee Plantation · SCP-01": the farm code is the display ID less its tree number
-    const farmLabel = tree.displayId ? `${tree.farm}${codeTail(tree.displayId.replace(/-T\d+$/, ''))}` : tree.farm;
+    const farmLabel = tree.displayId ? `${tree.farm}${codeTail(tree.displayId.replace(/-[ART]\d+$/, ''))}` : tree.farm;
     // A photo taken offline is shown from the phone until it has uploaded
     function photoFor(which: 'tree' | 'leaf') {
         const localPhoto = which === 'tree' ? tree.localTreePhoto : tree.localLeafPhoto;

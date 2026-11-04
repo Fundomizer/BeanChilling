@@ -8,12 +8,13 @@ export function treeIdLabel(tree: Pick<CoffeeTree, 'displayId' | 'syncState'>): 
 
 /**
  * What a roaster's map pin shows: the variety letter and the tree's number
- * from its display ID ("SCP-01-T003" on a Robusta -> "R3"). Just the letter
+ * from its display ID ("SCP-01-R003" -> "R3"; Arabica and Robusta are
+ * counted separately on each farm). Older "-T003" IDs still read. Just the letter
  * while the tree has no ID yet.
  */
 export function treePinLabel(tree: Pick<CoffeeTree, 'displayId' | 'coffeeType'>): string {
     const letter = tree.coffeeType === 'robusta' ? 'R' : 'A';
-    const match = /-T(\d+)$/.exec(tree.displayId ?? '');
+    const match = /-[ART](\d+)$/.exec(tree.displayId ?? '');
     return match ? `${letter}${Number(match[1])}` : letter;
 }
 
