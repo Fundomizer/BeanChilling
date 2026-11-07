@@ -8,6 +8,7 @@ export interface Farm {
     altitude?: string,
     processes?: string,
     size?: string,
+    address?: string
 }
 
 export interface FarmDto {
