@@ -1,9 +1,11 @@
 import DatabaseIcon from "@/assets/icons/database-icon.svg?react";
 import LeafIcon from "@/assets/logo.svg?react";
+import { ErrorTable, LoadingTable } from "@/components/AppTableStates";
 import PageHeader from "@/components/PageHeader";
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
+import { useFarmDetails } from "@/hooks/useFarmDetails";
 import "@/styles/pages/farm-details.css";
 import { ArrowLeft } from "@untitledui/icons";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -58,6 +60,8 @@ export function FarmDetailsPage() {
     // TODO: fetch the farm by farmId with a hook, and render LoadingTable / ErrorTable.
     const farm = PLACEHOLDER_FARM;
 
+    const { error, farmDetails, isLoading } = useFarmDetails(farmId!)
+
     // TODO: add the setter once map pins exist (clicking a pin selects its tree).
     const [selectedTree] = useState<TreeDetail | null>(PLACEHOLDER_TREE);
 
@@ -74,95 +78,102 @@ export function FarmDetailsPage() {
     }
 
     return (
-        <>
-            <PageHeader
-                header={farm.name}
-                description="View the farm layout and inspect individual tree records."
-                right={
-                    <div className="farm-details-actions">
-                        <Button
-                            color="primary"
-                            iconLeading={DatabaseIcon}
-                            className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
-                            onPress={handleViewFullRecord}
-                        >
-                            View full record
-                        </Button>
-                        <Button color="secondary" iconLeading={ArrowLeft} onPress={handleBackToFarms}>
-                            Back to farms
-                        </Button>
-                    </div>
-                }
-            />
-
-            <AppCardWrapper
-                data-farm-id={farmId}
-                header={{
-                    title: farm.name,
-                    description: `${farm.location} · ${farm.treeCount.toLocaleString()} trees · ${farm.areaHa} ha`,
-                }}
-            >
-                <div className="farm-details-body">
-                    <div className="farm-map-panel">
-                        <Map
-                            initialViewState={{ longitude: 29.2499, latitude: -1.6777, zoom: 14 }}
-                            mapStyle={MAP_STYLE}
-                            style={{ width: "100%", height: "100%" }}
-                        >
-                            <NavigationControl position="top-right" showCompass={false} />
-                        </Map>
-                    </div>
-
-                    <aside className="tree-detail-panel" aria-label="Tree details">
-                        {selectedTree ? (
-                            <>
-                                <div className="tree-photo">
-                                    {selectedTree.photoUrl ? (
-                                        <img src={selectedTree.photoUrl} alt={`Tree ${selectedTree.code}`} />
-                                    ) : (
-                                        <LeafIcon className="tree-photo-icon" />
-                                    )}
-                                </div>
-
-                                <div>
-                                    <Badge color={selectedTree.health === "Healthy" ? "success" : "warning"}>
-                                        {selectedTree.health}
-                                    </Badge>
-                                </div>
-
-                                <h3 className="tree-detail-title">Tree {selectedTree.code}</h3>
-                                <p className="tree-detail-variety">
-                                    {selectedTree.coffeeType} · {selectedTree.variety} variety
-                                </p>
-
-                                <dl className="tree-detail-list">
-                                    <div className="tree-detail-row">
-                                        <dt>Age</dt>
-                                        <dd>{selectedTree.age}</dd>
-                                    </div>
-                                    <div className="tree-detail-row">
-                                        <dt>Planted</dt>
-                                        <dd>{selectedTree.datePlanted}</dd>
-                                    </div>
-                                    <div className="tree-detail-row">
-                                        <dt>QR code</dt>
-                                        <dd>
-                                            <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
-                                                {selectedTree.qrCode}
-                                            </button>
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </>
-                        ) : (
-                            <div className="tree-detail-empty">
-                                <p className="tree-detail-empty-title">No tree selected</p>
-                                <p>Click a pin on the map to see its record.</p>
+        isLoading ? (
+            <LoadingTable></LoadingTable>
+        ) : error ? (
+            <ErrorTable message="Error loading page :("></ErrorTable>
+        ) :
+            farmDetails && (
+                <>
+                    <PageHeader
+                        header={farmDetails.name}
+                        description="View the farm layout and inspect individual tree records."
+                        right={
+                            <div className="farm-details-actions">
+                                <Button
+                                    color="primary"
+                                    iconLeading={DatabaseIcon}
+                                    className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
+                                    onPress={handleViewFullRecord}
+                                >
+                                    View full record
+                                </Button>
+                                <Button color="secondary" iconLeading={ArrowLeft} onPress={handleBackToFarms}>
+                                    Back to farms
+                                </Button>
                             </div>
-                        )}
-                    </aside>
-                </div>
-            </AppCardWrapper>
-        </>
+                        }
+                    />
+
+                    <AppCardWrapper
+                        data-farm-id={farmDetails.id}
+                        header={{
+                            title: farmDetails.name,
+                            description: `${farmDetails.address} · ${farmDetails.treeCount.toLocaleString()} trees`,
+                        }}
+                    >
+                        <div className="farm-details-body">
+                            <div className="farm-map-panel">
+                                <Map
+                                    initialViewState={{ longitude: 29.2499, latitude: -1.6777, zoom: 14 }}
+                                    mapStyle={MAP_STYLE}
+                                    style={{ width: "100%", height: "100%" }}
+                                >
+                                    <NavigationControl position="top-right" showCompass={false} />
+                                </Map>
+                            </div>
+
+                            <aside className="tree-detail-panel" aria-label="Tree details">
+                                {selectedTree ? (
+                                    <>
+                                        <div className="tree-photo">
+                                            {selectedTree.photoUrl ? (
+                                                <img src={selectedTree.photoUrl} alt={`Tree ${selectedTree.code}`} />
+                                            ) : (
+                                                <LeafIcon className="tree-photo-icon" />
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <Badge color={selectedTree.health === "Healthy" ? "success" : "warning"}>
+                                                {selectedTree.health}
+                                            </Badge>
+                                        </div>
+
+                                        <h3 className="tree-detail-title">Tree {selectedTree.code}</h3>
+                                        <p className="tree-detail-variety">
+                                            {selectedTree.coffeeType} · {selectedTree.variety} variety
+                                        </p>
+
+                                        <dl className="tree-detail-list">
+                                            <div className="tree-detail-row">
+                                                <dt>Age</dt>
+                                                <dd>{selectedTree.age}</dd>
+                                            </div>
+                                            <div className="tree-detail-row">
+                                                <dt>Planted</dt>
+                                                <dd>{selectedTree.datePlanted}</dd>
+                                            </div>
+                                            <div className="tree-detail-row">
+                                                <dt>QR code</dt>
+                                                <dd>
+                                                    <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
+                                                        {selectedTree.qrCode}
+                                                    </button>
+                                                </dd>
+                                            </div>
+                                        </dl>
+                                    </>
+                                ) : (
+                                    <div className="tree-detail-empty">
+                                        <p className="tree-detail-empty-title">No tree selected</p>
+                                        <p>Click a pin on the map to see its record.</p>
+                                    </div>
+                                )}
+                            </aside>
+                        </div>
+                    </AppCardWrapper>
+                </>
+            )
     );
 }
