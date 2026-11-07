@@ -14,7 +14,7 @@ export default function FarmsPage() {
 
     const handleMapClick = (id: number | string) => {
         console.log("Navigating to farm details");
-        navigate(`/admin-panel/farms/farm-details/${id}`)
+        navigate(`/admin-panel/farms/farm-map/${id}`)
     }
 
     const farmColumns: AppTableColumn<Farm>[] = [

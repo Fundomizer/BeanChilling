@@ -54,7 +54,7 @@ const PLACEHOLDER_TREE: TreeDetail = {
     photoUrl: null,
 };
 
-export function FarmDetailsPage() {
+export function FarmMapPage() {
     const { farmId } = useParams<{ farmId: string }>();
 
     // TODO: fetch the farm by farmId with a hook, and render LoadingTable / ErrorTable.
