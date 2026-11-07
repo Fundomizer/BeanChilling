@@ -6,11 +6,15 @@ import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { useFarms } from "@/hooks/useFarms";
 import type { Farm } from "@/types/farms";
+import { useNavigate } from "react-router-dom";
 
 export default function FarmsPage() {
 
-    const handleActionsClick = () => {
-        console.log("Action for the map has been clicked")
+    const navigate = useNavigate();
+
+    const handleMapClick = (id: number | string) => {
+        console.log("Navigating to farm details");
+        navigate(`/admin-panel/farms/farm-details/${id}`)
     }
 
     const farmColumns: AppTableColumn<Farm>[] = [
@@ -19,7 +23,7 @@ export default function FarmsPage() {
         { key: "size", label: "Size", render: (farm) => `${farm.size}` },
         {
             key: "actions", label: "", render: (farm) => {
-                return <Button color="secondary" onClick={handleActionsClick} iconLeading={<MapIcon />}>View Map</Button>
+                return <Button color="secondary" onClick={() => handleMapClick(farm.id)} iconLeading={<MapIcon />}>View Map</Button>
             }
         },
     ]
