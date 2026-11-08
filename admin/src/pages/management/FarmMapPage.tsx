@@ -11,7 +11,7 @@ import { ArrowLeft } from "@untitledui/icons";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useState } from "react";
 import Map, { NavigationControl } from "react-map-gl/maplibre";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -56,7 +56,7 @@ const PLACEHOLDER_TREE: TreeDetail = {
 
 export function FarmMapPage() {
     const { farmId } = useParams<{ farmId: string }>();
-
+    const navigate = useNavigate();
     // TODO: fetch the farm by farmId with a hook, and render LoadingTable / ErrorTable.
     const farm = PLACEHOLDER_FARM;
 
@@ -65,12 +65,12 @@ export function FarmMapPage() {
     // TODO: add the setter once map pins exist (clicking a pin selects its tree).
     const [selectedTree] = useState<TreeDetail | null>(PLACEHOLDER_TREE);
 
-    function handleViewFullRecord() {
-        // TODO: open the full farm record (owner, roasters with access, farm details).
+    function handleViewRecords() {
+        navigate(`/admin-panel/farms/farm-records/${farmId}`)
     }
 
     function handleBackToFarms() {
-        // TODO: navigate("/admin-panel/farms") (add useNavigate).
+        navigate("/admin-panel/farms")
     }
 
     function handleViewQrCode() {
@@ -95,9 +95,9 @@ export function FarmMapPage() {
                             <div className="farm-details-actions">
                                 <Button
                                     color="primary"
-                                    iconLeading={DatabaseIcon}
+                                    iconLeading={<DatabaseIcon className="stroke-[white]" />}
                                     className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
-                                    onPress={handleViewFullRecord}
+                                    onPress={handleViewRecords}
                                 >
                                     View full record
                                 </Button>

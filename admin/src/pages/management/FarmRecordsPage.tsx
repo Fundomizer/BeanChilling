@@ -1,4 +1,4 @@
-import DatabaseIcon from "@/assets/icons/database-icon.svg?react";
+import MapIcon from "@/assets/icons/map-icon.svg?react";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
 import PageHeader from "@/components/PageHeader";
@@ -8,13 +8,14 @@ import { useFarmDetails } from "@/hooks/useFarmDetails";
 import { useHarvestRecords } from "@/hooks/useHarvestRecords";
 import type { HarvestRecord } from "@/types/harvestRecord";
 import { ArrowLeft } from "@untitledui/icons";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 export function FarmRecordsPage() {
 
     const { farmId } = useParams<{ farmId: string }>();
     const { harvestRecords: records, error, isLoading, refetch } = useHarvestRecords(farmId!);
     const { farmDetails } = useFarmDetails(farmId!)
+    const navigate = useNavigate()
 
     const recordColumns: AppTableColumn<HarvestRecord>[] = [
         { key: "harvestId", label: "Harvest ID", render: (record) => `${record.id}` },
@@ -23,21 +24,32 @@ export function FarmRecordsPage() {
         { key: "notes", label: "User Notes", render: (record) => `${record.notes}` },
     ]
 
+    function handleBack() {
+        navigate("/admin-panel/farms")
+    }
+
+    function handleViewMap() {
+        navigate(`/admin-panel/farms/farm-map/${farmId}`)
+    }
+
     return (
         <>
             <PageHeader
-                header={`${farmDetails?.name}`}
+                header={`${farmDetails?.name ?? "unkown farm name"}`}
                 description="View the farm layout and inspect individual tree records."
                 right={
                     <div className="farm-details-actions">
                         <Button
                             color="primary"
-                            iconLeading={DatabaseIcon}
-                            className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)]"
+                            iconLeading={<MapIcon className="stroke-[white]" />}
+                            className="bg-[var(--secondary-accent-color)] hover:bg-[var(--main-accent-color)] "
+                            onPress={handleViewMap}
                         >
                             View map
                         </Button>
-                        <Button color="secondary" iconLeading={ArrowLeft} >
+                        <Button color="secondary" iconLeading={<ArrowLeft />}
+                            onPress={handleBack}
+                        >
                             Back to farms
                         </Button>
                     </div>
