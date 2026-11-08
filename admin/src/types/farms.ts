@@ -35,6 +35,8 @@ export interface CoffeeTree {
     datePlanted: string,
     age: number,
     treeNumber: number,
+    leafImagePath?: string,
+    treeImagePath?: string,
 }
 
 export type CoffeeTreeTypes = "arabica" | "robusta"
@@ -48,6 +50,8 @@ export interface CoffeeTreeDto {
     date_planted: string,
     age: number,
     tree_number: number,
+    leaf_photo_path?: string,
+    tree_photo_path?: string,
 }
 
 export type LngLat = [number, number];

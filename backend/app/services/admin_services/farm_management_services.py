@@ -4,7 +4,9 @@ from app.models.user import User
 from app.models.coffee_tree import CoffeeTree
 from app.exceptions.farm_exceptions import FarmNotFoundError
 from app.models.harvest_record import HarvestRecord
+from app.services.dropbox_service import temporary_link
 import json
+
 
 def _as_json(value):
     """A JSON column comes back parsed; a text column holding JSON comes back as a string. Handle both."""
@@ -79,6 +81,8 @@ def get_farm_trees(farm_id: int) -> list[dict]:
             CoffeeTree.type,
             CoffeeTree.coordinate,
             CoffeeTree.leaf_attributes,
+            CoffeeTree.leaf_photo_path,
+            CoffeeTree.tree_photo_path
         )
         .where(CoffeeTree.farm_id == farm_id)
         .order_by(CoffeeTree.tree_id)
@@ -94,9 +98,16 @@ def get_farm_trees(farm_id: int) -> list[dict]:
             "date_planted": _iso(row["date_planted"]),
             "age": row["age"],
             "type": row["type"],
-            # [lng, lat], what the map expects
             "coordinates": _parse_coordinate(row["coordinate"]),
             "leaf_attributes": _as_json(row["leaf_attributes"]) or [],
+            "leaf_photo_path": (
+                temporary_link(row["leaf_photo_path"])
+                if row["leaf_photo_path"] else None
+            ),
+            "tree_photo_path": (
+                temporary_link(row["tree_photo_path"])
+                if row["tree_photo_path"] else None
+            ),
         }
         for row in rows
     ]

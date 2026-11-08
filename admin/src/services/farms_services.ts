@@ -36,6 +36,8 @@ function toCoffeeTree(dto: CoffeeTreeDto): CoffeeTree {
         name: dto.name,
         treeNumber: dto.tree_number,
         type: dto.type,
+        leafImagePath: dto.leaf_photo_path,
+        treeImagePath: dto.tree_photo_path
     }
 }
 
