@@ -81,7 +81,10 @@ export function FarmMapPage() {
         isLoading ? (
             <LoadingTable></LoadingTable>
         ) : error ? (
-            <ErrorTable message="Error loading page :("></ErrorTable>
+            <ErrorTable
+                message={`Error loading page :(\n${error}`}
+                onPress={refetch}
+            ></ErrorTable>
         ) :
             farmDetails && (
                 <>
