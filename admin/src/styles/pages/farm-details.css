@@ -1,159 +1,165 @@
 /* ---- Page header actions ---- */
 
 .farm-details-actions {
-    display: flex;
-    gap: 8px;
+  display: flex;
+  gap: 8px;
 }
 
 /* ---- Card body: map on the left, tree details on the right ---- */
 
 .farm-details-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
 }
 
 .farm-map-panel {
-    position: relative;
-    height: 28rem; /* explicit height: the map fills 100% of this */
-    background-color: #e6efe4; /* visible while map tiles load */
+  position: relative;
+  height: 28rem; /* explicit height: the map fills 100% of this */
+  background-color: #e6efe4; /* visible while map tiles load */
 }
 
 .farm-map-label {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    z-index: 2;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background-color: #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 2;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .farm-map-label-title {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: #181119;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #181119;
 }
 
 .farm-map-label-subtitle {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #6b6375;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #6b6375;
 }
 
 /* ---- Tree detail panel ---- */
 
 .tree-detail-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    height: 28rem;
-    overflow-y: auto;
-    padding: 24px;
-    border-left: 1px solid #e5e4e7;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 28rem;
+  overflow-y: auto;
+  padding: 24px;
+  border-left: 1px solid #e5e4e7;
 }
 
 .tree-photo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 9 / 4;
-    overflow: hidden;
-    border-radius: 12px;
-    background-color: #e4eee1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 9 / 4;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: #e4eee1;
 }
 
 .tree-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .tree-photo-icon {
-    width: 32px;
-    height: 32px;
+  width: 32px;
+  height: 32px;
 }
 
 .tree-detail-title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 500;
-    color: #181119;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  color: #181119;
 }
 
 .tree-detail-variety {
-    margin: 0;
-    font-size: 14px;
-    color: #6b6375;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  margin: 0;
+  border-radius: 999px;
+  background-color: #d2eff1;
+  color: #456b43;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .tree-detail-list {
-    margin: 8px 0 0;
-    padding: 0;
+  margin: 8px 0 0;
+  padding: 0;
 }
 
 .tree-detail-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px solid #e5e4e7;
-    font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e4e7;
+  font-size: 12px;
 }
 
 .tree-detail-row dt {
-    color: #90796a;
+  color: #90796a;
 }
 
 .tree-detail-row dd {
-    margin: 0;
-    font-weight: 600;
-    color: #181119;
+  margin: 0;
+  font-weight: 600;
+  color: #181119;
 }
 
 .tree-qr-link {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-weight: 600;
-    color: #181119;
-    text-decoration: underline;
-    cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: #181119;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .tree-detail-empty {
-    margin: auto;
-    text-align: center;
-    font-size: 14px;
-    color: #6b6375;
+  margin: auto;
+  text-align: center;
+  font-size: 14px;
+  color: #6b6375;
 }
 
 .tree-detail-empty p {
-    margin: 0;
+  margin: 0;
 }
 
 .tree-detail-empty-title {
-    margin-bottom: 4px;
-    font-weight: 600;
-    color: #181119;
+  margin-bottom: 4px;
+  font-weight: 600;
+  color: #181119;
 }
 
 /* ---- Narrow screens: stack the map above the details ---- */
 
 @media (max-width: 900px) {
-    .farm-details-body {
-        grid-template-columns: 1fr;
-    }
+  .farm-details-body {
+    grid-template-columns: 1fr;
+  }
 
-    .farm-map-panel {
-        height: 22rem;
-    }
+  .farm-map-panel {
+    height: 22rem;
+  }
 
-    .tree-detail-panel {
-        height: auto;
-        border-left: 0;
-        border-top: 1px solid #e5e4e7;
-    }
+  .tree-detail-panel {
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid #e5e4e7;
+  }
 }

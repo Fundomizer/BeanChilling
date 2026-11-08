@@ -12,6 +12,8 @@ import { ArrowLeft } from "@untitledui/icons";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import TreeIcon from "@/assets/icons/tree-icon.svg?react"
+import LeafIcon from "@/assets/icons/leaf-icon.svg?react"
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -97,23 +99,32 @@ export function FarmMapPage() {
                             <aside className="tree-detail-panel" aria-label="Tree details">
                                 {selectedTree ? (
                                     <>
-                                        {/* <div className="tree-photo">
-                                            {selectedTree.photoUrl ? (
-                                                <img src={selectedTree.photoUrl} alt={`Tree ${selectedTree.code}`} />
+                                        <h3 className="tree-detail-title">Tree {selectedTree.treeNumber}</h3>
+                                        <div className="tree-photo">
+                                            {selectedTree.treeImagePath ? (
+                                                <img src={selectedTree.treeImagePath} alt={`Tree ${selectedTree.id}`} />
+                                            ) : (
+                                                <TreeIcon className="tree-photo-icon" />
+                                            )}
+                                        </div>
+                                        <h4 className="tree-detail-title">Leaf Photo</h4>
+                                        <div className="tree-photo">
+                                            {selectedTree.leafImagePath ? (
+                                                <img src={selectedTree.leafImagePath} alt={`leaf photo`} />
                                             ) : (
                                                 <LeafIcon className="tree-photo-icon" />
                                             )}
-                                        </div> */}
-
-                                        <h3 className="tree-detail-title">Tree {selectedTree.treeNumber}</h3>
-                                        <p className="tree-detail-variety">
-                                            {selectedTree.type}
-                                        </p>
+                                        </div>
+                                        <div>
+                                            <p className="tree-detail-variety">
+                                                {selectedTree.type}
+                                            </p>
+                                        </div>
 
                                         <dl className="tree-detail-list">
                                             <div className="tree-detail-row">
                                                 <dt>Age</dt>
-                                                <dd>{selectedTree.age}</dd>
+                                                <dd>{selectedTree.age ?? "undefined"}</dd>
                                             </div>
                                             <div className="tree-detail-row">
                                                 <dt>Planted</dt>
