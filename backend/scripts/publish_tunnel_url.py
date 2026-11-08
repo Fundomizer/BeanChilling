@@ -25,8 +25,11 @@ Setup, once:
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
+import threading
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -41,6 +44,29 @@ load_dotenv(ENV_LOCAL_PATH)
 GIST_FILENAME = "beanchilling-tunnel.json"
 TUNNEL_URL_PATTERN = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 GITHUB_API = "https://api.github.com"
+
+# Waits between publish attempts, in seconds (about a minute in total).
+RETRY_WAITS = (2, 5, 10, 20, 30)
+
+
+def _ssl_context() -> ssl.SSLContext:
+    """Checks GitHub's certificate against certifi's up-to-date CA list.
+    Python's own list on Windows can fall behind when GitHub changes its
+    certificate chain (2026-11-04: the push failed the certificate check
+    while curl still worked). Falls back to Python's list without certifi."""
+    try:
+        import certifi
+    except ImportError:
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
+def _is_worth_retrying(err: Exception) -> bool:
+    """Network and certificate errors and GitHub 5xx answers can pass on
+    their own. A 4xx (bad token, unknown Gist) won't, so it isn't retried."""
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code >= 500
+    return True
 
 
 def _github_request(method: str, path: str, token: str, body: dict | None = None) -> dict:
@@ -57,7 +83,7 @@ def _github_request(method: str, path: str, token: str, body: dict | None = None
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request, timeout=15) as response:
+    with urllib.request.urlopen(request, timeout=15, context=_ssl_context()) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
@@ -128,6 +154,30 @@ def save_gist_id(gist_id: str) -> None:
     ENV_LOCAL_PATH.write_text(existing + f"GIST_ID={gist_id}\n", encoding="ascii")
 
 
+def publish_with_retry(token: str, gist_id: str | None, url: str, sleep=time.sleep) -> bool:
+    """Publishes the URL, trying again after each wait in RETRY_WAITS when
+    the failure can pass on its own. Returns whether it got published."""
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            new_gist_id, raw_url = publish(token, gist_id, url)
+        except OSError as err:  # URLError, HTTPError and certificate errors are all OSErrors
+            if attempt == len(RETRY_WAITS) or not _is_worth_retrying(err):
+                print(f"[gist] Could not publish the tunnel URL: {err}. Paste {url} into the Gist by hand.",
+                      file=sys.stderr, flush=True)
+                return False
+            wait = RETRY_WAITS[attempt]
+            print(f"[gist] Publishing failed ({err}), trying again in {wait} s.", file=sys.stderr, flush=True)
+            sleep(wait)
+            continue
+        if new_gist_id != gist_id:
+            save_gist_id(new_gist_id)
+            print(f"[gist] Created a new Gist and saved GIST_ID={new_gist_id} to .env.local.")
+            print(f"[gist] Client apps' discovery URL: {raw_url}")
+        print(f"[gist] Published {url}.", flush=True)
+        return True
+    return False
+
+
 def run_and_publish(token: str | None, gist_id: str | None, port: str) -> int:
     process = subprocess.Popen(
         ["cloudflared", "tunnel", "--url", f"http://localhost:{port}"],
@@ -137,28 +187,24 @@ def run_and_publish(token: str | None, gist_id: str | None, port: str) -> int:
         bufsize=1,
     )
 
-    published = False
+    # Publishing (with its retry waits) runs beside the output loop, so
+    # cloudflared's output keeps printing and its pipe never fills up.
+    publisher: threading.Thread | None = None
     assert process.stdout is not None
     try:
         for line in process.stdout:
             print(line, end="", flush=True)
-            if published or not token:
+            if publisher or not token:
                 continue
             url = find_tunnel_url(line)
             if not url:
                 continue
-            try:
-                new_gist_id, raw_url = publish(token, gist_id, url)
-                if new_gist_id != gist_id:
-                    save_gist_id(new_gist_id)
-                    print(f"[gist] Created a new Gist and saved GIST_ID={new_gist_id} to .env.local.")
-                    print(f"[gist] Client apps' discovery URL: {raw_url}")
-                published = True
-                print(f"[gist] Published {url}.")
-            except (urllib.error.URLError, urllib.error.HTTPError) as err:
-                print(f"[gist] Could not publish the tunnel URL, will keep retrying on the next start: {err}",
-                      file=sys.stderr)
-        return process.wait()
+            publisher = threading.Thread(target=publish_with_retry, args=(token, gist_id, url), daemon=True)
+            publisher.start()
+        exit_code = process.wait()
+        if publisher:
+            publisher.join()
+        return exit_code
     except KeyboardInterrupt:
         process.terminate()
         return process.wait()

@@ -93,3 +93,62 @@ def test_run_and_publish_passes_output_through_and_publishes_once(monkeypatch, c
     assert exit_code == 0
     assert published == ["https://fake.trycloudflare.com"]
     assert "https://fake.trycloudflare.com" in capsys.readouterr().out
+
+
+def _http_error(code):
+    return script.urllib.error.HTTPError("https://api.github.com/gists/x", code, "error", {}, None)
+
+
+def test_publish_with_retry_tries_again_after_a_network_or_certificate_error(monkeypatch):
+    outcomes = [script.urllib.error.URLError("CERTIFICATE_VERIFY_FAILED"), _http_error(502), ("existing", "raw-url")]
+
+    def fake_publish(token, gist_id, url):
+        outcome = outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(script, "publish", fake_publish)
+    waits = []
+
+    assert script.publish_with_retry("tok", "existing", "https://c.trycloudflare.com", sleep=waits.append) is True
+    assert waits == list(script.RETRY_WAITS[:2])
+
+
+def test_publish_with_retry_does_not_retry_a_rejected_token(monkeypatch):
+    calls = []
+
+    def fake_publish(token, gist_id, url):
+        calls.append(url)
+        raise _http_error(401)
+
+    monkeypatch.setattr(script, "publish", fake_publish)
+
+    assert script.publish_with_retry("bad", "existing", "https://d.trycloudflare.com", sleep=lambda s: None) is False
+    assert len(calls) == 1
+
+
+def test_publish_with_retry_gives_up_after_the_last_wait(monkeypatch, capsys):
+    calls = []
+
+    def fake_publish(token, gist_id, url):
+        calls.append(url)
+        raise script.urllib.error.URLError("offline")
+
+    monkeypatch.setattr(script, "publish", fake_publish)
+
+    assert script.publish_with_retry("tok", "existing", "https://e.trycloudflare.com", sleep=lambda s: None) is False
+    assert len(calls) == len(script.RETRY_WAITS) + 1
+    assert "https://e.trycloudflare.com" in capsys.readouterr().err
+
+
+def test_github_requests_check_certificates_against_certifi(monkeypatch):
+    import certifi
+
+    used = []
+    real = script.ssl.create_default_context
+    monkeypatch.setattr(script.ssl, "create_default_context", lambda **k: used.append(k) or real(**k))
+
+    script._ssl_context()
+
+    assert used == [{"cafile": certifi.where()}]
