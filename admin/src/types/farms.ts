@@ -23,3 +23,27 @@ export interface FarmDto {
     owner: string,
     tree_count: number
 }
+
+export interface CoffeeTree {
+    id: string | number,
+    name: string | null,
+    type: CoffeeTreeTypes,
+    leafAttributes: string[],
+    coordinates: [number, number],
+    datePlanted: string,
+    age: number,
+    treeNumber: number,
+}
+
+export type CoffeeTreeTypes = "arabica" | "robusta"
+
+export interface CoffeeTreeDto {
+    tree_id: string | number,
+    name: string | null,
+    type: CoffeeTreeTypes,
+    leaf_attributes: string[],
+    coordinates: [number, number],
+    date_planted: string,
+    age: number,
+    tree_number: number,
+}
