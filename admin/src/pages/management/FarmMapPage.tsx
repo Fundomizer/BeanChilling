@@ -115,13 +115,14 @@ export function FarmMapPage() {
                                                 <LeafIcon className="tree-photo-icon" />
                                             )}
                                         </div>
-                                        <div>
-                                            <p className="tree-detail-variety">
-                                                {selectedTree.type}
-                                            </p>
-                                        </div>
 
                                         <dl className="tree-detail-list">
+                                            <div className="tree-detail-row">
+                                                <dt>Coffee Type</dt>
+                                                <dd className="tree-detail-variety">
+                                                    {selectedTree.type}
+                                                </dd>
+                                            </div>
                                             <div className="tree-detail-row">
                                                 <dt>Age</dt>
                                                 <dd>{selectedTree.age ?? "undefined"}</dd>
@@ -131,11 +132,24 @@ export function FarmMapPage() {
                                                 <dd>{selectedTree.datePlanted}</dd>
                                             </div>
                                             <div className="tree-detail-row">
+                                                <dt>Leaf Attributes</dt>
+                                                {selectedTree.leafAttributes?.length ? (
+                                                    selectedTree.leafAttributes.map((attribute) => (
+                                                        <dd key={attribute}>
+                                                            {attribute.replaceAll("_", " ")}
+                                                        </dd>
+                                                    ))
+                                                ) : (
+                                                    <dd className="tree-detail-empty">No attributes recorded</dd>
+                                                )}
+                                            </div>
+                                            <div className="tree-detail-row">
                                                 <dt>QR code</dt>
+                                                {/* TODO implement this properly */}
                                                 <dd>
-                                                    {/* <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
-                                                        {selectedTree.qrCode}
-                                                    </button> */}
+                                                    <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
+                                                        {selectedTree.qrCode ?? "No QR code"}
+                                                    </button>
                                                 </dd>
                                             </div>
                                         </dl>
