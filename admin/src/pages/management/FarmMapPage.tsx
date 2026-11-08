@@ -89,6 +89,7 @@ export function FarmMapPage() {
                                     }}
                                     navigationControlProps={{ position: "top-right", showCompass: true }}
                                     trees={trees}
+                                    boundary={farmDetails.bounds}
                                     selectedTreeId={selectedTreeId}
                                     onSelectTree={(tree) => setSelectedTreeId(tree?.id ?? null)}
                                 />

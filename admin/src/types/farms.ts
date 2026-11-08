@@ -9,6 +9,7 @@ export interface Farm {
     processes?: string,
     size?: string,
     address?: string
+    bounds?: LngLat[]
 }
 
 export interface FarmDto {
@@ -21,7 +22,8 @@ export interface FarmDto {
     name: string,
     owner_id: number,
     owner: string,
-    tree_count: number
+    tree_count: number,
+    boundary?: LngLat[]
 }
 
 export interface CoffeeTree {
@@ -47,3 +49,5 @@ export interface CoffeeTreeDto {
     age: number,
     tree_number: number,
 }
+
+export type LngLat = [number, number];

@@ -12,6 +12,7 @@ function toFarm(dto: FarmDto): Farm {
         treeCount: dto.tree_count,
         ownerId: dto.owner_id,
         address: dto.address,
+        bounds: dto.boundary
     }
 }
 

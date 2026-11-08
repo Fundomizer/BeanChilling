@@ -1,18 +1,55 @@
 import { useCallback, useEffect, useMemo, useRef, type ComponentProps } from "react";
-import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
+import type { Feature, Polygon } from "geojson";
+import Map, { Layer, Marker, NavigationControl, Source, type MapRef } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@/styles/app-map.css";
-import type { CoffeeTree, CoffeeTreeTypes } from "@/types/farms";
+import type { CoffeeTree, CoffeeTreeTypes, LngLat } from "@/types/farms";
 
 interface AppMapProps {
     mapProps?: Omit<ComponentProps<typeof Map>, "children">;
     navigationControlProps?: ComponentProps<typeof NavigationControl>;
     /** Pass a stable array (e.g. from state). A new array each render re-fits the map each time. */
     trees?: CoffeeTree[];
-    /** Id of the highlighted tree. Controlled by the parent. */
+    /** Farm outline as [lng, lat] points in order. The last point connects back to the first. Also keep it stable. */
+    boundary?: LngLat[] | null;
     selectedTreeId?: CoffeeTree["id"] | null;
-    /** Called with the clicked tree, or null when the empty map is clicked. */
     onSelectTree?: (tree: CoffeeTree | null) => void;
+}
+
+
+const BOUNDARY_FILL_PAINT = { "fill-color": "#2f6b3f", "fill-opacity": 0.18 };
+const BOUNDARY_LINE_PAINT = { "line-color": "#14231a", "line-width": 2 };
+
+function isValidPoint(point: unknown): point is LngLat {
+    return (
+        Array.isArray(point) &&
+        point.length >= 2 &&
+        Number.isFinite(point[0]) &&
+        Number.isFinite(point[1])
+    );
+}
+
+/**
+ * Turns a list of points into a GeoJSON polygon. A polygon ring must start and end on the
+ * same point, so the first point is repeated at the end. If the data already repeats it
+ * (as your database sample does), nothing is added twice.
+ * Returns null when there aren't enough valid points to form an area.
+ */
+function toPolygonFeature(boundary: LngLat[] | null | undefined): Feature<Polygon> | null {
+    const points = (boundary ?? []).filter(isValidPoint).map(([lng, lat]): LngLat => [lng, lat]);
+    if (points.length < 3) return null;
+
+    const first = points[0];
+    const last = points[points.length - 1];
+    const isClosed = first[0] === last[0] && first[1] === last[1];
+    const open = isClosed ? points.slice(0, -1) : points;
+    if (open.length < 3) return null; // e.g. a "closed" ring that only has two distinct points
+
+    return {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "Polygon", coordinates: [[...open, open[0]]] },
+    };
 }
 
 function hasCoordinates(tree: CoffeeTree): boolean {
@@ -20,15 +57,13 @@ function hasCoordinates(tree: CoffeeTree): boolean {
     return Number.isFinite(lng) && Number.isFinite(lat);
 }
 
-function getBounds(trees: CoffeeTree[]): [[number, number], [number, number]] {
+function getBounds(points: LngLat[]): [LngLat, LngLat] {
     let minLng = Infinity;
     let minLat = Infinity;
     let maxLng = -Infinity;
     let maxLat = -Infinity;
 
-    for (const {
-        coordinates: [lng, lat],
-    } of trees) {
+    for (const [lng, lat] of points) {
         if (lng < minLng) minLng = lng;
         if (lng > maxLng) maxLng = lng;
         if (lat < minLat) minLat = lat;
@@ -40,59 +75,77 @@ function getBounds(trees: CoffeeTree[]): [[number, number], [number, number]] {
     ];
 }
 
-export function AppMap({ mapProps, navigationControlProps, trees = [], selectedTreeId = null, onSelectTree }: AppMapProps) {
+export function AppMap({
+    mapProps,
+    navigationControlProps,
+    trees = [],
+    boundary,
+    selectedTreeId = null,
+    onSelectTree,
+}: AppMapProps) {
     const mapRef = useRef<MapRef>(null);
 
-    // A tree with no usable coordinates can't be pinned
     const pinnedTrees = useMemo(() => trees.filter(hasCoordinates), [trees]);
+    const boundaryFeature = useMemo(() => toPolygonFeature(boundary), [boundary]);
 
-    const fitToTrees = useCallback(() => {
+    // Frame the boundary and the trees together, so neither ends up off screen.
+    const fitPoints = useMemo<LngLat[]>(
+        () => [...(boundaryFeature?.geometry.coordinates[0] as LngLat[] | undefined ?? []), ...pinnedTrees.map((t) => t.coordinates)],
+        [boundaryFeature, pinnedTrees],
+    );
+
+    const fitToContent = useCallback(() => {
         const map = mapRef.current;
-        if (!map || pinnedTrees.length === 0) return;
-        map.fitBounds(getBounds(pinnedTrees), { padding: 64, maxZoom: 17, duration: 0 });
-    }, [pinnedTrees]);
+        if (!map || fitPoints.length === 0) return;
+        map.fitBounds(getBounds(fitPoints), { padding: 64, maxZoom: 17, duration: 0 });
+    }, [fitPoints]);
 
-    // Re-fit when the trees change. On the first render the map instance doesn't exist yet,
-    // so onLoad below covers that case.
     useEffect(() => {
-        fitToTrees();
-    }, [fitToTrees]);
+        fitToContent();
+    }, [fitToContent]);
 
     return (
         <Map
             {...mapProps}
             ref={mapRef}
             onLoad={(e) => {
-                fitToTrees();
+                fitToContent();
                 mapProps?.onLoad?.(e);
             }}
             onClick={(e) => {
-                onSelectTree?.(null); // clicking empty map clears the selection
+                onSelectTree?.(null);
                 mapProps?.onClick?.(e);
             }}
         >
             <NavigationControl {...navigationControlProps} />
 
+            {boundaryFeature && (
+                <Source id="farm-boundary" type="geojson" data={boundaryFeature}>
+                    <Layer id="farm-boundary-fill" type="fill" paint={BOUNDARY_FILL_PAINT} />
+                    <Layer
+                        id="farm-boundary-line"
+                        type="line"
+                        layout={{ "line-join": "round" }}
+                        paint={BOUNDARY_LINE_PAINT}
+                    />
+                </Source>
+            )}
+
             {pinnedTrees.map((tree) => {
                 const isSelected = tree.id === selectedTreeId;
-                console.log("Adding tree: ", tree.id)
                 return (
                     <Marker
                         key={tree.id}
                         longitude={tree.coordinates[0]}
                         latitude={tree.coordinates[1]}
-                        anchor="bottom" // the pin's tip sits on the coordinate
-                        style={{ zIndex: isSelected ? 10 : 1 }} // selected pin draws above its neighbours
+                        anchor="bottom"
+                        style={{ zIndex: isSelected ? 10 : 1 }}
                         onClick={(e) => {
-                            e.originalEvent.stopPropagation(); // otherwise the map's onClick clears it again
+                            e.originalEvent.stopPropagation();
                             onSelectTree?.(tree);
                         }}
                     >
-                        <TreePin
-                            type={tree.type}
-                            isSelected={isSelected}
-                            label={`Tree ${tree.treeNumber} (${tree.type})`}
-                        />
+                        <TreePin type={tree.type} isSelected={isSelected} label={`Tree ${tree.treeNumber} (${tree.type})`} />
                     </Marker>
                 );
             })}
