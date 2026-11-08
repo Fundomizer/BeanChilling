@@ -142,6 +142,7 @@ def get_farm_harvests(farm_id: int) -> list[dict]:
             HarvestRecord.raw_yield,
             HarvestRecord.unit,
             HarvestRecord.harvest_date,
+            HarvestRecord.notes,
         )
         .where(HarvestRecord.farm_id == farm_id)
         .order_by(HarvestRecord.harvest_date.desc(), HarvestRecord.harvest_rec_id.desc())
@@ -155,6 +156,7 @@ def get_farm_harvests(farm_id: int) -> list[dict]:
             "raw_yield": _to_float(row["raw_yield"]),
             "unit": row["unit"],
             "harvest_date": _iso(row["harvest_date"]),
+            "notes:": row["notes"]
         }
         for row in rows
     ]
