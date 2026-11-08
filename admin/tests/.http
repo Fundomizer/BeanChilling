@@ -98,3 +98,24 @@ Content-Type: application/json
 ###
 POST {{baseUrl}}/api/admin/management/ban/{{userId}}
 Authorization: Bearer {{farmerLogin.response.body.access_token}}
+
+@farmId = 3
+
+### Farm details
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}
+Authorization: Bearer {{token}}
+
+### Trees of a farm
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}/trees
+Authorization: Bearer {{token}}
+
+### Harvest records of a farm
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}/harvests
+Authorization: Bearer {{token}}
+
+### A farm that doesn't exist: expect 404 farm_not_found
+GET {{baseUrl}}/api/admin/management/farms/999999
+Authorization: Bearer {{token}}
+
+### No token: expect 401
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}
