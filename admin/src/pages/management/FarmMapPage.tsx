@@ -1,69 +1,29 @@
 import DatabaseIcon from "@/assets/icons/database-icon.svg?react";
-import LeafIcon from "@/assets/logo.svg?react";
+import { AppMap } from "@/components/AppMap";
 import { ErrorTable, LoadingTable } from "@/components/AppTableStates";
 import PageHeader from "@/components/PageHeader";
-import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
+import { useCoffeeTrees } from "@/hooks/useCoffeeTrees";
 import { useFarmDetails } from "@/hooks/useFarmDetails";
 import "@/styles/pages/farm-details.css";
+import type { CoffeeTree } from "@/types/farms";
 import { ArrowLeft } from "@untitledui/icons";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useState } from "react";
-import Map, { NavigationControl } from "react-map-gl/maplibre";
 import { useNavigate, useParams } from "react-router-dom";
 
-
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
-
-// TODO: move these types to @/types once the real API shape is settled.
-interface FarmSummary {
-    name: string;
-    location: string;
-    treeCount: number;
-    areaHa: number;
-}
-
-interface TreeDetail {
-    code: string;
-    health: "Healthy" | "Attention";
-    coffeeType: string;
-    variety: string;
-    age: string;
-    datePlanted: string;
-    qrCode: string;
-    photoUrl: string | null;
-}
-
-// TODO: replace both placeholders with API data (farm + its trees).
-const PLACEHOLDER_FARM: FarmSummary = {
-    name: "Kivu Highlands",
-    location: "Rubavu, Rwanda",
-    treeCount: 12840,
-    areaHa: 18.4,
-};
-
-const PLACEHOLDER_TREE: TreeDetail = {
-    code: "KH-0003",
-    health: "Healthy",
-    coffeeType: "Arabica",
-    variety: "Bourbon",
-    age: "4 years",
-    datePlanted: "14 Mar 2021",
-    qrCode: "KH-1044",
-    photoUrl: null,
-};
 
 export function FarmMapPage() {
     const { farmId } = useParams<{ farmId: string }>();
     const navigate = useNavigate();
     // TODO: fetch the farm by farmId with a hook, and render LoadingTable / ErrorTable.
-    const farm = PLACEHOLDER_FARM;
 
     const { error, farmDetails, isLoading, refetch } = useFarmDetails(farmId!)
-
-    // TODO: add the setter once map pins exist (clicking a pin selects its tree).
-    const [selectedTree] = useState<TreeDetail | null>(PLACEHOLDER_TREE);
+    const { error: treesErr, isLoading: treesLoading, trees, refetch: treeRefecth } = useCoffeeTrees(farmId!)
+    const [selectedTreeId, setSelectedTreeId] = useState<CoffeeTree["id"] | null>(null);
+    const selectedTree = trees.find((t) => t.id === selectedTreeId) ?? null;
 
     function handleViewRecords() {
         navigate(`/admin-panel/farms/farm-records/${farmId}`)
@@ -78,13 +38,13 @@ export function FarmMapPage() {
     }
 
     return (
-        isLoading ? (
-            <LoadingTable></LoadingTable>
-        ) : error ? (
+        error ? (
             <ErrorTable
                 message={`Error loading page :(\n${error}`}
                 onPress={refetch}
             ></ErrorTable>
+        ) : isLoading ? (
+            <LoadingTable></LoadingTable>
         ) :
             farmDetails && (
                 <>
@@ -117,35 +77,36 @@ export function FarmMapPage() {
                     >
                         <div className="farm-details-body">
                             <div className="farm-map-panel">
-                                <Map
-                                    initialViewState={{ longitude: 29.2499, latitude: -1.6777, zoom: 14 }}
-                                    mapStyle={MAP_STYLE}
-                                    style={{ width: "100%", height: "100%" }}
-                                >
-                                    <NavigationControl position="top-right" showCompass={false} />
-                                </Map>
+                                <AppMap
+                                    mapProps={{
+                                        initialViewState: {
+                                            longitude: Number(farmDetails.coords[0]),
+                                            latitude: Number(farmDetails.coords[1]),
+                                            zoom: 16
+                                        },
+                                        mapStyle: MAP_STYLE,
+                                        style: { width: "100%", height: "100%" },
+                                    }}
+                                    navigationControlProps={{ position: "top-right", showCompass: true }}
+                                    trees={trees}
+                                    selectedTreeId={selectedTreeId}
+                                    onSelectTree={(tree) => setSelectedTreeId(tree?.id ?? null)}
+                                />
                             </div>
-
                             <aside className="tree-detail-panel" aria-label="Tree details">
                                 {selectedTree ? (
                                     <>
-                                        <div className="tree-photo">
+                                        {/* <div className="tree-photo">
                                             {selectedTree.photoUrl ? (
                                                 <img src={selectedTree.photoUrl} alt={`Tree ${selectedTree.code}`} />
                                             ) : (
                                                 <LeafIcon className="tree-photo-icon" />
                                             )}
-                                        </div>
+                                        </div> */}
 
-                                        <div>
-                                            <Badge color={selectedTree.health === "Healthy" ? "success" : "warning"}>
-                                                {selectedTree.health}
-                                            </Badge>
-                                        </div>
-
-                                        <h3 className="tree-detail-title">Tree {selectedTree.code}</h3>
+                                        <h3 className="tree-detail-title">Tree {selectedTree.treeNumber}</h3>
                                         <p className="tree-detail-variety">
-                                            {selectedTree.coffeeType} · {selectedTree.variety} variety
+                                            {selectedTree.type}
                                         </p>
 
                                         <dl className="tree-detail-list">
@@ -160,9 +121,9 @@ export function FarmMapPage() {
                                             <div className="tree-detail-row">
                                                 <dt>QR code</dt>
                                                 <dd>
-                                                    <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
+                                                    {/* <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
                                                         {selectedTree.qrCode}
-                                                    </button>
+                                                    </button> */}
                                                 </dd>
                                             </div>
                                         </dl>

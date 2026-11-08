@@ -70,8 +70,8 @@ export async function getHarvestRecords(farmId: string | number): Promise<Harves
 
 export async function getFarmTrees(farmId: string | number): Promise<CoffeeTree[]> {
     const response = await apiFetch<{ trees: CoffeeTreeDto[] }>(
-        `/api/admin/management/farms/${farmId}/trees`,
-        { body: "GET" }
+        `/admin/management/farms/${farmId}/trees`,
+        { method: "GET" }
     )
     return response.trees.map(toCoffeeTree)
 }
