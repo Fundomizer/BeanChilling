@@ -5,6 +5,7 @@ from app.services.admin_services.farm_management_services import (
     get_farm_details,
     get_farm_harvests,
     get_farm_trees,
+    get_farms
 )
 
 admin_farms_bp = Blueprint("admin_farms_bp", __name__,
