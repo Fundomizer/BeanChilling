@@ -1,3 +1,4 @@
+import DatabaseIcon from "@/assets/icons/database-icon.svg?react";
 import MapIcon from "@/assets/icons/map-icon.svg?react";
 import { AppTable, type AppTableColumn } from "@/components/AppTable";
 import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableStates";
@@ -13,8 +14,11 @@ export default function FarmsPage() {
     const navigate = useNavigate();
 
     const handleMapClick = (id: number | string) => {
-        console.log("Navigating to farm details");
         navigate(`/admin-panel/farms/farm-map/${id}`)
+    }
+
+    function handleRecordsClick(id: string | number) {
+        navigate(`/admin-panel/farms/farm-records/${id}`)
     }
 
     const farmColumns: AppTableColumn<Farm>[] = [
@@ -23,7 +27,12 @@ export default function FarmsPage() {
         { key: "size", label: "Size", render: (farm) => `${farm.size}` },
         {
             key: "actions", label: "", render: (farm) => {
-                return <Button color="secondary" onClick={() => handleMapClick(farm.id)} iconLeading={<MapIcon />}>View Map</Button>
+                return (
+                    <div className="flex space-x-4">
+                        <Button color="secondary" onClick={() => handleMapClick(farm.id)} iconLeading={<MapIcon />}>View Map</Button>
+                        <Button color="secondary" onClick={() => handleRecordsClick(farm.id)} iconLeading={<DatabaseIcon />}>View records</Button>
+                    </div>
+                )
             }
         },
     ]
