@@ -71,7 +71,7 @@ export default function AppSidebar() {
     return (
         <SidebarNavigationSectionsSubheadings
             items={sideNavItems}
-            footer={sidebarFooter}
+            // footer={sidebarFooter} // TODO fix up the visuals of this later ("remove collapse sidebar kasi nag twitwitch siya pag pinindot its ugly just make it collapse or remove the whole words" - Arup(QA))
             logo={imageLogo}
             activeUrl={pathname}
             collapsed={isCollapsed}
