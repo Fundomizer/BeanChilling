@@ -1,5 +1,6 @@
 import type { Farm, FarmDto } from "@/types/farms";
 import { apiFetch } from "./client_services";
+import type { HarvestRecord, HarvestRecordDto } from "@/types/harvestRecord";
 
 
 function toFarm(dto: FarmDto): Farm {
@@ -11,6 +12,16 @@ function toFarm(dto: FarmDto): Farm {
         treeCount: dto.tree_count,
         ownerId: dto.owner_id,
         address: dto.address,
+    }
+}
+
+function toHarvestRecord(dto: HarvestRecordDto): HarvestRecord {
+    return {
+        id: dto.harvest_id,
+        yield: dto.raw_yield,
+        unit: dto.unit,
+        harvestDate: dto.harvest_date,
+        notes: dto.notes ?? "",
     }
 }
 
@@ -32,4 +43,18 @@ export async function getFarmDetails(farmId: string | number): Promise<Farm> {
         }
     )
     return toFarm(response.farm)
+}
+
+export async function getHarvestRecords(farmId: string | number): Promise<HarvestRecord[]> {
+
+    const response = await apiFetch<{ harvests: HarvestRecordDto[] }>(
+        `/admin/management/farms/${farmId}/harvests`,
+        { method: "GET" }
+    )
+
+    return response.harvests.map(toHarvestRecord)
+}
+
+export async function getFarmTrees(farmId: string | number) {
+
 }

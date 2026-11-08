@@ -60,7 +60,7 @@ export function FarmMapPage() {
     // TODO: fetch the farm by farmId with a hook, and render LoadingTable / ErrorTable.
     const farm = PLACEHOLDER_FARM;
 
-    const { error, farmDetails, isLoading } = useFarmDetails(farmId!)
+    const { error, farmDetails, isLoading, refetch } = useFarmDetails(farmId!)
 
     // TODO: add the setter once map pins exist (clicking a pin selects its tree).
     const [selectedTree] = useState<TreeDetail | null>(PLACEHOLDER_TREE);
