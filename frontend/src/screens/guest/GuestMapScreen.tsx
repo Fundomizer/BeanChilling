@@ -51,6 +51,10 @@ export default function GuestMapScreen() {
     // Open on the whole farm: its outline and its trees spread out
     const fitPoints = useMemo(() => farmFitPoints(boundary, trees), [boundary, trees])
     useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM)
+    // A farm saved without a location still opens on its outline or trees;
+    // with none of those either, the map opens on its default centre
+    const centre = farm?.coordinates ?? fitPoints?.[0]
+    const mapReady = !!farm && (!!centre || (boundary != null && !!trees))
     const [treeListVisible, setTreeListVisible] = useState(false)
     // A tapped pin shows that tree in a sheet first (Figma "Map · Tree selected · Roaster")
     const [selectedTree, setSelectedTree] = useState<CoffeeTree | null>(null)
@@ -74,11 +78,11 @@ export default function GuestMapScreen() {
             />
 
             <View style={styles.mapArea}>
-                {farm?.coordinates ? (
+                {mapReady ? (
                     <Map
                         ref={cameraRef}
                         mapStyle={mapStyle}
-                        centre={farm.coordinates}
+                        centre={centre}
                         zoom={FARM_ZOOM}
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera

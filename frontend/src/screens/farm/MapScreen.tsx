@@ -203,6 +203,10 @@ export default function MapScreen() {
         [boundary, coffeeMarkers],
     )
     useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM, 210)
+    // A farm saved without a location still opens on its outline or trees;
+    // with none of those either, the map opens on its default centre
+    const centre = farm?.coordinates ?? fitPoints?.[0]
+    const mapReady = !!farm && (!!centre || (boundary != null && !!coffeeMarkers))
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {
@@ -355,11 +359,11 @@ export default function MapScreen() {
             )}
 
             <View style={mapScreenStyles.mapArea}>
-                {farm ? (
+                {mapReady ? (
                     <Map
                         ref={cameraRef}
                         mapStyle={mapStyle}
-                        centre={farm.coordinates}
+                        centre={centre}
                         zoom={FARM_ZOOM}
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera
