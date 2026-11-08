@@ -22,11 +22,13 @@ export default function FarmsPage() {
     }
 
     const farmColumns: AppTableColumn<Farm>[] = [
+        { key: "farmId", label: "Farm ID", render: (farm) => `${farm.id}` },
         { key: "farmName", label: "Farm", render: (farm) => `${farm.name}` },
         { key: "ownerName", label: "Owner", render: (farm) => `${farm.ownerName}` },
-        { key: "size", label: "Size", render: (farm) => `${farm.size}` },
+        { key: "treeCount", label: "Total trees", render: (farm) => `${farm.treeCount}` },
+        { key: "address", label: "Farm Address", render: (farm) => `${farm.address}` },
         {
-            key: "actions", label: "", render: (farm) => {
+            key: "actions", label: "Actions", render: (farm) => {
                 return (
                     <div className="flex space-x-4">
                         <Button color="secondary" onClick={() => handleMapClick(farm.id)} iconLeading={<MapIcon />}>View Map</Button>
@@ -62,7 +64,7 @@ export default function FarmsPage() {
                             columns={farmColumns}
                             items={farms}
                             getRowKey={(f) => f.id}
-                            searchKeys={["name", "ownerName"]}
+                            searchKeys={["name", "ownerName", "address"]}
                             searchPlaceholder="Search farms..."
                         />
                     </AppCardWrapper >
