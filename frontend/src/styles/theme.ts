@@ -156,15 +156,16 @@ export const COLORS = {
 } as const
 
 export const TYPOGRAPHY = {
+    // A font family registered in MainApplication.kt (res/font/outfit.xml), so
+    // a fontWeight beside it picks the matching Outfit file
     fontFamily: 'Outfit',
     /**
      * The display face: farm names, the big harvest figures and page
-     * headlines (Redesign 2, "the farm ledger"). Fraunces Regular and SemiBold
-     * are in android/app/src/main/assets/fonts; Android picks the file by
-     * this exact name, so these styles set no fontWeight.
+     * headlines. The same neutral sans as the body, set heavier, so the whole
+     * app reads in one plain family. Pair it with displayWeight.
      */
-    displayFamily: 'Fraunces-SemiBold',
-    displayFamilyRegular: 'Fraunces-Regular',
+    displayFamily: 'Outfit',
+    displayWeight: '600',
     sizes: {
         xLarge: 32,
         display: 28,    // Dashboard stat values
@@ -210,12 +211,13 @@ export const TYPOGRAPHY = {
 } as const
 
 /**
- * The type scale as ready-made text styles. Headlines, large titles and the
- * big figures are Fraunces (the display serif); everything else is Outfit.
+ * The type scale as ready-made text styles. Everything is Outfit; headlines,
+ * large titles and the big figures are its SemiBold, and the figures use
+ * tabular digits so stacked numbers line up.
  */
 export const TEXT_STYLES = {
-    headline: { fontFamily: TYPOGRAPHY.displayFamily, fontSize: 26, lineHeight: 32 },
-    titleLarge: { fontFamily: TYPOGRAPHY.displayFamily, fontSize: 22, lineHeight: 28 },
+    headline: { fontFamily: TYPOGRAPHY.displayFamily, fontWeight: TYPOGRAPHY.displayWeight, fontSize: 26, lineHeight: 34 },
+    titleLarge: { fontFamily: TYPOGRAPHY.displayFamily, fontWeight: TYPOGRAPHY.displayWeight, fontSize: 22, lineHeight: 29 },
     titleMedium: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 18, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.large },
     titleSmall: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.large },
     body: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 14, lineHeight: 20, fontWeight: TYPOGRAPHY.weights.regular },
@@ -223,9 +225,9 @@ export const TEXT_STYLES = {
     labelLarge: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 24, fontWeight: TYPOGRAPHY.weights.large },
     labelMedium: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 14, lineHeight: 20, fontWeight: TYPOGRAPHY.weights.large },
     labelSmall: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 13, lineHeight: 18, fontWeight: TYPOGRAPHY.weights.large },
-    tag: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 20, fontWeight: TYPOGRAPHY.weights.bold, letterSpacing: 0.3 },
-    tagLarge: { fontFamily: TYPOGRAPHY.displayFamily, fontSize: 22, lineHeight: 26 },
-    figure: { fontFamily: TYPOGRAPHY.displayFamily, fontSize: 30, lineHeight: 34 },
+    tag: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: 16, lineHeight: 21, fontWeight: TYPOGRAPHY.weights.bold, letterSpacing: 0.3 },
+    tagLarge: { fontFamily: TYPOGRAPHY.displayFamily, fontWeight: TYPOGRAPHY.displayWeight, fontSize: 22, lineHeight: 29 },
+    figure: { fontFamily: TYPOGRAPHY.displayFamily, fontWeight: TYPOGRAPHY.displayWeight, fontSize: 30, lineHeight: 38, fontVariant: ['tabular-nums'] },
 } as const
 
 /** Corner radii and the page gutter of the roaster redesign. */

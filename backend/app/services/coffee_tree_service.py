@@ -38,7 +38,7 @@ def create_tree(
         # Kept in LEAF_ATTRIBUTES order with duplicates dropped, so the same
         # ticks always read the same
         leaf_attributes=_ordered_attributes(leaf_attributes),
-        tree_number=take_tree_number(farm_id),
+        tree_number=take_tree_number(farm_id, type),
         edited_at=as_utc_naive(None),
         **traits,
     )
@@ -103,6 +103,11 @@ def update_tree(
         fields["name"] = fields["name"] or None
     if "leaf_attributes" in fields:
         fields["leaf_attributes"] = _ordered_attributes(fields["leaf_attributes"])
+    if "type" in fields and fields["type"] != tree.type and tree.tree_number is not None:
+        # The number belongs to the variety's count, so a tree whose variety is
+        # corrected joins the end of the other count (A2 becomes R4, say). The
+        # QR tag carries the internal id, so printed tags still work.
+        tree.tree_number = take_tree_number(tree.farm_id, fields["type"])
     for key, value in fields.items():
         setattr(tree, key, value)
     db.session.commit()

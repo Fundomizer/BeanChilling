@@ -64,7 +64,6 @@ export async function saveFarm(farm: Farm): Promise<void> {
         address: farm.address,
         farming_practices: farm.farmingPractices,
         coordinates: farm.coordinates,
-        altitude: altitudeNumber(farm.altitude),
         varieties: farm.varieties,
         processing_methods: farm.processingMethods,
     }
@@ -122,18 +121,11 @@ function toFarmView(dto: FarmViewDto): FarmView {
     }
 }
 
-function toFarmProfile(dto: Pick<FarmDto, 'varieties' | 'processing_methods'> & { altitude?: number | null }): FarmProfile {
+function toFarmProfile(dto: Pick<FarmDto, 'varieties' | 'processing_methods'>): FarmProfile {
     return {
-        altitude: typeof dto.altitude === 'number' ? String(dto.altitude) : '',
         varieties: dto.varieties ?? [],
         processingMethods: dto.processing_methods ?? [],
     }
-}
-
-/** The typed altitude as whole metres; blank or unreadable means unknown. */
-export function altitudeNumber(typed: string): number | null {
-    const metres = Math.round(Number(typed.replace(/[^\d.]/g, '')))
-    return typed.trim() && Number.isFinite(metres) && metres > 0 ? metres : null
 }
 
 function numberOrBlank(value?: number): string {

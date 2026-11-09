@@ -52,7 +52,7 @@ export default function GuestTreeDetailsScreen() {
         .filter((item) => tree.leafAttributes?.includes(item.value))
         .map((item) => item.label)
         .join(', ')
-    const farmLabel = tree.displayId ? `${tree.farm}${codeTail(tree.displayId.replace(/-T\d+$/, ''))}` : tree.farm
+    const farmLabel = tree.displayId ? `${tree.farm}${codeTail(tree.displayId.replace(/-[ART]\d+$/, ''))}` : tree.farm
 
     function showPhoto(which: 'tree' | 'leaf') {
         setActivePhoto(which)

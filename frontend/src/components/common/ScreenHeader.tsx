@@ -71,7 +71,8 @@ export default function ScreenHeader({
                 <Text
                     style={[screenHeaderStyles.appBarTitle, left === 'none' && screenHeaderStyles.appBarTitleInset, dark && screenHeaderStyles.appBarTitleDark]}
                     accessibilityRole="header"
-                    numberOfLines={1}
+                    // Two lines so a long farm name and its code stay readable
+                    numberOfLines={2}
                 >
                     {title}
                     {titleSuffix && <Text style={screenHeaderStyles.appBarSuffix}>{titleSuffix}</Text>}

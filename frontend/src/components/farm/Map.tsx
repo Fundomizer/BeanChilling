@@ -42,6 +42,8 @@ type MapComponentProps = {
     markerVariant?: 'default' | 'roaster',
     /** The tree to ring as picked. */
     selectedTreeId?: CoffeeTree['id'] | null,
+    /** Fires when the style or its tiles can't load, e.g. with no signal. */
+    onLoadError?: () => void,
     children?: ReactNode,
 }
 
@@ -87,6 +89,7 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
     interactive = true,
     markerVariant = 'default',
     selectedTreeId = null,
+    onLoadError,
     children,
 }, cameraRef) {
 
@@ -161,6 +164,7 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
             compassViewPosition={COMPASS_TOP_RIGHT}
             compassViewMargins={COMPASS_MARGINS}
             onRegionDidChange={onRegionChange && handleRegionDidChange}
+            onDidFailLoadingMap={onLoadError}
         >
             <Camera
                 ref={cameraRef}

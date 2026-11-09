@@ -66,7 +66,11 @@ export const roasterStyles = StyleSheet.create({
     },
     factLabel: {
         ...TEXT_STYLES.body,
-        width: 112,
+        // At least 112 so the values line up; wider under a large system font
+        // so a label wraps between words ("GPS / coordinates"), not inside one
+        minWidth: 112,
+        maxWidth: '45%',
+        flexShrink: 0,
         color: COLORS.rdTextSecondary,
     },
     factValue: {

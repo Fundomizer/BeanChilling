@@ -34,6 +34,8 @@ export const harvestStyles = StyleSheet.create({
         flex: 1,
     },
     yieldKg: {
+        flexShrink: 0,
+        maxWidth: '50%',
         ...TEXT_STYLES.labelMedium,
         fontWeight: '700',
         color: COLORS.rdText,

@@ -8,6 +8,8 @@ export type FarmBoundary = {
     polygon: BoundaryRing | null
     /** true when the owner drew it; false when it is the automatic 15 m outline around the trees. */
     edited: boolean
+    /** The pieces of the outline this farm keeps where outlines overlap: the ground nearer its own trees than a neighbour's. Absent with no outline. */
+    claimed?: BoundaryRing[]
 }
 
 /** The farm's outline (GET /api/farms/<id>/boundary). Readable without an account. */

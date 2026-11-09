@@ -1,7 +1,6 @@
 import ActionButton from "@/components/common/ActionButton";
 import AsyncState from "@/components/common/AsyncState";
 import RoasterFarmCard from "@/components/farm/RoasterFarmCard";
-import FarmsMapPreview from "@/components/roaster/FarmsMapPreview";
 import FarmFilterBar from "@/components/roaster/FarmFilterBar";
 import CardGrid from "@/components/common/CardGrid";
 import ActionBar from "@/components/common/ActionBar";
@@ -46,7 +45,7 @@ export default function GuestFarmScreen() {
                         icon="login"
                         tone="brandOutline"
                         shape="pill"
-                        height={40}
+                        height={48}
                         onPress={() => navigation.navigate('Auth')}
                     />
                 </View>
@@ -63,7 +62,6 @@ export default function GuestFarmScreen() {
                     <Text style={roasterStyles.bodySecondary}>
                         Every farm's trees and harvests. No account needed.
                     </Text>
-                    <FarmsMapPreview farms={farms ?? []} onViewMap={() => navigation.navigate('GuestFarmsMap')} />
                 </View>
 
                 <View style={styles.stickyFilters}>
@@ -87,7 +85,7 @@ export default function GuestFarmScreen() {
                                             setMonth(null)
                                         }}
                                         accessibilityRole="button"
-                                        hitSlop={8}
+                                        hitSlop={12}
                                     >
                                         <Text style={styles.clearLink}>Clear filters</Text>
                                     </Pressable>

@@ -11,7 +11,7 @@ class CoffeeTreeWriteSchema(Schema):
     # offline; left out for an edit made online, where "now" is right.
     edited_at = fields.DateTime(required=False)
 
-    # Optional: a tree with no name is called by its code (SCP-01-T001)
+    # Optional: a tree with no name is called by its code (SCP-01-A001)
     name = fields.Str(required=False, allow_none=True, validate=validate.Length(max=255))
     type = fields.Str(required=True, validate=validate.OneOf(["arabica", "robusta"]))
     date_planted = fields.Date(required=True)

@@ -77,6 +77,12 @@ describe('the Harvest tab', () => {
                 seasons: [{ start: '2026-04-20', end: '2026-05-18', total_kg: 500, records: [] }],
             })
         }
+        if (path === '/api/harvests') {
+            return Promise.resolve([
+                { harvest_id: 1, farm_id: 1, farm_name: 'Highland Farm', harvest_date: '2026-04-20', quantity: 300, unit: 'kg' },
+                { harvest_id: 2, farm_id: 1, farm_name: 'Highland Farm', harvest_date: '2026-05-18', quantity: 200, unit: 'kg' },
+            ])
+        }
         return Promise.resolve([])
     }
 
@@ -90,5 +96,30 @@ describe('the Harvest tab', () => {
         expect(texts.some((text) => text.includes('Highland Farm'))).toBe(true)
         expect(texts).toContain('Recorded yield per farm for the 2026 season (actual records, not estimates).')
         expect(texts.some((text) => text.includes('Average Farm') || text.includes('Nearby Farms'))).toBe(false)
+    })
+
+    test('a season still running is shown, not 0 kg (the server counts finished seasons only)', async () => {
+        mockGetJson.mockImplementation((path: string) => {
+            if (path === '/api/farms/1/harvest-summary') {
+                return Promise.resolve({
+                    farm_id: 1,
+                    latest_harvest: { harvest_date: '2026-11-04', quantity_kg: 69 },
+                    estimate: { status: 'not_enough_data', closed_seasons: 0, seasons_needed: 2 },
+                    seasons: [],
+                })
+            }
+            if (path === '/api/harvests') {
+                return Promise.resolve([
+                    { harvest_id: 1, farm_id: 1, farm_name: 'Highland Farm', harvest_date: '2026-11-04', quantity: 69, unit: 'kg' },
+                ])
+            }
+            return answer(path)
+        })
+
+        const tree = await render()
+        const texts = tree.root.findAllByType(Text).map((node) => [node.props.children].flat().join(''))
+
+        expect(texts).toContain('69 kg')
+        expect(texts).not.toContain('0 kg')
     })
 })

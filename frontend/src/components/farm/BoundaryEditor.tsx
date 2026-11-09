@@ -5,22 +5,26 @@ import { Corner, edgeMidpoint } from '../../utils/boundaryEdit';
 
 type Props = {
     corners: Corner[]
-    /** The corner last touched: "−" removes it, and a map tap adds after it. */
+    /** The corner last touched: "Remove point" in the bar removes it, and a map tap adds after it. */
     selected: number | null
     onSelect: (index: number) => void
     onMove: (index: number, to: Corner) => void
     /** "+" on an edge: a new corner at its midpoint, after corner `index`. */
     onInsertAfter: (index: number) => void
-    onRemove: (index: number) => void
 }
 
 /**
  * The handles of Edit farm boundary (Figma "Map · Edit boundary"), drawn as
  * a child of Map: a round handle on each corner that can be held and dragged,
- * a "+" halfway along each edge to add a corner there, and a "−" by the
- * chosen corner to remove it. The outline itself is FarmBoundaryLayer.
+ * and a "+" halfway along each edge to add a corner there. The outline itself
+ * is FarmBoundaryLayer.
+ *
+ * Every handle is a 48dp touch target around a smaller dot (Fitts's law: a
+ * finger on a map misses a 22dp dot often). Removing a point lives in the
+ * bottom bar, a wide button in thumb reach, instead of a small "−" squeezed
+ * next to the handle where it was easy to hit the corner or a "+" instead.
  */
-export default function BoundaryEditor({ corners, selected, onSelect, onMove, onInsertAfter, onRemove }: Props) {
+export default function BoundaryEditor({ corners, selected, onSelect, onMove, onInsertAfter }: Props) {
     // An edge needs two corners; the closing edge only once there is a shape
     const edges = corners.length >= 3 ? corners.length : Math.max(0, corners.length - 1)
 
@@ -43,7 +47,10 @@ export default function BoundaryEditor({ corners, selected, onSelect, onMove, on
                         onMove(index, [lng, lat])
                     }}
                 >
-                    <View style={[styles.corner, selected === index && styles.cornerSelected]} />
+                    {/* The clear 48dp box is the touch area; the dot is what shows */}
+                    <View style={styles.cornerTarget}>
+                        <View style={[styles.corner, selected === index && styles.cornerSelected]} />
+                    </View>
                 </PointAnnotation>
             ))}
 
@@ -51,38 +58,16 @@ export default function BoundaryEditor({ corners, selected, onSelect, onMove, on
                 <MarkerView key={`mid-${index}`} coordinate={edgeMidpoint(corners, index)}>
                     <Pressable
                         onPress={() => onInsertAfter(index)}
-                        style={styles.add}
-                        hitSlop={10}
+                        style={styles.addTarget}
                         accessibilityRole="button"
                         accessibilityLabel="Add a point on this line"
                     >
-                        <Text style={styles.addLabel}>+</Text>
+                        <View style={styles.add}>
+                            <Text style={styles.addLabel}>+</Text>
+                        </View>
                     </Pressable>
                 </MarkerView>
             ))}
-
-            {selected !== null && corners[selected] && (
-                // Anchored by its bottom-left at the corner, so the "−" in its
-                // top-right sits up and to the right, clear of the handle
-                <MarkerView
-                    // A fresh view per corner, so the old "−" doesn't linger after a remove
-                    key={`remove-${selected}-${corners.length}`}
-                    coordinate={corners[selected]}
-                    anchor={{ x: 0, y: 1 }}
-                >
-                    <View style={styles.removeWrap} pointerEvents="box-none">
-                        <Pressable
-                            onPress={() => onRemove(selected)}
-                            style={styles.remove}
-                            hitSlop={10}
-                            accessibilityRole="button"
-                            accessibilityLabel="Remove this point"
-                        >
-                            <Text style={styles.removeLabel}>−</Text>
-                        </Pressable>
-                    </View>
-                </MarkerView>
-            )}
         </>
     );
 }

@@ -45,7 +45,7 @@ describe('boundary edits', () => {
 
 describe('the boundary handles', () => {
     function render(selected: number | null) {
-        const handlers = { onSelect: jest.fn(), onMove: jest.fn(), onInsertAfter: jest.fn(), onRemove: jest.fn() };
+        const handlers = { onSelect: jest.fn(), onMove: jest.fn(), onInsertAfter: jest.fn() };
         let tree!: ReturnType<typeof create>;
         act(() => {
             tree = create(<BoundaryEditor corners={SQUARE} selected={selected} {...handlers} />);
@@ -63,18 +63,28 @@ describe('the boundary handles', () => {
         expect(handlers.onMove).toHaveBeenCalledWith(2, [5, 6]);
     });
 
-    test('there is a + on every edge of a closed shape, and − only by the chosen corner', () => {
+    test('there is a + on every edge of a closed shape, and no small − on the map', () => {
         const none = render(null);
         expect(none.tree.root.findAll((node) => node.props.accessibilityLabel === 'Add a point on this line' && node.props.onPress)).toHaveLength(4);
-        expect(none.tree.root.findAll((node) => node.props.accessibilityLabel === 'Remove this point' && node.props.onPress)).toHaveLength(0);
 
+        // Removing a point is the wide button in the bottom bar now
         const chosen = render(1);
-        const remove = chosen.tree.root.findAll((node) => node.props.accessibilityLabel === 'Remove this point' && node.props.onPress)[0];
-        act(() => remove.props.onPress());
-        expect(chosen.handlers.onRemove).toHaveBeenCalledWith(1);
+        expect(chosen.tree.root.findAll((node) => node.props.accessibilityLabel === 'Remove this point')).toHaveLength(0);
 
         const add = chosen.tree.root.findAll((node) => node.props.accessibilityLabel === 'Add a point on this line' && node.props.onPress)[3];
         act(() => add.props.onPress());
         expect(chosen.handlers.onInsertAfter).toHaveBeenCalledWith(3);
+    });
+
+    test('every handle is a 48dp touch target, however small its dot', () => {
+        const { tree } = render(0);
+        const flat = (style: unknown) => Object.assign({}, ...([style].flat(3).filter(Boolean) as object[]));
+        const targets = tree.root.findAll((node) => {
+            const style = flat(node.props.style);
+            return (node.type as unknown) === 'View' && style.width === 48 && style.height === 48;
+        });
+        const pressables = tree.root.findAll((node) => node.props.accessibilityLabel === 'Add a point on this line' && node.props.onPress);
+        expect(pressables.every((node) => flat(node.props.style).width === 48 && flat(node.props.style).height === 48)).toBe(true);
+        expect(targets.length).toBeGreaterThanOrEqual(4);
     });
 });

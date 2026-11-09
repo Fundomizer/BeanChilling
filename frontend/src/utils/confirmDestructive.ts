@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 
 export type DestructiveConfirmation = {
-    /** A question naming the exact thing, e.g. `Delete tree SCP-01-T001?` */
+    /** A question naming the exact thing, e.g. `Delete tree SCP-01-A001?` */
     title: string;
     /** What goes with it, and that it can't be undone. */
     message: string;

@@ -2,7 +2,7 @@
  * Farm contracts.
  *
  * The DTO follows the `Farm` entity the admin client already defines
- * (farm_id, name, farm_owner_id, altitude, size, processes, tree_count).
+ * (farm_id, name, farm_owner_id, size, processes, tree_count).
  *
  * The My Farm and Add Farm designs also need a photo, the owner's name, a
  * location and a farming-practices note. None of those are
@@ -16,8 +16,6 @@ import { ProcessingMethod } from "../constants/processingMethods"
 
 /** The farm's profile, set by the owner on the farm form and shown on its page. */
 export type FarmProfile = {
-    /** Metres above sea level, as typed; blank when unknown. */
-    altitude: string
     /** Specific varieties grown, e.g. Typica, Catimor (free text). */
     varieties: string[]
     processingMethods: ProcessingMethod[]
@@ -51,7 +49,6 @@ export type FarmDto = {
     farm_id: number
     name: string
     farm_owner_id: number
-    altitude: number | null
     size: number // TODO might not need this at all
     processes: string
     tree_count: number
@@ -112,7 +109,6 @@ export interface FarmViewDto {
     email: string | null,
     phone_number: string | null,
     show_contact?: boolean,
-    altitude?: number | null,
     varieties?: string[],
     processing_methods?: ProcessingMethod[],
 }
@@ -125,7 +121,6 @@ export type FarmWriteDto = {
     address: string
     farming_practices: string
     coordinates?: [number, number]
-    altitude: number | null
     varieties: string[]
     processing_methods: ProcessingMethod[]
 }
@@ -148,7 +143,7 @@ export function emptyFarm(): Farm {
 }
 
 export function emptyFarmProfile(): FarmProfile {
-    return { altitude: '', varieties: [], processingMethods: [] }
+    return { varieties: [], processingMethods: [] }
 }
 
 

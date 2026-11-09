@@ -7,6 +7,12 @@ it, their polygon is kept as it is. "Reset" goes back to the automatic outline.
 
 Polygons are lists of [lng, lat] points, first point repeated at the end
 (GeoJSON order, the same as the rest of the API).
+
+Where two farms' outlines overlap, the farm with the nearest tree wins that
+ground (Robe's rule, Nov 3): `claimed` is the part of a farm's outline that
+is closer to one of its own trees than to any tree of a neighbouring farm.
+It is one or more pieces (one per tree whose cell reaches the outline), so
+the app fills `claimed` and draws the outline as the edge.
 """
 import math
 
@@ -73,10 +79,84 @@ def _closed(ring: list[list[float]]) -> list[list[float]]:
     return ring if ring[0] == ring[-1] else ring + [ring[0]]
 
 
-def farm_boundary(farm: Farm) -> dict:
-    if farm.boundary:
-        return {"polygon": farm.boundary, "edited": True}
-    return {"polygon": auto_boundary(farm), "edited": False}
+def _bbox(ring):
+    lngs = [p[0] for p in ring]
+    lats = [p[1] for p in ring]
+    return min(lngs), min(lats), max(lngs), max(lats)
+
+
+def _bboxes_touch(a, b) -> bool:
+    return not (a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1])
+
+
+def _clip_closer(ring, own, other, lat_scale):
+    """The part of `ring` closer to `own` than to `other` (Sutherland-Hodgman
+    against the perpendicular bisector). Points as (lng, lat); distances in
+    local metres, so the bisector is where it would be on the ground."""
+    def side(p):
+        dx1, dy1 = (p[0] - own[0]) * lat_scale, p[1] - own[1]
+        dx2, dy2 = (p[0] - other[0]) * lat_scale, p[1] - other[1]
+        return (dx2 * dx2 + dy2 * dy2) - (dx1 * dx1 + dy1 * dy1)  # > 0: closer to own
+
+    out = []
+    for i, cur in enumerate(ring):
+        prev = ring[i - 1]
+        s_cur, s_prev = side(cur), side(prev)
+        if s_cur >= 0:
+            if s_prev < 0:
+                t = s_prev / (s_prev - s_cur)
+                out.append((prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])))
+            out.append(cur)
+        elif s_prev >= 0:
+            t = s_prev / (s_prev - s_cur)
+            out.append((prev[0] + t * (cur[0] - prev[0]), prev[1] + t * (cur[1] - prev[1])))
+    return out
+
+
+def claimed_area(farm: Farm, polygon: list[list[float]], neighbours: list[Farm]) -> list[list[list[float]]]:
+    """The pieces of `polygon` where this farm has the nearest tree.
+
+    With no neighbouring farm whose outline overlaps, the whole polygon. With
+    neighbours, one piece per own tree: the polygon clipped to the ground
+    closer to that tree than to every neighbouring tree. Pieces that clip
+    away to nothing are dropped. A farm with no trees keeps its drawn outline
+    only where no neighbour's tree is nearer than its centre."""
+    ring = [tuple(p) for p in polygon[:-1]] if polygon[0] == polygon[-1] else [tuple(p) for p in polygon]
+    own_pins = _tree_points(farm)
+    box = _bbox(ring)
+    rivals = []
+    for other in neighbours:
+        if other.farm_id == farm.farm_id:
+            continue
+        other_ring = farm_boundary(other, with_claim=False)["polygon"]
+        if not other_ring or not _bboxes_touch(box, _bbox(other_ring)):
+            continue
+        rivals.extend(_tree_points(other))
+    if not rivals:
+        return [_closed([list(p) for p in ring])]
+    lat_scale = max(math.cos(math.radians(ring[0][1])), 0.01)
+    if not own_pins:
+        cx = sum(p[0] for p in ring) / len(ring)
+        cy = sum(p[1] for p in ring) / len(ring)
+        own_pins = [(cx, cy)]
+    pieces = []
+    for own in own_pins:
+        cell = ring
+        for other in rivals:
+            cell = _clip_closer(cell, own, other, lat_scale)
+            if len(cell) < 3:
+                break
+        if len(cell) >= 3:
+            pieces.append(_closed([[round(p[0], 7), round(p[1], 7)] for p in cell]))
+    return pieces
+
+
+def farm_boundary(farm: Farm, with_claim: bool = True) -> dict:
+    polygon, edited = (farm.boundary, True) if farm.boundary else (auto_boundary(farm), False)
+    result = {"polygon": polygon, "edited": edited}
+    if with_claim and polygon:
+        result["claimed"] = claimed_area(farm, polygon, Farm.query.all())
+    return result
 
 
 def set_boundary(farm: Farm, ring: list[list[float]]) -> dict:

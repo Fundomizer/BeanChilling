@@ -21,7 +21,8 @@ describe('roaster redesign helpers', () => {
 
     it('numbers a map pin from the tree display ID', () => {
         expect(treePinLabel({ displayId: 'SCP-01-T001', coffeeType: 'arabica' })).toBe('A1');
-        expect(treePinLabel({ displayId: 'SCP-01-T013', coffeeType: 'robusta' })).toBe('R13');
+        expect(treePinLabel({ displayId: 'SCP-01-R013', coffeeType: 'robusta' })).toBe('R13');
+        expect(treePinLabel({ displayId: 'SCP-01-A002', coffeeType: 'arabica' })).toBe('A2');
         expect(treePinLabel({ displayId: null, coffeeType: 'robusta' })).toBe('R');
     });
 

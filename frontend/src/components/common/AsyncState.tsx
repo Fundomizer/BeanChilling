@@ -58,7 +58,7 @@ export default function AsyncState({
             <View style={[asyncStateStyles.block, style]}>
                 <Text style={asyncStateStyles.message}>{error}</Text>
                 {onRetry && (
-                    <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button">
+                    <Pressable onPress={onRetry} hitSlop={12} accessibilityRole="button">
                         <Text style={asyncStateStyles.retry}>Try again</Text>
                     </Pressable>
                 )}

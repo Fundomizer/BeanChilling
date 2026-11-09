@@ -59,7 +59,7 @@ export default function FarmMapFooter({
                         </View>
                     ))}
                     <View style={farmMapFooterStyles.roasterTrees}>
-                        <ActionButton label="Trees" tone="tonal" shape="pill" height={40} onPress={() => onTreesPress?.()} />
+                        <ActionButton label="Trees" tone="tonal" shape="pill" height={48} onPress={() => onTreesPress?.()} />
                     </View>
                 </View>
                 {latestHarvest !== undefined && (

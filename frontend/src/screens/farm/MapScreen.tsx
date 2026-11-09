@@ -23,7 +23,8 @@ import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services
 import { FarmBoundary, getFarmBoundary, resetFarmBoundary, saveFarmBoundary } from "../../services/farms/getBoundary";
 import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
 import BoundaryEditor from "../../components/farm/BoundaryEditor";
-import { edgeMidpoint, insertAfter, moveCorner, openRing, removeCorner, simplifyRing } from "../../utils/boundaryEdit";
+import { Corner, edgeMidpoint, insertAfter, moveCorner, openRing, pointInRing, removeCorner, simplifyRing } from "../../utils/boundaryEdit";
+import { confirmDestructive } from "../../utils/confirmDestructive";
 import { uploadTreePhoto } from "../../services/photos/photoStorage";
 import { describeApiError } from "../../utils/apiErrorMessage";
 import { mapScreenStyles } from "../../styles/farm/mapScreenStyle";
@@ -138,8 +139,43 @@ export default function MapScreen() {
     const [draftCorners, setDraftCorners] = useState<[number, number][]>([])
     const [savingBoundary, setSavingBoundary] = useState<boolean>(false)
 
-    // The corner last touched: "−" removes it, and a tap on the map adds after it
+    // The corner last touched: "Remove point" removes it, and a tap on the map adds after it
     const [selectedCorner, setSelectedCorner] = useState<number | null>(null)
+    // Every outline before an edit, so Undo steps back through drags, adds and
+    // removes alike (it used to just drop the last corner)
+    const [cornerHistory, setCornerHistory] = useState<Corner[][]>([])
+    const hasBoundaryChanges = cornerHistory.length > 0
+    const hasBoundaryChangesRef = useRef(false)
+    hasBoundaryChangesRef.current = hasBoundaryChanges
+
+    function applyBoundaryEdit(next: Corner[], nextSelected: number | null) {
+        setCornerHistory((history) => [...history, draftCorners])
+        setDraftCorners(next)
+        setSelectedCorner(nextSelected)
+    }
+
+    function handleUndoBoundary() {
+        if (cornerHistory.length === 0) return
+        setDraftCorners(cornerHistory[cornerHistory.length - 1])
+        setCornerHistory((history) => history.slice(0, -1))
+        setSelectedCorner(null)
+    }
+
+    // Leaving with unsaved changes asks first: the back arrow sits right where
+    // a thumb reaching for the map's top edge lands
+    const leaveBoundaryEdit = useCallback(async () => {
+        if (hasBoundaryChangesRef.current) {
+            const discard = await confirmDestructive({
+                title: 'Discard boundary changes?',
+                message: "The points you moved, added or removed won't be saved.",
+                confirmLabel: 'Discard',
+                cancelLabel: 'Keep editing',
+                emphasis: 'cancel',
+            })
+            if (!discard) return
+        }
+        setBoundaryEditMode(false)
+    }, [])
 
     // The phone's back button leaves boundary editing, same as the header's
     // back arrow, instead of closing the whole map
@@ -147,11 +183,11 @@ export default function MapScreen() {
         if (!boundaryEditMode) return
 
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-            setBoundaryEditMode(false)
+            leaveBoundaryEdit()
             return true
         })
         return () => subscription.remove()
-    }, [boundaryEditMode])
+    }, [boundaryEditMode, leaveBoundaryEdit])
 
     function handleEditBoundaryPress() {
         // Starts from the outline on the map (drawn, or 15 m around the
@@ -159,14 +195,14 @@ export default function MapScreen() {
         const ring = openRing(boundary?.polygon)
         setDraftCorners(boundary?.edited ? ring : simplifyRing(ring))
         setSelectedCorner(null)
+        setCornerHistory([])
         setBoundaryEditMode(true)
     }
 
     function handleBoundaryMapPress(event: any) {
         const { geometry } = event
         const corner: [number, number] = [geometry.coordinates[0], geometry.coordinates[1]]
-        setDraftCorners((corners) => insertAfter(corners, selectedCorner, corner))
-        setSelectedCorner((index) => (index === null ? null : index + 1))
+        applyBoundaryEdit(insertAfter(draftCorners, selectedCorner, corner), selectedCorner === null ? null : selectedCorner + 1)
     }
 
     async function handleSaveBoundary() {
@@ -183,6 +219,13 @@ export default function MapScreen() {
     }
 
     async function handleResetBoundary() {
+        const reset = await confirmDestructive({
+            title: 'Reset to the automatic outline?',
+            message: 'Your drawn boundary is replaced by the one drawn 15 m around your trees.',
+            confirmLabel: 'Reset',
+            cancelLabel: 'Keep mine',
+        })
+        if (!reset) return
         setSavingBoundary(true)
         try {
             setBoundary(await resetFarmBoundary(farmId))
@@ -203,6 +246,10 @@ export default function MapScreen() {
         [boundary, coffeeMarkers],
     )
     useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM, 210)
+    // A farm saved without a location still opens on its outline or trees;
+    // with none of those either, the map opens on its default centre
+    const centre = farm?.coordinates ?? fitPoints?.[0]
+    const mapReady = !!farm && (!!centre || (boundary != null && !!coffeeMarkers))
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {
@@ -225,10 +272,26 @@ export default function MapScreen() {
         setAddTreeSheetVisible(true)
     }
 
+    /**
+     * Whether a spot is outside the outline the owner drew. Only a drawn
+     * outline holds trees in: the automatic one is made from the trees, so it
+     * has to be free to grow as the next tree is added.
+     */
+    function isOutsideDrawnBoundary(spot: [number, number]): boolean {
+        return Boolean(boundary?.edited && boundary.polygon && !pointInRing(spot, boundary.polygon as Corner[]))
+    }
+
+    const OUTSIDE_BOUNDARY = "That spot is outside the farm boundary. Place the tree inside it, or edit the boundary first."
+
     function handleGeotagMapPress(event: any) {
         if (!geotagMode) return;
 
         const { geometry } = event
+        if (isOutsideDrawnBoundary([geometry.coordinates[0], geometry.coordinates[1]])) {
+            // Stay in place-a-tree mode so the next tap can land inside
+            setSaveTreeError(OUTSIDE_BOUNDARY)
+            return
+        }
         setManualPin([geometry.coordinates[0], geometry.coordinates[1]])
         setGeotagMode(false)
         setAddTreeSheetVisible(true)
@@ -257,7 +320,13 @@ export default function MapScreen() {
     async function handleSaveTree(details: OtherTreeDetails, addNext = false) {
         if (!farm) return;
 
-        // Blank is fine: a tree with no name is called by its ID (SCP-01-T001)
+        // Covers a photo's GPS fix as well as a tapped spot
+        if (isOutsideDrawnBoundary(details.coordinates)) {
+            setSaveTreeError(OUTSIDE_BOUNDARY)
+            return
+        }
+
+        // Blank is fine: a tree with no name is called by its ID (SCP-01-A001)
         const name = details.name
 
         // Offline -- or the server dropping out partway -- the tree waits on
@@ -342,7 +411,19 @@ export default function MapScreen() {
                     title="Edit farm boundary"
                     left="back"
                     variant="appBar"
-                    onLeftPress={() => setBoundaryEditMode(false)}
+                    onLeftPress={leaveBoundaryEdit}
+                    // Reset is rare and replaces the drawn outline, so it sits up
+                    // here, away from Undo and Save under the thumb
+                    right={boundary?.edited ? (
+                        <Pressable
+                            onPress={handleResetBoundary}
+                            disabled={savingBoundary}
+                            style={mapScreenStyles.boundaryResetButton}
+                            accessibilityRole="button"
+                        >
+                            <Text style={mapScreenStyles.boundaryReset}>Reset to auto</Text>
+                        </Pressable>
+                    ) : undefined}
                 />
             ) : (
                 <ScreenHeader
@@ -355,11 +436,11 @@ export default function MapScreen() {
             )}
 
             <View style={mapScreenStyles.mapArea}>
-                {farm ? (
+                {mapReady ? (
                     <Map
                         ref={cameraRef}
                         mapStyle={mapStyle}
-                        centre={farm.coordinates}
+                        centre={centre}
                         zoom={FARM_ZOOM}
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera
@@ -370,22 +451,15 @@ export default function MapScreen() {
                         onPinPress={geotagMode || boundaryEditMode ? undefined : handleTreePress}
                         onMapPress={boundaryEditMode ? handleBoundaryMapPress : handleGeotagMapPress}
                     >
-                        {boundary?.polygon && !boundaryEditMode && <FarmBoundaryLayer ring={boundary.polygon} />}
+                        {boundary?.polygon && !boundaryEditMode && <FarmBoundaryLayer ring={boundary.polygon} claimed={boundary.claimed} />}
                         {boundaryEditMode && <FarmBoundaryLayer ring={draftCorners} draft />}
                         {boundaryEditMode && (
                             <BoundaryEditor
                                 corners={draftCorners}
                                 selected={selectedCorner}
                                 onSelect={setSelectedCorner}
-                                onMove={(index, to) => setDraftCorners((corners) => moveCorner(corners, index, to))}
-                                onInsertAfter={(index) => {
-                                    setDraftCorners((corners) => insertAfter(corners, index, edgeMidpoint(corners, index)))
-                                    setSelectedCorner(index + 1)
-                                }}
-                                onRemove={(index) => {
-                                    setDraftCorners((corners) => removeCorner(corners, index))
-                                    setSelectedCorner(null)
-                                }}
+                                onMove={(index, to) => applyBoundaryEdit(moveCorner(draftCorners, index, to), selectedCorner)}
+                                onInsertAfter={(index) => applyBoundaryEdit(insertAfter(draftCorners, index, edgeMidpoint(draftCorners, index)), index + 1)}
                             />
                         )}
                     </Map>
@@ -411,13 +485,13 @@ export default function MapScreen() {
                                     icon="pencil-outline"
                                     tone="tonal"
                                     shape="pill"
-                                    height={40}
+                                    height={48}
                                     onPress={handleEditBoundaryPress}
                                 />
                             </View>
                         )}
                         <View style={guestMapStyles.styleToggle}>
-                            <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={40} onPress={toggle} />
+                            <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={48} onPress={toggle} />
                         </View>
                     </>
                 )}
@@ -438,33 +512,41 @@ export default function MapScreen() {
             </View>
 
             {boundaryEditMode ? (
+                // Everything the edit needs is down here in thumb reach, and Save,
+                // the one main action, is the widest target
                 <View style={[mapScreenStyles.boundaryBar, { paddingBottom: 16 + bottomSpace }]}>
-                    {boundary?.edited ? (
-                        <Pressable onPress={handleResetBoundary} disabled={savingBoundary} hitSlop={8} accessibilityRole="button">
-                            <Text style={mapScreenStyles.boundaryReset}>Reset to auto</Text>
-                        </Pressable>
-                    ) : <View />}
+                    {selectedCorner !== null && draftCorners[selectedCorner] && (
+                        <ActionButton
+                            label="Remove this point"
+                            icon="minus-circle-outline"
+                            tone="brandOutline"
+                            shape="pill"
+                            height={48}
+                            onPress={() => applyBoundaryEdit(removeCorner(draftCorners, selectedCorner), null)}
+                            disabled={savingBoundary}
+                        />
+                    )}
                     <View style={mapScreenStyles.boundaryBarActions}>
                         <ActionButton
                             label="Undo"
                             icon="undo"
                             tone="brandOutline"
                             shape="pill"
-                            height={48}
-                            onPress={() => {
-                                setDraftCorners((corners) => corners.slice(0, -1))
-                                setSelectedCorner(null)
-                            }}
-                            disabled={draftCorners.length === 0 || savingBoundary}
+                            height={56}
+                            onPress={handleUndoBoundary}
+                            disabled={!hasBoundaryChanges || savingBoundary}
                         />
-                        <ActionButton
-                            label={savingBoundary ? 'Saving…' : 'Save boundary'}
-                            tone="tonal"
-                            shape="pill"
-                            height={48}
-                            onPress={handleSaveBoundary}
-                            disabled={draftCorners.length < 3 || savingBoundary}
-                        />
+                        <View style={mapScreenStyles.boundarySave}>
+                            <ActionButton
+                                label={savingBoundary ? 'Saving…' : 'Save boundary'}
+                                icon="check"
+                                tone="brand"
+                                shape="pill"
+                                height={56}
+                                onPress={handleSaveBoundary}
+                                disabled={draftCorners.length < 3 || savingBoundary}
+                            />
+                        </View>
                     </View>
                 </View>
             ) : (
@@ -509,8 +591,8 @@ export default function MapScreen() {
                     </Text>
                     <Text style={mapScreenStyles.boundaryCardBody}>
                         {draftCorners.length < 3
-                            ? `Tap the farm's corners in order (${draftCorners.length} of at least 3 so far). Undo removes the last corner.`
-                            : 'Hold and drag a point to move it. Tap + on a line to add a point, or − on a point to remove it.'}
+                            ? `Tap the farm's corners in order (${draftCorners.length} of at least 3 so far).`
+                            : 'Hold and drag a point to move it. Tap + on a line to add one. Tap a point, then Remove this point.'}
                     </Text>
                 </View>
             )}

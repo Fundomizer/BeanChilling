@@ -274,7 +274,7 @@ export default function ScannerScreen() {
 
     const modelLink = result?.notes ? (
         <>
-            <Pressable onPress={() => setShowModelDetails((shown) => !shown)} accessibilityRole="button" hitSlop={8}>
+            <Pressable onPress={() => setShowModelDetails((shown) => !shown)} accessibilityRole="button" hitSlop={12}>
                 <Text style={styles.link}>{showModelDetails ? 'Hide model details' : 'Show model details'}</Text>
             </Pressable>
             {showModelDetails && <Text style={roasterStyles.bodySecondary}>{result.notes}</Text>}

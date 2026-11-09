@@ -35,8 +35,9 @@ describe('farm boundary', () => {
 
         let three: any
         act(() => { three = create(<FarmBoundaryLayer ring={[[1, 1], [2, 1], [2, 2]]} />); });
-        const tree = three.toJSON();
-        expect(tree.type).toBe('ShapeSource');
-        expect(tree.props.shape.geometry.coordinates[0]).toEqual([[1, 1], [2, 1], [2, 2], [1, 1]]);
+        // Two sources now: the fill (what the farm keeps) and the outline
+        const sources = three.toJSON() as unknown as { type: string; props: { shape: GeoJSON.Feature<GeoJSON.Polygon> } }[];
+        expect(sources.map((node) => node.type)).toEqual(['ShapeSource', 'ShapeSource']);
+        expect(sources[1].props.shape.geometry.coordinates[0]).toEqual([[1, 1], [2, 1], [2, 2], [1, 1]]);
     });
 });

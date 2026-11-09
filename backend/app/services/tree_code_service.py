@@ -1,5 +1,5 @@
 """The short codes people read: a farm's code ("SCP-01") and a tree's number
-within its farm. The QR tag keeps carrying the internal tree id, so none of
+among the trees of its variety on its farm. The QR tag keeps carrying the internal tree id, so none of
 this changes what is printed on a tag."""
 import re
 
@@ -24,10 +24,15 @@ def new_farm_code(name: str) -> str:
     return f"{prefix}-{number:02d}"
 
 
-def take_tree_number(farm_id: int) -> int:
-    """Gives out the farm's next tree number and moves the counter on. Locks the
-    farm row so two trees saved at the same moment cannot get the same number."""
+def take_tree_number(farm_id: int, coffee_type: str | None) -> int:
+    """Gives out the farm's next number for this variety and moves that counter
+    on: Arabica and Robusta count separately (A1, A2... and R1, R2...). Locks
+    the farm row so two trees saved at the same moment cannot get the same number."""
     farm = db.session.query(Farm).filter(Farm.farm_id == farm_id).with_for_update().one()
-    number = farm.next_tree_number or 1
-    farm.next_tree_number = number + 1
+    if coffee_type == "robusta":
+        number = farm.next_robusta_number or 1
+        farm.next_robusta_number = number + 1
+    else:
+        number = farm.next_arabica_number or 1
+        farm.next_arabica_number = number + 1
     return number

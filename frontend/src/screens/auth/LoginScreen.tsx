@@ -1,11 +1,12 @@
 import { CompositeNavigationProp, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { useState } from "react";
+import { ComponentRef, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import ActionButton from "../../components/common/ActionButton";
 import ActionBar from "../../components/common/ActionBar";
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
+import { useKeyboardOverlap } from "../../hooks/useKeyboardOverlap";
 import AppCheckbox from "../../components/wrappers/AppCheckbox";
 import AppTextInput from "../../components/wrappers/AppTextInput";
 import AuthCornerArt from "../../components/forms/AuthCornerArt";
@@ -24,8 +25,14 @@ type LoginNavProp = CompositeNavigationProp<
 
 export default function LoginScreen() {
     const navigation = useNavigation<LoginNavProp>();
-    // Keeps the fixed buttons clear of the phone's navigation bar
-    const bottomSpace = useBottomSafeSpace();
+    // Keeps the fixed guest button clear of the phone's navigation bar
+    const safeSpace = useBottomSafeSpace();
+    // The keyboard can be drawn over the bottom of the screen (edge to edge):
+    // pad past it so the password field and Sign in stay visible
+    const rootRef = useRef<ComponentRef<typeof View>>(null);
+    const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+    const keyboard = useKeyboardOverlap(rootRef, scrollRef);
+    const bottomSpace = keyboard ? 0 : safeSpace;
     const { login, submitting, error } = useAuth();
     // Ticked by default: a farmer checks their own plots on their own phone,
     // so being signed out on every app start is the wrong default here.
@@ -63,56 +70,47 @@ export default function LoginScreen() {
     }
 
     return (
-        <View style={authStyles.screen}>
+        <View ref={rootRef} style={[authStyles.screen, keyboard ? { paddingBottom: keyboard } : null]}>
             <AuthCornerArt />
-            <ScrollView contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView ref={scrollRef} contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
             <Text style={authStyles.title}>Farm owner sign in</Text>
 
-            <View style={authStyles.fields}>
-                <AppTextInput
-                    placeholder="Email"
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    leftIcon={require('../../assets/icons/mailIcon.png')}
-                    style={error ? authStyles.inputInvalid : undefined}
-                />
-                <AppTextInput
-                    placeholder="Password"
-                    isSensitive={true}
-                    onChangeText={setPassword}
-                    leftIcon={require('../../assets/icons/lockIcon.png')}
-                    style={error ? authStyles.inputInvalid : undefined}
-                />
-                {error && (
-                    <View style={authStyles.errorRow}>
-                        <MaterialDesignIcons name="alert-circle-outline" size={20} color={COLORS.dangerInk} />
-                        <Text style={authStyles.errorText}>{error}</Text>
-                    </View>
-                )}
-            </View>
+            {/* One group: the fields, what goes wrong with them, and the button
+                that submits them sit together, the way every sign-in form does */}
+            <View style={authStyles.signInGroup}>
+                <View style={authStyles.fields}>
+                    <AppTextInput
+                        placeholder="Email"
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        leftIcon={require('../../assets/icons/mailIcon.png')}
+                        style={error ? authStyles.inputInvalid : undefined}
+                    />
+                    <AppTextInput
+                        placeholder="Password"
+                        isSensitive={true}
+                        onChangeText={setPassword}
+                        leftIcon={require('../../assets/icons/lockIcon.png')}
+                        style={error ? authStyles.inputInvalid : undefined}
+                    />
+                    {error && (
+                        <View style={authStyles.errorRow}>
+                            <MaterialDesignIcons name="alert-circle-outline" size={20} color={COLORS.dangerInk} />
+                            <Text style={authStyles.errorText}>{error}</Text>
+                        </View>
+                    )}
+                </View>
 
-            <View style={authStyles.rememberRow}>
-                <AppCheckbox
-                    status={rememberMe ? 'checked' : 'unchecked'}
-                    onPress={() => { setRememberMe(!rememberMe) }}
-                    label="Remember me"
-                    position="leading"
-                />
-            </View>
+                <View style={authStyles.rememberRow}>
+                    <AppCheckbox
+                        status={rememberMe ? 'checked' : 'unchecked'}
+                        onPress={() => { setRememberMe(!rememberMe) }}
+                        label="Remember me"
+                        position="leading"
+                    />
+                </View>
 
-            <Text style={authStyles.switchLine}>
-                {"Don't have an account?  "}
-                <Text onPress={handleGoToSingupPress} style={authStyles.switchLink}>Sign up</Text>
-            </Text>
-
-            <Text style={authStyles.version}>{getAppVersionLabel()}</Text>
-            <Text onPress={handleServerConnectionPress} style={authStyles.serverLink}>Server connection</Text>
-            </ScrollView>
-
-            {/* Fixed at the bottom, so the keyboard or a small screen never hides them */}
-            <ActionBar bottomSpace={bottomSpace} style={authStyles.actionBar}>
-                <ActionButton label="Browse farms" tone="brandOutline" shape="pill" height={56} onPress={handleBrowseFarmsPress} />
                 <ActionButton
                     label="Sign in"
                     tone="brand"
@@ -121,6 +119,29 @@ export default function LoginScreen() {
                     onPress={handleLoginPress}
                     disabled={!canSubmit}
                     loading={submitting}
+                />
+
+                <Text style={authStyles.switchLine}>
+                    {"Don't have an account?  "}
+                    <Text onPress={handleGoToSingupPress} style={authStyles.switchLink}>Sign up</Text>
+                </Text>
+            </View>
+
+            <View style={authStyles.footerGroup}>
+                <Text style={authStyles.version}>{getAppVersionLabel()}</Text>
+                <Text onPress={handleServerConnectionPress} style={authStyles.serverLink}>Server connection</Text>
+            </View>
+            </ScrollView>
+
+            {/* The other way in, kept apart at the bottom: looking around without
+                an account is not part of signing in */}
+            <ActionBar bottomSpace={bottomSpace} style={authStyles.actionBar}>
+                <ActionButton
+                    label="Browse farms without an account"
+                    tone="brandOutline"
+                    shape="pill"
+                    height={56}
+                    onPress={handleBrowseFarmsPress}
                 />
             </ActionBar>
         </View>

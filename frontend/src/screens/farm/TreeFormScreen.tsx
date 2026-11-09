@@ -290,7 +290,7 @@ export default function TreeFormScreen() {
                             returnTo: 'TreeForm',
                         })}
                         accessibilityRole="button"
-                        hitSlop={8}
+                        hitSlop={12}
                     >
                         <Text style={treeFormStyles.moveLink}>Move pin</Text>
                     </Pressable>

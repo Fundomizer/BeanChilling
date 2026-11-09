@@ -72,14 +72,13 @@ def farm_workbook(farm: Farm) -> bytes:
         ("Address", farm.address),
         ("Latitude", lat),
         ("Longitude", lng),
-        ("Altitude (m)", farm.altitude),
         ("Size (ha)", _number(farm.size)),
         ("Varieties", ", ".join(farm.varieties or [])),
         ("Processing", ", ".join(farm.processing_methods or [])),
         ("Trees", len(farm.trees)),
     )
     _sheet(workbook, "Farm", (("Field", lambda r: r[0]), ("Value", lambda r: r[1])), profile, first=True)
-    trees = sorted(farm.trees, key=lambda t: (t.tree_number or 0, t.tree_id))
+    trees = sorted(farm.trees, key=lambda t: (t.type == "robusta", t.tree_number or 0, t.tree_id))
     _sheet(workbook, "Trees", _TREE_COLUMNS, trees)
     harvests = sorted(farm.harvests, key=lambda h: (h.harvest_date is None, h.harvest_date, h.harvest_rec_id))
     _sheet(workbook, "Harvests", _HARVEST_COLUMNS, harvests)

@@ -234,7 +234,7 @@ export default function FarmFormScreen() {
                         <MaterialDesignIcons name="map-marker-outline" size={24} color={COLORS.rdPrimary} />
                     </Pressable>
                     {!data?.coordinates && !locating && (
-                        <Pressable onPress={handleUseCurrentLocation} accessibilityRole="button" hitSlop={8}>
+                        <Pressable onPress={handleUseCurrentLocation} accessibilityRole="button" hitSlop={12}>
                             <Text style={styles.link}>Use current location</Text>
                         </Pressable>
                     )}
@@ -254,16 +254,6 @@ export default function FarmFormScreen() {
                 </FormField>
 
                 {/* The farm's profile, shown on its public page. All optional */}
-                <FormField label="Altitude (metres)">
-                    <AppTextInput
-                        value={data?.altitude ?? ''}
-                        onChangeText={(text) => change('altitude', text.replace(/[^\d]/g, ''))}
-                        placeholder="For example 1400"
-                        keyboardType="number-pad"
-                        mode="flat"
-                    />
-                </FormField>
-
                 <FormField label="Varieties grown">
                     <ChipInput
                         values={data?.varieties ?? []}
