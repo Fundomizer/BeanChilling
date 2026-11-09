@@ -11,7 +11,6 @@ class FarmWriteSchema(Schema):
         unknown = EXCLUDE
 
     name = fields.Str(required=True, validate=validate.Length(min=1, max=255))
-    altitude = fields.Int(required=False, allow_none=True)
     processes = fields.Str(required=False, allow_none=True, validate=validate.Length(max=255))
     size = fields.Decimal(required=False, allow_none=True, places=2)
     address = fields.Str(required=False, allow_none=True, validate=validate.Length(max=500))

@@ -105,7 +105,7 @@ def main() -> None:
 
         farm = Farm(
             farm_owner_id=owner.user_id, name=FARM_NAME, code=new_farm_code(FARM_NAME),
-            altitude=1900, size=1.5, address=ADDRESS,
+            size=1.5, address=ADDRESS,
             coordinate=f"{FARM_LAT},{FARM_LONG}",
             processes="Washed", farming_practices="Shade-grown under pine and alnus; organic compost; hand-picked.",
         )

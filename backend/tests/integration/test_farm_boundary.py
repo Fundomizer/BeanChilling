@@ -120,3 +120,51 @@ def test_only_the_owner_can_change_it(client):
     assert client.put(f"/api/farms/{farm_id}/boundary", json=ring, headers=stranger).status_code == 404
     assert client.delete(f"/api/farms/{farm_id}/boundary", headers=stranger).status_code == 404
     assert client.put(f"/api/farms/{farm_id}/boundary", json=ring).status_code == 401
+
+
+_NEIGHBOUR = {**_OWNER, "email": "pedro@samcis.test", "first_name": "Pedro"}
+
+
+def _inside(point, ring):
+    """Even-odd point-in-polygon on [lng, lat] rings."""
+    x, y = point
+    inside = False
+    for i in range(len(ring) - 1):
+        (x1, y1), (x2, y2) = ring[i], ring[i + 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def test_where_outlines_overlap_the_farm_with_the_nearest_tree_keeps_the_ground(client):
+    """Two farms whose drawn outlines share a strip: each keeps the half nearer its own trees."""
+    headers_a = _owner(client)
+    farm_a = _farm(client, headers_a)
+    _tree(client, headers_a, farm_a, 16.4000, 120.6000)
+    token_b = client.post("/api/auth/register", json=_NEIGHBOUR).get_json()["access_token"]
+    headers_b = {"Authorization": f"Bearer {token_b}"}
+    farm_b = client.post("/api/farms", json={"name": "Next door"}, headers=headers_b).get_json()["farm_id"]
+    _tree(client, headers_b, farm_b, 16.4000, 120.6010)  # about 107 m east of A's tree
+
+    # Both owners draw the same square that spans both trees
+    square = [[120.5995, 16.3995], [120.6015, 16.3995], [120.6015, 16.4005], [120.5995, 16.4005], [120.5995, 16.3995]]
+    client.put(f"/api/farms/{farm_a}/boundary", json={"polygon": square}, headers=headers_a)
+    client.put(f"/api/farms/{farm_b}/boundary", json={"polygon": square}, headers=headers_b)
+
+    a = _ring(client, farm_a)
+    b = _ring(client, farm_b)
+    assert a["polygon"] == square  # the outline itself is untouched
+    near_a, near_b = (120.6001, 16.4000), (120.6009, 16.4000)
+    assert any(_inside(near_a, piece) for piece in a["claimed"])
+    assert not any(_inside(near_b, piece) for piece in a["claimed"])
+    assert any(_inside(near_b, piece) for piece in b["claimed"])
+    assert not any(_inside(near_a, piece) for piece in b["claimed"])
+
+
+def test_a_farm_with_no_neighbour_keeps_its_whole_outline(client):
+    headers = _owner(client)
+    farm_id = _farm(client, headers)
+    _tree(client, headers, farm_id, 16.4000, 120.6000)
+
+    result = _ring(client, farm_id)
+    assert result["claimed"] == [result["polygon"]]

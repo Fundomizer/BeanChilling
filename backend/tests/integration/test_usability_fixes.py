@@ -148,7 +148,7 @@ def test_tree_traits_are_validated(client):
 def test_roasters_see_the_farm_profile(client):
     token = _token(client)
     farm = _farm(
-        client, token, altitude=1400, varieties=["Typica", "Catimor"],
+        client, token, varieties=["Typica", "Catimor"],
         processing_methods=["washed", "honey"],
     )
 
@@ -156,7 +156,7 @@ def test_roasters_see_the_farm_profile(client):
         client.get(f"/api/farms/{farm['farm_id']}").get_json(),
         client.get(f"/api/farms/info/{farm['farm_id']}").get_json(),
     ):
-        assert body["altitude"] == 1400
+        assert "altitude" not in body
         assert body["varieties"] == ["Typica", "Catimor"]
         assert body["processing_methods"] == ["washed", "honey"]
         assert "for_sale" not in body

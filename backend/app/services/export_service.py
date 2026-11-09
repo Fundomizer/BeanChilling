@@ -72,7 +72,6 @@ def farm_workbook(farm: Farm) -> bytes:
         ("Address", farm.address),
         ("Latitude", lat),
         ("Longitude", lng),
-        ("Altitude (m)", farm.altitude),
         ("Size (ha)", _number(farm.size)),
         ("Varieties", ", ".join(farm.varieties or [])),
         ("Processing", ", ".join(farm.processing_methods or [])),

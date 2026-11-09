@@ -204,3 +204,24 @@ def test_a_zero_or_negative_harvest_is_refused(client):
         )
         assert response.status_code == 400
         assert "quantity" in response.get_json()["details"]
+
+
+def test_an_absurdly_large_harvest_is_refused(client):
+    """99999999 kg in one record would skew the estimate for good; 100,000 is the most one record holds."""
+    token = _token(client)
+    farm_id = _farm(client, token)["farm_id"]
+
+    too_much = client.post(
+        "/api/harvests",
+        headers=_headers(token),
+        json={"farm_id": farm_id, "harvest_date": "2026-05-18", "quantity": 1_000_000_000},
+    )
+    most_allowed = client.post(
+        "/api/harvests",
+        headers=_headers(token),
+        json={"farm_id": farm_id, "harvest_date": "2026-05-18", "quantity": 100_000},
+    )
+
+    assert too_much.status_code == 400
+    assert "quantity" in too_much.get_json()["details"]
+    assert most_allowed.status_code == 201

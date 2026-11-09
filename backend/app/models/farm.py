@@ -25,7 +25,6 @@ class Farm(db.Model):
         db.Integer, db.ForeignKey("bounds.coords_id", ondelete="SET NULL")
     )
     name = db.Column(db.String(255), nullable=False)
-    altitude = db.Column(db.Integer)
     processes = db.Column(db.String(255))
     size = db.Column(db.Numeric(10, 2))
     # Added for the Add/Edit Farm form (FarmDto in frontend/src/types/
@@ -79,7 +78,6 @@ class Farm(db.Model):
             "name": self.name,
             "code": self.code,
             "farm_owner_id": self.farm_owner_id,
-            "altitude": self.altitude,
             "size": float(self.size) if self.size is not None else None,
             "processes": self.processes,
             "tree_count": self.tree_count,
