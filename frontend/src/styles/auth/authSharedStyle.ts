@@ -62,6 +62,16 @@ export const authStyles = StyleSheet.create({
     fields: {
         gap: 16,
     },
+    // Sign in: fields, Remember me, the button and the Sign up link, held
+    // closer together than anything else on the screen
+    signInGroup: {
+        gap: 16,
+    },
+    // Version and Server connection: unrelated to signing in, so set well apart
+    footerGroup: {
+        gap: 8,
+        marginTop: 24,
+    },
     inputInvalid: {
         borderColor: COLORS.dangerInk,
         borderWidth: 2,
@@ -120,6 +130,14 @@ export const authStyles = StyleSheet.create({
     agreeRow: {
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    // Held to the row's width so the sentence wraps under a large system font
+    // instead of running off the right edge
+    agreeCheckbox: {
+        flex: 1,
+    },
+    agreeLabel: {
+        textAlign: 'left',
     },
     // The fixed Sign in / Sign up bar: on the auth background, no rule above it
     actionBar: {
