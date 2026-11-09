@@ -32,14 +32,17 @@ export const homeStyles = StyleSheet.create({
     },
     heroPeriod: {
         fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.displayWeight,
         fontSize: 32,
-        lineHeight: 38,
+        lineHeight: 41,
         color: COLORS.rdText,
     },
     heroKg: {
         fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.displayWeight,
+        fontVariant: ['tabular-nums'],
         fontSize: 44,
-        lineHeight: 50,
+        lineHeight: 56,
         color: COLORS.rdHarvest,
     },
     heroBars: {
@@ -63,6 +66,8 @@ export const homeStyles = StyleSheet.create({
         fontWeight: TYPOGRAPHY.weights.regular,
         color: COLORS.rdTextSecondary,
         width: 150,
+        // On a narrow phone the label gives way, never the value
+        flexShrink: 1,
     },
     heroBarLabelStacked: {
         width: '100%',
@@ -70,7 +75,7 @@ export const homeStyles = StyleSheet.create({
     heroTrack: {
         flex: 1,
         alignSelf: 'stretch',
-        minWidth: 80,
+        minWidth: 64,
         height: 6,
         borderRadius: 3,
         backgroundColor: COLORS.rdContainerHigh,
@@ -91,11 +96,17 @@ export const homeStyles = StyleSheet.create({
         borderColor: COLORS.rdHarvest,
         backgroundColor: COLORS.rdHarvestContainer,
     },
+    // One fixed column for both rows, so the two bars end at the same point
+    // whatever the figures are
     heroBarValue: {
         ...TEXT_STYLES.labelSmall,
         color: COLORS.rdText,
-        minWidth: 72,
+        width: 84,
+        flexShrink: 0,
         textAlign: 'right',
+    },
+    heroBarValueStacked: {
+        width: '100%',
     },
     heroFarm: {
         paddingTop: 12,

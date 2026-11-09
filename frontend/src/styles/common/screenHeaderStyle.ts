@@ -33,6 +33,7 @@ export const screenHeaderStyles = StyleSheet.create({
         flexShrink: 1,
         textAlign: 'left',
         fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.displayWeight,
     },
     slot: {
         flex: 1,
