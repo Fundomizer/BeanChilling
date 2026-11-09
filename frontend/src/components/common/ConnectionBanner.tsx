@@ -55,7 +55,7 @@ export default function ConnectionBanner() {
     const uploading = outbox.length - needingUser
 
     const review = outbox.length > 0 && (
-        <Pressable onPress={openPendingChanges} hitSlop={8} accessibilityRole="button">
+        <Pressable onPress={openPendingChanges} hitSlop={12} accessibilityRole="button">
             <Text style={connectionBannerStyles.retry}>Review</Text>
         </Pressable>
     )
@@ -64,13 +64,13 @@ export default function ConnectionBanner() {
         return (
             <View style={connectionBannerStyles.bar} accessibilityLiveRegion="polite">
                 <View style={connectionBannerStyles.dot} />
-                <Text style={connectionBannerStyles.label} numberOfLines={1}>
+                <Text style={connectionBannerStyles.label} numberOfLines={2}>
                     {outbox.length > 0
                         ? `Offline · ${changes(outbox.length)} saved on this phone`
                         : 'Offline · showing data saved on this phone'}
                 </Text>
                 {review}
-                <Pressable onPress={handleRetry} disabled={checking} hitSlop={8} accessibilityRole="button">
+                <Pressable onPress={handleRetry} disabled={checking} hitSlop={12} accessibilityRole="button">
                     <Text style={connectionBannerStyles.retry}>{checking ? 'Checking…' : 'Retry'}</Text>
                 </Pressable>
             </View>
@@ -81,7 +81,7 @@ export default function ConnectionBanner() {
         return (
             <View style={[connectionBannerStyles.bar, connectionBannerStyles.attention]} accessibilityLiveRegion="polite">
                 <View style={[connectionBannerStyles.dot, connectionBannerStyles.onlineDot]} />
-                <Text style={connectionBannerStyles.label} numberOfLines={1}>
+                <Text style={connectionBannerStyles.label} numberOfLines={2}>
                     {`${changes(needingUser)} ${needingUser === 1 ? 'needs' : 'need'} your attention`}
                 </Text>
                 {review}
@@ -93,7 +93,7 @@ export default function ConnectionBanner() {
         return (
             <View style={[connectionBannerStyles.bar, connectionBannerStyles.online]} accessibilityLiveRegion="polite">
                 <View style={[connectionBannerStyles.dot, connectionBannerStyles.onlineDot]} />
-                <Text style={connectionBannerStyles.label} numberOfLines={1}>
+                <Text style={connectionBannerStyles.label} numberOfLines={2}>
                     {uploading > 0 ? `Uploading ${changes(uploading)} saved on this phone…` : 'Back online'}
                 </Text>
                 {review}

@@ -1,9 +1,10 @@
-import { ReactNode } from 'react';
+import { ComponentRef, ReactNode, useRef } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import ScreenHeader from './ScreenHeader';
 import AsyncState from './AsyncState';
 import { formScreenStyles } from '../../styles/common/formScreenStyle';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
+import { useKeyboardOverlap } from '../../hooks/useKeyboardOverlap';
 
 interface FormScreenProps {
     title: string;
@@ -46,14 +47,20 @@ export default function FormScreen({
     headerAction,
 }: FormScreenProps) {
     // Keeps the fixed bar (or the last field, without one) clear of the phone's navigation bar
-    const bottomSpace = useBottomSafeSpace()
-    
+    const safeSpace = useBottomSafeSpace()
+    // The keyboard covers the screen's bottom edge, so the navigation bar's room is not needed then
+    const rootRef = useRef<ComponentRef<typeof View>>(null)
+    const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
+    const keyboard = useKeyboardOverlap(rootRef, scrollRef)
+    const bottomSpace = keyboard ? 0 : safeSpace
+
     return (
-        <View style={formScreenStyles.root}>
+        <View ref={rootRef} style={[formScreenStyles.root, keyboard ? { paddingBottom: keyboard } : null]}>
             <ScreenHeader title={title} left="back" variant="appBar" onLeftPress={onBack} right={headerAction} />
 
             <AsyncState loading={loading} error={error} onRetry={onRetry} hasData={hasData}>
                 <ScrollView
+                    ref={scrollRef}
                     contentContainerStyle={[
                         formScreenStyles.content,
                         { paddingBottom: formScreenStyles.content.paddingBottom + (actions ? 0 : bottomSpace) },

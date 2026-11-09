@@ -21,7 +21,7 @@ import { deleteCoffeeTree } from "../../services/gis/getCoffeeMarkers";
 import { isFarmOwner } from "../../services/auth/session";
 import { LEAF_ATTRIBUTES, LeafAttribute } from "../../constants/leafAttributes";
 import { saveQrImage } from "../../services/qr/saveQrImage";
-import { useLargeFont } from '../../hooks/useLargeFont';
+import { useTightRow } from '../../hooks/useLargeFont';
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
 import { describeApiError } from "../../utils/apiErrorMessage";
 import { confirmDestructive } from "../../utils/confirmDestructive";
@@ -48,7 +48,7 @@ function leafAttributeLabels(attributes: LeafAttribute[]): string {
 }
 
 export default function TreeDetailsScreen() {
-    const largeFont = useLargeFont()
+    const largeFont = useTightRow()
 
     const navigation = useNavigation<TreeDetailsNav>();
     const route = useRoute<RouteProp<RootStackParams, 'TreeDetails'>>()
@@ -315,7 +315,9 @@ export default function TreeDetailsScreen() {
                             <QRCode value={tree.qrCode} size={QR_SIZE} />
                             <View style={styles.qrText}>
                                 <Text style={roasterStyles.sectionLabel}>QR code</Text>
-                                <Text style={styles.qrId}>{tree.displayId ?? tree.qrCode}</Text>
+                                {/* An ID never breaks across lines: on a narrow phone with a large
+                                    font it shrinks a little instead */}
+                                <Text style={styles.qrId} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{tree.displayId ?? tree.qrCode}</Text>
                                 <Text style={roasterStyles.bodySecondary}>Scan to open this tree's record</Text>
                             </View>
                         </View>

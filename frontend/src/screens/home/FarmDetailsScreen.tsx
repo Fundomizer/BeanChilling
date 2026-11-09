@@ -11,7 +11,7 @@ import ScreenHeader from '../../components/common/ScreenHeader';
 import HarvestEstimateCard from '../../components/farm/HarvestEstimateCard';
 import FactRow from '../../components/roaster/FactRow';
 import SectionCard from '../../components/roaster/SectionCard';
-import { useLargeFont } from '../../hooks/useLargeFont';
+import { useTightRow } from '../../hooks/useLargeFont';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { useResource } from '../../hooks/useResource';
 import { getFarm } from '../../services/farms/getFarms';
@@ -65,8 +65,8 @@ export default function FarmDetailsScreen() {
     )
 
     const [exporting, setExporting] = useState(false)
-    // The title needs the room: icons only in the bar at a large font size
-    const largeFont = useLargeFont()
+    // The title needs the room: icons only in the bar at a large font size or on a narrow phone
+    const largeFont = useTightRow()
     const [exportNotice, setExportNotice] = useState<string | null>(null)
 
     async function handleExport() {

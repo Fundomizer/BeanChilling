@@ -91,7 +91,7 @@ export default function GuestMapScreen() {
                         selectedTreeId={selectedTree?.id}
                         onPinPress={setSelectedTree}
                     >
-                        {boundary?.polygon && <FarmBoundaryLayer ring={boundary.polygon} />}
+                        {boundary?.polygon && <FarmBoundaryLayer ring={boundary.polygon} claimed={boundary.claimed} />}
                     </Map>
                 ) : (
                     // Waits for the farm's coordinates, as the owner's map does,
@@ -102,7 +102,7 @@ export default function GuestMapScreen() {
                 )}
 
                 <View style={styles.styleToggle}>
-                    <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={40} onPress={toggle} />
+                    <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={48} onPress={toggle} />
                 </View>
 
                 <Pressable

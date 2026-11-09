@@ -23,6 +23,9 @@ import { confirmDestructive } from '../../utils/confirmDestructive';
 import { getConnectivity } from '../../services/offline/connectivity';
 import { deleteHarvestWithUndo } from '../../services/harvest/deleteHarvest';
 
+/** The most one record can hold; a typo like 99999999 would skew the estimate for good. */
+export const MAX_HARVEST_KG = 100000
+
 type HarvestFormRoute = RouteProp<RootStackParams, 'HarvestForm'>;
 type HarvestFormNav = StackNavigationProp<RootStackParams, 'HarvestForm'>;
 
@@ -70,11 +73,13 @@ export default function HarvestFormScreen() {
 
     // What stops a save, said next to the field and again beside the button
     const quantityKg = Number((data?.quantity ?? '').trim().replace(',', '.'))
+    const tooMuch = Number.isFinite(quantityKg) && quantityKg > MAX_HARVEST_KG
     const problems = {
         farmId: data && !data.farmId ? 'Choose the farm this harvest came from.' : undefined,
         harvestDate: data && !data.harvestDate ? 'Pick the day it was picked.' : undefined,
         quantity: data && (!(data.quantity ?? '').trim() || !Number.isFinite(quantityKg) || quantityKg <= 0)
-            ? 'Enter the kg of fresh cherry picked, more than 0.' : undefined,
+            ? 'Enter the kg of fresh cherry picked, more than 0.'
+            : tooMuch ? `That is more than one harvest record can hold. Enter ${MAX_HARVEST_KG.toLocaleString()} kg or less.` : undefined,
     }
     const [tried, setTried] = useState(false)
     const shown: Partial<typeof problems> = tried ? problems : {}

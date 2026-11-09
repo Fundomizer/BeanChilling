@@ -120,13 +120,16 @@ export const mapScreenStyles = StyleSheet.create({
         color: COLORS.rdTextSecondary,
     },
     boundaryBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
         gap: 8,
         paddingHorizontal: RD_SHAPE.gutter,
         paddingVertical: 16,
         backgroundColor: COLORS.rdSurface,
+    },
+    // 48dp tall touch area for a text button in the header's trailing slot
+    boundaryResetButton: {
+        minHeight: 48,
+        paddingHorizontal: 12,
+        justifyContent: 'center',
     },
     boundaryReset: {
         ...TEXT_STYLES.labelLarge,
@@ -135,6 +138,9 @@ export const mapScreenStyles = StyleSheet.create({
     boundaryBarActions: {
         flexDirection: 'row',
         gap: 8,
+    },
+    boundarySave: {
+        flex: 1,
     },
     // Stands in for the map until the farm's real coordinates are known --
     // see the note by FARM_MIN_ZOOM in MapScreen.tsx for why this matters

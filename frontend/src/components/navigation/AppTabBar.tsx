@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
@@ -26,6 +26,9 @@ const SCAN_ROUTE = 'Scanner'
 
 const FALLBACK_ICON = 'circle-outline'
 
+/** Below this window height (dp) the bar drops its labels. */
+const SHORT_HEIGHT = 500
+
 /**
  * Bottom navigation styled to the redesign (Figma "Navigation bar"): the
  * active tab sits in a tinted pill, and the scanner is a raised round button
@@ -37,6 +40,9 @@ const FALLBACK_ICON = 'circle-outline'
  */
 export default function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
     const insets = useSafeAreaInsets()
+    // A short window (a phone on its side): icons only and less padding, so
+    // the screen keeps room for its content between the bars
+    const short = useWindowDimensions().height < SHORT_HEIGHT
     // A screen can hide the bar while it is full screen (the Scanner's camera)
     const focusedOptions = descriptors[state.routes[state.index].key].options
     if ((focusedOptions.tabBarStyle as { display?: string } | undefined)?.display === 'none') return null
@@ -45,7 +51,7 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
         // App.tsx insets only the top, so the bar extends behind the gesture
         // area and pads itself - matching the design, where the bar runs to the
         // bottom edge of the screen.
-        <View style={[appTabBarStyles.bar, { paddingBottom: insets.bottom }]}>
+        <View style={[appTabBarStyles.bar, short && appTabBarStyles.barShort, { paddingBottom: insets.bottom }]}>
             {state.routes.map((route, index) => {
                 const { options } = descriptors[route.key]
                 const label =
@@ -81,7 +87,7 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                         accessibilityLabel={options.tabBarAccessibilityLabel ?? (isScan ? 'Scan' : String(label))}
                     >
                         {isScan ? (
-                            <View style={appTabBarStyles.item}>
+                            <View style={[appTabBarStyles.item, short && appTabBarStyles.itemShort]}>
                                 <View style={appTabBarStyles.scanButton}>
                                     <MaterialDesignIcons
                                         name={ROUTE_ICONS.Scanner as never}
@@ -89,12 +95,14 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                                         color={COLORS.rdOnInverseBar}
                                     />
                                 </View>
-                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                                    Scan
-                                </Text>
+                                {!short && (
+                                    <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                                        Scan
+                                    </Text>
+                                )}
                             </View>
                         ) : (
-                            <View style={appTabBarStyles.item}>
+                            <View style={[appTabBarStyles.item, short && appTabBarStyles.itemShort]}>
                                 <View style={[appTabBarStyles.indicator, isFocused && appTabBarStyles.indicatorActive]}>
                                     <MaterialDesignIcons
                                         name={(ROUTE_ICONS[route.name] ?? FALLBACK_ICON) as never}
@@ -102,9 +110,11 @@ export default function AppTabBar({ state, descriptors, navigation }: BottomTabB
                                         color={isFocused ? COLORS.rdOnPrimaryContainer : COLORS.rdTextSecondary}
                                     />
                                 </View>
-                                <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                                    {String(label)}
-                                </Text>
+                                {!short && (
+                                    <Text style={[appTabBarStyles.label, isFocused && appTabBarStyles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                                        {String(label)}
+                                    </Text>
+                                )}
                             </View>
                         )}
                     </Pressable>

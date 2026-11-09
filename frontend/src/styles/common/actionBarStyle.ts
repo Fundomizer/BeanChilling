@@ -16,15 +16,15 @@ export const actionBarStyles = StyleSheet.create({
         flexWrap: 'wrap',
         gap: 12,
     },
+    // Each button starts from its own label's width (never less than these),
+    // so the row wraps only when the labels really don't fit side by side
     cell: {
         flexGrow: 1,
-        flexBasis: 130,
-    },
-    cellStacked: {
-        flexBasis: '100%',
+        flexBasis: 'auto',
+        minWidth: 130,
     },
     primary: {
         flexGrow: 2,
-        flexBasis: 170,
+        minWidth: 170,
     },
 })

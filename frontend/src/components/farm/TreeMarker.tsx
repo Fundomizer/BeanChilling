@@ -28,6 +28,10 @@ function TreeMarker({ coffeeTree, variant = 'default', selected = false }: TreeM
             <View pointerEvents="none" style={[treeMarkerStyles.roasterPin, robusta && treeMarkerStyles.roasterPinRobusta]}>
                 <Text
                     numberOfLines={1}
+                    // The pin is a fixed 36dp circle, so its number stays at the
+                    // size that fits it rather than growing into "A…" with the
+                    // system font
+                    maxFontSizeMultiplier={1}
                     style={[
                         treeMarkerStyles.roasterLabel,
                         robusta && treeMarkerStyles.roasterLabelRobusta,

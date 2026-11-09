@@ -63,6 +63,8 @@ export default function GuestFarmsMapScreen() {
     // Each farm's outline, loaded with its trees: it shows where the farm is
     // even while the farm is still drawn as its name
     const [boundaryByFarm, setBoundaryByFarm] = useState<Record<string, BoundaryRing>>({})
+    // The ground each farm keeps where outlines overlap (nearest tree wins)
+    const [claimedByFarm, setClaimedByFarm] = useState<Record<string, BoundaryRing[]>>({})
     const requested = useRef(new Set<string>())
     const loadIds = farmsToLoad(located.map((farm) => farm.id), shownZoom ?? zoom, selectedId)
     useEffect(() => {
@@ -75,6 +77,7 @@ export default function GuestFarmsMapScreen() {
                 .then(([trees, boundary]) => {
                     if (boundary?.polygon) {
                         setBoundaryByFarm((current) => ({ ...current, [farmId]: boundary.polygon as BoundaryRing }))
+                        if (boundary.claimed) setClaimedByFarm((current) => ({ ...current, [farmId]: boundary.claimed as BoundaryRing[] }))
                     }
                     setTreesByFarm((current) => ({ ...current, [farmId]: trees }))
                 })
@@ -143,7 +146,7 @@ export default function GuestFarmsMapScreen() {
                         onRegionChange={(_centre, newZoom) => setShownZoom(newZoom)}
                     >
                         {loadIds.map((farmId) => boundaryByFarm[farmId] ? (
-                            <FarmBoundaryLayer key={`boundary-${farmId}`} sourceId={`farm-boundary-${farmId}`} ring={boundaryByFarm[farmId]} />
+                            <FarmBoundaryLayer key={`boundary-${farmId}`} sourceId={`farm-boundary-${farmId}`} ring={boundaryByFarm[farmId]} claimed={claimedByFarm[farmId]} />
                         ) : null)}
                         {/* A farm whose trees are drawn steps its label aside: the label
                             would sit on the trees, and the card below names the farm */}
@@ -169,7 +172,7 @@ export default function GuestFarmsMapScreen() {
                     </View>
                 )}
                 <View style={styles.styleToggle}>
-                    <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={40} onPress={toggle} />
+                    <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={48} onPress={toggle} />
                 </View>
             </View>
 

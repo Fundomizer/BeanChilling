@@ -79,3 +79,17 @@ export function simplifyRing(ring: Corner[], tolerance = 4): Corner[] {
     const result = [...first.slice(0, -1), ...second.slice(0, -1)]
     return result.length >= 3 ? result : ring
 }
+
+/** Whether a [lng, lat] point lies inside the ring (ray casting; the ring may be open or closed). */
+export function pointInRing(point: Corner, ring: Corner[]): boolean {
+    const corners = openRing(ring)
+    if (corners.length < 3) return true
+    const [x, y] = point
+    let inside = false
+    for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+        const [xi, yi] = corners[i]
+        const [xj, yj] = corners[j]
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+    }
+    return inside
+}

@@ -1,24 +1,44 @@
 import { StyleSheet } from 'react-native';
 import { COLORS } from '../theme';
 
-/** Corner, "+" and "−" handles of Edit farm boundary. */
+/** Touch area of every boundary handle: 48dp, the Material minimum for a finger on a map. */
+export const BOUNDARY_TARGET = 48
+
+/** Corner and "+" handles of Edit farm boundary. */
 export const boundaryEditorStyles = StyleSheet.create({
+    cornerTarget: {
+        width: BOUNDARY_TARGET,
+        height: BOUNDARY_TARGET,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     corner: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
+        width: 24,
+        height: 24,
+        borderRadius: 12,
         borderWidth: 3,
         borderColor: COLORS.rdOnPrimaryContainer,
         backgroundColor: COLORS.rdCard,
     },
+    // Bigger as well as darker, so the chosen point reads without colour alone
     cornerSelected: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        borderWidth: 4,
         borderColor: COLORS.rdPrimary,
         backgroundColor: COLORS.rdPrimaryContainer,
     },
+    addTarget: {
+        width: BOUNDARY_TARGET,
+        height: BOUNDARY_TARGET,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     add: {
-        width: 22,
-        height: 22,
-        borderRadius: 11,
+        width: 26,
+        height: 26,
+        borderRadius: 13,
         borderWidth: 1.5,
         borderStyle: 'dashed',
         borderColor: COLORS.rdOnPrimaryContainer,
@@ -27,31 +47,9 @@ export const boundaryEditorStyles = StyleSheet.create({
         justifyContent: 'center',
     },
     addLabel: {
-        fontSize: 15,
-        lineHeight: 17,
+        fontSize: 16,
+        lineHeight: 18,
         fontWeight: '700',
         color: COLORS.rdOnPrimaryContainer,
-    },
-    // Big enough that the "−" in its top-right sits clear of the corner's handle
-    removeWrap: {
-        width: 40,
-        height: 40,
-    },
-    remove: {
-        position: 'absolute',
-        top: 0,
-        right: 0,
-        width: 22,
-        height: 22,
-        borderRadius: 11,
-        backgroundColor: COLORS.dangerInk,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    removeLabel: {
-        fontSize: 17,
-        lineHeight: 19,
-        fontWeight: '700',
-        color: COLORS.rdOnPrimary,
     },
 })

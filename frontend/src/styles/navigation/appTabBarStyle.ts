@@ -19,6 +19,9 @@ export const appTabBarStyles = StyleSheet.create({
         backgroundColor: COLORS.rdContainer,
         paddingTop: 12,
     },
+    barShort: {
+        paddingTop: 6,
+    },
     tab: {
         flex: 1,
         alignItems: 'center',
@@ -27,6 +30,9 @@ export const appTabBarStyles = StyleSheet.create({
         alignItems: 'center',
         gap: 4,
         paddingBottom: 12,
+    },
+    itemShort: {
+        paddingBottom: 6,
     },
     indicator: {
         width: 64,

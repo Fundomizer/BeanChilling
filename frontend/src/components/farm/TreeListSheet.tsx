@@ -43,7 +43,7 @@ const TreeRow = memo(function TreeRow({ tree, onLocate }: { tree: CoffeeTree; on
                 <Text style={styles.avatarLabel}>{treePinLabel(tree)}</Text>
             </View>
             <View style={styles.details}>
-                <Text style={styles.name} numberOfLines={1}>{`${id} · ${isArabica ? 'Arabica' : 'Robusta'}`}</Text>
+                <Text style={styles.name} numberOfLines={2}>{`${id} · ${isArabica ? 'Arabica' : 'Robusta'}`}</Text>
                 {tree.syncState && <Text style={styles.pending}>{syncBadge(tree.syncState)?.label}</Text>}
                 <Text style={styles.meta}>{formatCoordinates(tree.coordinates)}</Text>
                 <Text style={styles.meta}>{plantedLine(tree)}</Text>

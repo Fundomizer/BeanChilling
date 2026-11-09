@@ -18,7 +18,11 @@ export default function AppDropdown({ style, leftIcon, leftIconImageStyle, ...pr
             selectedTextStyle={DROPDOWN_STYLES.base.selectedText}
             placeholderStyle={DROPDOWN_STYLES.base.placeholder}
             mode="auto"
-            dropdownPosition="bottom"
+            // Opens upward when there is little room below, and never taller
+            // than this, so the list stays inside the safe area instead of
+            // running under the status or navigation bar
+            dropdownPosition="auto"
+            maxHeight={280}
 
             style={[DROPDOWN_STYLES.base.dropdownContainer, style]}
             renderLeftIcon={

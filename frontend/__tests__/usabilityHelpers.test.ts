@@ -1,4 +1,3 @@
-import { altitudeNumber } from '../src/services/farms/getFarms';
 import { greenRange } from '../src/services/harvest/getHarvestSummary';
 import { parseTrait } from '../src/components/farm/TreeTraitsFields';
 import { activityLogLines, farmEvents } from '../src/utils/activityPreview';
@@ -36,21 +35,13 @@ describe('more tree details', () => {
 });
 
 describe('farm profile', () => {
-    test('altitude is whole metres, or unknown', () => {
-        expect(altitudeNumber('1400')).toBe(1400);
-        expect(altitudeNumber('1,400 m')).toBe(1400);
-        expect(altitudeNumber('')).toBeNull();
-        expect(altitudeNumber('0')).toBeNull();
-    });
-
     test('roasters see the facts that are known, in order, and nothing about selling', () => {
-        expect(farmProfileFacts({ altitude: '1400', varieties: ['Typica', 'Catimor'], processingMethods: ['washed', 'honey'] }))
+        expect(farmProfileFacts({ varieties: ['Typica', 'Catimor'], processingMethods: ['washed', 'honey'] }))
             .toEqual([
-                { label: 'Altitude', value: '1,400 m' },
                 { label: 'Varieties', value: 'Typica, Catimor' },
                 { label: 'Processing', value: 'Washed, Honey' },
             ]);
-        expect(farmProfileFacts({ altitude: '', varieties: [], processingMethods: [] })).toEqual([]);
+        expect(farmProfileFacts({ varieties: [], processingMethods: [] })).toEqual([]);
     });
 });
 

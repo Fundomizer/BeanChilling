@@ -1,4 +1,4 @@
-import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -10,7 +10,7 @@ import AsyncState from '../../components/common/AsyncState';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
 import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
-import { useLargeFont } from '../../hooks/useLargeFont';
+import { useTightRow } from '../../hooks/useLargeFont';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { retryPreferredBase } from '../../services/apiClient';
 import { formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
@@ -74,9 +74,9 @@ export default function DashboardScreen() {
     const trees = all.reduce((sum, entry) => sum + (Number(entry.farm.treeCount.replace(/,/g, '')) || 0), 0)
     const yieldKg = Math.round(all.reduce((sum, entry) => sum + lastSeasonKg(entry.summary), 0))
     const estimate = latest?.summary?.estimate
-    // At a large font size the bar's label and value no longer fit beside the track
-    const { width } = useWindowDimensions()
-    const stackBars = useLargeFont() || width < 360
+    // At a large font size or on a narrow phone the bar's label and value no
+    // longer fit beside a useful length of track
+    const stackBars = useTightRow()
 
     return (
         <View style={roasterStyles.screen}>
@@ -111,7 +111,7 @@ export default function DashboardScreen() {
                                         <View style={styles.heroTrack}>
                                             <View style={[styles.heroFill, { width: `${(estimate.last_season_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%` }]} />
                                         </View>
-                                        <Text style={styles.heroBarValue}>{`${Math.round(estimate.last_season_kg)} kg`}</Text>
+                                        <Text style={[styles.heroBarValue, stackBars && styles.heroBarValueStacked]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{`${Math.round(estimate.last_season_kg)} kg`}</Text>
                                     </View>
                                     <View style={[styles.heroBar, stackBars && styles.heroBarStacked]}>
                                         <Text style={[styles.heroBarLabel, stackBars && styles.heroBarLabelStacked]}>Estimated next season</Text>
@@ -121,7 +121,7 @@ export default function DashboardScreen() {
                                                 width: `${Math.max(((estimate.high_kg - estimate.low_kg) / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100, 2)}%`,
                                             }]} />
                                         </View>
-                                        <Text style={styles.heroBarValue}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
+                                        <Text style={[styles.heroBarValue, stackBars && styles.heroBarValueStacked]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
                                     </View>
                                 </View>
                             </>
@@ -144,7 +144,7 @@ export default function DashboardScreen() {
                                 accessibilityRole="button"
                                 style={({ pressed }) => [styles.heroFarm, pressed && styles.pressedText]}
                             >
-                                <Text style={styles.heroFarmName} numberOfLines={1}>
+                                <Text style={styles.heroFarmName} numberOfLines={2}>
                                     {latest.farm.name}
                                     {latest.farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(latest.farm.code)}</Text> : null}
                                 </Text>
@@ -164,7 +164,8 @@ export default function DashboardScreen() {
                         <MaterialDesignIcons name="chevron-right" size={20} color={COLORS.rdTextSecondary} />
                     </Pressable>
                     <Pressable onPress={() => navigation.navigate('Harvest')} accessibilityRole="button" style={({ pressed }) => [styles.line, styles.lineRule, pressed && styles.pressed]}>
-                        <Text style={styles.lineLabel}>Harvested last season</Text>
+                        {/* The hero above is one farm; this total is every farm, so it says so once there are two */}
+                        <Text style={styles.lineLabel}>{all.length > 1 ? 'Harvested last season, all farms' : 'Harvested last season'}</Text>
                         <Text style={styles.lineValue}>{farms.data ? `${yieldKg.toLocaleString()} kg` : '–'}</Text>
                         <MaterialDesignIcons name="chevron-right" size={20} color={COLORS.rdTextSecondary} />
                     </Pressable>
@@ -180,8 +181,8 @@ export default function DashboardScreen() {
                                 <View key={log.id} style={styles.activityRow}>
                                     <View style={[styles.activityDot, { backgroundColor: glyph.color }]} />
                                     <View style={styles.activityText}>
-                                        <Text style={roasterStyles.titleSmall} numberOfLines={1}>{headline}</Text>
-                                        <Text style={roasterStyles.bodySecondary} numberOfLines={1}>
+                                        <Text style={roasterStyles.titleSmall} numberOfLines={2}>{headline}</Text>
+                                        <Text style={roasterStyles.bodySecondary} numberOfLines={2}>
                                             {[detail, formatRelativeTime(log.createdAt, Date.now(), 'short')].filter(Boolean).join(' · ')}
                                         </Text>
                                     </View>

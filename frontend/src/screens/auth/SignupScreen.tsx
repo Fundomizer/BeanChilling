@@ -1,3 +1,4 @@
+import { ComponentRef, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { ScrollView, Text, View } from "react-native";
@@ -5,6 +6,7 @@ import MaterialDesignIcons from "@react-native-vector-icons/material-design-icon
 import ActionButton from "../../components/common/ActionButton";
 import ActionBar from "../../components/common/ActionBar";
 import { useBottomSafeSpace } from "../../hooks/useBottomSafeSpace";
+import { useKeyboardOverlap } from "../../hooks/useKeyboardOverlap";
 import { AuthStackParams } from "../../types/navigationTypes";
 
 import { useState } from "react";
@@ -23,7 +25,13 @@ export default function SignupScreen() {
 
     const navigation = useNavigation<SignupNavProp>();
     // Keeps the fixed buttons clear of the phone's navigation bar
-    const bottomSpace = useBottomSafeSpace();
+    const safeSpace = useBottomSafeSpace();
+    // The keyboard can be drawn over the bottom of the screen (edge to edge):
+    // pad past it so Confirm password and the Sign up button stay visible
+    const rootRef = useRef<ComponentRef<typeof View>>(null);
+    const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+    const keyboard = useKeyboardOverlap(rootRef, scrollRef);
+    const bottomSpace = keyboard ? 0 : safeSpace;
     const { signup, submitting, error: apiError } = useAuth();
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
@@ -78,9 +86,9 @@ export default function SignupScreen() {
     const displayedError = formError ?? apiError
 
     return (
-        <View style={authStyles.screen}>
+        <View ref={rootRef} style={[authStyles.screen, keyboard ? { paddingBottom: keyboard } : null]}>
             <AuthCornerArt />
-            <ScrollView contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView ref={scrollRef} contentContainerStyle={authStyles.content} keyboardShouldPersistTaps="handled">
             <Text style={authStyles.title}>Create a farm owner account</Text>
 
             <View style={authStyles.fields}>
@@ -121,6 +129,8 @@ export default function SignupScreen() {
                     onPress={handleCheckboxPress}
                     label="I agree to the Terms and Privacy Policy"
                     position="leading"
+                    style={authStyles.agreeCheckbox}
+                    labelStyle={authStyles.agreeLabel}
                 />
                 <TermsModal visible={termsVisible} onAgree={handleAcceptTerms} onDecline={handleDeclineTerms} />
             </View>

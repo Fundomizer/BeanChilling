@@ -54,7 +54,7 @@ export default function ProfileScreen() {
                     {error && !user ? (
                         <View style={styles.heroError}>
                             <Text style={roasterStyles.bodySecondary}>{error}</Text>
-                            <Pressable onPress={reload} hitSlop={8} accessibilityRole="button">
+                            <Pressable onPress={reload} hitSlop={12} accessibilityRole="button">
                                 <Text style={styles.heroRetry}>Try again</Text>
                             </Pressable>
                         </View>

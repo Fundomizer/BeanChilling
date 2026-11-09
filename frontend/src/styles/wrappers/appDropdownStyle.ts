@@ -7,6 +7,9 @@ const BASE_STYLE = StyleSheet.create({
         minWidth: '100%',
         minHeight: 56,
         paddingHorizontal: 16,
+        // Room above and below a choice that wraps to two lines, such as a
+        // long farm name with its code
+        paddingVertical: 8,
         backgroundColor: COLORS.rdCard,
         borderColor: COLORS.rdBorder,
         borderWidth: 1,

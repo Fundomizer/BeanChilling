@@ -8,13 +8,14 @@ import ScreenHeader from '../../components/common/ScreenHeader';
 import SectionCard from '../../components/roaster/SectionCard';
 import HarvestRecordRow from '../../components/harvest/HarvestRecordRow';
 import { useHarvests } from '../../hooks/useHarvests';
-import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
+import { useOwnerFarms } from '../../hooks/useOwnerFarms';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { isFarmOwner } from '../../services/auth/session';
 import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { harvestStyles as styles } from '../../styles/harvest/farmOverviewStyle';
 import { codeTail } from '../../utils/codeTail';
+import { latestRecordedSeason } from '../../utils/harvestSeasons';
 
 type FarmOverviewNav = StackNavigationProp<RootStackParams>;
 
@@ -36,9 +37,11 @@ export default function FarmOverviewScreen() {
     useRefreshOnFocus(farms.reload)
     useRefreshOnFocus(harvests.reload)
 
+    // From the owner's own records rather than the server's finished seasons,
+    // so a farm whose first harvests were just logged doesn't read 0 kg
     const rows = (farms.data ?? []).map((entry) => {
-        const seasons = entry.summary?.seasons ?? []
-        return { farm: entry.farm, kg: lastSeasonKg(entry.summary), year: seasons[seasons.length - 1]?.start.slice(0, 4) }
+        const season = latestRecordedSeason(harvests.data ?? [], entry.farm.id)
+        return { farm: entry.farm, kg: season?.kg ?? 0, year: season?.end.slice(0, 4) }
     })
     const max = Math.max(1, ...rows.map((row) => row.kg))
     const years = [...new Set(rows.map((row) => row.year).filter(Boolean))]
@@ -55,11 +58,11 @@ export default function FarmOverviewScreen() {
                         {rows.map((row) => (
                             <View key={row.farm.id} style={styles.yieldRow}>
                                 <View style={styles.yieldLabels}>
-                                    <Text style={[roasterStyles.bodyText, styles.yieldName]} numberOfLines={1}>
+                                    <Text style={[roasterStyles.bodyText, styles.yieldName]} numberOfLines={2}>
                                         {row.farm.name}
                                         {row.farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(row.farm.code)}</Text> : null}
                                     </Text>
-                                    <Text style={styles.yieldKg}>{`${Math.round(row.kg).toLocaleString()} kg`}</Text>
+                                    <Text style={styles.yieldKg} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{`${Math.round(row.kg).toLocaleString()} kg`}</Text>
                                 </View>
                                 <View style={styles.track}>
                                     <View style={[styles.fill, { width: `${(row.kg / max) * 100}%` }]} />
@@ -68,7 +71,7 @@ export default function FarmOverviewScreen() {
                         ))}
                     </SectionCard>
                     <Text style={roasterStyles.bodySecondary}>
-                        {`Recorded yield per farm for ${years.length === 1 ? `the ${years[0]} season` : 'its last finished season'} (actual records, not estimates).`}
+                        {`Recorded yield per farm for ${years.length === 1 ? `the ${years[0]} season` : 'its latest season'} (actual records, not estimates).`}
                     </Text>
 
                     <SectionCard label="Recent harvests" card>

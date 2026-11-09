@@ -54,7 +54,14 @@ export default function HarvestRecordRow({ record, farmCode, onPress, card = fal
                 )}
                 {card ? <>{farm}{date}</> : <>{date}{farm}</>}
             </View>
-            <Text style={card ? styles.kgSmall : styles.kg}>{`${record.quantity} kg`}</Text>
+            <Text
+                style={[card ? styles.kgSmall : styles.kg, styles.kgFit]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
+            >
+                {`${record.quantity} kg`}
+            </Text>
             {card && onPress && <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />}
         </Pressable>
     )
@@ -100,6 +107,12 @@ const styles = StyleSheet.create({
     kg: {
         ...TEXT_STYLES.figure,
         color: COLORS.rdHarvest,
+    },
+    // A very large figure shrinks to fit instead of pushing the farm name out
+    kgFit: {
+        flexShrink: 1,
+        maxWidth: '45%',
+        textAlign: 'right',
     },
     kgSmall: {
         ...TEXT_STYLES.tagLarge,

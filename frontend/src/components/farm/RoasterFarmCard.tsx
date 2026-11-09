@@ -58,10 +58,8 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                         {farmComposition(farm.treeCount, farm.arabicaCount, farm.robustaCount)}
                     </Text>
                 )}
-                {profile || farm.altitude ? (
-                    <Text style={roasterStyles.bodySecondary}>
-                        {[profile, farm.altitude ? `${Number(farm.altitude).toLocaleString()} m` : ''].filter(Boolean).join(' · ')}
-                    </Text>
+                {profile ? (
+                    <Text style={roasterStyles.bodySecondary}>{profile}</Text>
                 ) : null}
             </View>
 
