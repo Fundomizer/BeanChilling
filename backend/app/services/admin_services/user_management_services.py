@@ -15,6 +15,7 @@ def get_users() -> list[dict]:
         User.first_name,
         User.last_name,
         User.email,
+        User.phone_number,
         User.type,
         User.date_created,
         User.is_active,
@@ -112,5 +113,59 @@ def unsuspend_user(user_id: int) -> dict:
         title="Account Reactivated",
         description="Account reactivated by an administrator.",
         category="account_status",
+    )
+    return user.to_dict()
+
+_FIELD_LABELS = {
+    "first_name": "first name",
+    "last_name": "last name",
+    "email": "email address",
+}
+
+
+def update_user(
+    user_id: int,
+    *,
+    first_name: str | None = None,
+    last_name: str | None = None,
+    email: str | None = None,
+) -> dict:
+    """Partial update: a field left as None is not touched. Blank values are
+    rejected by the route's schema before they get here."""
+    user = _get_user_or_raise(user_id)
+
+    submitted = {"first_name": first_name, "last_name": last_name, "email": email}
+    changes = {
+        field: value.strip()
+        for field, value in submitted.items()
+        if value is not None and value.strip() != getattr(user, field)
+    }
+
+    if "email" in changes:
+        taken = db.session.execute(
+            db.select(User.user_id).where(User.email == changes["email"], User.user_id != user_id)
+        ).first()
+        if taken is not None:
+            raise EmailAlreadyRegisteredError(changes["email"])
+
+    if not changes:
+        return user.to_dict()  # nothing actually changed: no commit, no log entry
+
+    for field, value in changes.items():
+        setattr(user, field, value)
+
+    try:
+        db.session.commit()
+    except IntegrityError:
+        # Another request took the address between the check above and the commit.
+        db.session.rollback()
+        raise EmailAlreadyRegisteredError(changes.get("email", ""))
+
+    changed = ", ".join(_FIELD_LABELS[field] for field in changes)
+    activity_log_service.record(
+        user_id=user.user_id,
+        title="Account Updated",
+        description=f"An administrator updated your {changed}.",
+        category="profile_update",
     )
     return user.to_dict()

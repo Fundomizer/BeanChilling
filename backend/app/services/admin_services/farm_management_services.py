@@ -1,6 +1,30 @@
 from app.extensions import db
 from app.models.farm import Farm
 from app.models.user import User
+from app.models.coffee_tree import CoffeeTree
+from app.exceptions.farm_exceptions import FarmNotFoundError
+from app.models.harvest_record import HarvestRecord
+from app.services.dropbox_service import temporary_link
+import json
+
+
+def _as_json(value):
+    """A JSON column comes back parsed; a text column holding JSON comes back as a string. Handle both."""
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except ValueError:
+            return value
+    return value
+
+
+def _iso(value):
+    return value.isoformat() if value else None
+
+
+def _to_float(value):
+    # Numeric columns come back as Decimal
+    return float(value) if value is not None else None
 
 
 def _parse_coordinate(raw: str | None) -> list[float] | None:
@@ -41,6 +65,109 @@ def get_farms() -> list[dict]:
             "owner": row["owner"],
             "tree_count": row["tree_count"],
             "coordinates": _parse_coordinate(row["coordinate"]),
+        }
+        for row in rows
+    ]
+
+
+def get_farm_trees(farm_id: int) -> list[dict]:
+    stmt = (
+        db.select(
+            CoffeeTree.tree_id,
+            CoffeeTree.tree_number,
+            CoffeeTree.name,
+            CoffeeTree.date_planted,
+            CoffeeTree.age,
+            CoffeeTree.type,
+            CoffeeTree.coordinate,
+            CoffeeTree.leaf_attributes,
+            CoffeeTree.leaf_photo_path,
+            CoffeeTree.tree_photo_path
+        )
+        .where(CoffeeTree.farm_id == farm_id)
+        .order_by(CoffeeTree.tree_id)
+    )
+
+    rows = db.session.execute(stmt).mappings().all()
+
+    return [
+        {
+            "tree_id": row["tree_id"],
+            "tree_number": row["tree_number"],
+            "name": row["name"],
+            "date_planted": _iso(row["date_planted"]),
+            "age": row["age"],
+            "type": row["type"],
+            "coordinates": _parse_coordinate(row["coordinate"]),
+            "leaf_attributes": _as_json(row["leaf_attributes"]) or [],
+            "leaf_photo_path": (
+                temporary_link(row["leaf_photo_path"])
+                if row["leaf_photo_path"] else None
+            ),
+            "tree_photo_path": (
+                temporary_link(row["tree_photo_path"])
+                if row["tree_photo_path"] else None
+            ),
+        }
+        for row in rows
+    ]
+
+
+def get_farm_details(farm_id: int) -> dict:
+    stmt = db.select(
+        Farm.farm_id,
+        Farm.name,
+        Farm.address,
+        Farm.farming_practices,
+        Farm.coordinate,
+        Farm.boundary,
+        Farm.varieties,
+        Farm.processing_methods,
+        # Not in your SQL, but the page header shows area and tree count:
+        Farm.size,
+        Farm.tree_count,
+    ).where(Farm.farm_id == farm_id)
+
+    row = db.session.execute(stmt).mappings().first()
+    if row is None:
+        raise FarmNotFoundError(farm_id)
+
+    return {
+        "farm_id": row["farm_id"],
+        "name": row["name"],
+        "address": row["address"] or "",
+        "farming_practices": row["farming_practices"] or "",
+        "coordinates": _parse_coordinate(row["coordinate"]),
+        "boundary": _as_json(row["boundary"]),
+        "varieties": _as_json(row["varieties"]) or [],
+        "processing_methods": _as_json(row["processing_methods"]) or [],
+        "size": _to_float(row["size"]),
+        "tree_count": row["tree_count"],
+    }
+
+
+def get_farm_harvests(farm_id: int) -> list[dict]:
+    stmt = (
+        db.select(
+            HarvestRecord.harvest_rec_id,
+            HarvestRecord.raw_yield,
+            HarvestRecord.unit,
+            HarvestRecord.harvest_date,
+            HarvestRecord.notes,
+        )
+        .where(HarvestRecord.farm_id == farm_id)
+        .order_by(HarvestRecord.harvest_date.desc(), HarvestRecord.harvest_rec_id.desc())
+    )
+
+    rows = db.session.execute(stmt).mappings().all()
+
+    return [
+        {
+            "harvest_id": row["harvest_rec_id"],
+            "raw_yield": _to_float(row["raw_yield"]),
+            "unit": row["unit"],
+            "harvest_date": _iso(row["harvest_date"]),
+            "notes:": row["notes"]
         }
         for row in rows
     ]

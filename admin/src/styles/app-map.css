@@ -1,0 +1,44 @@
+.tree-pin {
+    --pin-fill: var(--secondary-accent-color, #5c3a1e);
+
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+    transform-origin: 50% 100%; /* scale from the tip so it stays on the coordinate */
+    transition: transform 0.12s ease;
+}
+
+.tree-pin:hover {
+    transform: scale(1.08);
+}
+
+.tree-pin.is-selected {
+    --pin-fill: #c0392b;
+    transform: scale(1.15);
+}
+
+.tree-pin:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.tree-pin path {
+    fill: var(--pin-fill);
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.tree-pin text {
+    fill: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    pointer-events: none;
+    user-select: none;
+}

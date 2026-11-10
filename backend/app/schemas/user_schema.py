@@ -1,4 +1,5 @@
 from marshmallow import EXCLUDE, Schema, fields, validate
+from marshmallow import Schema, fields, validate
 
 _EMAIL_RE = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -33,7 +34,8 @@ class ChangePasswordSchema(Schema):
         unknown = EXCLUDE
 
     current_password = fields.Str(required=True, load_only=True)
-    new_password = fields.Str(required=True, load_only=True, validate=validate.Length(min=8, max=128))
+    new_password = fields.Str(
+        required=True, load_only=True, validate=validate.Length(min=8, max=128))
 
 
 class DeleteAccountSchema(Schema):
@@ -43,3 +45,17 @@ class DeleteAccountSchema(Schema):
         unknown = EXCLUDE
 
     password = fields.Str(required=True, load_only=True)
+
+
+_NOT_BLANK = validate.Regexp(r"^\s*\S", error="Cannot be blank.")
+
+
+class UpdateUserSchema(Schema):
+    first_name = fields.Str(validate=[validate.Length(max=255), _NOT_BLANK])
+    last_name = fields.Str(validate=[validate.Length(max=255), _NOT_BLANK])
+    email = fields.Str(
+        validate=[
+            validate.Length(max=255),
+            validate.Regexp(_EMAIL_RE, error="Not a valid email address."),
+        ]
+    )

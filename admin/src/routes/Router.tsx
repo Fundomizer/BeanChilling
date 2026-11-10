@@ -1,6 +1,8 @@
 import AppLayout from "@/layouts/AppLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import LoginPage from "@/pages/auth/LoginPage";
+import { FarmMapPage } from "@/pages/management/FarmMapPage";
+import { FarmRecordsPage } from "@/pages/management/FarmRecordsPage";
 import FarmsPage from "@/pages/management/FarmsPage";
 import ManageUsersPage from "@/pages/management/ManageUsersPage";
 import UserActivityLogsPage from "@/pages/monitoring/ActivityLogsPage";
@@ -49,7 +51,14 @@ export const router = createBrowserRouter([
             { path: 'server-errors', Component: ServerErrosPage, handle: { crumb: "Server Errors" } },
 
             // Management
-            { path: 'farms', Component: FarmsPage, handle: { crumb: "Farms" } },
+            {
+                path: 'farms', handle: { crumb: "Farms" },
+                children: [
+                    { index: true, Component: FarmsPage, },
+                    { path: 'farm-map/:farmId', Component: FarmMapPage, handle: { crumb: "Map" } },
+                    { path: 'farm-records/:farmId', Component: FarmRecordsPage, handle: { crumb: "Harvest records" } }
+                ]
+            },
             { path: 'manage-users', Component: ManageUsersPage, handle: { crumb: "Manage Users" } },
 
             // System
