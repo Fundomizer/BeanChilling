@@ -8,7 +8,7 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { roleOptions } from "@/constants/searchFilterVars";
+import { DATE_RANGE_OPTIONS, ROLE_OPTIONS } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
@@ -17,8 +17,10 @@ import { banUser, unbanUser } from "@/services/users_services";
 import { DialogTrigger } from "react-aria-components";
 import RevertIcon from "@/assets/icons/revert-icon.svg?react"; // TODO idk if this is the right icon
 import { AppDialog } from "@/components/modals/AppDialog";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { styles } from "@/components/untitled-ui/base/buttons/button"
+import { useDateRangeFilter } from "@/hooks/useDateRangeFilter";
+import EditUserModal from "@/components/modals/EditUserModal";
 
 export default function ManageUsersPage() {
 
@@ -32,7 +34,10 @@ export default function ManageUsersPage() {
         refetch()
     }
 
+    const [editingUser, setEditingUser] = useState<User | null>(null);
+
     const userColumns: AppTableColumn<User>[] = [
+        { key: "id", label: "User ID", render: (user) => `${user.id}` },
         { key: "name", label: "User", render: (user) => `${user.fname} ${user.lname}` },
         { key: "role", label: "Role", render: (user) => user.role },
         {
@@ -52,40 +57,43 @@ export default function ManageUsersPage() {
             }
         },
         { key: "lastActive", label: "Date Created", render: (user) => user.dateCreated },
+        { key: "email", label: "Email", render: (user) => user.email.trim() ?? null },
+        { key: "contact", label: "Contact Number", render: (user) => user.contact?.trim() ?? null },
         {
             key: "actions", label: "Action", render: (user) => {
-                if (user.status == "Active") {
-                    return ActionRender({
-                        title: "Ban user",
-                        label: `Are you sure you want to ban ${user.fname} ${user.lname}?`,
-                        confirmHandler: () => handleBanUser(user),
-                        icon: <SuspendIcon />,
-                        confirmLabel: "Ban user",
-                        confirmColor: "primary-destructive",
-                    });
-                }
-
-                if (user.status == "Suspended") {
-                    return ActionRender({
-                        title: "Unban user",
-                        label: `Are you sure you want to unban ${user.fname} ${user.lname}?`,
-                        confirmHandler: () => handleUnbanUser(user),
-                        icon: <RevertIcon className="w-5" />,
-                        confirmLabel: "Unban user",
-                        confirmColor: "primary",
-                    });
-                }
-
-                return "Oh No, something's wrong with rendering the actions"
+                return <div className="flex gap-4">
+                    {
+                        (user.status == "Active") ? ActionRender({
+                            title: "Ban user",
+                            label: `Are you sure you want to ban ${user.fname} ${user.lname}?`,
+                            confirmHandler: () => handleBanUser(user),
+                            icon: <SuspendIcon />,
+                            confirmLabel: "Ban user",
+                            confirmColor: "primary-destructive",
+                        }) : ActionRender({
+                            title: "Unban user",
+                            label: `Are you sure you want to unban ${user.fname} ${user.lname}?`,
+                            confirmHandler: () => handleUnbanUser(user),
+                            icon: <RevertIcon className="w-5" />,
+                            confirmLabel: "Unban user",
+                            confirmColor: "primary",
+                        })
+                    }
+                    <Button color="secondary" size="sm" onPress={() => setEditingUser(user)}>
+                        Edit
+                    </Button>
+                </div>
             }
         }
+
     ];
 
     const { users, isLoading, refetch, error } = useUsers()
-    const { role, setRole, filtered } = useRoleFilter<User>(users, (u) => u.role);
-
+    const { role, setRole, filtered: roleFiltered } = useRoleFilter<User>(users, (u) => u.role);
+    const { dateRange, setDateRange, filtered } = useDateRangeFilter(roleFiltered, (u) => u.dateCreated);
     return (
         <>
+            <EditUserModal user={editingUser} onClose={() => setEditingUser(null)} onUpdated={refetch} />
             <PageHeader
                 header="Manage users"
                 description="Add, edit, and manage access across your organization."
@@ -116,16 +124,26 @@ export default function ManageUsersPage() {
                             columns={userColumns}
                             items={filtered}
                             getRowKey={(u) => u.id}
-                            searchKeys={["fname", "lname", "role"]}
+                            searchKeys={["fname", "lname", "role", "id"]}
                             searchPlaceholder="Search users..."
                             filters={
-                                <AppDropDownFilters
-                                    label="All roles"
-                                    items={roleOptions}
-                                    getItemLabel={(r) => (r === "All" ? "All roles" : r)}
-                                    selected={role}
-                                    onChange={setRole}
-                                />
+                                <>
+                                    <AppDropDownFilters
+                                        label="All roles"
+                                        items={ROLE_OPTIONS}
+                                        getItemLabel={(r) => (r === "All" ? "All roles" : r)}
+                                        selected={role}
+                                        onChange={setRole}
+                                    />
+                                    <AppDropDownFilters
+                                        label="Date"
+                                        items={DATE_RANGE_OPTIONS}
+                                        getItemLabel={(o) => o.label}
+                                        getItemKey={(o) => o.value}
+                                        selected={dateRange}
+                                        onChange={setDateRange}
+                                    />
+                                </>
                             }
                         />
                     </AppCardWrapper>
@@ -160,7 +178,7 @@ function ActionRender({
 }: ActionRenderProps) {
     return (
         <DialogTrigger>
-            <Button color="tertiary" aria-label={title}>
+            <Button color="secondary" aria-label={title}>
                 {icon}
             </Button>
 

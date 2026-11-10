@@ -98,3 +98,104 @@ Content-Type: application/json
 ###
 POST {{baseUrl}}/api/admin/management/ban/{{userId}}
 Authorization: Bearer {{farmerLogin.response.body.access_token}}
+
+@farmId = 2
+
+### Farm details
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}
+Authorization: Bearer {{token}}
+
+### Trees of a farm
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}/trees
+Authorization: Bearer {{token}}
+
+### Harvest records of a farm
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}/harvests
+Authorization: Bearer {{token}}
+
+### A farm that doesn't exist: expect 404 farm_not_found
+GET {{baseUrl}}/api/admin/management/farms/999999
+Authorization: Bearer {{token}}
+
+### No token: expect 401
+GET {{baseUrl}}/api/admin/management/farms/{{farmId}}
+
+@userId = 3
+
+### Change only the last name: expect 200 and the updated user
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "last_name": "Renamed"
+}
+
+### Send the values it already has: expect 200, and no new log entry
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "last_name": "Renamed"
+}
+
+### Email already used by another account (the admin's): expect 409
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "admin@example.com"
+}
+
+### Invalid email: expect 400
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "email": "not-an-email"
+}
+
+### Blank name: expect 400
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "   "
+}
+
+### Fields this endpoint doesn't allow: expect 400 "Unknown field"
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "system_administrator"
+}
+
+### Empty body: expect 400
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### User that doesn't exist: expect 404 user_not_found
+PATCH {{baseUrl}}/api/admin/management/users/999999
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Nobody"
+}
+
+### No token: expect 401
+PATCH {{baseUrl}}/api/admin/management/users/{{userId}}
+Content-Type: application/json
+
+{
+  "first_name": "X"
+}

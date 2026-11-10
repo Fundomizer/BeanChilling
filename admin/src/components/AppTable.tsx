@@ -199,7 +199,7 @@ export function AppTable<T>({
             )}
             <Table
                 aria-label={tableLabel}
-                containerClassname="max-h-[90%]"
+                containerClassname="max-h-[100%]"
             >
                 <Table.Header>
                     {columns.map((column) => (

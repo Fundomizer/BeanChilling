@@ -15,6 +15,8 @@ function toUser(dto: UserDto): User {
         role: ROLE_LABELS[dto.type] ?? "Unkown",
         status: dto.is_active ? "Active" : "Suspended",
         dateCreated: dto.date_created,
+        email: dto.email,
+        contact: dto.phone_number
     };
 }
 
@@ -64,4 +66,24 @@ export async function unbanUser(userId: number): Promise<User> {
     )
 
     return toUser(response.user)
+}
+
+export interface UpdateUserInput {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+}
+
+export async function updateUser(id: string, changes: UpdateUserInput): Promise<User> {
+    // Only send what changed, so an old email that fails today's validation can't block a name fix.
+    const body: Record<string, string> = {};
+    if (changes.firstName !== undefined) body.first_name = changes.firstName;
+    if (changes.lastName !== undefined) body.last_name = changes.lastName;
+    if (changes.email !== undefined) body.email = changes.email;
+
+    const res = await apiFetch<{ user: UserDto }>(`/admin/management/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+    });
+    return toUser(res.user);
 }

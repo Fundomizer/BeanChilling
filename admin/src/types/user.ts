@@ -6,8 +6,10 @@ export interface User {
     fname: string,
     lname: string,
     role: UserRoles,
-    status: "Active" | "Suspended"
-    dateCreated: string
+    status: "Active" | "Suspended",
+    dateCreated: string,
+    email: string,
+    contact?: string,
 }
 
 // The shape of the data that the backend sends back
@@ -19,4 +21,5 @@ export interface UserDto {
     type: string;
     date_created: string;
     is_active: boolean; // This maps to status
+    phone_number: string,
 }

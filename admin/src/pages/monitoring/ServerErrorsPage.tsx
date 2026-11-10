@@ -9,13 +9,13 @@ import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { sampleServerErrors } from "@/services/sampleData";
 import type { ServerErrors } from "@/types/system";
 import type { DateRangeOption, SeverityFilter } from "@/types/searchFilters";
-import { dateRangeOptions, severityOptions } from "@/constants/searchFilterVars";
+import { DATE_RANGE_OPTIONS, SERVERITY_OPTIONS } from "@/constants/searchFilterVars";
 import RefreshIcon from "@/assets/icons/refresh-icon.svg?react"
 
 export default function ServerErrorsPage() {
     const [serverErrors, setServerErrors] = useState<ServerErrors[]>(sampleServerErrors);
     const [severity, setSeverity] = useState<SeverityFilter>("All");
-    const [dateRange, setDateRange] = useState<DateRangeOption>(dateRangeOptions[1]);
+    const [dateRange, setDateRange] = useState<DateRangeOption>(DATE_RANGE_OPTIONS[1]);
 
     const filteredErrors = useMemo(
         () => (severity === "All" ? serverErrors : serverErrors.filter((e) => e.severity === severity)),
@@ -63,14 +63,14 @@ export default function ServerErrorsPage() {
                         <>
                             <AppDropDown
                                 label="All severities"
-                                items={severityOptions}
+                                items={SERVERITY_OPTIONS}
                                 getItemLabel={(s) => (s === "All" ? "All severities" : s)}
                                 selected={severity}
                                 onChange={setSeverity}
                             />
                             <AppDropDown
                                 label="Last 30 days"
-                                items={dateRangeOptions}
+                                items={DATE_RANGE_OPTIONS}
                                 getItemLabel={(o) => o.label}
                                 getItemKey={(o) => o.value}
                                 selected={dateRange}

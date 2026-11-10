@@ -54,3 +54,4 @@ def auth_adm(email: str, password: str) -> User:
     )
 
     return user
+

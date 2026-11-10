@@ -4,7 +4,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
-from app.models import Farm, User, UserType
+from app.models import Farm, HarvestRecord, User, UserType
 from app.services.tree_code_service import new_farm_code
 from app.services import activity_log_service, dropbox_service
 
@@ -125,8 +125,13 @@ def get_farm_details(farm_id: int):
 
 
 def list_all_farms() -> list[Farm]:
-    """Every farm, for browsing without an account (read-only)."""
-    return Farm.query.options(*_EAGER_LOAD).order_by(Farm.farm_id).all()
+    """Every farm, for browsing without an account (read-only).
+
+    Only the owner is loaded with them: the list itself (Farm.to_guest_dict)
+    needs no trees or harvests, the tree counts are SQL columns, and the
+    harvest-month filter loads its harvests itself. Loading every farm's
+    trees and harvests here made each guest visit read the whole database."""
+    return Farm.query.options(joinedload(Farm.owner)).order_by(Farm.farm_id).all()
 
 
 def filter_farms(
@@ -153,8 +158,16 @@ def filter_farms(
             return farm.robusta_count > 0
         return any(wanted in name.lower() for name in farm.varieties or [])
 
-    def in_harvest_window(farm: Farm) -> bool:
-        estimate = estimate_next_harvest(farm.harvests, today)
+    def harvests_by_farm(farm_ids: list[int]) -> dict[int, list[HarvestRecord]]:
+        # One query for every farm still in the list, not one per farm
+        grouped: dict[int, list[HarvestRecord]] = {farm_id: [] for farm_id in farm_ids}
+        if farm_ids:
+            for record in HarvestRecord.query.filter(HarvestRecord.farm_id.in_(farm_ids)):
+                grouped[record.farm_id].append(record)
+        return grouped
+
+    def in_harvest_window(farm: Farm, harvests: list[HarvestRecord]) -> bool:
+        estimate = estimate_next_harvest(harvests, today)
         if estimate["status"] != "estimated":
             return False
         start = date.fromisoformat(estimate["expected_start"])
@@ -172,7 +185,8 @@ def filter_farms(
         place = municipality.strip().lower()
         farms = [farm for farm in farms if place in (farm.address or "").lower()]
     if harvest_month:
-        farms = [farm for farm in farms if in_harvest_window(farm)]
+        harvests = harvests_by_farm([farm.farm_id for farm in farms])
+        farms = [farm for farm in farms if in_harvest_window(farm, harvests[farm.farm_id])]
     return farms
 
 
