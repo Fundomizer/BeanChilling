@@ -1,15 +1,24 @@
 appId: com.frontend
-name: Log in from the login screen
+name: Sign in from the farm owner sign in screen
 # Env: EMAIL, PASSWORD
 ---
+# A fresh launch opens on Coffee farms; open sign in from its header first
 - extendedWaitUntil:
-    visible: "Don't have an Account?.*"
+    visible: "Owner sign in|Farm owner sign in"
     timeout: 60000  # the first launch after a while can sit on a blank screen
+- runFlow:
+    when:
+      visible: "Owner sign in"
+    commands:
+      - tapOn: "Owner sign in"
+- extendedWaitUntil:
+    visible: "Farm owner sign in"
+    timeout: 10000
 - tapOn: "Email"
 - inputText: ${EMAIL}
 - tapOn: "Password"
 - inputText: ${PASSWORD}
 - hideKeyboard
 - tapOn:
-    text: "Login"
+    text: "Sign in"
     index: -1

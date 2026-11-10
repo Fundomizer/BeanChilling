@@ -4,4 +4,4 @@ name: Check the app reached the signed-in tabs
 - extendedWaitUntil:
     visible: "Profile"
     timeout: 20000
-- assertNotVisible: "Create an Account"
+- assertNotVisible: "Create a farm owner account"

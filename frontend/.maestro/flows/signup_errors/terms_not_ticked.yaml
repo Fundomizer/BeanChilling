@@ -12,7 +12,7 @@ tags:
       CASE_LAST: "${output.lastName}"
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "${output.password}"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Rejected: 'Please agree to the Terms and Privacy Policy.'"
 - runFlow:
     file: ../../subflows/fill_signup_form.yaml
@@ -25,4 +25,4 @@ tags:
 - tapOn:
     text: " ?Sign up"
 - assertVisible: "Please agree to the Terms and Privacy Policy."
-- assertVisible: "Create an Account"
+- assertVisible: "Create a farm owner account"

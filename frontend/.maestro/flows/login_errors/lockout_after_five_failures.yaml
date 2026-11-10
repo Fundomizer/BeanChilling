@@ -18,7 +18,7 @@ env:
       CASE_LAST: "${output.lastName}"
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "Wrong123! x6 then ${output.password}"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "After 5 wrong passwords, login is blocked even with the right one"
 - runScript:
     file: ../../scripts/create_account.js
@@ -38,11 +38,11 @@ env:
     times: 4
     commands:
       - tapOn:
-          text: "Login"
+          text: "Sign in"
           index: -1
       - waitForAnimationToEnd
 - tapOn:
-    text: "Login"
+    text: "Sign in"
     index: -1
 - extendedWaitUntil:
     visible: "Too many failed attempts.*"

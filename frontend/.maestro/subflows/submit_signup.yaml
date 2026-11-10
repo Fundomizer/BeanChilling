@@ -2,5 +2,9 @@ appId: com.frontend
 name: Agree to the terms and submit the sign up form
 ---
 - runFlow: agree_to_terms.yaml
+# A tap while the Terms sheet is still fading out is lost (QA 2026-11-09, T1).
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
-    text: " ?Sign up"  # button label has a leading space
+    text: "Sign up"
+    index: -1  # the button, not the title or link

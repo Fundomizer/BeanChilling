@@ -13,7 +13,7 @@ tags:
       CASE_LAST: "B"
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "Abcdef1!"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Accepted: 1-letter names, 8-character password; logs out and back in"
 - runFlow:
     file: ../../subflows/signup_logout_login.yaml

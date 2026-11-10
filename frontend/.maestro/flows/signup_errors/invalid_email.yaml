@@ -12,7 +12,7 @@ tags:
       CASE_LAST: "${output.lastName}"
       CASE_EMAIL: "not-an-email"
       CASE_PASSWORD: "${output.password}"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Rejected: 'Email: Not a valid email address.'"
 - runFlow:
     file: ../../subflows/fill_signup_form.yaml
@@ -26,4 +26,4 @@ tags:
 - extendedWaitUntil:
     visible: "Email: Not a valid email address.*"
     timeout: 15000
-- assertVisible: "Create an Account"
+- assertVisible: "Create a farm owner account"

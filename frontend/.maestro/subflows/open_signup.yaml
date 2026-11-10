@@ -1,15 +1,21 @@
 appId: com.frontend
-name: Open the sign up form from the login screen
+name: Open the sign up form from the start screen
 ---
+# The app opens on "Coffee farms" (browsing without an account); farm owners
+# sign in from the header. Updated for the redesign.
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Don't have an Account?.*"
+    visible: "Owner sign in"
     timeout: 60000  # the first launch after a while can sit on a blank screen
-# "Sign up" is a link at the end of that sentence, not its own element
-- tapOn:
-    text: "Don't have an Account?.*"
-    point: "90%,50%"
+- tapOn: "Owner sign in"
 - extendedWaitUntil:
-    visible: "Create an Account"
+    visible: "Farm owner sign in"
+    timeout: 10000
+# "Sign up" is a link in "Don't have an account?  Sign up". It is matched by
+# its own label: the line is centred now, so a fixed spot on it missed the
+# link (QA 2026-11-09, T1).
+- tapOn: "Sign up"
+- extendedWaitUntil:
+    visible: "Create a farm owner account"
     timeout: 10000

@@ -35,8 +35,8 @@ The lockout test (5 wrong passwords) is skipped by default because each run adds
 
 ## Gotchas
 
-- The app opens on the login screen. "Sign up" is a link at the end of "Don't have an Account? Sign up", so `subflows/open_signup.yaml` taps 90% of the way along that sentence.
-- Ticking "I agree to all Terms and Policies" opens the terms sheet. "I Agree" stays disabled until the terms are scrolled to the end; `subflows/agree_to_terms.yaml` does that.
-- The Sign up button label has a leading space, so the flow matches it with `" ?Sign up"`.
-- If Gboard's stylus popup blocks typing, run `adb shell settings put secure stylus_handwriting_enabled 0`.
-- The first cold launch can hit an ANR; relaunch and rerun.
+- The app opens on "Coffee farms" (browsing without an account). `subflows/open_signup.yaml` and `subflows/login.yaml` first tap "Owner sign in" in its header.
+- "Sign up" is a link at the end of "Don't have an account?  Sign up", so `subflows/open_signup.yaml` taps 90% of the way along that sentence.
+- Ticking "I agree to the Terms and Privacy Policy" opens the terms sheet. "I agree" stays disabled until the terms are scrolled to the end; `subflows/agree_to_terms.yaml` does that.
+- Signing out lands on the "Farm owner sign in" screen. `flows/auth/sign_out.yaml` also relaunches the app to check the session really ended.
+- The subflows were updated for the redesign without a run on a phone (Nov 9); if a flow fails on a screen text, check that text in the app first.

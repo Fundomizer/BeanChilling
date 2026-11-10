@@ -1,0 +1,43 @@
+appId: com.frontend
+name: Sign out ends the session and returns to the sign in screen
+tags:
+  - auth
+  - smoke
+---
+# Paper 2.5.2: sign-up, log-in and log-out are tested with Maestro.
+- runScript: ../../scripts/test_data.js
+- runScript:
+    file: ../../scripts/record_case.js
+    env:
+      CASE_FIRST: "${output.firstName}"
+      CASE_LAST: "${output.lastName}"
+      CASE_EMAIL: "${output.email}"
+      CASE_PASSWORD: "${output.password}"
+      CASE_ROLE: "Farm owner"
+      CASE_EXPECTED: "Signs out, lands on sign in, owner tabs gone after relaunch"
+
+- runFlow:
+    file: ../../subflows/fill_signup_form.yaml
+    env:
+      FIRST: ${output.firstName}
+      LAST: ${output.lastName}
+      EMAIL: ${output.email}
+      PASSWORD: ${output.password}
+      CONFIRM: ${output.password}
+- runFlow: ../../subflows/submit_signup.yaml
+- runFlow: ../../subflows/assert_signed_in.yaml
+
+- runFlow: ../../subflows/logout.yaml
+- extendedWaitUntil:
+    visible: "Farm owner sign in"
+    timeout: 20000
+- takeScreenshot: screenshots/after_sign_out
+
+# The session really ended: a relaunch opens on Coffee farms, not the owner Home
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Owner sign in"
+    timeout: 60000
+- assertNotVisible: "Log harvest"
+- takeScreenshot: screenshots/after_sign_out_relaunch
