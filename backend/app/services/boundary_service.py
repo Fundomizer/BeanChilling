@@ -16,7 +16,7 @@ the app fills `claimed` and draws the outline as the edge.
 """
 import math
 
-from sqlalchemy import select
+from sqlalchemy import Numeric, cast, func, select
 
 from app.extensions import db
 from app.models import Farm
@@ -124,39 +124,60 @@ def _rival_trees(farm_id: int, box) -> list[tuple[float, float]]:
     """The tree pins of every other farm whose outline's bounding box touches
     `box`, in farm order and tree order.
 
-    Reads all farms and trees in two plain queries (not one query per farm,
-    and no ORM objects), then skips far-away farms with a cheap box check
-    before working out any outline. The box check is a little generous (it
-    allows a full buffer around the outermost trees), so it never skips a
-    farm the exact test below would keep."""
+    Three queries however many farms there are, and only nearby farms' trees
+    are read:
+    1. each other farm's tree extent (min/max lat and lng), worked out by the
+       database from the stored "lat,lng" text, one small row per farm;
+    2. the farms' drawn outlines;
+    3. the trees of the farms that can be neighbours.
+    The extent check is a little generous (a full buffer around the outermost
+    trees, plus rounding room), so it never skips a farm the exact test at the
+    end would keep: results are the same as building every farm's outline."""
+    comma = func.instr(CoffeeTree.coordinate, ",")
+    lat = cast(func.substr(CoffeeTree.coordinate, 1, comma - 1), Numeric(12, 7))
+    lng = cast(func.substr(CoffeeTree.coordinate, comma + 1), Numeric(12, 7))
+    has_pin = (CoffeeTree.farm_id != farm_id, CoffeeTree.coordinate.is_not(None), CoffeeTree.coordinate != "")
+
+    d_lat = BUFFER_METRES / _METRES_PER_DEGREE_LAT
+    slack = 1e-5  # rounding room for the database's decimal conversion
+    near: set[int] = set()
+    for other_id, min_lat, max_lat, min_lng, max_lng in db.session.execute(
+        select(CoffeeTree.farm_id, func.min(lat), func.max(lat), func.min(lng), func.max(lng))
+        .where(*has_pin)
+        .group_by(CoffeeTree.farm_id)
+    ):
+        min_lat, max_lat, min_lng, max_lng = (float(v) for v in (min_lat, max_lat, min_lng, max_lng))
+        widest = max(abs(min_lat), abs(max_lat)) + d_lat
+        d_lng = BUFFER_METRES / (_METRES_PER_DEGREE_LAT * max(math.cos(math.radians(widest)), 0.01))
+        rough = (min_lng - d_lng - slack, min_lat - d_lat - slack, max_lng + d_lng + slack, max_lat + d_lat + slack)
+        if _bboxes_touch(box, rough):
+            near.add(other_id)
+
+    # A farm with a drawn outline is judged by that outline only, never by its trees
+    has_drawn, drawn_touching = set(), set()
+    for other_id, drawn in db.session.execute(select(Farm.farm_id, Farm.boundary).where(Farm.farm_id != farm_id)):
+        if drawn:
+            has_drawn.add(other_id)
+            if _bboxes_touch(box, _bbox(drawn)):
+                drawn_touching.add(other_id)
+    candidates = (near - has_drawn) | drawn_touching
+    if not candidates:
+        return []
+
     pins_by_farm: dict[int, list[tuple[float, float]]] = {}
     for other_id, coordinate in db.session.execute(
         select(CoffeeTree.farm_id, CoffeeTree.coordinate)
-        .where(CoffeeTree.farm_id != farm_id, CoffeeTree.coordinate.is_not(None))
+        .where(*has_pin, CoffeeTree.farm_id.in_(candidates))
         .order_by(CoffeeTree.farm_id, CoffeeTree.tree_id)
     ):
-        if coordinate:
-            pins_by_farm.setdefault(other_id, []).append(_point(coordinate))
+        pins_by_farm.setdefault(other_id, []).append(_point(coordinate))
 
     rivals = []
-    for other_id, drawn in db.session.execute(
-        select(Farm.farm_id, Farm.boundary).where(Farm.farm_id != farm_id).order_by(Farm.farm_id)
-    ):
+    for other_id in sorted(candidates):
         pins = pins_by_farm.get(other_id, [])
-        if drawn:
-            other_ring = drawn
-        else:
-            if not pins:
-                continue
-            lngs, lats = [p[0] for p in pins], [p[1] for p in pins]
-            d_lat = BUFFER_METRES / _METRES_PER_DEGREE_LAT
-            widest = max(abs(min(lats)), abs(max(lats))) + d_lat
-            d_lng = BUFFER_METRES / (_METRES_PER_DEGREE_LAT * max(math.cos(math.radians(widest)), 0.01))
-            rough = (min(lngs) - d_lng, min(lats) - d_lat, max(lngs) + d_lng, max(lats) + d_lat)
-            if not _bboxes_touch(box, rough):
-                continue
-            other_ring = _outline_around(pins)
-        if _bboxes_touch(box, _bbox(other_ring)):
+        if other_id in drawn_touching:
+            rivals.extend(pins)  # its drawn outline touches (checked above)
+        elif pins and _bboxes_touch(box, _bbox(_outline_around(pins))):
             rivals.extend(pins)
     return rivals
 
