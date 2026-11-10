@@ -6,8 +6,10 @@ export interface User {
     fname: string,
     lname: string,
     role: UserRoles,
-    status: "Active" | "Suspended"
-    dateCreated: string
+    status: "Active" | "Suspended",
+    dateCreated: string,
+    email?: string,
+    contact?: string,
 }
 
 // The shape of the data that the backend sends back

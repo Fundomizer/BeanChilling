@@ -37,6 +37,7 @@ export interface CoffeeTree {
     treeNumber: number,
     leafImagePath?: string,
     treeImagePath?: string,
+    qrCode?: string,
 }
 
 export type CoffeeTreeTypes = "arabica" | "robusta"
@@ -52,6 +53,7 @@ export interface CoffeeTreeDto {
     tree_number: number,
     leaf_photo_path?: string,
     tree_photo_path?: string,
+    qrCode?: string,
 }
 
 export type LngLat = [number, number];
