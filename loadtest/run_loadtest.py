@@ -176,7 +176,6 @@ def main() -> None:
     if not args.db_url.rsplit("/", 1)[-1].split("?", 1)[0].endswith("_loadtest"):
         sys.exit("The database name in --db-url must end in _loadtest.")
     steps = args.steps or (FIND_LIMIT_STEPS if args.find_limit else CHECK_STEPS)
-    max_users = max(int(n) for n in steps.split(","))
     backend_python = find_backend_python(args.backend_python)
     locust_cmd = find_locust()
 
@@ -190,7 +189,7 @@ def main() -> None:
 
     print(f"[1/4] Preparing the test database and data ({args.profile})...")
     run([backend_python, str(HERE / "seed.py"), "--reset", "--profile", args.profile,
-         "--owners", str(max_users), "--out", str(out / "accounts.json")], env, out / "seed.log", cwd=BACKEND_DIR)
+         "--out", str(out / "accounts.json")], env, out / "seed.log", cwd=BACKEND_DIR)
     seeded = json.loads((out / "accounts.json").read_text(encoding="utf-8"))
     print("      " + ", ".join(f"{v} {k}" for k, v in seeded["counts"].items()))
 

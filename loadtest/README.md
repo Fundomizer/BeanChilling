@@ -7,7 +7,7 @@ the test, cleans up and reports PASS/FAIL.
 ## What it does
 
 1. Creates a separate MySQL database, `beanchilling_loadtest`, and runs the migrations on it.
-2. Fills it with test data. The default `large` profile has 200 farm owners,
+2. Fills it with test data. The default `large` profile has 200 farm owners (simulated users share them when there are more),
    200 farms, 20,000 trees, 5,000 harvests and an admin account.
 3. Starts a copy of the backend on that database, the same way `serve.py` does
    (waitress, 4 threads), on port 5099.
