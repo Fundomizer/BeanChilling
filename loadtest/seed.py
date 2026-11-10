@@ -58,12 +58,16 @@ def check_safe(url: str) -> None:
         sys.exit(f"Refusing to seed '{database_name(url)}': the database name must end in _loadtest.")
 
 
-def seed(owners: int, farms: int, trees_per_farm: int, harvests_per_farm: int, rng: random.Random) -> dict:
+def seed(owners: int, farms: int, trees_per_farm: int, harvests_per_farm: int, rng: random.Random,
+         write: bool = True) -> dict:
+    """Builds the test data and, with write=True, inserts it. With write=False
+    nothing touches a database: the same accounts file comes out (same seed,
+    same profile), for a load test against a server seeded elsewhere."""
     today = date.today()
-    password_hash = generate_password_hash(LOADTEST_PASSWORD)
+    password_hash = generate_password_hash(LOADTEST_PASSWORD) if write else ""
     # The migrations already add the default admin, so start after existing ids.
     # Owner number i (owner{i}@loadtest.local) is user base + i.
-    base = db.session.query(func.max(User.user_id)).scalar() or 0
+    base = (db.session.query(func.max(User.user_id)).scalar() or 0) if write else 0
 
     user_rows = [
         dict(
@@ -86,7 +90,8 @@ def seed(owners: int, farms: int, trees_per_farm: int, harvests_per_farm: int, r
         hashed_password=password_hash, type=UserType.SYSTEM_ADMINISTRATOR,
         date_created=today, is_active=True, show_contact=False,
     ))
-    db.session.execute(insert(User), user_rows)
+    if write:
+        db.session.execute(insert(User), user_rows)
 
     farm_rows, tree_rows, harvest_rows, log_rows = [], [], [], []
     farms_by_owner: dict[int, list[int]] = {}
@@ -147,14 +152,15 @@ def seed(owners: int, farms: int, trees_per_farm: int, harvests_per_farm: int, r
             next_arabica_number=1, next_robusta_number=1,
         ))
 
-    db.session.execute(insert(Farm), farm_rows)
-    for start in range(0, len(tree_rows), 5000):
-        db.session.execute(insert(CoffeeTree), tree_rows[start:start + 5000])
-    if harvest_rows:
-        db.session.execute(insert(HarvestRecord), harvest_rows)
-    if log_rows:
-        db.session.execute(insert(ActivityLog), log_rows)
-    db.session.commit()
+    if write:
+        db.session.execute(insert(Farm), farm_rows)
+        for start in range(0, len(tree_rows), 5000):
+            db.session.execute(insert(CoffeeTree), tree_rows[start:start + 5000])
+        if harvest_rows:
+            db.session.execute(insert(HarvestRecord), harvest_rows)
+        if log_rows:
+            db.session.execute(insert(ActivityLog), log_rows)
+        db.session.commit()
 
     return {
         "password": LOADTEST_PASSWORD,
@@ -236,7 +242,24 @@ def main() -> None:
     parser.add_argument("--owners", type=int, help="at least as many as the most simulated owners at once")
     parser.add_argument("--out", help="where to write the accounts file for the load test")
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--accounts-only", action="store_true",
+                        help="write the accounts file only, touching no database (for a remote test)")
     args = parser.parse_args()
+
+    if args.accounts_only:
+        if not args.out:
+            parser.error("--out is required")
+        sizes = dict(PROFILES[args.profile])
+        if args.owners:
+            sizes["owners"] = max(sizes["owners"], args.owners)
+        rng = random.Random(args.seed)
+        result = seed(rng=rng, write=False, **sizes)
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        write_leaf_photo(out.parent / "leaf.jpg", rng)
+        print("Accounts file for:", ", ".join(f"{v} {k}" for k, v in result["counts"].items()))
+        return
 
     url = os.environ.get("DATABASE_URL", "")
     check_safe(url)

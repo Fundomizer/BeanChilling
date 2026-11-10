@@ -69,6 +69,38 @@ Useful options:
 | `--db-url mysql+pymysql://user:pass@host:3306/x_loadtest` | another MySQL server |
 | `--keep-db` | leave the test database in place to look at afterwards |
 
+## Testing the real deployment (home server, through the tunnel)
+
+The normal run measures the backend on whatever computer runs the test. To
+measure what real users get (the internet, the Cloudflare tunnel and the home
+server's own hardware), run a separate test copy on the home server and send
+the simulated users to it from another computer. The live backend, its
+database and its tunnel are not touched.
+
+On the home server:
+
+```
+cd <a checkout of this branch>\backend
+set DATABASE_URL=mysql+pymysql://<user>:<password>@localhost:3306/beanchilling_loadtest
+..\..\path\to\backend\.venv\Scripts\python ..\loadtest\seed.py --reset --profile small --out ..\loadtest\results\accounts.json
+set COFFEE_CLASSIFIER_MODEL_PATH=<the live backend's app\ml_models\coffee_classifier.pt>
+..\..\path\to\backend\.venv\Scripts\python ..\loadtest\server.py --port 5099
+cloudflared tunnel --url http://localhost:5099      (in another window; gives a new trycloudflare address)
+```
+
+Don't publish that address to the Gist; it's only for the test.
+
+On the computer running the test (not the home server):
+
+```
+.venv\Scripts\python run_loadtest.py --find-limit --profile small --remote https://<that address>.trycloudflare.com
+```
+
+Use the same `--profile` on both sides. The runner checks the test copy holds
+exactly the load-test farms before starting, so it refuses the live server.
+Afterwards, on the home server: stop server.py and the tunnel, then
+`seed.py --drop` with the same DATABASE_URL.
+
 ## Results
 
 Each run gets its own folder in `results/` (not committed):
