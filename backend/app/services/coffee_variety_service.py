@@ -74,7 +74,12 @@ def _load():
         # Imported here so a server running the September model needs neither package.
         import onnxruntime
 
-        detector = onnxruntime.InferenceSession(str(detector_path), providers=["CPUExecutionProvider"])
+        options = onnxruntime.SessionOptions()
+        # By default onnxruntime's threads keep spinning after each run, starving PyTorch's
+        # threads: the ResNet step then took ~1 s instead of ~50 ms.
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        options.add_session_config_entry("session.inter_op.allow_spinning", "0")
+        detector = onnxruntime.InferenceSession(str(detector_path), options, providers=["CPUExecutionProvider"])
     elif checkpoint.get("pipeline") is not None:
         raise ValueError(f"unknown classifier pipeline {checkpoint['pipeline']!r} in {MODEL_PATH}")
 
