@@ -40,6 +40,8 @@ MAX_P95_MS = float(os.environ.get("LOADTEST_MAX_P95_MS", "1000"))
 MAX_ERROR_PCT = float(os.environ.get("LOADTEST_MAX_ERROR_PCT", "1"))
 # New users per second when a step starts (each one signs in)
 SPAWN_RATE = float(os.environ.get("LOADTEST_SPAWN_RATE", "10"))
+# Seconds a request may take before it counts as failed
+REQUEST_TIMEOUT = float(os.environ.get("LOADTEST_REQUEST_TIMEOUT", "10"))
 
 _next_owner = itertools.count()
 _started_at: float | None = None
@@ -93,6 +95,9 @@ def _summarise() -> dict:
             "passed": step_passes(index),
             "requests": len(samples),
             "requests_per_second": round(len(samples) / measured_seconds, 2),
+            # Stays roughly flat while every user is being served; a drop
+            # means users are waiting instead of working
+            "requests_per_second_per_user": round(len(samples) / measured_seconds / users, 3),
             "failures": failures,
             "error_rate_pct": round(100 * failures / len(samples), 2) if samples else 0.0,
             "p50_ms": round(_percentile(times, 50)),
@@ -155,11 +160,30 @@ def _random_tree() -> int:
     return random.randint(1, max(ACCOUNTS["tree_count"], 1))
 
 
-class FarmOwner(HttpUser):
+class TimedUser(HttpUser):
+    """Every request gives up after REQUEST_TIMEOUT seconds and counts as a
+    failure. Without this, a user stuck waiting for a connection (waitress
+    serves at most 100 at once) never finishes a request, so it never shows
+    up in the numbers and an overloaded step looks healthy."""
+
+    abstract = True
+
+    def on_start(self):
+        send = self.client.request
+
+        def request_with_timeout(method, url, **kwargs):
+            kwargs.setdefault("timeout", (5, REQUEST_TIMEOUT))
+            return send(method, url, **kwargs)
+
+        self.client.request = request_with_timeout
+
+
+class FarmOwner(TimedUser):
     weight = 6
     wait_time = between(1, 5)
 
     def on_start(self):
+        super().on_start()
         account = ACCOUNTS["owners"][next(_next_owner) % len(ACCOUNTS["owners"])]
         self.farm_ids = account["farm_ids"]
         response = self.client.post(
@@ -239,7 +263,7 @@ class FarmOwner(HttpUser):
         )
 
 
-class Guest(HttpUser):
+class Guest(TimedUser):
     weight = 3
     wait_time = between(1, 5)
 
@@ -264,11 +288,12 @@ class Guest(HttpUser):
         self.client.get(f"/api/coffee-trees/{_random_tree()}", name="GET /api/coffee-trees/[id] (QR scan)")
 
 
-class Admin(HttpUser):
+class Admin(TimedUser):
     weight = 1
     wait_time = between(2, 6)
 
     def on_start(self):
+        super().on_start()
         response = self.client.post(
             "/api/admin/auth/login", json={"email": ACCOUNTS["admin_email"], "password": ACCOUNTS["password"]},
             name="POST /api/admin/auth/login",

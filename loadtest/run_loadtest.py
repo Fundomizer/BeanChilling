@@ -127,12 +127,15 @@ def write_report(out: Path, summary: dict, seeded: dict, args, ok: bool, message
         f"- Each step: {summary['step_seconds']} s, first {summary['warmup_seconds']} s not counted; "
         f"leaf classification {'on' if summary['classify'] else 'off'}",
         "- The simulated users ran on the same machine as the backend.",
+        "- Requests taking over the timeout count as failures. \"Per user\" is requests/s divided by users: "
+        "it stays about the same while every user is served and drops when users are left waiting.",
         "",
-        "| Users | Result | Requests/s | p50 ms | p95 ms | p99 ms | Errors % |",
-        "|---:|---|---:|---:|---:|---:|---:|",
+        "| Users | Result | Requests/s | Per user | p50 ms | p95 ms | p99 ms | Errors % |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|",
     ]
     for s in summary["steps"]:
         lines.append(f"| {s['users']} | {'pass' if s['passed'] else 'FAIL'} | {s['requests_per_second']} | "
+                     f"{s['requests_per_second_per_user']} | "
                      f"{s['p50_ms']} | {s['p95_ms']} | {s['p99_ms']} | {s['error_rate_pct']} |")
     last = summary["steps"][-1] if summary["steps"] else None
     if last:
