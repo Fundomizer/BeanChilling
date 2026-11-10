@@ -226,13 +226,16 @@ class FarmOwner(TimedUser):
 
     @task(2)
     def add_tree(self):
+        farm = self.farm
+        # On the farm itself (within about 90 m of its pin), like a real tree
+        lat, lng = ACCOUNTS["farm_centres"][str(farm)]
         self.client.post(
-            f"/api/farms/{self.farm}/coffee-trees",
+            f"/api/farms/{farm}/coffee-trees",
             json={
                 "type": random.choice(["arabica", "arabica", "robusta"]),
                 "date_planted": (date.today() - timedelta(days=random.randint(100, 3000))).isoformat(),
-                "lat": 16.4 + random.uniform(-0.01, 0.01),
-                "lng": 120.6 + random.uniform(-0.01, 0.01),
+                "lat": lat + random.uniform(-0.0008, 0.0008),
+                "lng": lng + random.uniform(-0.0008, 0.0008),
             },
             headers=self.headers, name="POST /api/farms/[id]/coffee-trees",
         )

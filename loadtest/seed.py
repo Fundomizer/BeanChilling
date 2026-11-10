@@ -163,6 +163,8 @@ def seed(owners: int, farms: int, trees_per_farm: int, harvests_per_farm: int, r
             {"email": f"owner{i}@loadtest.local", "farm_ids": farms_by_owner[i]} for i in range(1, owners + 1)
         ],
         "farm_ids": [row["farm_id"] for row in farm_rows],
+        # Where each farm is, so new trees in the test go on their own farm
+        "farm_centres": {str(row["farm_id"]): [float(v) for v in row["coordinate"].split(",")] for row in farm_rows},
         "tree_count": tree_id,
         "counts": {
             "owners": owners, "farms": len(farm_rows), "trees": tree_id,
