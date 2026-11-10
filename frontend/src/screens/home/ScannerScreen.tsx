@@ -346,6 +346,13 @@ export default function ScannerScreen() {
                                 <MaterialDesignIcons name="dots-horizontal" size={20} color={COLORS.rdText} />
                             </View>
                         </View>
+                        <Pressable
+                            onPress={retake}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.cancelButton, pressed && styles.buttonPressed]}
+                        >
+                            <Text style={styles.cancelLabel}>Cancel</Text>
+                        </Pressable>
                     </>
                 )}
 
@@ -376,8 +383,12 @@ export default function ScannerScreen() {
                                 'Hold steady until the photo is sharp',
                             ].map((tip) => <Text key={tip} style={roasterStyles.bodyText}>{`•  ${tip}`}</Text>)}
                         </View>
-                        <Pressable onPress={addAsNewTree} accessibilityRole="button" style={styles.centerLink}>
-                            <Text style={styles.link}>Add tree anyway</Text>
+                        <Pressable
+                            onPress={addAsNewTree}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [styles.anywayButton, pressed && styles.buttonPressed]}
+                        >
+                            <Text style={styles.anywayLabel}>Add tree anyway</Text>
                         </Pressable>
                     </>
                 )}

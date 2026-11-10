@@ -135,7 +135,15 @@ export const COLORS = {
     rdCodeGrey: '#6B6258',           // " · SCP-01" after a farm name (4.5:1 on white and on the page ground)
     rdHarvest: '#B3302A',            // Harvest figures and the estimate badge
     rdHarvestContainer: '#F4DAD8',   // The estimated range on a bar
+    rdHarvestSure: '#D49B98',        // Home: solid part of next season's bar, up to the low end (expected for sure)
     rdEstimateAmber: '#B3302A',      // "Next harvest: est." on a farm card (same as rdHarvest: #9E731F was 4.3:1)
+    // Harvest estimate card on Farm details (Figma update, Nov 10): brown
+    // figures and bars; the owner's card adds a solid tan part up to the low
+    // end and a tan dashed range
+    rdEstimate: '#8C5A12',
+    rdEstimateSure: '#D2C1A8',
+    rdEstimateRange: '#EAE1D1',
+    rdButtonQuiet: '#E3E3E3',        // Grey pill button (scanner Cancel)
     rdArabica: '#205C3B',
     rdArabicaContainer: '#DDEBE2',
     rdRobusta: '#7A3E14',
@@ -195,6 +203,15 @@ export const TYPOGRAPHY = {
      * in a monospace face so the columns line up.
      */
     monoFamily: 'monospace',
+    /**
+     * The harvest kg figures on the estimate card (Figma, Nov 10): the big
+     * yield range in Momo Trust Display, the small values beside the bars in
+     * Momo Trust Sans. Each name is a file in android/app/src/main/assets/fonts,
+     * so set no fontWeight beside them.
+     */
+    figureFamily: 'MomoTrustDisplay-Regular',
+    figureSmallFamily: 'MomoTrustSans-Bold',
+    figureSmallHeavyFamily: 'MomoTrustSans-ExtraBold',
     /** Letter spacing for the small-caps section labels. */
     tracking: {
         wide: 0.8,

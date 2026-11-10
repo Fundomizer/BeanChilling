@@ -2,13 +2,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { HarvestSummaryDto, formatExpectedPeriod, greenRange } from '../../services/harvest/getHarvestSummary';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
-import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
+import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from '../../styles/theme';
+import EmptyState from '../common/EmptyState';
+import { estimateProgress, estimateTallyLabel, estimateWaitingDetail, estimateWaitingTitle } from '../../utils/estimateProgress';
 
 interface HarvestEstimateCardProps {
     summary: HarvestSummaryDto;
     onHowEstimated: () => void;
     /** The owner's own farm: offers logging an earlier season's harvest. */
     onAddPastHarvest?: () => void;
+    /**
+     * The owner's Farm details. Its next-season bar adds a solid part up to
+     * the low end (expected for sure) and a tan range, as the Figma draws it;
+     * the roaster's keeps the pink dashed range.
+     */
+    owner?: boolean;
 }
 
 /**
@@ -17,34 +25,22 @@ interface HarvestEstimateCardProps {
  * two bars, and the way into "How this is estimated". The owner's Farm details
  * keeps the list form of the same numbers (HarvestEstimateGroup).
  */
-export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPastHarvest }: HarvestEstimateCardProps) {
+export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPastHarvest, owner = false }: HarvestEstimateCardProps) {
     const estimate = summary.estimate
 
     if (estimate.status !== 'estimated') {
-        const seasons = estimate.closed_seasons
-        const missing = Math.max(estimate.seasons_needed - seasons, 1)
+        const progress = estimateProgress(estimate)!
         return (
             <View style={roasterStyles.card}>
-                <View style={styles.body}>
-                    <Text style={roasterStyles.titleSmall}>
-                        {`Not enough data yet · ${missing} more ${missing === 1 ? 'season' : 'seasons'} needed`}
-                    </Text>
-                    <Text style={roasterStyles.bodySecondary}>
-                        {onAddPastHarvest
-                            ? `An estimate needs ${estimate.seasons_needed} finished seasons. Add earlier harvests to get one now.`
-                            : `An estimate needs ${estimate.seasons_needed} finished seasons of recorded harvests.`}
-                    </Text>
-                </View>
-                {onAddPastHarvest && (
-                    <Pressable
-                        onPress={onAddPastHarvest}
-                        accessibilityRole="button"
-                        style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
-                    >
-                        <Text style={styles.linkLabel}>Add a past harvest</Text>
-                        <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdPrimary} />
-                    </Pressable>
-                )}
+                <EmptyState
+                    title={estimateWaitingTitle(progress)}
+                    progress={{ done: progress.finished, total: progress.needed, label: estimateTallyLabel(progress) }}
+                    detail={estimateWaitingDetail(progress, onAddPastHarvest ? 'owner' : 'roaster')}
+                    actions={[
+                        ...(onAddPastHarvest ? [{ label: 'Add a past harvest', onPress: onAddPastHarvest }] : []),
+                        { label: 'How this is estimated', onPress: onHowEstimated },
+                    ]}
+                />
             </View>
         )
     }
@@ -80,7 +76,7 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                     <View style={styles.barBlock}>
                         <View style={styles.barLabels}>
                             <Text style={roasterStyles.bodySecondary}>Recorded last season</Text>
-                            <Text style={styles.barValue}>{`${lastKg} kg`}</Text>
+                            <Text style={owner ? styles.barValueRecorded : styles.barValue}>{`${lastKg} kg`}</Text>
                         </View>
                         <View style={styles.track}>
                             <View style={[styles.fill, { width: `${(estimate.last_season_kg / scale) * 100}%` }]} />
@@ -92,9 +88,12 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                             <Text style={styles.barValue}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
                         </View>
                         <View style={styles.track}>
+                            {/* Solid up to the low end: that much is expected for sure */}
+                            {owner && <View style={[styles.sure, { width: `${(estimate.low_kg / scale) * 100}%` }]} />}
                             <View
                                 style={[
                                     styles.range,
+                                    owner && styles.rangeOwner,
                                     {
                                         left: `${(estimate.low_kg / scale) * 100}%`,
                                         width: `${Math.max(((estimate.high_kg - estimate.low_kg) / scale) * 100, 2)}%`,
@@ -139,8 +138,12 @@ const styles = StyleSheet.create({
         color: COLORS.rdText,
     },
     figure: {
-        ...TEXT_STYLES.figure,
-        color: COLORS.rdHarvest,
+        fontFamily: TYPOGRAPHY.figureFamily,
+        fontSize: 28,
+        lineHeight: 35,
+        letterSpacing: -0.2,
+        fontVariant: ['tabular-nums'],
+        color: COLORS.rdEstimate,
     },
     green: {
         ...TEXT_STYLES.labelLarge,
@@ -157,8 +160,17 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     barValue: {
-        ...TEXT_STYLES.labelMedium,
-        color: COLORS.rdText,
+        fontFamily: TYPOGRAPHY.figureSmallFamily,
+        fontSize: 15,
+        lineHeight: 20,
+        color: COLORS.rdEstimate,
+    },
+    barValueRecorded: {
+        fontFamily: TYPOGRAPHY.figureSmallHeavyFamily,
+        fontSize: 15,
+        lineHeight: 20,
+        letterSpacing: 0.3,
+        color: COLORS.rdEstimate,
     },
     track: {
         height: 8,
@@ -169,9 +181,17 @@ const styles = StyleSheet.create({
     fill: {
         height: 8,
         borderRadius: 4,
-        backgroundColor: COLORS.rdHarvest,
+        backgroundColor: COLORS.rdEstimate,
     },
-    // The estimate is a range, not a figure, so it is drawn as a dashed band
+    sure: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.rdEstimateSure,
+    },
+    // The estimate is a range, not a figure, so the low-to-high part is a dashed band
     range: {
         position: 'absolute',
         top: 0,
@@ -181,6 +201,10 @@ const styles = StyleSheet.create({
         borderStyle: 'dashed',
         borderColor: COLORS.rdHarvest,
         backgroundColor: COLORS.rdHarvestContainer,
+    },
+    rangeOwner: {
+        borderColor: COLORS.rdEstimate,
+        backgroundColor: COLORS.rdEstimateRange,
     },
     link: {
         height: 56,

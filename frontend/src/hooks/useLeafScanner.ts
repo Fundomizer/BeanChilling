@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { classifyLeaf } from '../services/scanner/classifyLeaf';
 import { LeafClassification } from '../types/ScannerTypes';
 import { ApiError } from '../services/apiClient';
@@ -22,22 +22,28 @@ export function useLeafScanner() {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [result, setResult] = useState<LeafClassification | null>(null);
+    // Bumped by reset(), so a check the owner cancelled can't land afterwards
+    const run = useRef(0);
 
     const scan = useCallback(async (photoUri: string) => {
+        const id = ++run.current;
         setSubmitting(true);
         setError(null);
         setResult(null);
         try {
             const classification = await classifyLeaf(photoUri);
-            setResult(classification);
+            if (id === run.current) setResult(classification);
         } catch (cause) {
-            setError(leafScanError(cause));
+            if (id === run.current) setError(leafScanError(cause));
         } finally {
-            setSubmitting(false);
+            if (id === run.current) setSubmitting(false);
         }
     }, []);
 
+    /** Clears the last check, and drops one still on its way (Cancel). */
     const reset = useCallback(() => {
+        run.current += 1;
+        setSubmitting(false);
         setResult(null);
         setError(null);
     }, []);

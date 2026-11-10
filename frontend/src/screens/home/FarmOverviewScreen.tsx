@@ -15,6 +15,7 @@ import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { harvestStyles as styles } from '../../styles/harvest/farmOverviewStyle';
 import { codeTail } from '../../utils/codeTail';
+import EmptyState from '../../components/common/EmptyState';
 import { latestRecordedSeason } from '../../utils/harvestSeasons';
 
 type FarmOverviewNav = StackNavigationProp<RootStackParams>;
@@ -54,7 +55,13 @@ export default function FarmOverviewScreen() {
             <AsyncState loading={farms.loading} error={farms.error} onRetry={farms.reload} hasData={Boolean(farms.data)}>
                 <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
                     <SectionCard label="Yield by farm" padded card>
-                        {rows.length === 0 && <Text style={roasterStyles.bodySecondary}>No farms yet.</Text>}
+                        {rows.length === 0 && (
+                            <EmptyState
+                                padded={false}
+                                title="No farms yet"
+                                detail="Each farm's recorded yield shows here once it has a harvest logged."
+                            />
+                        )}
                         {rows.map((row) => (
                             <View key={row.farm.id} style={styles.yieldRow}>
                                 <View style={styles.yieldLabels}>
@@ -76,9 +83,11 @@ export default function FarmOverviewScreen() {
 
                     <SectionCard label="Recent harvests" card>
                         {recent.length === 0 && (
-                            <View style={styles.emptyRow}>
-                                <Text style={roasterStyles.bodySecondary}>No harvests recorded yet.</Text>
-                            </View>
+                            <EmptyState
+                                title="No harvests recorded yet"
+                                detail={canEdit ? 'Log each pick and it shows here, newest first.' : 'Harvests logged on your farms show here.'}
+                                actions={canEdit ? [{ label: 'Log a harvest', onPress: () => navigation.navigate('HarvestForm', { harvestId: '' }) }] : undefined}
+                            />
                         )}
                         {recent.map((record, index) => (
                             <HarvestRecordRow

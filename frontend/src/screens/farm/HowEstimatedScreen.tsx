@@ -10,6 +10,7 @@ import { HarvestSummaryDto, formatExpectedPeriod, getHarvestSummary } from '../.
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { RootStackParams } from '../../types/navigationTypes';
 import { formatSeasonSpan } from '../../utils/formatHarvestDate';
+import { estimateProgress, estimateTallyLabel, estimateWaitingTitle } from '../../utils/estimateProgress';
 
 /**
  * Plain-language version of the estimate method (Figma "How this is
@@ -41,7 +42,16 @@ function thisFarm(summary: HarvestSummaryDto): { heading: string; lines: string[
     const estimate = summary.estimate
 
     if (estimate.status !== 'estimated') {
-        return { heading: 'Not enough data to estimate yet', lines }
+        const progress = estimateProgress(estimate)!
+        return {
+            heading: estimateWaitingTitle(progress),
+            lines: [
+                ...lines,
+                lines.length === 0
+                    ? `No finished seasons logged yet, ${estimateTallyLabel(progress)}.`
+                    : `${estimateTallyLabel(progress)}, ${progress.missing} more to go.`,
+            ],
+        }
     }
 
     const range = `${estimate.low_kg}–${estimate.high_kg} kg`
@@ -102,7 +112,7 @@ export default function HowEstimatedScreen() {
                 <Explainer label="Not counted" heading="Weather, tree age, trees added or removed">
                     <Text style={roasterStyles.bodySecondary}>
                         Harvests not logged in the app are not counted either. A farm needs at least 2 finished seasons;
-                        until then it shows "Not enough data to estimate yet".
+                        until then the farm shows how many seasons are still to go.
                     </Text>
                 </Explainer>
             </ScrollView>

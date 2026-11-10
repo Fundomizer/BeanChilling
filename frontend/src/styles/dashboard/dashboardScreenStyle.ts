@@ -86,6 +86,15 @@ export const homeStyles = StyleSheet.create({
         borderRadius: 3,
         backgroundColor: COLORS.rdHarvest,
     },
+    // Solid up to the low end of the estimate: that much is expected for sure
+    heroSure: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        height: 6,
+        borderRadius: 3,
+        backgroundColor: COLORS.rdHarvestSure,
+    },
     heroRange: {
         position: 'absolute',
         top: 0,
