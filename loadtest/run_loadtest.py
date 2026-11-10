@@ -1,0 +1,249 @@
+"""One command for the BeanChilling load test.
+
+    python run_loadtest.py                 # check: do we meet the targets at --target-users?
+    python run_loadtest.py --find-limit    # keep adding users until the targets fail
+
+What it does, start to finish:
+ 1. drops and recreates a separate *_loadtest MySQL database and runs the migrations
+ 2. fills it with test farms, trees, harvests and accounts (seed.py)
+ 3. starts a copy of the backend on it, the same way serve.py does (server.py)
+ 4. runs the simulated users in steps (locustfile.py)
+ 5. stops the backend, drops the test database, writes the report and
+    exits 0 (pass) or 1 (fail), so it can run from a script or CI
+
+The real database is never touched: every script refuses a database whose
+name doesn't end in _loadtest. Results go to results/<date-time>/.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import platform
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BACKEND_DIR = HERE.parent / "backend"
+
+CHECK_STEPS = "10,25,50,100"
+FIND_LIMIT_STEPS = "10,25,50,75,100,150,200,300,400,500"
+
+
+def find_backend_python(explicit: str | None) -> str:
+    if explicit:
+        # Absolute, because the backend steps run from inside backend/
+        return str(Path(explicit).resolve())
+    for venv in (".venv", "venv", ".env"):
+        for rel in ("Scripts/python.exe", "bin/python"):
+            candidate = BACKEND_DIR / venv / rel
+            if candidate.exists():
+                return str(candidate)
+    sys.exit("Couldn't find the backend's virtual environment; pass --backend-python <path to its python>.")
+
+
+def find_locust() -> list[str]:
+    # find_spec, not import: importing locust patches the runtime (gevent)
+    if importlib.util.find_spec("locust") is not None:
+        return [sys.executable, "-m", "locust"]
+    for rel in ("Scripts/python.exe", "bin/python"):
+        candidate = HERE / ".venv" / rel
+        if candidate.exists():
+            return [str(candidate), "-m", "locust"]
+    sys.exit("Locust isn't installed: python -m venv .venv, then .venv's pip install -r requirements.txt")
+
+
+def wait_for_health(port: int, server: subprocess.Popen, timeout: float = 90) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            sys.exit("The load-test backend stopped while starting; see server.log in the results folder.")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=3) as response:
+                if response.status == 200:
+                    return
+        except OSError:
+            pass
+        time.sleep(1)
+    sys.exit("The load-test backend didn't answer /api/health in time; see server.log.")
+
+
+def run(cmd: list[str], env: dict, log: Path | None = None, **kwargs) -> None:
+    if log:
+        with open(log, "a", encoding="utf-8") as handle:
+            result = subprocess.run(cmd, env=env, stdout=handle, stderr=subprocess.STDOUT, **kwargs)
+    else:
+        result = subprocess.run(cmd, env=env, **kwargs)
+    if result.returncode != 0:
+        sys.exit(f"Failed: {' '.join(cmd)}" + (f" (see {log.name})" if log else ""))
+
+
+def verdict(summary: dict, args) -> tuple[bool, str]:
+    steps = summary["steps"]
+    if not steps:
+        return False, "No step finished; see locust.log."
+    if args.find_limit:
+        passed = 0
+        for step in steps:
+            if not step["passed"]:
+                break
+            passed = step["users"]
+        failed = next((s for s in steps if not s["passed"]), None)
+        if failed is None:
+            return True, (f"No limit found: every step up to {steps[-1]['users']} users met the targets. "
+                          f"Add bigger steps with --steps to go further.")
+        if passed == 0:
+            return False, f"Even the first step ({failed['users']} users) missed the targets."
+        return True, (f"Limit: about {passed} users at once. At {failed['users']} users the slowest 5% took "
+                      f"{failed['p95_ms']} ms and {failed['error_rate_pct']}% of requests failed.")
+    relevant = [s for s in steps if s["users"] <= args.target_users]
+    if not relevant or relevant[-1]["users"] != args.target_users:
+        return False, f"No step ran at exactly {args.target_users} users; include it in --steps."
+    failing = [s for s in relevant if not s["passed"]]
+    if failing:
+        s = failing[0]
+        return False, (f"FAIL at {s['users']} users: slowest 5% took {s['p95_ms']} ms, "
+                       f"{s['error_rate_pct']}% of requests failed.")
+    return True, f"PASS: up to {args.target_users} users at once met the targets."
+
+
+def write_report(out: Path, summary: dict, seeded: dict, args, ok: bool, message: str, commit: str) -> None:
+    targets = summary["targets"]
+    lines = [
+        "# BeanChilling load test",
+        "",
+        f"**{message}**",
+        "",
+        f"- Date: {datetime.now():%Y-%m-%d %H:%M}",
+        f"- Mode: {'find the limit' if args.find_limit else f'check at {args.target_users} users'}",
+        f"- Targets: slowest 5% of requests (p95) under {targets['max_p95_ms']:.0f} ms, "
+        f"under {targets['max_error_pct']:g}% errors",
+        f"- Backend: commit {commit}, waitress with {args.threads} threads, on {platform.node()} "
+        f"({platform.system()} {platform.release()}, {os.cpu_count()} logical CPUs)",
+        f"- Data: " + ", ".join(f"{v} {k}" for k, v in seeded["counts"].items()) + f" (profile {args.profile})",
+        f"- Each step: {summary['step_seconds']} s, first {summary['warmup_seconds']} s not counted; "
+        f"leaf classification {'on' if summary['classify'] else 'off'}",
+        "- The simulated users ran on the same machine as the backend.",
+        "",
+        "| Users | Result | Requests/s | p50 ms | p95 ms | p99 ms | Errors % |",
+        "|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for s in summary["steps"]:
+        lines.append(f"| {s['users']} | {'pass' if s['passed'] else 'FAIL'} | {s['requests_per_second']} | "
+                     f"{s['p50_ms']} | {s['p95_ms']} | {s['p99_ms']} | {s['error_rate_pct']} |")
+    last = summary["steps"][-1] if summary["steps"] else None
+    if last:
+        lines += ["", f"## Slowest endpoints at {last['users']} users (p95)", "",
+                  "| Endpoint | Requests | p95 ms | Failures |", "|---|---:|---:|---:|"]
+        slowest = sorted(last["endpoints"].items(), key=lambda kv: kv[1]["p95_ms"], reverse=True)[:10]
+        for name, e in slowest:
+            lines.append(f"| `{name}` | {e['requests']} | {e['p95_ms']} | {e['failures']} |")
+    lines += ["", "Full charts: `report.html` in this folder."]
+    (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--find-limit", action="store_true", help="keep adding users until the targets fail")
+    parser.add_argument("--target-users", type=int, default=50, help="check mode: users that must meet the targets")
+    parser.add_argument("--max-p95-ms", type=float, default=1000)
+    parser.add_argument("--max-error-pct", type=float, default=1.0)
+    parser.add_argument("--steps", help=f"users per step (check: {CHECK_STEPS}; find-limit: {FIND_LIMIT_STEPS})")
+    parser.add_argument("--step-seconds", type=int, default=60)
+    parser.add_argument("--warmup-seconds", type=int, default=15)
+    parser.add_argument("--profile", choices=["small", "large"], default="large", help="how much test data")
+    parser.add_argument("--no-classify", action="store_true", help="leave out leaf classification")
+    parser.add_argument("--threads", type=int, default=4, help="waitress threads (the home server uses 4)")
+    parser.add_argument("--port", type=int, default=5099)
+    parser.add_argument("--db-url", default=os.environ.get(
+        "LOADTEST_DATABASE_URL", "mysql+pymysql://root:@localhost:3306/beanchilling_loadtest"))
+    parser.add_argument("--backend-python", help="the backend venv's python (found automatically if in backend/)")
+    parser.add_argument("--keep-db", action="store_true", help="leave the test database in place afterwards")
+    parser.add_argument("--classifier-model", help="the classifier .pt file, if not at backend/app/ml_models/")
+    args = parser.parse_args()
+
+    # The model file isn't in git; without it classification answers 503, which
+    # would count as errors that have nothing to do with load
+    model = Path(args.classifier_model or os.environ.get("COFFEE_CLASSIFIER_MODEL_PATH")
+                 or BACKEND_DIR / "app" / "ml_models" / "coffee_classifier.pt").resolve()
+    if not args.no_classify and not model.exists():
+        print(f"No classifier model at {model}; leaf classification is left out (use --classifier-model).")
+        args.no_classify = True
+
+    if not args.db_url.rsplit("/", 1)[-1].split("?", 1)[0].endswith("_loadtest"):
+        sys.exit("The database name in --db-url must end in _loadtest.")
+    steps = args.steps or (FIND_LIMIT_STEPS if args.find_limit else CHECK_STEPS)
+    max_users = max(int(n) for n in steps.split(","))
+    backend_python = find_backend_python(args.backend_python)
+    locust_cmd = find_locust()
+
+    out = HERE / "results" / datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    out.mkdir(parents=True)
+    env = {**os.environ, "DATABASE_URL": args.db_url, "PYTHONUNBUFFERED": "1"}
+    if not args.no_classify:
+        env["COFFEE_CLASSIFIER_MODEL_PATH"] = str(model)
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                            cwd=HERE).stdout.strip() or "unknown"
+
+    print(f"[1/4] Preparing the test database and data ({args.profile})...")
+    run([backend_python, str(HERE / "seed.py"), "--reset", "--profile", args.profile,
+         "--owners", str(max_users), "--out", str(out / "accounts.json")], env, out / "seed.log", cwd=BACKEND_DIR)
+    seeded = json.loads((out / "accounts.json").read_text(encoding="utf-8"))
+    print("      " + ", ".join(f"{v} {k}" for k, v in seeded["counts"].items()))
+
+    print(f"[2/4] Starting the backend on port {args.port} ({args.threads} threads)...")
+    server_log = open(out / "server.log", "w", encoding="utf-8")
+    server = subprocess.Popen([backend_python, str(HERE / "server.py"), "--port", str(args.port),
+                               "--threads", str(args.threads)], env=env, cwd=BACKEND_DIR,
+                              stdout=server_log, stderr=subprocess.STDOUT)
+    try:
+        wait_for_health(args.port, server)
+        total = len(steps.split(",")) * args.step_seconds
+        print(f"[3/4] Running {'find-limit' if args.find_limit else 'check'} with steps {steps} users, "
+              f"{args.step_seconds} s each (up to {total // 60} min {total % 60} s)...")
+        locust_env = {
+            **env,
+            "LOADTEST_ACCOUNTS": str(out / "accounts.json"),
+            "LOADTEST_SUMMARY": str(out / "summary.json"),
+            "LOADTEST_STEPS": steps,
+            "LOADTEST_STEP_SECONDS": str(args.step_seconds),
+            "LOADTEST_WARMUP_SECONDS": str(args.warmup_seconds),
+            "LOADTEST_CLASSIFY": "0" if args.no_classify else "1",
+            "LOADTEST_STOP_ON_FAIL": "1" if args.find_limit else "0",
+            "LOADTEST_MAX_P95_MS": str(args.max_p95_ms),
+            "LOADTEST_MAX_ERROR_PCT": str(args.max_error_pct),
+        }
+        with open(out / "locust.log", "w", encoding="utf-8") as locust_log:
+            subprocess.run(locust_cmd + [
+                "-f", str(HERE / "locustfile.py"), "--headless", "--host", f"http://127.0.0.1:{args.port}",
+                "--html", str(out / "report.html"), "--csv", str(out / "locust"), "--only-summary",
+            ], env=locust_env, cwd=HERE, stdout=locust_log, stderr=subprocess.STDOUT)
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            server.kill()
+        server_log.close()
+        print("[4/4] Backend stopped" + ("" if args.keep_db else ", dropping the test database"))
+        if not args.keep_db:
+            subprocess.run([backend_python, str(HERE / "seed.py"), "--drop"], env=env, cwd=BACKEND_DIR,
+                           capture_output=True)
+
+    summary_path = out / "summary.json"
+    if not summary_path.exists():
+        sys.exit(f"Locust wrote no summary; see {out / 'locust.log'}")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    ok, message = verdict(summary, args)
+    write_report(out, summary, seeded, args, ok, message, commit)
+    print()
+    print((out / "summary.md").read_text(encoding="utf-8"))
+    print(f"Results: {out}")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
