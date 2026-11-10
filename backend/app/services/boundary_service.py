@@ -16,21 +16,25 @@ the app fills `claimed` and draws the outline as the edge.
 """
 import math
 
+from sqlalchemy import select
+
 from app.extensions import db
 from app.models import Farm
+from app.models.coffee_tree import CoffeeTree
 
 BUFFER_METRES = 15
 _METRES_PER_DEGREE_LAT = 111_320
 _POINTS_PER_TREE = 8
 
 
+def _point(coordinate: str) -> tuple[float, float]:
+    """A stored "lat,lng" as (lng, lat)."""
+    lat, lng = (float(v) for v in coordinate.split(","))
+    return lng, lat
+
+
 def _tree_points(farm: Farm) -> list[tuple[float, float]]:
-    points = []
-    for tree in farm.trees:
-        if tree.coordinate:
-            lat, lng = (float(v) for v in tree.coordinate.split(","))
-            points.append((lng, lat))
-    return points
+    return [_point(tree.coordinate) for tree in farm.trees if tree.coordinate]
 
 
 def _circle(lng: float, lat: float) -> list[tuple[float, float]]:
@@ -66,13 +70,16 @@ def _convex_hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]
     return lower[:-1] + upper[:-1]
 
 
-def auto_boundary(farm: Farm) -> list[list[float]] | None:
-    """The outline around the farm's trees, or None while it has no trees."""
-    pins = _tree_points(farm)
+def _outline_around(pins: list[tuple[float, float]]) -> list[list[float]] | None:
     if not pins:
         return None
     hull = _convex_hull([point for pin in pins for point in _circle(*pin)])
     return _closed([list(p) for p in hull])
+
+
+def auto_boundary(farm: Farm) -> list[list[float]] | None:
+    """The outline around the farm's trees, or None while it has no trees."""
+    return _outline_around(_tree_points(farm))
 
 
 def _closed(ring: list[list[float]]) -> list[list[float]]:
@@ -113,7 +120,48 @@ def _clip_closer(ring, own, other, lat_scale):
     return out
 
 
-def claimed_area(farm: Farm, polygon: list[list[float]], neighbours: list[Farm]) -> list[list[list[float]]]:
+def _rival_trees(farm_id: int, box) -> list[tuple[float, float]]:
+    """The tree pins of every other farm whose outline's bounding box touches
+    `box`, in farm order and tree order.
+
+    Reads all farms and trees in two plain queries (not one query per farm,
+    and no ORM objects), then skips far-away farms with a cheap box check
+    before working out any outline. The box check is a little generous (it
+    allows a full buffer around the outermost trees), so it never skips a
+    farm the exact test below would keep."""
+    pins_by_farm: dict[int, list[tuple[float, float]]] = {}
+    for other_id, coordinate in db.session.execute(
+        select(CoffeeTree.farm_id, CoffeeTree.coordinate)
+        .where(CoffeeTree.farm_id != farm_id, CoffeeTree.coordinate.is_not(None))
+        .order_by(CoffeeTree.farm_id, CoffeeTree.tree_id)
+    ):
+        if coordinate:
+            pins_by_farm.setdefault(other_id, []).append(_point(coordinate))
+
+    rivals = []
+    for other_id, drawn in db.session.execute(
+        select(Farm.farm_id, Farm.boundary).where(Farm.farm_id != farm_id).order_by(Farm.farm_id)
+    ):
+        pins = pins_by_farm.get(other_id, [])
+        if drawn:
+            other_ring = drawn
+        else:
+            if not pins:
+                continue
+            lngs, lats = [p[0] for p in pins], [p[1] for p in pins]
+            d_lat = BUFFER_METRES / _METRES_PER_DEGREE_LAT
+            widest = max(abs(min(lats)), abs(max(lats))) + d_lat
+            d_lng = BUFFER_METRES / (_METRES_PER_DEGREE_LAT * max(math.cos(math.radians(widest)), 0.01))
+            rough = (min(lngs) - d_lng, min(lats) - d_lat, max(lngs) + d_lng, max(lats) + d_lat)
+            if not _bboxes_touch(box, rough):
+                continue
+            other_ring = _outline_around(pins)
+        if _bboxes_touch(box, _bbox(other_ring)):
+            rivals.extend(pins)
+    return rivals
+
+
+def claimed_area(farm: Farm, polygon: list[list[float]]) -> list[list[list[float]]]:
     """The pieces of `polygon` where this farm has the nearest tree.
 
     With no neighbouring farm whose outline overlaps, the whole polygon. With
@@ -124,14 +172,7 @@ def claimed_area(farm: Farm, polygon: list[list[float]], neighbours: list[Farm])
     ring = [tuple(p) for p in polygon[:-1]] if polygon[0] == polygon[-1] else [tuple(p) for p in polygon]
     own_pins = _tree_points(farm)
     box = _bbox(ring)
-    rivals = []
-    for other in neighbours:
-        if other.farm_id == farm.farm_id:
-            continue
-        other_ring = farm_boundary(other, with_claim=False)["polygon"]
-        if not other_ring or not _bboxes_touch(box, _bbox(other_ring)):
-            continue
-        rivals.extend(_tree_points(other))
+    rivals = _rival_trees(farm.farm_id, box)
     if not rivals:
         return [_closed([list(p) for p in ring])]
     lat_scale = max(math.cos(math.radians(ring[0][1])), 0.01)
@@ -155,7 +196,7 @@ def farm_boundary(farm: Farm, with_claim: bool = True) -> dict:
     polygon, edited = (farm.boundary, True) if farm.boundary else (auto_boundary(farm), False)
     result = {"polygon": polygon, "edited": edited}
     if with_claim and polygon:
-        result["claimed"] = claimed_area(farm, polygon, Farm.query.all())
+        result["claimed"] = claimed_area(farm, polygon)
     return result
 
 
