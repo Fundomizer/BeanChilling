@@ -1,0 +1,148 @@
+{
+ "n_train": 1287,
+ "n_round2": 839,
+ "n_september": 448,
+ "phones": [
+  "12mini",
+  "15",
+  "samsung_galaxy_a36_5g",
+  "samsung_sm_n960f",
+  "xiaomi_2410crp4cg",
+  "xr"
+ ],
+ "trees_round2": [
+  "arabica/1",
+  "arabica/2",
+  "arabica/3",
+  "arabica/4",
+  "arabica/5",
+  "robusta/1",
+  "robusta/2",
+  "robusta/3",
+  "robusta/4",
+  "robusta/5"
+ ],
+ "per_class": {
+  "arabica": 613,
+  "robusta": 674
+ },
+ "train_info": {
+  "losses": [
+   0.7043,
+   0.6414,
+   0.6169,
+   0.6137,
+   0.6044,
+   0.5895,
+   0.5756,
+   0.5824,
+   0.547,
+   0.55,
+   0.567,
+   0.5746,
+   0.556,
+   0.5559,
+   0.537
+  ],
+  "trainable_params": 1026,
+  "device": "cuda",
+  "img_per_s": 92.8,
+  "train_seconds": 208.0
+ },
+ "dev_new_plus_old": {
+  "mean": 0.4871633855562427,
+  "seed_means": [
+   0.4818627602556174,
+   0.4938378684807256,
+   0.4857895279323851
+  ],
+  "per_phone": {
+   "15": 0.47835738335738337,
+   "samsung_galaxy_a36_5g": 0.49603896103896106,
+   "samsung_sm_n960f": 0.4984343434343434,
+   "xiaomi_2410crp4cg": 0.475822854394283
+  }
+ },
+ "september_on_dev_sets": {
+  "mean": 0.5000517934446506,
+  "per_phone": {
+   "15": 0.5047835497835497,
+   "samsung_galaxy_a36_5g": 0.49523809523809526,
+   "samsung_sm_n960f": 0.5103896103896104,
+   "xiaomi_2410crp4cg": 0.489795918367347
+  },
+  "pred_robusta": 0.028605482717520857,
+  "all_round2_photos_bacc": 0.504733492442323,
+  "sets": [
+   {
+    "fold": 0,
+    "held_out": "15",
+    "bacc": 0.5536363636363636
+   },
+   {
+    "fold": 0,
+    "held_out": "samsung_galaxy_a36_5g",
+    "bacc": 0.5
+   },
+   {
+    "fold": 0,
+    "held_out": "samsung_sm_n960f",
+    "bacc": 0.5454545454545454
+   },
+   {
+    "fold": 0,
+    "held_out": "xiaomi_2410crp4cg",
+    "bacc": 0.46938775510204084
+   },
+   {
+    "fold": 1,
+    "held_out": "15",
+    "bacc": 0.4857142857142857
+   },
+   {
+    "fold": 1,
+    "held_out": "samsung_galaxy_a36_5g",
+    "bacc": 0.4857142857142857
+   },
+   {
+    "fold": 1,
+    "held_out": "samsung_sm_n960f",
+    "bacc": 0.4857142857142857
+   },
+   {
+    "fold": 1,
+    "held_out": "xiaomi_2410crp4cg",
+    "bacc": 0.5
+   },
+   {
+    "fold": 2,
+    "held_out": "15",
+    "bacc": 0.475
+   },
+   {
+    "fold": 2,
+    "held_out": "samsung_galaxy_a36_5g",
+    "bacc": 0.5
+   },
+   {
+    "fold": 2,
+    "held_out": "samsung_sm_n960f",
+    "bacc": 0.5
+   },
+   {
+    "fold": 2,
+    "held_out": "xiaomi_2410crp4cg",
+    "bacc": 0.5
+   }
+  ]
+ },
+ "old_vivo_informational": {
+  "n": 112,
+  "new_model_bacc": 0.618341307814992,
+  "new_model_pred_robusta": 0.625,
+  "september_bacc": 0.48437001594896334,
+  "september_pred_robusta": 0.125
+ },
+ "saved": "C:\\Users\\Admin\\Desktop\\Project\\IT Project 1\\BeanChilling\\ai\\coffee_classifier_round2_final.pt",
+ "total_seconds": 305
+}

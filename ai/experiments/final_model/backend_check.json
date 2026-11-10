@@ -1,0 +1,38 @@
+{
+ "round2 sample (seen in training)": {
+  "n": 120,
+  "tensor_max_diff": {
+   "max": 0.0,
+   "median": 0.0
+  },
+  "detector_iou_vs_hand": {
+   "median": 0.9781807231665276,
+   "share_ge_0.7": 0.9833333333333333,
+   "leaf_found": 1.0
+  },
+  "same_variety_backend_vs_training": 0.9083333333333333,
+  "bacc_training_hand_box": 0.6810225062517365,
+  "bacc_backend_detector": 0.7225618227285358,
+  "training_pred_robusta": 0.35833333333333334,
+  "backend_pred_robusta": 0.35,
+  "backend_seconds_per_photo_cpu": 1.8243235349655151
+ },
+ "old vivo (phone never in training)": {
+  "n": 112,
+  "tensor_max_diff": {
+   "max": 0.0,
+   "median": 0.0
+  },
+  "detector_iou_vs_hand": {
+   "median": 0.9495821884685517,
+   "share_ge_0.7": 0.9553571428571429,
+   "leaf_found": 0.9910714285714286
+  },
+  "same_variety_backend_vs_training": 0.8839285714285714,
+  "bacc_training_hand_box": 0.618341307814992,
+  "bacc_backend_detector": 0.6810207336523126,
+  "training_pred_robusta": 0.625,
+  "backend_pred_robusta": 0.6339285714285714,
+  "backend_seconds_per_photo_cpu": 1.7415276765823364
+ }
+}
