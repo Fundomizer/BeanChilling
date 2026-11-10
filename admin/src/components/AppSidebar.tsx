@@ -30,7 +30,7 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
         label: "Monitoring",
         items: [
             { label: "Activity Logs", href: "/admin-panel/user-activity-logs", icon: userActivityIcon },
-            { label: "Server Errors", href: "/admin-panel/server-errors", icon: serverErrorsIcon },
+            // { label: "Server Errors", href: "/admin-panel/server-errors", icon: serverErrorsIcon },
         ]
     },
     {
@@ -40,14 +40,14 @@ const sideNavItems: Array<{ label: string; items: NavItemType[] }> = [
             { label: "Manage Users", href: "/admin-panel/manage-users", icon: manageUsersIcon },
         ]
     },
-    {
-        label: "System",
-        items: [
-            { label: "Server", href: "/admin-panel/server", icon: serverIcon },
-            { label: "Settings", href: "/admin-panel/settings", icon: settingsIcon },
-            { label: "Backup & Restoration", href: "/admin-panel/backup-and-restoration", icon: backupRestorationIcon },
-        ]
-    },
+    // {
+    //     label: "System",
+    //     items: [
+    //         { label: "Server", href: "/admin-panel/server", icon: serverIcon },
+    //         { label: "Settings", href: "/admin-panel/settings", icon: settingsIcon },
+    //         { label: "Backup & Restoration", href: "/admin-panel/backup-and-restoration", icon: backupRestorationIcon },
+    //     ]
+    // },
 ]
 
 
