@@ -10,7 +10,7 @@ the test, cleans up and reports PASS/FAIL.
 2. Fills it with test data. The default `large` profile has 200 farm owners (simulated users share them when there are more),
    200 farms, 20,000 trees, 5,000 harvests and an admin account.
 3. Starts a copy of the backend on that database, the same way `serve.py` does
-   (waitress, 4 threads), on port 5099.
+   (waitress, 8 threads, up to 500 connections), on port 5099.
 4. Runs simulated users in steps (for example 10, then 25, then 50 at once).
    Each user waits 1-5 s between actions, like a person reading the screen:
    - **Farm owners** (60% of users): sign in, Home, farms, trees, map outline,
@@ -60,8 +60,8 @@ Useful options:
 | `--steps 10,20,30` | your own steps |
 | `--step-seconds 120` | longer steps (steadier numbers) |
 | `--profile small` | about as much data as the live server has now |
-| `--threads 8` | try more waitress threads than the home server uses |
-| `--connection-limit 500` | allow more open connections than waitress's default of 100 |
+| `--threads 16` | try other waitress thread counts (serve.py uses 8) |
+| `--connection-limit 1000` | try other connection limits (serve.py uses 500; waitress's own default is 100) |
 | `--label before-fix` | add a name to the results folder, to keep runs apart when comparing |
 | `--no-classify` | leave out leaf classification (the heaviest request) |
 | `--classifier-model path\to\coffee_classifier.pt` | when the model isn't in `backend/app/ml_models/` |

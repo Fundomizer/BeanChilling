@@ -19,10 +19,9 @@ from app import create_app  # noqa: E402
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=5099)
-    # waitress's default, which is what serve.py (the home server) uses
-    parser.add_argument("--threads", type=int, default=4)
-    # waitress's default again: at most this many open connections at once
-    parser.add_argument("--connection-limit", type=int, default=100)
+    # The same as serve.py (the home server)
+    parser.add_argument("--threads", type=int, default=8)
+    parser.add_argument("--connection-limit", type=int, default=500)
     args = parser.parse_args()
 
     name = os.environ.get("DATABASE_URL", "").rsplit("/", 1)[-1].split("?", 1)[0]

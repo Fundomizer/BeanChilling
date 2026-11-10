@@ -13,6 +13,12 @@ Usage:
     python serve.py
     HOST=0.0.0.0 PORT=5000 python serve.py   # the defaults, spelled out
 
+Waitress runs 8 worker threads and accepts up to 500 open connections
+(WAITRESS_THREADS / WAITRESS_CONNECTION_LIMIT to change them). Its own
+defaults, 4 and 100, capped the server at about 100 people at once in the
+load test (loadtest/); with 8 and 500 it held 300 at once without missing the
+targets.
+
 Find this machine's LAN address with `ipconfig` (the "Wireless LAN adapter
 Wi-Fi" entry's IPv4 Address) and put it in `frontend/.env` as
 `API_BASE_URL=http://<that address>:5000` -- see the comment there for the
@@ -68,5 +74,8 @@ if __name__ == "__main__":
     server = create_app()
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "5000"))
-    print(f"Serving on http://{host}:{port} (and every address this machine has) -- Ctrl+C to stop")
-    serve(server, host=host, port=port)
+    threads = int(os.environ.get("WAITRESS_THREADS", "8"))
+    connection_limit = int(os.environ.get("WAITRESS_CONNECTION_LIMIT", "500"))
+    print(f"Serving on http://{host}:{port} (and every address this machine has), {threads} threads, "
+          f"up to {connection_limit} connections -- Ctrl+C to stop")
+    serve(server, host=host, port=port, threads=threads, connection_limit=connection_limit)

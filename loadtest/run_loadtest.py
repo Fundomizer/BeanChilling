@@ -160,9 +160,9 @@ def main() -> None:
     parser.add_argument("--warmup-seconds", type=int, default=15)
     parser.add_argument("--profile", choices=["small", "large"], default="large", help="how much test data")
     parser.add_argument("--no-classify", action="store_true", help="leave out leaf classification")
-    parser.add_argument("--threads", type=int, default=4, help="waitress threads (the home server uses 4)")
-    parser.add_argument("--connection-limit", type=int, default=100,
-                        help="waitress's most open connections at once (the home server uses 100)")
+    parser.add_argument("--threads", type=int, default=8, help="waitress threads (serve.py uses 8)")
+    parser.add_argument("--connection-limit", type=int, default=500,
+                        help="waitress's most open connections at once (serve.py uses 500)")
     parser.add_argument("--label", help="a name for this run, added to its results folder (e.g. before-fix)")
     parser.add_argument("--port", type=int, default=5099)
     parser.add_argument("--db-url", default=os.environ.get(
