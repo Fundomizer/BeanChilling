@@ -20,6 +20,8 @@ import { COLORS } from '../../styles/theme';
 import { formFieldStyles } from '../../styles/common/formFieldStyle';
 import { addTreeSheetStyles } from '../../styles/farm/addTreeSheetStyle';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
+import { EARLIEST_PICKER_DATE } from '../../utils/datePickerLimits';
+import { confirmDestructive } from '../../utils/confirmDestructive';
 
 export interface AddTreeSheetProps {
     visible: boolean;
@@ -31,6 +33,13 @@ export interface AddTreeSheetProps {
      * must not wipe out photos/fields the farmer already entered.
      */
     sessionKey: number;
+    /**
+     * A message for the farmer while the sheet is open ("Tree saved. Take the
+     * next tree's photo.", or why a save failed). MapScreen's Snackbar sits
+     * under this Modal, so it was never seen with the sheet open (QA 2026-11-09,
+     * B7).
+     */
+    notice?: string | null;
     /**
      * A coordinate the farmer just placed by tapping the map (the fallback
      * path -- see onRequestManualPin). A new array arrives each time the map
@@ -116,6 +125,7 @@ export default function AddTreeSheet({
     onCancel,
     draft = null,
     carryOver = null,
+    notice = null,
 }: AddTreeSheetProps) {
     // Keeps Save Tree above the phone's navigation bar
     const bottomSpace = useBottomSafeSpace();
@@ -222,6 +232,9 @@ export default function AddTreeSheet({
                 applyCoordinates(draft.coordinates);
             }
         }
+        // Back to the tree photo for the next tree; Save & add next left the
+        // sheet scrolled to its buttons (QA 2026-11-09, B13)
+        scrollRef.current?.scrollTo({ y: 0, animated: false });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sessionKey]);
 
@@ -378,15 +391,32 @@ export default function AddTreeSheet({
         !datePlanted && 'date planted',
     ].filter(Boolean) as string[];
 
+    // Photos, a pin, a name or a date are work the farmer would lose: ask
+    // first, the way the app does before any other discard (QA C-list, "Add
+    // tree discards work without asking").
+    async function handleClose() {
+        const hasWork = Boolean(treePhotoUri || leafPhotoUri || name.trim() || (coordinates && !locationFromLeaf.current && manualOverride.current) || (datePlanted && !carryOver));
+        if (hasWork) {
+            const discard = await confirmDestructive({
+                title: 'Discard this tree?',
+                message: "The photos and details you added won't be saved.",
+                confirmLabel: 'Discard',
+                cancelLabel: 'Keep editing',
+            });
+            if (!discard) return;
+        }
+        onCancel();
+    }
+
     return (
         <Modal
             visible={visible}
             transparent
             animationType="slide"
-            onRequestClose={onCancel}
+            onRequestClose={handleClose}
         >
             <View style={addTreeSheetStyles.backdrop}>
-                <Pressable style={addTreeSheetStyles.backdropTouchable} onPress={onCancel} />
+                <Pressable style={addTreeSheetStyles.backdropTouchable} onPress={handleClose} accessible={false} importantForAccessibility="no" />
 
                 <View style={[addTreeSheetStyles.sheet, { paddingBottom: addTreeSheetStyles.sheet.paddingBottom + bottomSpace, maxHeight: sheetMaxHeight }]}>
                     <View style={addTreeSheetStyles.dragHandle} />
@@ -394,7 +424,14 @@ export default function AddTreeSheet({
                     {/* Header */}
                     <View style={addTreeSheetStyles.headerRow}>
                         <Text style={addTreeSheetStyles.title}>Add tree</Text>
-                        <Pressable onPress={onCancel} style={addTreeSheetStyles.closeButton}>
+                        <Pressable
+                            onPress={handleClose}
+                            style={addTreeSheetStyles.closeButton}
+                            // Named, and 48dp to the finger (QA 2026-11-09, U2/U5)
+                            accessibilityRole="button"
+                            accessibilityLabel="Close"
+                            hitSlop={9}
+                        >
                             <MaterialDesignIcons name={'close' as never} size={18} color={COLORS.mutedInk} />
                         </Pressable>
                     </View>
@@ -439,7 +476,7 @@ export default function AddTreeSheet({
                                         <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
                                         {address && <Text style={addTreeSheetStyles.coordAddressText}>{address}</Text>}
                                     </View>
-                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Adjust the tree's location on the map">
+                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Adjust the tree's location on the map" hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
                                         <Text style={addTreeSheetStyles.linkText}>Adjust</Text>
                                     </Pressable>
                                 </View>
@@ -449,7 +486,7 @@ export default function AddTreeSheet({
                                     <Text style={[addTreeSheetStyles.coordAddressText, addTreeSheetStyles.coordGrow]}>
                                         {locationError ?? 'Take the tree photo to record its location.'}
                                     </Text>
-                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand">
+                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand" hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
                                         <Text style={addTreeSheetStyles.linkText}>Place pin on map</Text>
                                     </Pressable>
                                 </View>
@@ -508,6 +545,10 @@ export default function AddTreeSheet({
                         <View style={addTreeSheetStyles.typeRow}>
                             <Pressable
                                 onPress={() => setCoffeeType('arabica')}
+                                // TalkBack hears which one is chosen (QA 2026-11-09, U3)
+                                accessibilityRole="radio"
+                                accessibilityState={{ checked: coffeeType === 'arabica' }}
+                                accessibilityLabel="Arabica"
                                 style={[
                                     addTreeSheetStyles.typeButton,
                                     coffeeType === 'arabica'
@@ -528,6 +569,10 @@ export default function AddTreeSheet({
 
                             <Pressable
                                 onPress={() => setCoffeeType('robusta')}
+                                // TalkBack hears which one is chosen (QA 2026-11-09, U3)
+                                accessibilityRole="radio"
+                                accessibilityState={{ checked: coffeeType === 'robusta' }}
+                                accessibilityLabel="Robusta"
                                 style={[
                                     addTreeSheetStyles.typeButton,
                                     coffeeType === 'robusta'
@@ -561,7 +606,9 @@ export default function AddTreeSheet({
                             value={name}
                             onChangeText={setName}
                             placeholder="For example Mother tree"
-                            left={<TextInput.Icon icon={LeafIcon} />}
+                            accessibilityLabel="Tree name, optional"
+                            maxLength={255}
+                            left={<TextInput.Icon icon={LeafIcon} accessible={false} importantForAccessibility="no-hide-descendants" />}
                             style={addTreeSheetStyles.input}
                             outlineStyle={addTreeSheetStyles.inputOutline}
                         />
@@ -586,6 +633,7 @@ export default function AddTreeSheet({
                                 value={datePlanted ?? new Date()}
                                 mode="date"
                                 display="default"
+                                minimumDate={EARLIEST_PICKER_DATE}
                                 maximumDate={new Date()}
                                 onValueChange={(_event, selectedDate) => {
                                     setShowDatePicker(false);
@@ -597,6 +645,15 @@ export default function AddTreeSheet({
                     </ScrollView>
 
                     <View style={addTreeSheetStyles.footer}>
+                        {notice && !classifying && (
+                            <Text
+                                style={addTreeSheetStyles.noticeText}
+                                accessibilityRole="alert"
+                                accessibilityLiveRegion="polite"
+                            >
+                                {notice}
+                            </Text>
+                        )}
                         {classifying && (
                             <Text style={addTreeSheetStyles.waitingText}>
                                 Checking the leaf photo -- Save is ready in a moment.

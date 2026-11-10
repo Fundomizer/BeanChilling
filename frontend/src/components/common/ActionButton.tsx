@@ -75,6 +75,8 @@ export default function ActionButton({
             disabled={inactive}
             accessibilityRole="button"
             accessibilityLabel={label}
+            // TalkBack says "disabled" / "busy" instead of only showing it (QA C-list)
+            accessibilityState={{ disabled: inactive, busy: loading }}
             style={({ pressed }) => [
                 actionButtonStyles.button,
                 isTile && actionButtonStyles.tile,

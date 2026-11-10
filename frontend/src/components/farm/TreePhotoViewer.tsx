@@ -80,6 +80,10 @@ export default function TreePhotoViewer({ visible, photos, initialIndex, onClose
                             {source && !failed.includes(source.uri) ? (
                                 <Image
                                     source={source}
+                                    // Named for TalkBack (QA C-list: images had no labels)
+                                    accessible
+                                    accessibilityRole="image"
+                                    accessibilityLabel={which === 'tree' ? 'Tree photo' : 'Leaf photo'}
                                     style={styles.photo}
                                     resizeMode="contain"
                                     onError={() => setFailed((list) => [...list, source.uri])}

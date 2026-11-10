@@ -1,7 +1,7 @@
 import { ComponentRef, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import ActionButton from "../../components/common/ActionButton";
 import ActionBar from "../../components/common/ActionBar";
@@ -17,6 +17,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { authStyles } from "../../styles/auth/authSharedStyle";
 import { COLORS } from "../../styles/theme";
 import TermsModal from "@/components/forms/TermsModal";
+import { openOwnerHome } from "../../navigation/openOwnerHome";
 
 
 type SignupNavProp = StackNavigationProp<AuthStackParams, 'Signup'>
@@ -51,6 +52,10 @@ export default function SignupScreen() {
             setFormError('Fill in every field.')
             return
         }
+        if (password.length < 8) {
+            setFormError('Use at least 8 characters for the password.')
+            return
+        }
         if (password !== confirmPassword) {
             setFormError('Passwords do not match.')
             return
@@ -62,7 +67,7 @@ export default function SignupScreen() {
 
         setFormError(null)
         const ok = await signup(firstName, lastName, email, password)
-        if (ok) navigation.navigate('Home')
+        if (ok) openOwnerHome(navigation)
     }
 
     function handleCheckboxPress() {
@@ -93,30 +98,37 @@ export default function SignupScreen() {
 
             <View style={authStyles.fields}>
                 <AppTextInput
-                    placeholder="First name"
+                    label="First name"
+                    maxLength={255}
                     onChangeText={setFirstName}
                     leftIcon={require('../../assets/icons/personCheckIcon.png')}
                 />
                 <AppTextInput
-                    placeholder="Last name"
+                    label="Last name"
+                    maxLength={255}
                     onChangeText={setLastName}
                     leftIcon={require('../../assets/icons/personCheckIcon.png')}
                 />
                 <AppTextInput
-                    placeholder="Email"
+                    label="Email"
+                    maxLength={255}
                     onChangeText={setEmail}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     leftIcon={require('../../assets/icons/mailIcon.png')}
                 />
                 <AppTextInput
-                    placeholder="Password"
+                    label="Password"
+                    maxLength={128}
                     isSensitive={true}
                     onChangeText={setPassword}
                     leftIcon={require('../../assets/icons/lockIcon.png')}
                 />
+                {/* The server's rule, said before Sign up instead of after (QA 2026-11-09, B10) */}
+                <Text style={authStyles.fieldHint}>At least 8 characters.</Text>
                 <AppTextInput
-                    placeholder="Confirm password"
+                    label="Confirm password"
+                    maxLength={128}
                     isSensitive={true}
                     onChangeText={setConfirmPassword}
                     leftIcon={require('../../assets/icons/lockIcon.png')}
@@ -142,10 +154,13 @@ export default function SignupScreen() {
                 </View>
             )}
 
-            <Text style={authStyles.switchLine}>
-                {'Already have an account?  '}
-                <Text onPress={handleGoToLoginPress} style={authStyles.switchLink}>Sign in</Text>
-            </Text>
+            {/* The whole line is the link, 48dp tall (U5) */}
+            <Pressable onPress={handleGoToLoginPress} style={authStyles.switchRow} accessibilityRole="link" accessibilityLabel="Sign in">
+                <Text style={authStyles.switchLine}>
+                    {'Already have an account?  '}
+                    <Text style={authStyles.switchLink}>Sign in</Text>
+                </Text>
+            </Pressable>
             </ScrollView>
 
             {/* Fixed at the bottom: the form is long, and the keyboard covers its end */}

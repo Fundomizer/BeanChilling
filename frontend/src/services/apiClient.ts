@@ -280,7 +280,10 @@ async function authedFetch(path: string, init: RequestInit): Promise<Response> {
         })
 
     const response = await send()
-    if (response.status !== 401 || !getSession()) return response
+    // 422 is how the server answers a token it can't read at all (signed with
+    // an old key, say): same as an expired one, refresh or go back to sign in.
+    // It used to be shown as "Couldn't load your farms" (QA 2026-11-08, finding 2).
+    if ((response.status !== 401 && response.status !== 422) || !getSession()) return response
 
     const outcome = await refreshAccessToken()
     if (outcome === 'refreshed') return send()

@@ -1,7 +1,7 @@
 import { CompositeNavigationProp, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { ComponentRef, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import ActionButton from "../../components/common/ActionButton";
 import ActionBar from "../../components/common/ActionBar";
@@ -14,6 +14,7 @@ import { authStyles } from "../../styles/auth/authSharedStyle";
 import { COLORS } from "../../styles/theme";
 import { AuthStackParams, RootStackParams } from "../../types/navigationTypes";
 import { useAuth } from "../../hooks/useAuth";
+import { openOwnerHome } from "../../navigation/openOwnerHome";
 import { getAppVersionLabel } from "../../services/appVersion";
 
 
@@ -62,7 +63,7 @@ export default function LoginScreen() {
         if (!canSubmit) return
 
         const ok = await login(email, password, rememberMe)
-        if (ok) navigation.navigate('Home')
+        if (ok) openOwnerHome(navigation)
     }
 
     function handleBrowseFarmsPress() {
@@ -80,7 +81,8 @@ export default function LoginScreen() {
             <View style={authStyles.signInGroup}>
                 <View style={authStyles.fields}>
                     <AppTextInput
-                        placeholder="Email"
+                        label="Email"
+                        maxLength={255}
                         onChangeText={setEmail}
                         keyboardType="email-address"
                         autoCapitalize="none"
@@ -88,7 +90,8 @@ export default function LoginScreen() {
                         style={error ? authStyles.inputInvalid : undefined}
                     />
                     <AppTextInput
-                        placeholder="Password"
+                        label="Password"
+                        maxLength={128}
                         isSensitive={true}
                         onChangeText={setPassword}
                         leftIcon={require('../../assets/icons/lockIcon.png')}
@@ -121,10 +124,14 @@ export default function LoginScreen() {
                     loading={submitting}
                 />
 
-                <Text style={authStyles.switchLine}>
-                    {"Don't have an account?  "}
-                    <Text onPress={handleGoToSingupPress} style={authStyles.switchLink}>Sign up</Text>
-                </Text>
+                {/* The whole line is the link, 48dp tall: the word alone was a
+                    53x20dp target (QA 2026-11-09, U5). */}
+                <Pressable onPress={handleGoToSingupPress} style={authStyles.switchRow} accessibilityRole="link" accessibilityLabel="Sign up">
+                    <Text style={authStyles.switchLine}>
+                        {"Don't have an account?  "}
+                        <Text style={authStyles.switchLink}>Sign up</Text>
+                    </Text>
+                </Pressable>
             </View>
 
             <View style={authStyles.footerGroup}>

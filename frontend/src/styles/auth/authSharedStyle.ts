@@ -59,6 +59,13 @@ export const authStyles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 12,
     },
+    // A rule under a field ("At least 8 characters.")
+    fieldHint: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.rdTextSecondary,
+        marginTop: -4,
+    },
     fields: {
         gap: 16,
     },
@@ -90,6 +97,10 @@ export const authStyles = StyleSheet.create({
     rememberRow: {
         flexDirection: 'row',
         alignItems: 'center',
+    },
+    switchRow: {
+        minHeight: 48,
+        justifyContent: 'center',
     },
     switchLine: {
         ...TEXT_STYLES.body,

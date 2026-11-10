@@ -264,6 +264,8 @@ export default function ChooseLocationScreen() {
                                     key={place.id}
                                     style={chooseLocationStyles.resultRow}
                                     onPress={() => handleSelectPlace(place)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={place.name}
                                 >
                                     <Text style={chooseLocationStyles.resultName}>{place.name}</Text>
                                 </Pressable>
@@ -280,7 +282,9 @@ export default function ChooseLocationScreen() {
                     </Text>
                 </View>
 
-                <Pressable style={chooseLocationStyles.styleChip} onPress={cycleStyle}>
+                {/* Named for TalkBack and 48dp to the finger (QA C-list: "Pick location
+                    controls 38dp, unlabelled"). */}
+                <Pressable style={chooseLocationStyles.styleChip} onPress={cycleStyle} accessibilityRole="button" accessibilityLabel={`Map style: ${mapStyle.name}. Change`} hitSlop={6}>
                     <MaterialDesignIcons
                         name="layers-outline"
                         size={CONTROL_GLYPH_SIZE}
@@ -295,6 +299,9 @@ export default function ChooseLocationScreen() {
                     <Pressable
                         style={chooseLocationStyles.zoomButton}
                         onPress={() => handleZoom(ZOOM_STEP)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Zoom in"
+                        hitSlop={5}
                     >
                         <MaterialDesignIcons
                             name="plus"
@@ -306,6 +313,9 @@ export default function ChooseLocationScreen() {
                     <Pressable
                         style={chooseLocationStyles.zoomButton}
                         onPress={() => handleZoom(-ZOOM_STEP)}
+                        accessibilityRole="button"
+                        accessibilityLabel="Zoom out"
+                        hitSlop={5}
                     >
                         <MaterialDesignIcons
                             name="minus"

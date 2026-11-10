@@ -7,7 +7,7 @@ import { CoffeeTree } from '../../types/GISTypes';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { syncBadge } from '../../utils/syncBadge';
-import { treeIdLabel, treeLabel, treePinLabel } from '../../utils/treeDisplayId';
+import { treeIdLabel, treeLabel, treeNameLine, treePinLabel } from '../../utils/treeDisplayId';
 import ActionButton from '../common/ActionButton';
 
 interface TreeListSheetProps {
@@ -44,6 +44,7 @@ const TreeRow = memo(function TreeRow({ tree, onLocate }: { tree: CoffeeTree; on
             </View>
             <View style={styles.details}>
                 <Text style={styles.name} numberOfLines={2}>{`${id} · ${isArabica ? 'Arabica' : 'Robusta'}`}</Text>
+                {treeNameLine(tree) && <Text style={styles.meta} numberOfLines={1}>{treeNameLine(tree)}</Text>}
                 {tree.syncState && <Text style={styles.pending}>{syncBadge(tree.syncState)?.label}</Text>}
                 <Text style={styles.meta}>{formatCoordinates(tree.coordinates)}</Text>
                 <Text style={styles.meta}>{plantedLine(tree)}</Text>
@@ -96,7 +97,7 @@ export default function TreeListSheet({
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <View style={styles.backdrop}>
-                <Pressable style={styles.backdropTouchable} onPress={onClose} />
+                <Pressable style={styles.backdropTouchable} onPress={onClose} accessible={false} importantForAccessibility="no" />
 
                 <View style={styles.sheet}>
                     <View style={styles.dragHandle} />
@@ -105,7 +106,7 @@ export default function TreeListSheet({
                         <Text style={styles.title} numberOfLines={1}>
                             {selected ? 'Selected tree' : 'Trees'}
                         </Text>
-                        <Pressable style={styles.closeButton} onPress={onClose} accessibilityRole="button">
+                        <Pressable style={styles.closeButton} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
                             <MaterialDesignIcons name="chevron-down" size={20} color={COLORS.rdOnPrimaryContainer} />
                             <Text style={styles.closeLabel}>Close</Text>
                         </Pressable>

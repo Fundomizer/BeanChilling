@@ -56,6 +56,8 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
         name: tree.name,
         type: tree.coffeeType,
         date_planted: toIsoDate(tree.datePlanted),
+        // The phone's own date, so the record carries the owner's day
+        date_documented: toIsoDate(new Date()),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
         address: tree.address,
@@ -86,6 +88,7 @@ export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos =
         name: coffee.name,
         type: coffee.coffeeType,
         date_planted: toIsoDate(coffee.datePlanted),
+        date_documented: toIsoDate(coffee.dateDocumented),
         lng: coffee.coordinates[0],
         lat: coffee.coordinates[1],
         address: coffee.address,
@@ -111,11 +114,12 @@ export async function deleteCoffeeTree(coffee: CoffeeTree): Promise<WriteOutcome
 }
 
 /** The fields the API takes for a tree, from what the app holds. */
-function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address' | 'leafAttributes'> & TreeTraits): TreeWriteBody {
+function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address' | 'leafAttributes'> & Partial<Pick<CoffeeTree, 'dateDocumented'>> & TreeTraits): TreeWriteBody {
     return {
         name: tree.name,
         type: tree.coffeeType,
         date_planted: toIsoDate(tree.datePlanted),
+        ...(tree.dateDocumented && { date_documented: toIsoDate(tree.dateDocumented) }),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
         ...(tree.address && { address: tree.address }),
@@ -164,7 +168,8 @@ export async function queueNewTree(
         kind: 'tree.create',
         farmId,
         farmName,
-        body: treeBody(tree),
+        // Documented today, even though it uploads later (paper 2.3)
+        body: { ...treeBody(tree), date_documented: toIsoDate(new Date()) },
         ...(await keepPhotos(photos)),
         varietyConfirmed: false,
     })

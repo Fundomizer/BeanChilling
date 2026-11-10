@@ -18,7 +18,7 @@ import { COLORS, TEXT_STYLES } from "../../styles/theme";
 import { RootStackParams } from "../../types/navigationTypes";
 import { formatCoordinates } from "../../utils/coordinatesFormatter";
 import { formatDate } from "../../utils/dateFormatter";
-import { treeLabel, treeTraitFacts } from "../../utils/treeDisplayId";
+import { treeLabel, treeNameLine, treeTraitFacts } from "../../utils/treeDisplayId";
 import { codeTail } from "../../utils/codeTail";
 
 type GuestTreeNav = StackNavigationProp<RootStackParams, 'GuestTreeDetails'>;
@@ -79,6 +79,7 @@ export default function GuestTreeDetailsScreen() {
             />
 
             <ScrollView contentContainerStyle={[styles.body, { paddingBottom: 16 + bottomSpace }]}>
+                {treeNameLine(tree) && <Text style={roasterStyles.titleSmall} accessibilityRole="header">{treeNameLine(tree)}</Text>}
                 <View style={styles.hero} onLayout={(event: LayoutChangeEvent) => setHeroWidth(event.nativeEvent.layout.width)}>
                     {heroWidth > 0 && (
                         <ScrollView

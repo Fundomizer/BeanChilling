@@ -149,7 +149,7 @@ function ConfirmVariety({
 
     return (
         <View style={styles.confirm}>
-            {entry.leafPhoto && <Image source={{ uri: fileUri(entry.leafPhoto) }} style={styles.leafPhoto} />}
+            {entry.leafPhoto && <Image source={{ uri: fileUri(entry.leafPhoto) }} style={styles.leafPhoto} accessible accessibilityRole="image" accessibilityLabel="Leaf photo" />}
 
             <Text style={styles.status}>
                 {suggestion

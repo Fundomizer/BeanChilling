@@ -93,3 +93,45 @@ export function pointInRing(point: Corner, ring: Corner[]): boolean {
     }
     return inside
 }
+
+function cross(o: Corner, a: Corner, b: Corner): number {
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+}
+
+function onSegment(a: Corner, b: Corner, c: Corner): boolean {
+    return Math.min(a[0], b[0]) <= c[0] && c[0] <= Math.max(a[0], b[0])
+        && Math.min(a[1], b[1]) <= c[1] && c[1] <= Math.max(a[1], b[1])
+}
+
+function segmentsCross(p1: Corner, p2: Corner, q1: Corner, q2: Corner): boolean {
+    const d1 = cross(q1, q2, p1), d2 = cross(q1, q2, p2), d3 = cross(p1, p2, q1), d4 = cross(p1, p2, q2)
+    if (d1 && d2 && d3 && d4 && (d1 > 0) !== (d2 > 0) && (d3 > 0) !== (d4 > 0)) return true
+    return (d1 === 0 && onSegment(q1, q2, p1)) || (d2 === 0 && onSegment(q1, q2, p2))
+        || (d3 === 0 && onSegment(p1, p2, q1)) || (d4 === 0 && onSegment(p1, p2, q2))
+}
+
+/**
+ * Why an outline can't be saved as the farm boundary, or null when it can. Same
+ * rules as the server (`ring_problem`): 3 different corners, sides that don't
+ * cross, some area (QA 2026-11-09, B2).
+ */
+export function ringProblem(ring: Corner[]): string | null {
+    const points = openRing(ring)
+    if (new Set(points.map((p) => p.join(','))).size < 3) return 'Tap at least 3 different corners.'
+    const n = points.length
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+            if (j === i + 1 || (i === 0 && j === n - 1)) continue
+            if (segmentsCross(points[i], points[(i + 1) % n], points[j], points[(j + 1) % n])) {
+                return "The outline's lines cross. Move a corner so the sides don't cross."
+            }
+        }
+    }
+    let area2 = 0
+    for (let i = 0; i < n; i++) {
+        const a = points[i], b = points[(i + 1) % n]
+        area2 += a[0] * b[1] - b[0] * a[1]
+    }
+    if (Math.abs(area2) < 1e-12) return 'The outline has no area. Spread the corners out.'
+    return null
+}

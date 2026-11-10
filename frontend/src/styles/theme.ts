@@ -289,7 +289,7 @@ export const COMPONENT_STYLES = {
     pillBorderRadius: 15,
     softBorderRadius: 16,   // Cards and quiet buttons on the map screens
     mapPinSize: 30,         // A tree marker; its radius is derived, not fixed
-    disabledOpacity: 0.6,   // How far an unavailable control is dimmed
+    disabledOpacity: 0.7,   // How far an unavailable control is dimmed: white on the dimmed green stays 3.8:1 (was 3.0 at 0.6; QA C-list)
 } as const
 
 /**

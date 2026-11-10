@@ -32,6 +32,18 @@ function download(farmId: string, toFile: string) {
     }).promise
 }
 
+/**
+ * The file's name: the farm code and the phone's local date and time to the
+ * second. It used UTC to the minute, so exports in the same minute overwrote
+ * each other and an 11:27 export was named 0327 (QA 2026-11-09, B9).
+ */
+export function exportFileName(farmId: string, farmCode: string | undefined, now: Date): string {
+    const two = (n: number) => String(n).padStart(2, '0')
+    const stamp = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-`
+        + `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`
+    return `${farmCode || `farm-${farmId}`}-beanchilling-${stamp}.xlsx`
+}
+
 export async function exportFarm(farmId: string, farmCode: string | undefined): Promise<ExportResult> {
     // Built by the server from the live records, so there's nothing to offer offline
     if (getConnectivity() === 'offline') return { status: 'offline' }
@@ -39,9 +51,7 @@ export async function exportFarm(farmId: string, farmCode: string | undefined): 
 
     const onAndroid = Platform.OS === 'android'
     const folder = onAndroid ? DownloadDirectoryPath : DocumentDirectoryPath
-    // A timestamp keeps an earlier export from being overwritten
-    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')
-    const fileName = `${farmCode || `farm-${farmId}`}-beanchilling-${stamp}.xlsx`
+    const fileName = exportFileName(farmId, farmCode, new Date())
     const path = `${folder}/${fileName}`
 
     try {

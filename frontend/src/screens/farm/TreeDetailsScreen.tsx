@@ -28,7 +28,7 @@ import { confirmDestructive } from "../../utils/confirmDestructive";
 import { discardChange, pendingChangeFor } from "../../services/offline/sync";
 import { fileUri } from "../../services/offline/photoFiles";
 import { COLORS } from "../../styles/theme";
-import { treeIdLabel, treeLabel, treeTraitFacts } from "../../utils/treeDisplayId";
+import { treeIdLabel, treeLabel, treeNameLine, treeTraitFacts } from "../../utils/treeDisplayId";
 import { treeDetailsScreenStyles as styles } from "../../styles/farm/treeDetailsScreenStyle";
 import { codeTail } from "../../utils/codeTail";
 
@@ -224,6 +224,7 @@ export default function TreeDetailsScreen() {
 
             <ScrollView contentContainerStyle={[heroStyles.body, { paddingBottom: 16 + bottomSpace }]}>
                 {!tree.displayId && treeIdLabel(tree) && <Text style={roasterStyles.bodySecondary}>{treeIdLabel(tree)}</Text>}
+                {treeNameLine(tree) && <Text style={roasterStyles.titleSmall} accessibilityRole="header">{treeNameLine(tree)}</Text>}
                 {/* Where the user is looking after tapping Delete in the bar */}
                 {deleteError && <Text style={styles.deleteError}>{deleteError}</Text>}
                 {pending && isFarmOwner() && (
@@ -283,6 +284,8 @@ export default function TreeDetailsScreen() {
                                 <Pressable
                                     key={which}
                                     onPress={() => showPhoto(which)}
+                                    // 32dp chips, 48dp to the finger (QA 2026-11-09, U5)
+                                    hitSlop={8}
                                     style={[heroStyles.chip, selected ? heroStyles.chipSelected : heroStyles.chipUnselected]}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected }}
@@ -323,11 +326,11 @@ export default function TreeDetailsScreen() {
                         </View>
 
                         <View style={styles.qrActions}>
-                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress} disabled={savingQr} accessibilityRole="button">
+                            <Pressable style={styles.qrAction} onPress={handleSaveQrPress} disabled={savingQr} accessibilityRole="button" accessibilityLabel="Save QR code">
                                 <MaterialDesignIcons name="tray-arrow-down" size={20} color={COLORS.rdPrimary} />
                                 <Text style={styles.qrActionLabel}>{savingQr ? 'Saving…' : 'Save QR'}</Text>
                             </Pressable>
-                            <Pressable style={styles.qrAction} onPress={handleShareQrPress} accessibilityRole="button">
+                            <Pressable style={styles.qrAction} onPress={handleShareQrPress} accessibilityRole="button" accessibilityLabel="Share QR code">
                                 <MaterialDesignIcons name="share-variant-outline" size={20} color={COLORS.rdPrimary} />
                                 <Text style={styles.qrActionLabel}>Share</Text>
                             </Pressable>

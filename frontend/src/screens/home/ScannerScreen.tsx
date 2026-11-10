@@ -271,6 +271,9 @@ export default function ScannerScreen() {
     const rejected = result?.plausible_leaf === false;
     const sure = Boolean(result) && !rejected && result!.confidence >= SUGGEST_THRESHOLD;
     const percent = result ? Math.round(result.confidence * 100) : 0;
+    // The other variety's own score when the server sends scores (a model with
+    // a "not a coffee leaf" class doesn't split 100% between the two).
+    const otherPercent = result ? otherVarietyPercent(result, percent) : 0;
 
     const modelLink = result?.notes ? (
         <>
@@ -320,7 +323,7 @@ export default function ScannerScreen() {
 
             <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
                 <View style={styles.preview}>
-                    <Image source={{ uri: photoUri! }} style={styles.previewImage} />
+                    <Image source={{ uri: photoUri! }} style={styles.previewImage} accessible accessibilityRole="image" accessibilityLabel="The leaf photo being checked" />
                 </View>
 
                 {checking && (
@@ -392,7 +395,7 @@ export default function ScannerScreen() {
                             </Text>
                             {confidenceBar}
                             <Text style={roasterStyles.bodySecondary}>
-                                {`${NAME[OTHER[result.variety]]} ${100 - percent}%. Pilot model: it can be wrong, so check the leaf yourself. Tap the other variety to correct it.`}
+                                {`${NAME[OTHER[result.variety]]} ${otherPercent}%. Pilot model: it can be wrong, so check the leaf yourself. Tap the other variety to correct it.`}
                             </Text>
                             <View style={styles.rule} />
                             {varietyChoice}
@@ -413,7 +416,7 @@ export default function ScannerScreen() {
                         </View>
                         <Text style={styles.verdict}>
                             {`${NAME[result.variety]} ${percent}%`}
-                            <Text style={styles.verdictNote}>{`  · ${NAME[OTHER[result.variety]]} ${100 - percent}%`}</Text>
+                            <Text style={styles.verdictNote}>{`  · ${NAME[OTHER[result.variety]]} ${otherPercent}%`}</Text>
                         </Text>
                         {confidenceBar}
                         <Text style={roasterStyles.bodySecondary}>
@@ -458,4 +461,12 @@ export default function ScannerScreen() {
             ) : null}
         </View>
     );
+}
+
+/** The other variety's score in percent: from `scores` when the server sends
+ * them, otherwise what the two-class model leaves over. */
+export function otherVarietyPercent(result: LeafClassification, percent: number): number {
+    const other = OTHER[result.variety];
+    const score = result.scores?.find((entry) => entry.label === other)?.score;
+    return score === undefined ? 100 - percent : Math.round(score * 100);
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Button } from 'react-native-paper';
-import ScannerScreen, { VARIETY_STEP_MS } from '../src/screens/home/ScannerScreen';
+import ScannerScreen, { VARIETY_STEP_MS, otherVarietyPercent } from '../src/screens/home/ScannerScreen';
 import AddTreeSheet from '../src/components/farm/AddTreeSheet';
 
 /**
@@ -245,5 +245,28 @@ describe('Save tree', () => {
         const { tree } = await sheet();
 
         expect(buttonLabelled(tree, 'Save tree')?.props.disabled).toBe(false);
+    });
+});
+
+// Adviser feedback #1: the other variety's score comes from the server's scores
+// when it sends them, so a model with a "not a coffee leaf" class still shows
+// the right number.
+describe('otherVarietyPercent', () => {
+    const base = { variety: 'arabica' as const, confidence: 0.6, validated: false, notes: '' };
+
+    it('falls back to what a two-class model leaves over', () => {
+        expect(otherVarietyPercent(base, 60)).toBe(40);
+    });
+
+    it("uses the other variety's own score when the server sends scores", () => {
+        const result = {
+            ...base,
+            scores: [
+                { label: 'arabica', score: 0.6 },
+                { label: 'not_coffee_leaf', score: 0.3 },
+                { label: 'robusta', score: 0.1 },
+            ],
+        };
+        expect(otherVarietyPercent(result, 60)).toBe(10);
     });
 });

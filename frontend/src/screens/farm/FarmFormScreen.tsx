@@ -22,6 +22,9 @@ import { RootStackParams } from '../../types/navigationTypes';
 import { confirmDestructive } from '../../utils/confirmDestructive';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 
+/** The longest farm name the server keeps (FarmSchema.name). */
+export const FARM_NAME_MAX = 255;
+
 const LOCATION_TIMEOUT_MS = 60000
 
 const LOCATION_ERRORS: Record<LocationErrorCode, string> = {
@@ -197,12 +200,15 @@ export default function FarmFormScreen() {
                 }
                 headerAction={isNew ? undefined : <DeleteBarAction label="Delete farm" onPress={handleDelete} disabled={saving} />}
             >
-                <FormField label="Farm name" required error={errors.name}>
+                <FormField label="Farm name" required error={errors.name ?? ((data?.name ?? '').length >= FARM_NAME_MAX ? `${FARM_NAME_MAX} characters at most.` : undefined)}>
                     <View>
                         <AppTextInput
                             value={data?.name ?? ''}
                             onChangeText={(text) => change('name', text)}
                             placeholder="For example Sagada Ridge Coffee Farm"
+                            // The server's limit, said here instead of after Add farm (QA 2026-11-09, B10)
+                            maxLength={FARM_NAME_MAX}
+                            accessibilityLabel="Farm name"
                             mode="flat"
                             contentStyle={!isNew && data?.code ? styles.nameWithCode : undefined}
                         />

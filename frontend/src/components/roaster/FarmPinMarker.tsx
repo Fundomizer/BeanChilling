@@ -38,7 +38,9 @@ export default function FarmPinMarker({ coordinate, name, code, onPress, selecte
             >
                 <MaterialDesignIcons name={own ? 'home-map-marker' : 'map-marker'} size={16} color={selected ? COLORS.rdOnPrimary : COLORS.rdPrimary} />
                 {!compact && (
-                    <Text style={[styles.label, selected && styles.labelSelected]}>
+                    // One line, at most 240dp and 1.4x the system font: at font
+                    // size 2.0 a long name ran off the screen (QA 2026-11-09, U7).
+                    <Text style={[styles.label, selected && styles.labelSelected]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
                         {name}
                         {code ? <Text style={[styles.code, selected && styles.codeSelected]}>{codeTail(code)}</Text> : null}
                     </Text>
@@ -96,6 +98,7 @@ const styles = StyleSheet.create({
     },
     label: {
         ...TEXT_STYLES.labelSmall,
+        maxWidth: 240,
         color: COLORS.rdText,
     },
     code: {

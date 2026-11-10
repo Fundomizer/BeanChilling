@@ -14,6 +14,7 @@ import {
     HarvestRecordWriteDto,
 } from '../../types/HarvestTypes';
 import overviewFixture from './__fixtures__/farmOverview.json';
+import { parseKg } from '../../utils/parseKg';
 
 /**
  * Fetches the signed-in user's harvesting records, newest first.
@@ -82,7 +83,7 @@ export async function saveHarvest(record: HarvestRecord): Promise<WriteOutcome> 
         harvest_date: record.harvestDate,
         // Kept as text in the UI so a half-typed amount survives editing
         // "12,5" is how many phones type a decimal; the form says it works
-        quantity: Number(record.quantity.replace(',', '.')) || 0,
+        quantity: parseKg(record.quantity) ?? 0,
         unit: record.unit || 'kg',
         // The server rejects an empty grade or method, so blanks are left out
         ...(record.qualityGrade ? { quality_grade: record.qualityGrade } : {}),

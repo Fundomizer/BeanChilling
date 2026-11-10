@@ -8,9 +8,13 @@ export const optionPillsStyles = StyleSheet.create({
         flexWrap: 'wrap',
         gap: 8,
     },
+    // Sized by its label (at least 88dp) and grown to fill the row: a fixed
+    // 88dp basis broke "Washed" into "Washe/d" at font size 2.0 (QA 2026-11-09, U7).
     pill: {
         flexGrow: 1,
-        flexBasis: 88,
+        flexBasis: 'auto',
+        minWidth: 88,
+        paddingHorizontal: 16,
         minHeight: 40,
         flexDirection: 'row',
         alignItems: 'center',

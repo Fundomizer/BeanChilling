@@ -15,9 +15,13 @@ export const farmMapFooterStyles = StyleSheet.create({
         paddingVertical: 14,
         paddingHorizontal: 18,
     },
+    // Wraps under a large font so the Trees button moves down instead of off
+    // the screen's edge (QA 2026-11-09, U7).
     statsRow: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
+        rowGap: 8,
     },
     statItem: {
         alignItems: 'flex-start',

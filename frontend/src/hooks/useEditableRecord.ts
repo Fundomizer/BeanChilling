@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface EditableRecordOptions<T> {
     /** Fetches the record, or builds a blank one when adding. */
@@ -35,6 +35,10 @@ export function useEditableRecord<T>({
     // Kept apart from `error` on purpose: `error` replaces the whole form with
     // a message and a reload, which would throw away what the user just typed.
     const [saveFailure, setSaveFailure] = useState<string | null>(null)
+    // `saving` is state, so it only stops a second tap after a re-render. Taps
+    // that land in the same frame (a shaky or triple tap) each started a save
+    // and made duplicate records (QA 2026-11-09, B6). The ref stops them at once.
+    const busy = useRef(false)
 
     const fetch = useCallback(
         (signal?: AbortSignal) => {
@@ -67,7 +71,8 @@ export function useEditableRecord<T>({
     }, [])
 
     const commit = useCallback(async () => {
-        if (!data) return false
+        if (!data || busy.current) return false
+        busy.current = true
         setSaving(true)
         setSaveFailure(null)
         try {
@@ -77,12 +82,14 @@ export function useEditableRecord<T>({
             setSaveFailure(describeFailure(saveError, cause))
             return false
         } finally {
+            busy.current = false
             setSaving(false)
         }
     }, [data, save, saveError])
 
     const destroy = useCallback(async () => {
-        if (!data || !remove) return false
+        if (!data || !remove || busy.current) return false
+        busy.current = true
         setSaving(true)
         setSaveFailure(null)
         try {
@@ -92,6 +99,7 @@ export function useEditableRecord<T>({
             setSaveFailure(describeFailure(saveError, cause))
             return false
         } finally {
+            busy.current = false
             setSaving(false)
         }
     }, [data, remove, saveError])

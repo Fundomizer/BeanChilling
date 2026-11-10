@@ -37,7 +37,7 @@ export default function PhotoSlot({ uri, subject, onPick, disabled = false, inva
 
     return (
         <View style={styles.box}>
-            <Image source={{ uri }} style={styles.preview} />
+            <Image source={{ uri }} style={styles.preview} accessible accessibilityRole="image" accessibilityLabel={`The ${subject} photo`} />
             <View style={styles.chips}>
                 <SourceButton label="Retake" icon="camera-outline" a11y={`Retake the ${subject} photo`} onPress={() => onPick('camera')} disabled={disabled} chip />
                 <SourceButton label="Gallery" icon="image-outline" a11y={`Choose another ${subject} photo from the gallery`} onPress={() => onPick('gallery')} disabled={disabled} chip />

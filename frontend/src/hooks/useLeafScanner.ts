@@ -1,6 +1,17 @@
 import { useCallback, useState } from 'react';
 import { classifyLeaf } from '../services/scanner/classifyLeaf';
 import { LeafClassification } from '../types/ScannerTypes';
+import { ApiError } from '../services/apiClient';
+
+/**
+ * What to say when a leaf can't be checked. A 503 means the server has no leaf
+ * model: the connection is fine, so it says the check isn't available (QA
+ * C-list).
+ */
+export function leafScanError(cause: unknown): string {
+    if (cause instanceof ApiError && cause.status === 503) return "Leaf check isn't available right now.";
+    return "Couldn't classify this photo. Check your connection and try again.";
+}
 
 /**
  * Wraps classifyLeaf() with the loading/error/result state the screen needs,
@@ -19,8 +30,8 @@ export function useLeafScanner() {
         try {
             const classification = await classifyLeaf(photoUri);
             setResult(classification);
-        } catch {
-            setError("Couldn't classify this photo. Check your connection and try again.");
+        } catch (cause) {
+            setError(leafScanError(cause));
         } finally {
             setSubmitting(false);
         }

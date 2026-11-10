@@ -36,10 +36,15 @@ export default function AppTextInput({
     function determineRightIcon() {
         if (isSensitive) {
             return (
+                // Named for TalkBack and given a 48dp target; it was an unnamed
+                // 24dp button (QA 2026-11-09, U2/U5).
                 <TextInput.Icon
                     icon={isHidden ? 'eye-off' : 'eye'}
                     onPress={() => setIsHidden((prev) => !prev)}
                     forceTextInputFocus={false}
+                    accessibilityLabel={isHidden ? 'Show password' : 'Hide password'}
+                    accessibilityRole="button"
+                    hitSlop={12}
                     style={[TEXT_INPUT_STYLE.base.rightIconWrapper, rightIconWrapperStyle]}
                 />
             );
@@ -63,6 +68,9 @@ export default function AppTextInput({
     return (
         <TextInput
             {...textInputProps}
+            // A floating label isn't linked to the field for TalkBack (the
+            // placeholder used to be its name), so the label names it (QA round 2).
+            accessibilityLabel={textInputProps.accessibilityLabel ?? (typeof textInputProps.label === 'string' ? textInputProps.label : undefined)}
             style={[
                 TEXT_INPUT_STYLE.base.input,
                 textInputProps.multiline && TEXT_INPUT_STYLE.base.multilineInput,
@@ -78,7 +86,11 @@ export default function AppTextInput({
             activeUnderlineColor="transparent"
             left={
                 leftIcon ? (
+                    // Decoration only: TalkBack used to stop on it as an unnamed button (U2)
                     <TextInput.Icon
+                        accessible={false}
+                        importantForAccessibility="no-hide-descendants"
+                        focusable={false}
                         icon={() => (
                             <View style={[TEXT_INPUT_STYLE.base.leftIconWrapper, leftIconWrapperStyle]}>
                                 <Image

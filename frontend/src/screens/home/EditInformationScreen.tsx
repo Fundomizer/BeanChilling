@@ -76,7 +76,8 @@ export default function EditInformationScreen() {
                 <Switch
                     value={data?.showContact ?? true}
                     onValueChange={(value) => change('showContact', value)}
-                    trackColor={{ true: COLORS.rdPrimary, false: COLORS.rdContainerHigh }}
+                    // Off track in the border tone (about 6:1 on white): the pale one was 1.2:1 and the switch vanished (QA 2026-11-09, U6)
+                    trackColor={{ true: COLORS.rdPrimary, false: COLORS.rdBorder }}
                     thumbColor={COLORS.rdCard}
                     accessibilityLabel="Show my email and phone number to roasters"
                 />
