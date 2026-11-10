@@ -5,10 +5,16 @@ import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableState
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { ROLE_OPTIONS } from "@/constants/searchFilterVars";
+import { DATE_RANGE_OPTIONS, ROLE_OPTIONS } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
+import { useDateRangeFilter } from "@/hooks/useDateRangeFilter";
 import { useLogs } from "@/hooks/useLogs";
 import type { ActivityLog } from "@/types/monitoring";
+
+const getLogTime = (log: ActivityLog): Date | null => {
+    const time = new Date(`${log.date}T${log.time}Z`);
+    return Number.isNaN(time.getTime()) ? null : time;
+};
 
 export default function UserActivityLogsPage() {
 
@@ -23,7 +29,8 @@ export default function UserActivityLogsPage() {
     ];
 
     const { logs: activityLogs, isLoading, error, refetch } = useLogs();
-    const { role, setRole, filtered: roleFiltered } = useRoleFilter<ActivityLog>(activityLogs, (l) => l ? l.userRole : "Unkown Role");
+    const { role, setRole, filtered: roleFiltered } = useRoleFilter<ActivityLog>(activityLogs, (l) => l.userRole);
+    const { dateRange, setDateRange, filtered } = useDateRangeFilter(roleFiltered, getLogTime);
 
     return (
         <>
@@ -48,7 +55,7 @@ export default function UserActivityLogsPage() {
                         <AppTable
                             tableLabel="activityLogs"
                             columns={logColumns}
-                            items={roleFiltered}
+                            items={filtered}
                             searchKeys={["username", "userRole", "resource", "actionDescription", "action", "time", "date"]}
                             getRowKey={(log) => log.id}
                             filters={
@@ -59,6 +66,14 @@ export default function UserActivityLogsPage() {
                                         getItemLabel={(log) => (log === "All" ? "All User Types" : log)}
                                         selected={role}
                                         onChange={setRole}
+                                    />
+                                    <AppDropDownFilters
+                                        label="Date"
+                                        items={DATE_RANGE_OPTIONS}
+                                        getItemLabel={(o) => o.label}
+                                        getItemKey={(o) => o.value}
+                                        selected={dateRange}
+                                        onChange={setDateRange}
                                     />
                                 </>
 

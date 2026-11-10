@@ -8,7 +8,7 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { ROLE_OPTIONS } from "@/constants/searchFilterVars";
+import { DATE_RANGE_OPTIONS, ROLE_OPTIONS } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
@@ -19,6 +19,7 @@ import RevertIcon from "@/assets/icons/revert-icon.svg?react"; // TODO idk if th
 import { AppDialog } from "@/components/modals/AppDialog";
 import type { ReactNode } from "react";
 import { styles } from "@/components/untitled-ui/base/buttons/button"
+import { useDateRangeFilter } from "@/hooks/useDateRangeFilter";
 
 export default function ManageUsersPage() {
 
@@ -82,8 +83,8 @@ export default function ManageUsersPage() {
     ];
 
     const { users, isLoading, refetch, error } = useUsers()
-    const { role, setRole, filtered } = useRoleFilter<User>(users, (u) => u.role);
-
+    const { role, setRole, filtered: roleFiltered } = useRoleFilter<User>(users, (u) => u.role);
+    const { dateRange, setDateRange, filtered } = useDateRangeFilter(roleFiltered, (u) => u.dateCreated);
     return (
         <>
             <PageHeader
@@ -119,13 +120,23 @@ export default function ManageUsersPage() {
                             searchKeys={["fname", "lname", "role"]}
                             searchPlaceholder="Search users..."
                             filters={
-                                <AppDropDownFilters
-                                    label="All roles"
-                                    items={ROLE_OPTIONS}
-                                    getItemLabel={(r) => (r === "All" ? "All roles" : r)}
-                                    selected={role}
-                                    onChange={setRole}
-                                />
+                                <>
+                                    <AppDropDownFilters
+                                        label="All roles"
+                                        items={ROLE_OPTIONS}
+                                        getItemLabel={(r) => (r === "All" ? "All roles" : r)}
+                                        selected={role}
+                                        onChange={setRole}
+                                    />
+                                    <AppDropDownFilters
+                                        label="Date"
+                                        items={DATE_RANGE_OPTIONS}
+                                        getItemLabel={(o) => o.label}
+                                        getItemKey={(o) => o.value}
+                                        selected={dateRange}
+                                        onChange={setDateRange}
+                                    />
+                                </>
                             }
                         />
                     </AppCardWrapper>

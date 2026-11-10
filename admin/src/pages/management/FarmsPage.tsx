@@ -64,7 +64,7 @@ export default function FarmsPage() {
                             columns={farmColumns}
                             items={farms}
                             getRowKey={(f) => f.id}
-                            searchKeys={["name", "ownerName", "address"]}
+                            searchKeys={["name", "ownerName", "address", "id"]}
                             searchPlaceholder="Search farms..."
                         />
                     </AppCardWrapper >
