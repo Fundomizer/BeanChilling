@@ -1,6 +1,7 @@
 import AppLayout from "@/layouts/AppLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import LoginPage from "@/pages/auth/LoginPage";
+import FarmTreesPage from "@/pages/management/FarmTreesPage";
 import FarmsPage from "@/pages/management/FarmsPage";
 import ManageUsersPage from "@/pages/management/ManageUsersPage";
 import UserActivityLogsPage from "@/pages/monitoring/ActivityLogsPage";
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
 
             // Management
             { path: 'farms', Component: FarmsPage, handle: { crumb: "Farms" } },
+            { path: 'farms/:farmId', Component: FarmTreesPage, handle: { crumb: "Farm trees" } },
             { path: 'manage-users', Component: ManageUsersPage, handle: { crumb: "Manage Users" } },
 
             // System

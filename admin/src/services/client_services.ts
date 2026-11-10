@@ -162,6 +162,31 @@ export async function apiFetch<T>(
     return body as T;
 }
 
+/**
+ * Like {@link apiFetch}, but returns the response body as a file (Blob), for
+ * downloads such as a database backup. Same auth header and token refresh.
+ */
+export async function apiDownload(path: string): Promise<Blob> {
+    let response = await request(path, { method: "GET" }, loadSession()?.accessToken);
+    if (response.status === 401) {
+        refreshing ??= refreshAccessToken().finally(() => {
+            refreshing = null;
+        });
+        const newToken = await refreshing;
+        if (!newToken) {
+            clearSession();
+            window.location.assign("/");
+            throw new ApiError(401, "session_expired");
+        }
+        response = await request(path, { method: "GET" }, newToken);
+    }
+    if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new ApiError(response.status, body.error ?? "unknown_error", body);
+    }
+    return response.blob();
+}
+
 async function refreshAccessToken(): Promise<string | null> {
     const session = loadSession();
     if (!session) return null;

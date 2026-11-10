@@ -6,20 +6,20 @@ import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 import { useFarms } from "@/hooks/useFarms";
 import type { Farm } from "@/types/farms";
+import { useNavigate } from "react-router-dom";
 
 export default function FarmsPage() {
 
-    const handleActionsClick = () => {
-        console.log("Action for the map has been clicked")
-    }
+    const navigate = useNavigate();
 
     const farmColumns: AppTableColumn<Farm>[] = [
         { key: "farmName", label: "Farm", render: (farm) => `${farm.name}` },
         { key: "ownerName", label: "Owner", render: (farm) => `${farm.ownerName}` },
-        { key: "size", label: "Size", render: (farm) => `${farm.size}` },
+        { key: "trees", label: "Trees", render: (farm) => `${farm.treeCount ?? 0}` },
         {
+            // Opens every tree profile on the farm (paper Table 8).
             key: "actions", label: "", render: (farm) => {
-                return <Button color="secondary" onClick={handleActionsClick} iconLeading={<MapIcon />}>View Map</Button>
+                return <Button color="secondary" onClick={() => navigate(`/admin-panel/farms/${farm.id}`)} iconLeading={<MapIcon />}>View trees</Button>
             }
         },
     ]

@@ -29,5 +29,9 @@ def create_leaf_classification():
     # (thesis 2.4.2), since this only ever looks at the leaf photo, which
     # already passes through this endpoint for the variety suggestion.
     result.update(check_foliage_plausibility(image_bytes))
+    # A retrained model with a "not a coffee leaf" class has the last word:
+    # the owner is warned the same way, and can still save (paper 3.5).
+    if result.get("not_coffee_leaf"):
+        result["plausible_leaf"] = False
 
     return jsonify(result)

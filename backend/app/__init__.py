@@ -42,6 +42,7 @@ def create_app(config_class: type = Config) -> Flask:
     from app.routes.admin_routes.auth_admin_route import admin_auth_bp
     from app.routes.admin_routes.user_management_route import admin_users_bp
     from app.routes.admin_routes.farm_management_route import admin_farms_bp
+    from app.routes.admin_routes.backup_route import admin_backups_bp
     from app.routes.admin_routes.activity_logs_route import admin_activity_logs_bp
     from app.routes.admin_routes.dashboard_route import admin_dashboard_bp
 
@@ -59,6 +60,7 @@ def create_app(config_class: type = Config) -> Flask:
     app.register_blueprint(admin_auth_bp)
     app.register_blueprint(admin_users_bp)
     app.register_blueprint(admin_farms_bp)
+    app.register_blueprint(admin_backups_bp)
     app.register_blueprint(admin_activity_logs_bp)
     app.register_blueprint(admin_dashboard_bp)
 

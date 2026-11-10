@@ -20,6 +20,7 @@ def create_tree(
     leaf_photo_path: str | None = None,
     leaf_attributes: list[str] | None = None,
     name: str | None = None,
+    date_documented: date | None = None,
     **traits,
 ) -> CoffeeTree:
     # `traits`: the optional measurements (height_cm, vigor, notes...) the
@@ -30,7 +31,7 @@ def create_tree(
         name=name or None,
         type=type,
         date_planted=date_planted,
-        date_documented=date.today(),
+        date_documented=date_documented or date.today(),
         coordinate=f"{lat},{lng}",
         address=address,
         tree_photo_path=tree_photo_path,
@@ -49,7 +50,7 @@ def create_tree(
     activity_log_service.record(
         user_id=farm.farm_owner_id,
         farm_id=farm_id,
-        title=f"New plant added - {tree.label}",
+        title=f"New tree added - {tree.label}",  # the app says "tree" everywhere (QA 2026-11-09, U11)
         description=f"A new {type} tree was documented on {farm.name}.",
         category="tree",
     )
