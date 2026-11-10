@@ -61,6 +61,8 @@ Useful options:
 | `--step-seconds 120` | longer steps (steadier numbers) |
 | `--profile small` | about as much data as the live server has now |
 | `--threads 8` | try more waitress threads than the home server uses |
+| `--connection-limit 500` | allow more open connections than waitress's default of 100 |
+| `--label before-fix` | add a name to the results folder, to keep runs apart when comparing |
 | `--no-classify` | leave out leaf classification (the heaviest request) |
 | `--classifier-model path\to\coffee_classifier.pt` | when the model isn't in `backend/app/ml_models/` |
 | `--backend-python path\to\python.exe` | when the backend venv isn't in `backend/` |

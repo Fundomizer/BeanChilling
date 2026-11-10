@@ -121,7 +121,8 @@ def write_report(out: Path, summary: dict, seeded: dict, args, ok: bool, message
         f"- Mode: {'find the limit' if args.find_limit else f'check at {args.target_users} users'}",
         f"- Targets: slowest 5% of requests (p95) under {targets['max_p95_ms']:.0f} ms, "
         f"under {targets['max_error_pct']:g}% errors",
-        f"- Backend: commit {commit}, waitress with {args.threads} threads, on {platform.node()} "
+        f"- Backend: commit {commit}, waitress with {args.threads} threads and up to {args.connection_limit} "
+        f"connections, on {platform.node()} "
         f"({platform.system()} {platform.release()}, {os.cpu_count()} logical CPUs)",
         f"- Data: " + ", ".join(f"{v} {k}" for k, v in seeded["counts"].items()) + f" (profile {args.profile})",
         f"- Each step: {summary['step_seconds']} s, first {summary['warmup_seconds']} s not counted; "
@@ -160,6 +161,9 @@ def main() -> None:
     parser.add_argument("--profile", choices=["small", "large"], default="large", help="how much test data")
     parser.add_argument("--no-classify", action="store_true", help="leave out leaf classification")
     parser.add_argument("--threads", type=int, default=4, help="waitress threads (the home server uses 4)")
+    parser.add_argument("--connection-limit", type=int, default=100,
+                        help="waitress's most open connections at once (the home server uses 100)")
+    parser.add_argument("--label", help="a name for this run, added to its results folder (e.g. before-fix)")
     parser.add_argument("--port", type=int, default=5099)
     parser.add_argument("--db-url", default=os.environ.get(
         "LOADTEST_DATABASE_URL", "mysql+pymysql://root:@localhost:3306/beanchilling_loadtest"))
@@ -182,7 +186,7 @@ def main() -> None:
     backend_python = find_backend_python(args.backend_python)
     locust_cmd = find_locust()
 
-    out = HERE / "results" / datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    out = HERE / "results" / (datetime.now().strftime("%Y-%m-%d_%H%M%S") + (f"_{args.label}" if args.label else ""))
     out.mkdir(parents=True)
     env = {**os.environ, "DATABASE_URL": args.db_url, "PYTHONUNBUFFERED": "1"}
     if not args.no_classify:
@@ -196,10 +200,12 @@ def main() -> None:
     seeded = json.loads((out / "accounts.json").read_text(encoding="utf-8"))
     print("      " + ", ".join(f"{v} {k}" for k, v in seeded["counts"].items()))
 
-    print(f"[2/4] Starting the backend on port {args.port} ({args.threads} threads)...")
+    print(f"[2/4] Starting the backend on port {args.port} ({args.threads} threads, "
+          f"{args.connection_limit} connections)...")
     server_log = open(out / "server.log", "w", encoding="utf-8")
     server = subprocess.Popen([backend_python, str(HERE / "server.py"), "--port", str(args.port),
-                               "--threads", str(args.threads)], env=env, cwd=BACKEND_DIR,
+                               "--threads", str(args.threads), "--connection-limit", str(args.connection_limit)],
+                              env=env, cwd=BACKEND_DIR,
                               stdout=server_log, stderr=subprocess.STDOUT)
     try:
         wait_for_health(args.port, server)
