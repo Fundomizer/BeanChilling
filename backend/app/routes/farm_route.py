@@ -7,7 +7,7 @@ from app.middleware.auth_middleware import roles_required
 from app.models import UserType
 from app.schemas.farm_schema import BoundarySchema, FarmWriteSchema
 from app.services.export_service import export_file_name, farm_workbook
-from app.services.boundary_service import farm_boundary, reset_boundary, set_boundary
+from app.services.boundary_service import farm_boundary, reset_boundary, ring_problem, set_boundary
 from app.services.harvest_estimate_service import harvest_summary
 from app.services.farm_service import (
     create_farm,
@@ -119,8 +119,9 @@ def put_boundary(farm_id):
     except ValidationError as err:
         return jsonify({"error": "validation_error", "details": err.messages}), 400
     ring = [list(point) for point in data["polygon"]]
-    if len({tuple(point) for point in ring}) < 3:
-        return jsonify({"error": "validation_error", "details": {"polygon": ["Needs at least 3 different corners."]}}), 400
+    problem = ring_problem(ring)
+    if problem:
+        return jsonify({"error": "validation_error", "details": {"polygon": [problem]}}), 400
     return jsonify(set_boundary(farm, ring))
 
 

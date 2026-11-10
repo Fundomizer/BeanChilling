@@ -13,6 +13,18 @@ from app.extensions import db
 from app.models import ActivityLog
 
 
+# activity_log.title and .description are VARCHAR(255)
+_MAX = 255
+
+
+def _fit(text: str) -> str:
+    """Cuts a log line to the column, with an ellipsis. A farm named with 240+
+    characters made "Farm added - <name>" too long, and the whole farm save
+    failed with a 500 (QA 2026-11-10, round 2)."""
+    text = text or ""
+    return text if len(text) <= _MAX else text[: _MAX - 1] + "…"
+
+
 def record(
     # None for events that belong to no account (a server error, a failed
     # login for an email nobody registered).
@@ -28,8 +40,8 @@ def record(
     log = ActivityLog(
         user_id=user_id,
         farm_id=farm_id,
-        title=title,
-        description=description,
+        title=_fit(title),
+        description=_fit(description),
         category=category,
         date=now.date(),
         time=now.time().replace(microsecond=0),

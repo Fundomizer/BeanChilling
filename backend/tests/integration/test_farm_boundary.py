@@ -168,3 +168,17 @@ def test_a_farm_with_no_neighbour_keeps_its_whole_outline(client):
 
     result = _ring(client, farm_id)
     assert result["claimed"] == [result["polygon"]]
+
+
+def test_a_crossing_or_flat_outline_is_refused(client):
+    """QA 2026-11-09 B2: a bow-tie outline was saved."""
+    headers = _owner(client)
+    farm_id = _farm(client, headers)
+    bow_tie = [[120.59, 16.39], [120.61, 16.41], [120.61, 16.39], [120.59, 16.41]]
+    flat = [[120.59, 16.39], [120.60, 16.40], [120.61, 16.41]]
+
+    for ring in (bow_tie, flat):
+        response = client.put(f"/api/farms/{farm_id}/boundary", json={"polygon": ring}, headers=headers)
+        assert response.status_code == 400
+        assert response.get_json()["error"] == "validation_error"
+    assert _ring(client, farm_id)["edited"] is False
