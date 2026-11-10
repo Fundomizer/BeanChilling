@@ -1,3 +1,7 @@
+# wherever your service file is
+from app.services.admin_services.user_management_services import update_user
+from app.schemas.user_schema import UpdateUserSchema
+from app.exceptions.user_exceptions import UserNotFoundError
 from app.exceptions.user_exceptions import CannotSuspendAdminError, UserNotFoundError
 from app.services.admin_services.user_management_services import suspend_user, unsuspend_user
 from flask import Blueprint, jsonify, request
@@ -60,5 +64,31 @@ def unban_user(user_id: int):
         user = unsuspend_user(user_id)
     except UserNotFoundError:
         return jsonify({"error": "user_not_found"}), 404
+
+    return jsonify({"user": user})
+
+
+_update_user_schema = UpdateUserSchema()
+
+
+@admin_users_bp.patch("/users/<int:user_id>")
+def update_user_route(user_id: int):
+    try:
+        data = _update_user_schema.load(request.get_json(silent=True) or {})
+    except ValidationError as err:
+        return jsonify({"error": "validation_error", "details": err.messages}), 400
+
+    if not data:
+        return jsonify({
+            "error": "validation_error",
+            "details": {"body": ["Provide at least one field to update."]},
+        }), 400
+
+    try:
+        user = update_user(user_id, **data)
+    except UserNotFoundError:
+        return jsonify({"error": "user_not_found"}), 404
+    except EmailAlreadyRegisteredError:
+        return jsonify({"error": "email_already_registered"}), 409
 
     return jsonify({"user": user})
