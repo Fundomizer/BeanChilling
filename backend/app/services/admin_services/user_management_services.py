@@ -15,6 +15,7 @@ def get_users() -> list[dict]:
         User.first_name,
         User.last_name,
         User.email,
+        User.phone_number,
         User.type,
         User.date_created,
         User.is_active,

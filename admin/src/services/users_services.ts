@@ -16,6 +16,7 @@ function toUser(dto: UserDto): User {
         status: dto.is_active ? "Active" : "Suspended",
         dateCreated: dto.date_created,
         email: dto.email,
+        contact: dto.phone_number
     };
 }
 

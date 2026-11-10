@@ -8,7 +8,7 @@ export interface User {
     role: UserRoles,
     status: "Active" | "Suspended",
     dateCreated: string,
-    email?: string,
+    email: string,
     contact?: string,
 }
 
@@ -21,4 +21,5 @@ export interface UserDto {
     type: string;
     date_created: string;
     is_active: boolean; // This maps to status
+    phone_number: string,
 }

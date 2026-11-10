@@ -57,6 +57,8 @@ export default function ManageUsersPage() {
             }
         },
         { key: "lastActive", label: "Date Created", render: (user) => user.dateCreated },
+        { key: "email", label: "Email", render: (user) => user.email.trim() ?? null },
+        { key: "contact", label: "Contact Number", render: (user) => user.contact?.trim() ?? null },
         {
             key: "actions", label: "Action", render: (user) => {
                 return <div className="flex gap-4">
