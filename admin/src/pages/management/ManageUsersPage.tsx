@@ -8,7 +8,7 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { roleOptions } from "@/constants/searchFilterVars";
+import { ROLE_OPTIONS } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
@@ -121,7 +121,7 @@ export default function ManageUsersPage() {
                             filters={
                                 <AppDropDownFilters
                                     label="All roles"
-                                    items={roleOptions}
+                                    items={ROLE_OPTIONS}
                                     getItemLabel={(r) => (r === "All" ? "All roles" : r)}
                                     selected={role}
                                     onChange={setRole}

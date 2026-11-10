@@ -5,7 +5,7 @@ import { EmptyTable, ErrorTable, LoadingTable } from "@/components/AppTableState
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { roleOptions } from "@/constants/searchFilterVars";
+import { ROLE_OPTIONS } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useLogs } from "@/hooks/useLogs";
 import type { ActivityLog } from "@/types/monitoring";
@@ -49,16 +49,19 @@ export default function UserActivityLogsPage() {
                             tableLabel="activityLogs"
                             columns={logColumns}
                             items={roleFiltered}
-                            searchKeys={["username", "userRole", "resource"]}
+                            searchKeys={["username", "userRole", "resource", "actionDescription", "action", "time", "date"]}
                             getRowKey={(log) => log.id}
                             filters={
-                                <AppDropDownFilters
-                                    label="User Type"
-                                    items={roleOptions}
-                                    getItemLabel={(log) => (log === "All" ? "All User Types" : log)}
-                                    selected={role}
-                                    onChange={setRole}
-                                />
+                                <>
+                                    <AppDropDownFilters
+                                        label="User Type"
+                                        items={ROLE_OPTIONS}
+                                        getItemLabel={(log) => (log === "All" ? "All User Types" : log)}
+                                        selected={role}
+                                        onChange={setRole}
+                                    />
+                                </>
+
                             }
                         />
                     </AppCardWrapper>
