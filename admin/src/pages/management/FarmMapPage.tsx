@@ -100,7 +100,7 @@ export function FarmMapPage() {
                             <aside className="tree-detail-panel" aria-label="Tree details">
                                 {selectedTree ? (
                                     <>
-                                        <h3 className="tree-detail-title">Tree {selectedTree.treeNumber}</h3>
+                                        <h3 className="tree-detail-title">{selectedTree.displayId ?? `Tree ${selectedTree.treeNumber}`}</h3>
                                         <div className="tree-photo">
                                             {selectedTree.treeImagePath ? (
                                                 <img src={selectedTree.treeImagePath} alt={`Tree ${selectedTree.id}`} />
@@ -133,6 +133,10 @@ export function FarmMapPage() {
                                                 <dd>{selectedTree.datePlanted}</dd>
                                             </div>
                                             <div className="tree-detail-row">
+                                                <dt>Documented</dt>
+                                                <dd>{selectedTree.dateDocumented ?? "—"}</dd>
+                                            </div>
+                                            <div className="tree-detail-row">
                                                 <dt>Leaf Attributes</dt>
                                                 {selectedTree.leafAttributes?.length ? (
                                                     selectedTree.leafAttributes.map((attribute) => (
@@ -144,6 +148,18 @@ export function FarmMapPage() {
                                                     <dd className="tree-detail-empty">No attributes recorded</dd>
                                                 )}
                                             </div>
+                                            {selectedTree.address && (
+                                                <div className="tree-detail-row">
+                                                    <dt>Address</dt>
+                                                    <dd>{selectedTree.address}</dd>
+                                                </div>
+                                            )}
+                                            {selectedTree.notes && (
+                                                <div className="tree-detail-row">
+                                                    <dt>Notes</dt>
+                                                    <dd>{selectedTree.notes}</dd>
+                                                </div>
+                                            )}
                                             <div className="tree-detail-row">
                                                 <dt>QR code</dt>
                                                 {/* TODO implement this properly */}

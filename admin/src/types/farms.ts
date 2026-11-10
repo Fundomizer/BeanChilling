@@ -38,6 +38,10 @@ export interface CoffeeTree {
     leafImagePath?: string,
     treeImagePath?: string,
     qrCode?: string,
+    displayId: string | null,
+    dateDocumented: string | null,
+    address: string | null,
+    notes: string | null,
 }
 
 export type CoffeeTreeTypes = "arabica" | "robusta"
@@ -53,7 +57,11 @@ export interface CoffeeTreeDto {
     tree_number: number,
     leaf_photo_path?: string,
     tree_photo_path?: string,
-    qrCode?: string,
+    qr_code?: string,
+    display_id: string | null,
+    date_documented: string | null,
+    address: string | null,
+    notes: string | null,
 }
 
 export type LngLat = [number, number];

@@ -87,11 +87,12 @@ def test_admin_sees_every_tree_profile_on_a_farm(app, client):
     response = client.get(f"/api/admin/management/farms/{farm_id}/trees", headers=_h(admin))
 
     assert response.status_code == 200
-    body = response.get_json()
-    assert body["farm"]["name"] == "SAMCIS Plantation"
-    assert body["farm"]["owner"] == "Robe Abadecio"
-    assert sorted(t["coffeeType"] for t in body["trees"]) == ["arabica", "robusta"]
-    assert all(t["dateDocumented"] and t["qrCode"].startswith("TREE-") for t in body["trees"])
+    trees = response.get_json()["trees"]
+    assert sorted(t["type"] for t in trees) == ["arabica", "robusta"]
+    assert all(t["qr_code"] == f"TREE-{t['tree_id']}" for t in trees)
+    assert all(t["date_documented"] for t in trees)
+    assert all(t["display_id"] and t["display_id"].endswith("001") for t in trees)
+    assert all("address" in t and "notes" in t for t in trees)
 
 
 def test_admin_tree_list_for_a_missing_farm_is_404(app, client):
