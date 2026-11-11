@@ -230,4 +230,182 @@ export const homeStyles = StyleSheet.create({
     seeAllLabel: {
         flex: 1,
     },
+    // Redesign (Nov 11): summary cards, farm cards, the draft banner and
+    // the first-farm setup card
+    summaryRow: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    summaryCard: {
+        flex: 1,
+        minHeight: 88,
+        justifyContent: 'space-between',
+        paddingHorizontal: 12,
+        paddingVertical: 12,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
+    },
+    summaryFigure: {
+        fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.displayWeight,
+        fontSize: 28,
+        lineHeight: 36,
+        color: COLORS.rdText,
+    },
+    summaryFigureHarvest: {
+        color: COLORS.rdHarvest,
+    },
+    summaryUnit: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdHarvest,
+    },
+    summaryLabelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 4,
+    },
+    summaryLabel: {
+        ...TEXT_STYLES.body,
+        flexShrink: 1,
+        color: COLORS.rdTextSecondary,
+    },
+    farmCard: {
+        borderRadius: RD_SHAPE.card,
+        overflow: 'hidden',
+        backgroundColor: COLORS.rdCard,
+    },
+    farmInfo: {
+        paddingHorizontal: 16,
+        paddingTop: 12,
+        paddingBottom: 4,
+        gap: 4,
+    },
+    farmNameRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    farmName: {
+        ...TEXT_STYLES.titleSmall,
+        flex: 1,
+        color: COLORS.rdPrimary,
+    },
+    treeRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 6,
+    },
+    treeTotal: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdText,
+        marginRight: 6,
+    },
+    treeVariety: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+        marginRight: 6,
+    },
+    dot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+    },
+    estimateBlock: {
+        paddingHorizontal: 16,
+        paddingTop: 8,
+        paddingBottom: 14,
+        gap: 6,
+    },
+    estimateTrack: {
+        height: 8,
+        borderRadius: 4,
+        overflow: 'hidden',
+        backgroundColor: COLORS.rdContainerHigh,
+    },
+    estimateFill: {
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.rdRobusta,
+    },
+    estimateTextRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        columnGap: 12,
+    },
+    estimateText: {
+        ...TEXT_STYLES.body,
+        color: COLORS.rdTextSecondary,
+    },
+    estimatePicked: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdHarvest,
+    },
+    pastHarvestLink: {
+        alignSelf: 'flex-end',
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: 44,
+    },
+    linkLabel: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdPrimary,
+    },
+    draftBanner: {
+        padding: 16,
+        gap: 12,
+        borderRadius: RD_SHAPE.card,
+        borderWidth: 1,
+        borderColor: COLORS.rdWarningBorder,
+        backgroundColor: COLORS.rdWarningContainer,
+    },
+    draftHead: {
+        flexDirection: 'row',
+        gap: 10,
+    },
+    draftText: {
+        flex: 1,
+    },
+    draftActions: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    setupCard: {
+        padding: 20,
+        gap: 12,
+        borderRadius: RD_SHAPE.card,
+        backgroundColor: COLORS.rdCard,
+    },
+    setupTitle: {
+        fontFamily: TYPOGRAPHY.displayFamily,
+        fontWeight: TYPOGRAPHY.displayWeight,
+        fontSize: 24,
+        lineHeight: 32,
+        color: COLORS.rdText,
+    },
+    setupStep: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    setupNumber: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: COLORS.rdPrimaryContainer,
+    },
+    setupNumberFirst: {
+        backgroundColor: COLORS.rdPrimary,
+    },
+    setupNumberText: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdPrimary,
+    },
+    setupNumberTextFirst: {
+        color: COLORS.rdOnPrimary,
+    },
 })

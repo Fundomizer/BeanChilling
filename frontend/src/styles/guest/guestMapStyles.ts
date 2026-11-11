@@ -21,6 +21,11 @@ export const guestMapStyles = StyleSheet.create({
         top: 16,
         right: 16,
     },
+    showAll: {
+        position: 'absolute',
+        top: 16,
+        left: 16,
+    },
     // The picked farm's card (Figma "Map · Farm selected")
     farmSheet: {
         paddingHorizontal: RD_SHAPE.gutter,

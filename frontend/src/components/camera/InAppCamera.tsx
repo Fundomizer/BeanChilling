@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Camera, CameraApi } from 'react-native-camera-kit';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
@@ -21,6 +21,17 @@ type Props = {
     onReadQr?: (value: string) => void;
     /** Where the phone is, shown above the shutter ("16.4020°N, 120.5990°E · ±6 m"). */
     locationLabel?: string | null;
+    /**
+     * Add tree takes the tree photo and then the leaf photo on the same
+     * camera (Figma redesign: "the camera won't exit"), so the shutter comes
+     * back after each photo. `busy` holds it while the last photo is checked.
+     */
+    stayOpen?: boolean;
+    busy?: boolean;
+    /** Under the top row: Add tree's "1 · Tree / 2 · Leaf" chips */
+    topSlot?: ReactNode;
+    /** Left of the shutter instead of the gallery button: the last photo taken */
+    thumbnail?: ReactNode;
 };
 
 /** The four corner brackets of the viewfinder, by the edges each one touches. */
@@ -38,7 +49,7 @@ const CORNERS = [
  * onCancel a close button sits top left. Camera permission must already be
  * granted.
  */
-export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hint, notice, onReadQr, locationLabel }: Props) {
+export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hint, notice, onReadQr, locationLabel, stayOpen = false, busy = false, topSlot, thumbnail }: Props) {
     const cameraRef = useRef<CameraApi>(null);
     const [capturing, setCapturing] = useState(false);
     const [torchOn, setTorchOn] = useState(false);
@@ -53,6 +64,7 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
         try {
             const photo = await cameraRef.current.capture();
             onCapture(await shrinkCameraPhoto(photo.uri));
+            if (stayOpen) setCapturing(false);
         } catch {
             setError("Couldn't take the photo. Try again.");
             setCapturing(false);
@@ -80,15 +92,18 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
                         <MaterialDesignIcons name="close" size={24} color={COLORS.rdTextInverse} />
                     </Pressable>
                 )}
-                {hint && <Text style={styles.chip} pointerEvents="none">{hint}</Text>}
+                {/* textBreakStrategy simple: Android's default measured the bold
+                    hint too narrow and cut it off ("Now take a photo of one") */}
+                {hint && <Text style={styles.chip} pointerEvents="none" textBreakStrategy="simple">{hint}</Text>}
             </View>
+            {topSlot}
 
             <View style={styles.viewfinder} pointerEvents="none">
                 {CORNERS.map((corner) => <View key={corner.key} style={[styles.corner, corner.style]} />)}
             </View>
 
             <View style={[styles.bottom, { paddingBottom: 24 + bottomSpace }]} pointerEvents="box-none">
-                {message ? <Text style={[styles.chip, styles.chipNotice]}>{message}</Text> : null}
+                {message ? <Text style={[styles.chip, styles.chipNotice]} textBreakStrategy="simple">{message}</Text> : null}
                 {locationLabel ? (
                     <View style={styles.locationChip}>
                         <MaterialDesignIcons name="crosshairs-gps" size={18} color={COLORS.rdTextInverse} />
@@ -97,7 +112,7 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
                 ) : null}
 
                 <View style={styles.controls}>
-                    {onPickFromGallery ? (
+                    {thumbnail ? thumbnail : onPickFromGallery ? (
                         <Pressable
                             accessibilityLabel="Choose from gallery"
                             style={styles.roundButton}
@@ -113,19 +128,32 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
                     <Pressable
                         accessibilityLabel="Take photo"
                         onPress={capture}
-                        disabled={capturing}
-                        style={[styles.shutter, capturing && styles.shutterDisabled]}
+                        disabled={capturing || busy}
+                        style={[styles.shutter, (capturing || busy) && styles.shutterDisabled]}
                     >
                         <View style={styles.shutterInner} />
                     </Pressable>
-                    <Pressable
-                        accessibilityLabel={torchOn ? 'Turn the light off' : 'Turn the light on'}
-                        style={styles.roundButton}
-                        onPress={() => setTorchOn((on) => !on)}
-                        hitSlop={8}
-                    >
-                        <MaterialDesignIcons name={torchOn ? 'flash' : 'flash-off'} size={24} color={COLORS.rdTextInverse} />
-                    </Pressable>
+                    {thumbnail && onPickFromGallery ? (
+                        // The last photo sits on the left, so the gallery moves right (Figma "camera 2")
+                        <Pressable
+                            accessibilityLabel="Choose from gallery"
+                            style={styles.roundButton}
+                            onPress={onPickFromGallery}
+                            disabled={capturing || busy}
+                            hitSlop={8}
+                        >
+                            <MaterialDesignIcons name="image-multiple-outline" size={24} color={COLORS.rdTextInverse} />
+                        </Pressable>
+                    ) : (
+                        <Pressable
+                            accessibilityLabel={torchOn ? 'Turn the light off' : 'Turn the light on'}
+                            style={styles.roundButton}
+                            onPress={() => setTorchOn((on) => !on)}
+                            hitSlop={8}
+                        >
+                            <MaterialDesignIcons name={torchOn ? 'flash' : 'flash-off'} size={24} color={COLORS.rdTextInverse} />
+                        </Pressable>
+                    )}
                 </View>
             </View>
         </View>

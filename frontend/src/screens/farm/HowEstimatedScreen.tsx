@@ -1,4 +1,11 @@
 import { ReactNode, useCallback } from 'react';
+import { StackNavigationProp } from '@react-navigation/stack';
+import ActionBar from '../../components/common/ActionBar';
+import ActionButton from '../../components/common/ActionButton';
+import { isFarmOwner } from '../../services/auth/session';
+import { getHarvests } from '../../services/harvest/getHarvests';
+import { harvestSummaryFromRecords } from '../../utils/harvestSeasons';
+import { toIsoDate } from '../../utils/isoDate';
 import { ScrollView, Text, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import ScreenHeader from '../../components/common/ScreenHeader';
@@ -18,9 +25,9 @@ import { estimateProgress, estimateTallyLabel, estimateWaitingTitle } from '../.
  * SEASON_GAP_DAYS, MIN_SEASONS, MAX_SEASONS, ROUND_TO_KG and CHERRY_TO_GREEN_RATIO.
  */
 const STEPS = [
-    '1. Harvests less than 90 days apart count as one season.',
-    "2. Each finished season's kg are added up. A season still running is left out.",
-    '3. Estimated yield = lowest to highest total of the last 3 finished seasons, rounded to 10 kg.',
+    '1. Harvests picked within 3 months (90 days) of each other count as one season, and their kg are added together.',
+    '2. Every season added counts, the one still running too. Once 2 seasons have finished, the running one is left out until it ends.',
+    '3. Estimated yield = lowest to highest season total, from the last 3 seasons, rounded to 10 kg.',
     "4. Expected period = the last season's months, one year later.",
     '5. Green coffee ≈ fresh cherry ÷ 5.5, the usual weight lost in processing (farms range about 5 to 6). '
         + 'An approximation for planning, not a weighed figure.',
@@ -48,8 +55,8 @@ function thisFarm(summary: HarvestSummaryDto): { heading: string; lines: string[
             lines: [
                 ...lines,
                 lines.length === 0
-                    ? `No finished seasons logged yet, ${estimateTallyLabel(progress)}.`
-                    : `${estimateTallyLabel(progress)}, ${progress.missing} more to go.`,
+                    ? `No harvests logged yet, ${estimateTallyLabel(progress)}.`
+                    : `${estimateTallyLabel(progress)}.`,
             ],
         }
     }
@@ -73,14 +80,21 @@ function Explainer({ label, heading, children }: { label: string; heading: strin
 }
 
 export default function HowEstimatedScreen() {
-    const navigation = useNavigation()
+    const navigation = useNavigation<StackNavigationProp<RootStackParams>>()
+    // The owner sees their own records as Home and Farm details count them,
+    // waiting uploads included; a roaster sees the server's summary
+    const owner = isFarmOwner()
     const farmId = useRoute<RouteProp<RootStackParams, 'HowEstimated'>>().params?.farmId ?? ''
     const bottomSpace = useBottomSafeSpace()
 
     const { data: farm } = useGuestFarm(farmId)
     const fetchSummary = useCallback(
-        (signal?: AbortSignal) => farmId ? getHarvestSummary(farmId, signal) : Promise.resolve(null),
-        [farmId],
+        async (signal?: AbortSignal) => {
+            if (!farmId) return null
+            if (owner) return harvestSummaryFromRecords(await getHarvests(signal), farmId, toIsoDate(new Date()))
+            return getHarvestSummary(farmId, signal)
+        },
+        [farmId, owner],
     )
     const { data: summary } = useResource(fetchSummary, "Couldn't load harvests")
     const farmCard = summary ? thisFarm(summary) : null
@@ -111,11 +125,23 @@ export default function HowEstimatedScreen() {
 
                 <Explainer label="Not counted" heading="Weather, tree age, trees added or removed">
                     <Text style={roasterStyles.bodySecondary}>
-                        Harvests not logged in the app are not counted either. A farm needs at least 2 finished seasons;
-                        until then the farm shows how many seasons are still to go.
+                        Harvests not logged in the app are not counted either. A farm needs harvests from at least 2 seasons;
+                        past seasons can be added any time, so there is no need to wait.
                     </Text>
                 </Explainer>
             </ScrollView>
+            {owner && farmId ? (
+                <ActionBar>
+                    <ActionButton
+                        label="Add a past harvest"
+                        icon="plus"
+                        tone="brand"
+                        shape="pill"
+                        height={56}
+                        onPress={() => navigation.navigate('HarvestForm', { harvestId: '', farmId, pastSeason: true })}
+                    />
+                </ActionBar>
+            ) : null}
         </View>
     )
 }

@@ -24,7 +24,7 @@ const PREFIX = 'beanchilling.outbox'
 export type TreeWriteBody = {
     name: string
     type: 'arabica' | 'robusta'
-    date_planted: string
+    date_planted: string | null
     /** The day the tree was documented (paper 2.3): the phone's date when it
      * was recorded, or the owner's correction on Edit tree. */
     date_documented?: string

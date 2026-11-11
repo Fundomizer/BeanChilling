@@ -21,7 +21,7 @@ export type EstimateAudience = 'owner' | 'roaster'
 export function estimateProgress(estimate: HarvestEstimateDto | undefined | null): EstimateProgress | null {
     if (!estimate || estimate.status === 'estimated') return null
     const needed = Math.max(estimate.seasons_needed, 1)
-    const finished = Math.min(Math.max(estimate.closed_seasons, 0), needed)
+    const finished = Math.min(Math.max(estimate.seasons_added ?? estimate.closed_seasons, 0), needed)
     return { finished, needed, missing: Math.max(needed - finished, 1) }
 }
 
@@ -29,21 +29,27 @@ function seasons(count: number): string {
     return `${count} ${count === 1 ? 'season' : 'seasons'}`
 }
 
-/** "Estimate after 1 more season" / "Estimate after 2 finished seasons" */
+/*
+ * Wording (Figma redesign, Nov 11): users read "2 seasons to go" as "wait two
+ * more seasons". The estimate needs harvests from 2 seasons, and past ones
+ * can be added now, so the words say what to add, not how long to wait.
+ */
+
+/** "Add harvests from 2 seasons to see how much you can expect next" */
 export function estimateWaitingTitle(progress: EstimateProgress): string {
     return progress.finished === 0
-        ? `Estimate after ${progress.needed} finished ${progress.needed === 1 ? 'season' : 'seasons'}`
-        : `Estimate after ${progress.missing} more ${progress.missing === 1 ? 'season' : 'seasons'}`
+        ? `Add harvests from ${seasons(progress.needed)} to see how much you can expect next`
+        : `Add harvests from ${progress.missing} more ${progress.missing === 1 ? 'season' : 'seasons'} to see how much you can expect next`
 }
 
-/** "1 season to go": short enough for Home's large serif under "Next harvest" */
+/** "1 of 2 harvest seasons added": short enough for a Home farm card */
 export function estimateWaitingShort(progress: EstimateProgress): string {
-    return `${progress.missing} ${progress.missing === 1 ? 'season' : 'seasons'} to go`
+    return estimateTallyLabel(progress)
 }
 
-/** "1 of 2 seasons finished", the label beside the tally. */
+/** "1 of 2 harvest seasons added", the label beside the tally. */
 export function estimateTallyLabel(progress: EstimateProgress): string {
-    return `${progress.finished} of ${progress.needed} ${progress.needed === 1 ? 'season' : 'seasons'} finished`
+    return `${progress.finished} of ${progress.needed} harvest ${progress.needed === 1 ? 'season' : 'seasons'} added`
 }
 
 /**
@@ -53,13 +59,13 @@ export function estimateTallyLabel(progress: EstimateProgress): string {
 export function estimateWaitingDetail(progress: EstimateProgress, audience: EstimateAudience): string {
     if (audience === 'roaster') {
         return progress.finished === 0
-            ? `The estimate appears once the owner has logged ${seasons(progress.needed)} of harvests. Until then, the latest recorded harvest is below.`
-            : `The owner has logged ${progress.finished} of the ${seasons(progress.needed)} it needs. The estimate appears once ${progress.missing === 1 ? 'the next one finishes' : `${progress.missing} more finish`}.`
+            ? `The estimate appears once the owner has logged harvests from ${seasons(progress.needed)}. Until then, the latest recorded harvest is below.`
+            : `The owner has logged harvests from ${progress.finished} of the ${seasons(progress.needed)} it needs. The estimate appears once ${progress.missing === 1 ? 'one more season is added' : `${progress.missing} more are added`}.`
     }
-    return 'A season finishes 90 days after its last pick. Have records from earlier years? Add them and the estimate can appear right away.'
+    return 'Harvests picked within 3 months of each other are one season. Have records from past years? Add them now. No need to wait.'
 }
 
-/** The one line on a farm card: "Next harvest: estimate after 1 more season" */
+/** The one line on a farm card: "Next harvest: 1 of 2 harvest seasons added" */
 export function estimateWaitingLine(progress: EstimateProgress): string {
-    return `Next harvest: estimate after ${progress.missing} more ${progress.missing === 1 ? 'season' : 'seasons'}`
+    return `Next harvest: ${estimateTallyLabel(progress)}`
 }

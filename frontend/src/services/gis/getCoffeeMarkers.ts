@@ -35,7 +35,7 @@ export async function getCoffeeTreeById(treeId: string | number, signal?: AbortS
 export type NewCoffeeTree = {
     name: string
     coffeeType: CoffeeTree['coffeeType']
-    datePlanted: Date
+    datePlanted: Date | null
     coordinates: [number, number] // [lng, lat]
     /** Reverse-geocoded from `coordinates`; omitted wherever the geocoder found nothing. */
     address?: string
@@ -55,7 +55,7 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
     const body = {
         name: tree.name,
         type: tree.coffeeType,
-        date_planted: toIsoDate(tree.datePlanted),
+        date_planted: tree.datePlanted ? toIsoDate(tree.datePlanted) : null,
         // The phone's own date, so the record carries the owner's day
         date_documented: toIsoDate(new Date()),
         lng: tree.coordinates[0],
@@ -87,7 +87,7 @@ export async function saveCoffeeTree(coffee: CoffeeTree, photos: RetakenPhotos =
     const body = {
         name: coffee.name,
         type: coffee.coffeeType,
-        date_planted: toIsoDate(coffee.datePlanted),
+        date_planted: coffee.datePlanted ? toIsoDate(coffee.datePlanted) : null,
         date_documented: toIsoDate(coffee.dateDocumented),
         lng: coffee.coordinates[0],
         lat: coffee.coordinates[1],
@@ -118,7 +118,7 @@ function treeBody(tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' |
     return {
         name: tree.name,
         type: tree.coffeeType,
-        date_planted: toIsoDate(tree.datePlanted),
+        date_planted: tree.datePlanted ? toIsoDate(tree.datePlanted) : null,
         ...(tree.dateDocumented && { date_documented: toIsoDate(tree.dateDocumented) }),
         lng: tree.coordinates[0],
         lat: tree.coordinates[1],
@@ -219,7 +219,7 @@ function toCoffeeTree(raw: CoffeeTreeJSON): CoffeeTree {
         coordinates: [raw.coordinates[0], raw.coordinates[1]],
         coffeeType: raw.coffeeType as CoffeeTree['coffeeType'],
         leafAttributes: (raw.leafAttributes ?? []) as LeafAttribute[],
-        datePlanted: new Date(raw.datePlanted),
+        datePlanted: raw.datePlanted ? new Date(raw.datePlanted) : null,
         dateDocumented: new Date(raw.dateDocumented),
     };
 }

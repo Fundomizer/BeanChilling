@@ -21,6 +21,9 @@ const PIN_MARGIN = { x: 110, y: 80 }
 interface FarmsMapPreviewProps {
     farms: Farm[];
     onViewMap: () => void;
+    /** What the pill and TalkBack say; a Home farm card opens that farm's trees */
+    viewLabel?: string;
+    accessibilityLabel?: string;
 }
 
 /**
@@ -29,7 +32,7 @@ interface FarmsMapPreviewProps {
  * The map shows no town or road names, which only got cut off at the edges.
  * Hidden when no farm has a location; says so when the map can't load.
  */
-export default function FarmsMapPreview({ farms, onViewMap }: FarmsMapPreviewProps) {
+export default function FarmsMapPreview({ farms, onViewMap, viewLabel = 'View map', accessibilityLabel = 'View map of all farms' }: FarmsMapPreviewProps) {
     const { mapStyle } = useMapStyle()
     const { style, failed: styleFailed } = useLabelFreeMapStyle(mapStyle)
     const [tilesFailed, setTilesFailed] = useState(false)
@@ -56,7 +59,7 @@ export default function FarmsMapPreview({ farms, onViewMap }: FarmsMapPreviewPro
             onPress={onViewMap}
             style={[styles.card, { height }]}
             accessibilityRole="button"
-            accessibilityLabel="View map of all farms"
+            accessibilityLabel={accessibilityLabel}
         >
             {unavailable ? (
                 <View style={styles.unavailable} pointerEvents="none">
@@ -87,7 +90,7 @@ export default function FarmsMapPreview({ farms, onViewMap }: FarmsMapPreviewPro
             )}
             <View style={styles.viewMap} pointerEvents="none">
                 <MaterialDesignIcons name="map-outline" size={18} color={COLORS.rdOnPrimaryContainer} />
-                <Text style={styles.viewMapLabel}>View map</Text>
+                <Text style={styles.viewMapLabel}>{viewLabel}</Text>
             </View>
         </Pressable>
     )

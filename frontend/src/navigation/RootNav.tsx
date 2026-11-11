@@ -34,6 +34,8 @@ import GuestFarmsMapScreen from "@/screens/guest/GuestFarmsMapScreen";
 import GuestMapScreen from "@/screens/guest/GuestMapScreen";
 import GuestTreeDetailsScreen from "@/screens/guest/GuestTreeDetailsScreen";
 import GuestScanQrScreen from "@/screens/guest/GuestScanQrScreen";
+import AddTreeScreen from "@/screens/farm/AddTreeScreen";
+import FarmSetupScreen from "@/screens/farm/FarmSetupScreen";
 
 const Stack = createStackNavigator<RootStackParams>();
 
@@ -117,6 +119,8 @@ export default function RootNav() {
             <Stack.Screen name="PendingChanges" component={PendingChangesScreen}></Stack.Screen>
             <Stack.Screen name="TreeForm" component={TreeFormScreen}></Stack.Screen>
             <Stack.Screen name="ChooseLocation" component={ChooseLocationScreen}></Stack.Screen>
+            <Stack.Screen name="AddTree" component={AddTreeScreen}></Stack.Screen>
+            <Stack.Screen name="FarmSetup" component={FarmSetupScreen}></Stack.Screen>
         </Stack.Navigator>
     )
 }

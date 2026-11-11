@@ -1,8 +1,8 @@
 import { toIsoDate } from './isoDate'
 
 /** Same wording as the backend's CoffeeTree age, e.g. "2 years, 6 months". */
-export function ageFrom(isoDatePlanted: string, today = new Date()): string {
-    const [year, month] = isoDatePlanted.split('-').map(Number)
+export function ageFrom(isoDatePlanted: string | null, today = new Date()): string {
+    const [year, month] = (isoDatePlanted ?? '').split('-').map(Number)
     if (!year || !month) return 'unknown'
     const months = Math.max((today.getFullYear() - year) * 12 + (today.getMonth() + 1 - month), 0)
     const unit = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`

@@ -183,7 +183,7 @@ export default function GuestTreeDetailsScreen() {
                     />
                     {tree.address ? <FactRow label="Address" value={tree.address} /> : null}
                     <FactRow label="Farm" value={farmLabel} />
-                    <FactRow label="Date planted" value={formatDate(tree.datePlanted)} />
+                    <FactRow label="Date planted" value={tree.datePlanted ? formatDate(tree.datePlanted) : 'Not known'} />
                     <FactRow label="Date documented" value={formatDate(tree.dateDocumented)} />
                     <FactRow label="Leaf photo attributes" value={leafAttributes || 'None recorded'} />
                     {treeTraitFacts(tree).map((fact) => (

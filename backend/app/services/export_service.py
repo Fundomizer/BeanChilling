@@ -29,6 +29,7 @@ _TREE_COLUMNS = (
 
 _HARVEST_COLUMNS = (
     ("Harvest date", lambda h: h.harvest_date),
+    ("Time picked", lambda h: h.harvest_time.strftime("%H:%M") if h.harvest_time else None),
     ("Quantity", lambda h: _number(h.raw_yield)),
     ("Unit", lambda h: h.unit),
     ("Quantity (kg)", lambda h: round(float(h.raw_yield or 0) * KG_PER_UNIT.get(h.unit, 1.0), 2)),
@@ -83,6 +84,31 @@ def farm_workbook(farm: Farm) -> bytes:
     harvests = sorted(farm.harvests, key=lambda h: (h.harvest_date is None, h.harvest_date, h.harvest_rec_id))
     _sheet(workbook, "Harvests", _HARVEST_COLUMNS, harvests)
 
+    buffer = BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
+
+
+def owner_workbook(farms: list[Farm]) -> bytes:
+    """Settings › Export to Excel: every farm of the owner in one workbook,
+    one row per farm, then every tree and harvest with its farm's name."""
+    workbook = Workbook()
+    _sheet(workbook, "Farms", (
+        ("Farm", lambda f: f.name),
+        ("Code", lambda f: f.code),
+        ("Address", lambda f: f.address),
+        ("Latitude", lambda f: _lat_lng(f.coordinate)[0]),
+        ("Longitude", lambda f: _lat_lng(f.coordinate)[1]),
+        ("Trees", lambda f: len(f.trees)),
+        ("Harvests", lambda f: len(f.harvests)),
+    ), farms, first=True)
+    with_farm = lambda columns: (("Farm", lambda pair: pair[0].name),) + tuple(
+        (header, (lambda read: lambda pair: read(pair[1]))(read)) for header, read in columns
+    )
+    trees = [(f, t) for f in farms for t in sorted(f.trees, key=lambda t: (t.type == "robusta", t.tree_number or 0, t.tree_id))]
+    _sheet(workbook, "Trees", with_farm(_TREE_COLUMNS), trees)
+    harvests = [(f, h) for f in farms for h in sorted(f.harvests, key=lambda h: (h.harvest_date is None, h.harvest_date, h.harvest_rec_id))]
+    _sheet(workbook, "Harvests", with_farm(_HARVEST_COLUMNS), harvests)
     buffer = BytesIO()
     workbook.save(buffer)
     return buffer.getvalue()

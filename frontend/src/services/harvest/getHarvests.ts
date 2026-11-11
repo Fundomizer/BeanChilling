@@ -81,6 +81,7 @@ export async function saveHarvest(record: HarvestRecord): Promise<WriteOutcome> 
     const body: HarvestRecordWriteDto = {
         farm_id: Number(record.farmId),
         harvest_date: record.harvestDate,
+        ...(record.harvestTime ? { harvest_time: record.harvestTime } : {}),
         // Kept as text in the UI so a half-typed amount survives editing
         // "12,5" is how many phones type a decimal; the form says it works
         quantity: parseKg(record.quantity) ?? 0,
@@ -109,6 +110,7 @@ function toRecord(dto: HarvestRecordDto): HarvestRecord {
         farmId: String(dto.farm_id),
         farmName: dto.farm_name ?? '',
         harvestDate: dto.harvest_date,
+        harvestTime: dto.harvest_time ?? '',
         quantity: String(dto.quantity),
         unit: dto.unit,
         qualityGrade: dto.quality_grade ?? '',

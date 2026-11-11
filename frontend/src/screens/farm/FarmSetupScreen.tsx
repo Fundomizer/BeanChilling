@@ -1,0 +1,439 @@
+import { useCallback, useEffect, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import GetLocation from 'react-native-get-location';
+import ActionButton from '../../components/common/ActionButton';
+import { TAB_SCAN_RISE } from '../../components/common/ActionBar';
+import ChoiceDialog from '../../components/common/ChoiceDialog';
+import DateWheelPicker, { WheelValue } from '../../components/common/DateWheelPicker';
+import FormField from '../../components/common/FormField';
+import StepProgress from '../../components/common/StepProgress';
+import LocationMarker from '../../components/farm/LocationMarker';
+import Map from '../../components/farm/Map';
+import StackTabBar, { TabName, useGoToTab } from '../../components/navigation/StackTabBar';
+import { useFarms } from '../../hooks/useFarms';
+import { useMapStyle } from '../../hooks/useMapStyle';
+import { createFarm } from '../../services/farms/getFarms';
+import { getAddressForCoordinates } from '../../services/gis/geocoding';
+import { saveHarvest } from '../../services/harvest/getHarvests';
+import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from '../../styles/theme';
+import { emptyFarm } from '../../types/FarmTypes';
+import { emptyHarvestRecord, HarvestRecord } from '../../types/HarvestTypes';
+import { RootStackParams } from '../../types/navigationTypes';
+import { describeApiError } from '../../utils/apiErrorMessage';
+import { farmSeasons } from '../../utils/harvestSeasons';
+import { toIsoDate } from '../../utils/isoDate';
+import { MIN_HARVEST_KG, parseKg } from '../../utils/parseKg';
+import { FARM_NAME_MAX } from './FarmFormScreen';
+import { MAX_HARVEST_KG } from '../home/HarvestFormScreen';
+
+type SetupRoute = RouteProp<RootStackParams, 'FarmSetup'>
+type SetupNav = StackNavigationProp<RootStackParams, 'FarmSetup'>
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const STEP_LABELS = { 1: 'Farm details', 2: 'Trees', 3: 'Past harvests', 4: 'Check and save' } as const
+
+type PastHarvest = { key: number; month: number | null; year: number | null; kg: string }
+
+function isoFor(row: PastHarvest): string | null {
+    if (row.month === null || row.year === null) return null
+    const mid = `${row.year}-${String(row.month + 1).padStart(2, '0')}-15`
+    const today = toIsoDate(new Date())
+    return mid > today ? today : mid
+}
+
+/**
+ * Adding a farm in four steps (Figma redesign row 6; user feedback: "initial
+ * farm setup ... use next button for the next steps", "manual input of past
+ * yields (optional)"):
+ * 1. Farm details: the name and location, everything required, on one page.
+ * 2. Trees: optional; adding them opens Add tree once the farm is saved.
+ * 3. Past harvests: optional, a month, a year and kg each, so the harvest
+ *    estimate can show without waiting for new seasons.
+ * 4. Check and save, with Change on each line and the visibility agreement.
+ * Edit farm keeps its one-page form.
+ */
+export default function FarmSetupScreen() {
+    const navigation = useNavigation<SetupNav>()
+    const goToTab = useGoToTab()
+    const { pickedCoordinates } = (useRoute<SetupRoute>().params ?? {}) as { pickedCoordinates?: [number, number] }
+    const { data: farms } = useFarms()
+    const { mapStyle } = useMapStyle('Satellite Map')
+
+    const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
+    const [name, setName] = useState('')
+    const [coordinates, setCoordinates] = useState<[number, number] | null>(null)
+    const [address, setAddress] = useState('')
+    const [locating, setLocating] = useState(true)
+    const [locationNote, setLocationNote] = useState<string | null>(null)
+    const [addTrees, setAddTrees] = useState(false)
+    const [rows, setRows] = useState<PastHarvest[]>([])
+    const [wheelFor, setWheelFor] = useState<number | null>(null)
+    const [agreed, setAgreed] = useState(false)
+    const [tried, setTried] = useState<Record<number, boolean>>({})
+    const [saving, setSaving] = useState(false)
+    const [saveError, setSaveError] = useState<string | null>(null)
+    const [leaving, setLeaving] = useState<null | { tab?: TabName }>(null)
+
+    function place(spot: [number, number], note: string | null) {
+        setCoordinates(spot)
+        setLocationNote(note)
+        getAddressForCoordinates(spot).then((found) => setAddress(found ?? '')).catch(() => setAddress(''))
+    }
+
+    // The farm starts where the phone is: most owners set up standing on it
+    useEffect(() => {
+        GetLocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 30000 })
+            .then((location) => place([location.longitude, location.latitude], 'Your current location'))
+            .catch(() => setLocationNote(null))
+            .finally(() => setLocating(false))
+    }, [])
+
+    useEffect(() => {
+        if (pickedCoordinates) place(pickedCoordinates, null)
+    }, [pickedCoordinates])
+
+    const trimmed = name.trim()
+    const duplicate = (farms ?? []).some((farm) => farm.name.trim().toLowerCase() === trimmed.toLowerCase())
+    const step1 = {
+        name: !trimmed ? 'Enter the farm name.' : duplicate ? 'You already have a farm with this name. Use another name.' : undefined,
+        location: !coordinates ? 'Add the farm location. Tap Change and tap the map where your farm is.' : undefined,
+    }
+    const rowProblems = rows.map((row) => {
+        const kg = parseKg(row.kg)
+        return {
+            when: row.month === null ? 'Pick the month and year.' : undefined,
+            kg: !row.kg.trim() ? 'Enter the kg.' : kg === null ? 'Numbers only.' : kg < MIN_HARVEST_KG ? 'More than 0 kg.' : kg > MAX_HARVEST_KG ? `${MAX_HARVEST_KG.toLocaleString()} kg at most.` : undefined,
+        }
+    })
+    const rowsInvalid = rowProblems.some((problem) => problem.when || problem.kg)
+
+    // The seasons these past harvests make, with the app's own rule
+    const asRecords: HarvestRecord[] = rows.flatMap((row) => {
+        const iso = isoFor(row)
+        return iso && parseKg(row.kg) ? [{ ...emptyHarvestRecord(), id: String(row.key), farmId: 'new', harvestDate: iso, quantity: row.kg }] : []
+    })
+    const seasons = farmSeasons(asRecords, 'new')
+    const totalKg = Math.round(asRecords.reduce((sum, record) => sum + (parseKg(record.quantity) ?? 0), 0))
+    const hasWork = Boolean(trimmed || rows.length)
+
+    function next() {
+        setTried((current) => ({ ...current, [step]: true }))
+        if (step === 1 && (step1.name || step1.location)) return
+        if (step === 3 && rowsInvalid) return
+        setStep((step + 1) as 2 | 3 | 4)
+    }
+
+    useFocusEffect(useCallback(() => {
+        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            if (step > 1) { setStep((step - 1) as 1 | 2 | 3); return true }
+            if (hasWork) { setLeaving({}); return true }
+            return false
+        })
+        return () => sub.remove()
+    }, [step, hasWork]))
+
+    function requestLeave(tab?: TabName) {
+        if (!hasWork) return tab ? goToTab(tab) : navigation.goBack()
+        setLeaving({ tab })
+    }
+
+    async function saveFarm() {
+        setTried((current) => ({ ...current, 4: true }))
+        if (step1.name || step1.location) { setStep(1); return }
+        if (rowsInvalid) { setStep(3); return }
+        if (!agreed) return
+        setSaving(true)
+        setSaveError(null)
+        try {
+            const farm = await createFarm({ ...emptyFarm(), name: trimmed, address, coordinates: coordinates ?? undefined })
+            // Past harvests go in as harvest records of the new farm
+            for (const record of asRecords) {
+                await saveHarvest({ ...record, id: '', farmId: farm.id, farmName: farm.name, harvestTime: '' })
+            }
+            if (addTrees) navigation.replace('AddTree', { farmId: farm.id })
+            else navigation.replace('FarmDetails', { farmId: farm.id })
+        } catch (cause) {
+            setSaveError(describeApiError(cause, { name: 'Farm name' }, "Couldn't save the farm. Check your connection and try again."))
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const footer = step === 1 ? (
+        <ActionButton label="Next" icon="arrow-right" tone="brand" shape="pill" height={56} onPress={next} />
+    ) : step === 4 ? (
+        <View style={styles.row}>
+            <View style={styles.back}><ActionButton label="Back" icon="arrow-left" tone="brandOutline" shape="pill" height={56} onPress={() => setStep(3)} /></View>
+            <View style={styles.grow}><ActionButton label="Save farm" icon="check" tone="brand" shape="pill" height={56} onPress={saveFarm} loading={saving} /></View>
+        </View>
+    ) : (
+        <View style={styles.row}>
+            <View style={styles.back}>
+                <ActionButton label="Skip" tone="brandOutline" shape="pill" height={56} onPress={() => {
+                    if (step === 2) setAddTrees(false)
+                    if (step === 3) setRows([])
+                    setStep((step + 1) as 3 | 4)
+                }} />
+            </View>
+            <View style={styles.grow}><ActionButton label="Next" icon="arrow-right" tone="brand" shape="pill" height={56} onPress={next} /></View>
+        </View>
+    )
+
+    return (
+        <View style={styles.screen}>
+            <View style={styles.header}>
+                <Pressable onPress={() => (step > 1 ? setStep((step - 1) as 1 | 2 | 3) : requestLeave())} accessibilityRole="button" accessibilityLabel={step > 1 ? 'Back' : 'Close'} hitSlop={12} style={styles.close}>
+                    <MaterialDesignIcons name={step > 1 ? 'arrow-left' : 'close'} size={24} color={COLORS.rdText} />
+                </Pressable>
+                <Text style={styles.title}>Add your farm</Text>
+            </View>
+            <View style={styles.progress}><StepProgress step={step} total={4} label={STEP_LABELS[step]} /></View>
+
+            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+                {step === 1 && (
+                    <>
+                        <Text style={styles.heading}>Your farm</Text>
+                        <FormField label="Farm name" required error={tried[1] ? step1.name : undefined} helper="A farm code (like OF-01) is made for you.">
+                            <TextInput
+                                value={name}
+                                onChangeText={setName}
+                                maxLength={FARM_NAME_MAX}
+                                placeholder="For example Oval Farm"
+                                placeholderTextColor={COLORS.rdTextSecondary}
+                                style={[styles.input, tried[1] && step1.name ? styles.invalid : null]}
+                                accessibilityLabel="Farm name"
+                            />
+                        </FormField>
+                        <FormField label="Farm location" required error={tried[1] ? step1.location : undefined}>
+                            <View style={[styles.locationCard, tried[1] && step1.location ? styles.invalid : null]}>
+                                <View style={styles.miniMap} pointerEvents="none">
+                                    {coordinates ? (
+                                        // Absolute fill: inside the centred box the map shrank to a sliver
+                                        <View style={StyleSheet.absoluteFill}>
+                                            <Map key={coordinates.join(',')} mapStyle={mapStyle} centre={coordinates} zoom={16} interactive={false}>
+                                                <LocationMarker coordinate={coordinates} />
+                                            </Map>
+                                        </View>
+                                    ) : (
+                                        <Text style={styles.muted}>{locating ? 'Finding where you are…' : 'No location yet'}</Text>
+                                    )}
+                                </View>
+                                <View style={styles.locationRow}>
+                                    <View style={styles.grow}>
+                                        <Text style={styles.value} numberOfLines={2}>{address || (coordinates ? 'Location set' : 'Not set')}</Text>
+                                        {locationNote && <Text style={styles.muted}>{locationNote}</Text>}
+                                    </View>
+                                    <Pressable
+                                        onPress={() => navigation.navigate('ChooseLocation', { farmId: '', coordinates: coordinates ?? undefined, returnTo: 'FarmSetup' })}
+                                        accessibilityRole="button"
+                                        accessibilityLabel="Change farm location"
+                                        hitSlop={12}
+                                        style={styles.change}
+                                    >
+                                        <Text style={styles.link}>Change</Text>
+                                    </Pressable>
+                                </View>
+                            </View>
+                        </FormField>
+                    </>
+                )}
+
+                {step === 2 && (
+                    <>
+                        <MaterialDesignIcons name="pine-tree" size={32} color={COLORS.rdPrimary} />
+                        <Text style={styles.heading}>Add trees now?</Text>
+                        <Text style={styles.muted}>You can add them later from the farm map. The farm outline is drawn around your trees.</Text>
+                        <View style={styles.card}>
+                            <View style={styles.locationRow}>
+                                <MaterialDesignIcons name="camera-outline" size={22} color={COLORS.rdText} />
+                                <View style={styles.grow}>
+                                    <Text style={styles.value}>{addTrees ? 'Add tree opens after you save' : '0 trees added'}</Text>
+                                    <Text style={styles.muted}>Photo of tree, then a leaf</Text>
+                                </View>
+                            </View>
+                            <ActionButton
+                                label={addTrees ? "Don't add trees yet" : 'Add a tree'}
+                                icon={addTrees ? 'close' : 'plus'}
+                                tone="brandOutline"
+                                shape="pill"
+                                height={48}
+                                onPress={() => setAddTrees((value) => !value)}
+                            />
+                        </View>
+                    </>
+                )}
+
+                {step === 3 && (
+                    <>
+                        <Text style={styles.heading}>Past harvests</Text>
+                        <Text style={styles.muted}>Optional. Add what you remember so the harvest estimate can start sooner.</Text>
+                        {rows.map((row, index) => (
+                            <View key={row.key} style={styles.pastRow}>
+                                <View style={styles.grow}>
+                                    <Text style={styles.fieldLabel}>Month and year</Text>
+                                    <Pressable
+                                        onPress={() => setWheelFor(row.key)}
+                                        style={[styles.input, styles.pickRow, tried[3] && rowProblems[index].when ? styles.invalid : null]}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={`Past harvest ${index + 1} month and year`}
+                                    >
+                                        <Text style={row.month === null ? styles.placeholder : styles.value}>
+                                            {row.month === null || row.year === null ? 'Pick' : `${MONTHS[row.month]} ${row.year}`}
+                                        </Text>
+                                        <MaterialDesignIcons name="calendar-blank-outline" size={20} color={COLORS.rdText} />
+                                    </Pressable>
+                                    {tried[3] && rowProblems[index].when && <Text style={styles.error}>{rowProblems[index].when}</Text>}
+                                </View>
+                                <View style={styles.kgCol}>
+                                    <Text style={styles.fieldLabel}>Weight</Text>
+                                    <View style={[styles.input, styles.pickRow, tried[3] && rowProblems[index].kg ? styles.invalid : null]}>
+                                        <TextInput
+                                            value={row.kg}
+                                            onChangeText={(text) => setRows((list) => list.map((item) => item.key === row.key
+                                                ? { ...item, kg: text.replace(/[^0-9.,]/g, '').replace(/([.,].*)[.,]/g, '$1') } : item))}
+                                            keyboardType="decimal-pad"
+                                            maxLength={9}
+                                            placeholder="0"
+                                            placeholderTextColor={COLORS.rdTextSecondary}
+                                            style={styles.kgInput}
+                                            accessibilityLabel={`Past harvest ${index + 1} weight in kg`}
+                                        />
+                                        <Text style={styles.muted}>kg</Text>
+                                    </View>
+                                    {tried[3] && rowProblems[index].kg && <Text style={styles.error}>{rowProblems[index].kg}</Text>}
+                                </View>
+                                <Pressable
+                                    onPress={() => setRows((list) => list.filter((item) => item.key !== row.key))}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`Remove past harvest ${index + 1}`}
+                                    style={styles.remove}
+                                >
+                                    <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.rdTextSecondary} />
+                                </Pressable>
+                            </View>
+                        ))}
+                        <ActionButton
+                            label={rows.length ? 'Add another harvest' : 'Add a past harvest'}
+                            icon="plus"
+                            tone="brandOutline"
+                            shape="pill"
+                            height={48}
+                            onPress={() => setRows((list) => [...list, { key: Date.now(), month: null, year: null, kg: '' }])}
+                        />
+                        {seasons.length > 0 && (
+                            <View style={styles.info}>
+                                <MaterialDesignIcons name="information-outline" size={18} color={COLORS.rdText} />
+                                <Text style={[styles.muted, styles.grow]}>
+                                    {`Harvests less than 3 months apart count as one season. You have ${seasons.length} ${seasons.length === 1 ? 'season' : 'seasons'}: `
+                                        + seasons.map((season) => `${MONTHS[Number(season.start.slice(5, 7)) - 1]} ${season.start.slice(0, 4)} (${Math.round(season.kg)} kg)`).join(', ')
+                                        + (seasons.length >= 2 ? '. An estimate will show.' : '. One more season and an estimate will show.')}
+                                </Text>
+                            </View>
+                        )}
+                    </>
+                )}
+
+                {step === 4 && (
+                    <>
+                        <Text style={styles.heading}>Check your farm</Text>
+                        <View style={styles.card}>
+                            <Line icon="pencil-outline" label="Farm name" value={trimmed || 'Missing'} onChange={() => setStep(1)} />
+                            <Line icon="map-marker-outline" label="Location" value={address || (coordinates ? 'Location set' : 'Missing')} onChange={() => setStep(1)} />
+                            <Line icon="pine-tree" label="Trees" value={addTrees ? 'Add tree opens after saving' : 'None yet (add later)'} onChange={() => setStep(2)} />
+                            <Line icon="basket-outline" label="Past harvests" value={asRecords.length ? `${asRecords.length} ${asRecords.length === 1 ? 'harvest' : 'harvests'} · ${seasons.length} ${seasons.length === 1 ? 'season' : 'seasons'} · ${totalKg.toLocaleString()} kg` : 'None'} onChange={() => setStep(3)} />
+                        </View>
+                        <Pressable onPress={() => setAgreed((value) => !value)} style={styles.consent} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }}>
+                            <MaterialDesignIcons name={agreed ? 'checkbox-marked' : 'checkbox-blank-outline'} size={28} color={agreed ? COLORS.rdPrimary : tried[4] ? COLORS.dangerInk : COLORS.rdBorder} />
+                            <Text style={[styles.value, styles.grow]}>Anyone using the app can see this farm's location, tree photos and my contact details.</Text>
+                        </Pressable>
+                        {tried[4] && !agreed && <Text style={styles.error}>Tick the box to agree before saving the farm.</Text>}
+                        {saveError && <Text style={styles.error}>{saveError}</Text>}
+                    </>
+                )}
+            </ScrollView>
+
+            <View style={styles.footer}>{footer}</View>
+            <StackTabBar active="Farms" onTabPress={(tab) => requestLeave(tab)} />
+
+            <DateWheelPicker
+                visible={wheelFor !== null}
+                title="When was it harvested?"
+                mode="month"
+                value={(() => {
+                    const row = rows.find((item) => item.key === wheelFor)
+                    return row && row.month !== null && row.year !== null ? { year: row.year, month: row.month, day: 15 } : null
+                })()}
+                onCancel={() => setWheelFor(null)}
+                onConfirm={(value: WheelValue) => {
+                    setRows((list) => list.map((item) => item.key === wheelFor ? { ...item, month: value.month, year: value.year } : item))
+                    setWheelFor(null)
+                }}
+            />
+            <ChoiceDialog
+                visible={leaving !== null}
+                icon="help-circle-outline"
+                title="Leave farm setup?"
+                message="The farm isn't saved yet. If you leave now, what you typed is lost."
+                onDismiss={() => setLeaving(null)}
+                choices={[
+                    { label: 'Keep setting up', onPress: () => setLeaving(null) },
+                    { label: 'Discard and leave', kind: 'danger', onPress: () => { const tab = leaving?.tab; setLeaving(null); if (tab) goToTab(tab); else navigation.goBack() } },
+                ]}
+            />
+        </View>
+    )
+}
+
+function Line({ icon, label, value, onChange }: { icon: string; label: string; value: string; onChange: () => void }) {
+    return (
+        <View style={styles.line}>
+            <MaterialDesignIcons name={icon as never} size={20} color={COLORS.rdTextSecondary} />
+            <View style={styles.grow}>
+                <Text style={styles.fieldLabel}>{label}</Text>
+                <Text style={styles.value}>{value}</Text>
+            </View>
+            <Pressable onPress={onChange} accessibilityRole="button" accessibilityLabel={`Change ${label.toLowerCase()}`} hitSlop={12} style={styles.change}>
+                <Text style={styles.link}>Change</Text>
+            </Pressable>
+        </View>
+    )
+}
+
+const styles = StyleSheet.create({
+    screen: { flex: 1, backgroundColor: COLORS.rdSurface },
+    grow: { flex: 1 },
+    header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: RD_SHAPE.gutter, paddingTop: 12, paddingBottom: 8 },
+    close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+    title: { fontFamily: TYPOGRAPHY.displayFamily, fontWeight: TYPOGRAPHY.displayWeight, fontSize: 22, lineHeight: 28, color: COLORS.rdText },
+    progress: { paddingHorizontal: RD_SHAPE.gutter },
+    body: { padding: RD_SHAPE.gutter, gap: 12 },
+    heading: { ...TEXT_STYLES.titleSmall, fontSize: 18, color: COLORS.rdText },
+    input: { minHeight: 52, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: COLORS.rdBorder, backgroundColor: COLORS.rdCard, ...TEXT_STYLES.body, fontSize: 16, color: COLORS.rdText },
+    invalid: { borderWidth: 2, borderColor: COLORS.dangerInk },
+    locationCard: { borderRadius: 12, borderWidth: 1, borderColor: COLORS.rdBorder, overflow: 'hidden', backgroundColor: COLORS.rdCard },
+    miniMap: { height: 120, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.rdContainerHigh },
+    locationRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+    value: { ...TEXT_STYLES.body, fontSize: 15, color: COLORS.rdText },
+    placeholder: { ...TEXT_STYLES.body, fontSize: 15, color: COLORS.rdTextSecondary },
+    muted: { ...TEXT_STYLES.body, color: COLORS.rdTextSecondary },
+    change: { minHeight: 44, justifyContent: 'center' },
+    link: { ...TEXT_STYLES.labelMedium, color: COLORS.rdPrimary },
+    card: { gap: 8, padding: 14, borderRadius: RD_SHAPE.card, backgroundColor: COLORS.rdCard },
+    pastRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+    fieldLabel: { ...TEXT_STYLES.labelMedium, fontSize: 13, color: COLORS.rdTextSecondary, paddingBottom: 4 },
+    pickRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    kgCol: { width: 120 },
+    kgInput: { flex: 1, ...TEXT_STYLES.body, fontSize: 16, color: COLORS.rdText, paddingVertical: 0 },
+    remove: { width: 44, height: 44, marginTop: 26, alignItems: 'center', justifyContent: 'center' },
+    info: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 12, backgroundColor: COLORS.rdPrimaryContainer },
+    line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
+    consent: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', minHeight: 48 },
+    error: { ...TEXT_STYLES.body, color: COLORS.dangerInk },
+    // Clear of the Scan button, which rises out of the tab bar below
+    footer: { paddingHorizontal: RD_SHAPE.gutter, paddingTop: 8, paddingBottom: 8 + TAB_SCAN_RISE },
+    row: { flexDirection: 'row', gap: 8 },
+    back: { flexBasis: 120 },
+})

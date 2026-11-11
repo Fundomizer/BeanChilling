@@ -23,8 +23,14 @@ def _owner(client):
     return client.post("/api/auth/register", json=_OWNER).get_json()["access_token"]
 
 
+_farm_count = 0
+
+
 def _farm(client, token):
-    return client.post("/api/farms", json={"name": "Test Farm"}, headers=_headers(token)).get_json()["farm_id"]
+    # One owner can't have two farms with the same name
+    global _farm_count
+    _farm_count += 1
+    return client.post("/api/farms", json={"name": f"Test Farm {_farm_count}"}, headers=_headers(token)).get_json()["farm_id"]
 
 
 def _tree(client, token, farm_id):

@@ -3,7 +3,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { HarvestRecord } from '../../types/HarvestTypes';
-import { formatLongDate } from '../../utils/formatHarvestDate';
+import { formatDateTime } from '../../utils/formatHarvestDate';
 import { syncBadge } from '../../utils/syncBadge';
 import { codeTail } from '../../utils/codeTail';
 
@@ -31,14 +31,14 @@ export default function HarvestRecordRow({ record, farmCode, onPress, card = fal
             {farmCode ? <Text style={roasterStyles.codeSuffix}>{codeTail(farmCode)}</Text> : null}
         </Text>
     )
-    const date = <Text style={card ? styles.dateSmall : roasterStyles.titleSmall}>{formatLongDate(record.harvestDate)}</Text>
+    const date = <Text style={card ? styles.dateSmall : roasterStyles.titleSmall}>{formatDateTime(record.harvestDate, record.harvestTime)}</Text>
 
     return (
         <Pressable
             onPress={onPress}
             disabled={!onPress}
             accessibilityRole="button"
-            accessibilityLabel={`${record.farmName}, ${formatLongDate(record.harvestDate)}, ${record.quantity} kg`}
+            accessibilityLabel={`${record.farmName}, ${formatDateTime(record.harvestDate, record.harvestTime)}, ${record.quantity} kg`}
             style={({ pressed }) => [
                 card ? styles.card : styles.row,
                 rule && styles.rule,
