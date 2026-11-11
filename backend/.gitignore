@@ -34,6 +34,7 @@ instance/
 
 # Deployed ML model weights (see app/ml_models/README.md)
 app/ml_models/*.pt
+app/ml_models/*.onnx
 
 # Jupyter Notebook
 ipynb_checkpoints

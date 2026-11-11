@@ -24,6 +24,8 @@ MarkupSafe==3.0.3
 marshmallow==4.3.1
 matplotlib==3.10.8
 numpy==2.4.2
+onnxruntime==1.30.0
+opencv-python-headless==5.0.0.93
 et_xmlfile==2.0.0
 openpyxl==3.1.5
 OSMPythonTools==0.3.6
