@@ -1,16 +1,16 @@
 appId: com.frontend
 name: Tick the terms box by reading the terms to the end and agreeing
 ---
-# Ticking the box opens the Terms and Policies sheet; "I Agree" only works
-# once the text has been scrolled to the bottom.
-- tapOn: "I agree to all Terms and Policies"
+# Ticking the box opens the Terms and Privacy Policy sheet; "I agree" only
+# works once the text has been scrolled to the bottom.
+- tapOn: "I agree to the Terms and Privacy Policy"
 - extendedWaitUntil:
-    visible: "Terms and Policies"
+    visible: "Terms and Privacy Policy"
     timeout: 5000
 - scrollUntilVisible:
     element: "Thanks for reading."
     timeout: 15000
-- tapOn: "I Agree"
+- tapOn: "I agree"
 - extendedWaitUntil:
-    notVisible: "Terms and Policies"
+    notVisible: "Thanks for reading."
     timeout: 5000

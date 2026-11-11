@@ -23,7 +23,7 @@ import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services
 import { FarmBoundary, getFarmBoundary, resetFarmBoundary, saveFarmBoundary } from "../../services/farms/getBoundary";
 import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
 import BoundaryEditor from "../../components/farm/BoundaryEditor";
-import { Corner, edgeMidpoint, insertAfter, moveCorner, openRing, pointInRing, removeCorner, simplifyRing } from "../../utils/boundaryEdit";
+import { Corner, edgeMidpoint, insertAfter, moveCorner, openRing, pointInRing, removeCorner, ringProblem, simplifyRing } from "../../utils/boundaryEdit";
 import { confirmDestructive } from "../../utils/confirmDestructive";
 import { uploadTreePhoto } from "../../services/photos/photoStorage";
 import { describeApiError } from "../../utils/apiErrorMessage";
@@ -35,6 +35,7 @@ import { LeafAttribute } from "../../constants/leafAttributes";
 import { NewTreeDraft, RootStackParams } from "../../types/navigationTypes";
 import { codeTail } from '../../utils/codeTail';
 import { farmFitPoints, useFitFarmOnce } from "../../hooks/useFitFarmOnce";
+import MapLoadError from "../../components/farm/MapLoadError";
 
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
@@ -78,7 +79,7 @@ export default function MapScreen() {
         (signal?: AbortSignal) => getCoffeeMarkers(farmId, signal),
         [farmId],
     )
-    const { data: coffeeMarkers, setData: setCoffeeMarkers, reload: reloadCoffeeMarkers } = useResource<CoffeeTree[]>(
+    const { data: coffeeMarkers, setData: setCoffeeMarkers, reload: reloadCoffeeMarkers, error: treesError } = useResource<CoffeeTree[]>(
         loadCoffeeMarkers,
         "Couldn't load this farm's coffee trees",
     )
@@ -124,6 +125,7 @@ export default function MapScreen() {
     // already holding the leaf photo, its variety, attributes and location
     useEffect(() => {
         if (!newTree) return
+        setSaveTreeError(null)
         setTreeDraft(newTree)
         setTreeCarryOver(null)
         setManualPin(null)
@@ -193,10 +195,23 @@ export default function MapScreen() {
         // Starts from the outline on the map (drawn, or 15 m around the
         // trees), so a corner can be dragged instead of redrawing them all
         const ring = openRing(boundary?.polygon)
-        setDraftCorners(boundary?.edited ? ring : simplifyRing(ring))
+        const corners = boundary?.edited ? ring : simplifyRing(ring)
+        setDraftCorners(corners)
         setSelectedCorner(null)
         setCornerHistory([])
         setBoundaryEditMode(true)
+        // Every corner in view, below the instructions card: the editor opened
+        // on the trees with most corners off the screen (QA 2026-11-09, U9).
+        if (corners.length > 0) {
+            const lngs = corners.map((corner) => corner[0])
+            const lats = corners.map((corner) => corner[1])
+            cameraRef.current?.fitBounds(
+                [Math.max(...lngs), Math.max(...lats)],
+                [Math.min(...lngs), Math.min(...lats)],
+                [200, 48, 140, 48],
+                500,
+            )
+        }
     }
 
     function handleBoundaryMapPress(event: any) {
@@ -206,7 +221,13 @@ export default function MapScreen() {
     }
 
     async function handleSaveBoundary() {
-        if (draftCorners.length < 3) return
+        // Said instead of a Save that silently does nothing (fewer than 3
+        // corners) or saves a crossing outline (QA 2026-11-09, B2)
+        const problem = ringProblem(draftCorners)
+        if (problem) {
+            setSaveTreeError(problem)
+            return
+        }
         setSavingBoundary(true)
         try {
             setBoundary(await saveFarmBoundary(farmId, draftCorners))
@@ -253,6 +274,7 @@ export default function MapScreen() {
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {
+        setSaveTreeError(null)
         setTreeDraft(null)
         setTreeCarryOver(null)
         setManualPin(null)
@@ -298,6 +320,7 @@ export default function MapScreen() {
     }
 
     function handleCancelAddTree() {
+        setSaveTreeError(null);
         setManualPin(null);
         setAddTreeSheetVisible(false);
     }
@@ -319,6 +342,7 @@ export default function MapScreen() {
 
     async function handleSaveTree(details: OtherTreeDetails, addNext = false) {
         if (!farm) return;
+        setSaveTreeError(null)
 
         // Covers a photo's GPS fix as well as a tapped spot
         if (isOutsideDrawnBoundary(details.coordinates)) {
@@ -393,6 +417,9 @@ export default function MapScreen() {
     function handleLocateTree(tree: CoffeeTree) {
         cameraRef.current?.flyTo(tree.coordinates)
         setTreeListVisible(false)
+        // Shows the tree's sheet too: the pins can't be reached with TalkBack,
+        // so the list is how a screen reader user opens a tree (QA 2026-11-09, U4).
+        setSelectedTree(tree)
     }
 
     // A tapped pin shows that tree in a sheet first (Figma "Map · Tree
@@ -476,6 +503,9 @@ export default function MapScreen() {
                         <ActivityIndicator size="large" color={COLORS.arabicaGreen} />
                     </View>
                 )}
+                {treesError && !coffeeMarkers && (
+                    <MapLoadError message="Couldn't load this farm's trees. Check the connection and try again." onRetry={reloadCoffeeMarkers} />
+                )}
                 {!geotagMode && !boundaryEditMode && (
                     <>
                         {canEdit && (
@@ -498,12 +528,12 @@ export default function MapScreen() {
 
                 {!geotagMode && !boundaryEditMode && !addTreeSheetVisible && (
                     canEdit ? (
-                        <Pressable onPress={handleAddTreePress} style={guestMapStyles.scanFab} accessibilityRole="button">
+                        <Pressable onPress={handleAddTreePress} style={guestMapStyles.scanFab} accessibilityRole="button" accessibilityLabel="Add tree">
                             <MaterialDesignIcons name="plus" size={24} color={COLORS.rdOnPrimary} />
                             <Text style={guestMapStyles.scanFabLabel}>Add tree</Text>
                         </Pressable>
                     ) : (
-                        <Pressable onPress={() => navigation.navigate('ScanQr')} style={guestMapStyles.scanFab} accessibilityRole="button">
+                        <Pressable onPress={() => navigation.navigate('ScanQr')} style={guestMapStyles.scanFab} accessibilityRole="button" accessibilityLabel="Scan QR">
                             <MaterialDesignIcons name="qrcode-scan" size={24} color={COLORS.rdOnPrimary} />
                             <Text style={guestMapStyles.scanFabLabel}>Scan QR</Text>
                         </Pressable>
@@ -617,7 +647,8 @@ export default function MapScreen() {
             />
 
             <Snackbar
-                visible={saveTreeError !== null}
+                // With the Add tree sheet open the sheet shows the message itself
+                visible={saveTreeError !== null && !addTreeSheetVisible}
                 onDismiss={() => setSaveTreeError(null)}
                 duration={Snackbar.DURATION_SHORT}
             >
@@ -633,6 +664,7 @@ export default function MapScreen() {
                 onRequestManualPin={handleRequestManualPin}
                 onSave={handleSaveTree}
                 onCancel={handleCancelAddTree}
+                notice={saveTreeError}
             />
 
         </View>

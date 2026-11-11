@@ -17,7 +17,7 @@ tags:
       CASE_LAST: "${output.last}"
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "${output.password}"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Accepted: 255-character names and email, 128-character password; logs out and back in"
 - runFlow:
     file: ../../subflows/signup_logout_login.yaml

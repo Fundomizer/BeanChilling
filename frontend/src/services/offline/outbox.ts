@@ -25,6 +25,9 @@ export type TreeWriteBody = {
     name: string
     type: 'arabica' | 'robusta'
     date_planted: string
+    /** The day the tree was documented (paper 2.3): the phone's date when it
+     * was recorded, or the owner's correction on Edit tree. */
+    date_documented?: string
     lat: number
     lng: number
     /** Best-effort -- the reverse-geocode lookup needs network, so a tree

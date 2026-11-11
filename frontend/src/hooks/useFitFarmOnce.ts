@@ -13,6 +13,9 @@ import { FARM_FIT_MAX_ZOOM } from '../utils/farmMapTrees';
  * `points` is null until everything has loaded; the user's own panning
  * afterwards is never overridden.
  */
+/** Space kept between the outermost trees and the map's edges, in dp. */
+export const FIT_MARGIN = { x: 44, y: 64 }
+
 export function useFitFarmOnce(
     cameraRef: RefObject<CameraRef | null>,
     points: [number, number][] | null,
@@ -24,7 +27,9 @@ export function useFitFarmOnce(
     const done = useRef(false)
     useEffect(() => {
         if (done.current || !points || points.length === 0) return
-        const frame = frameCoordinates(points, { width, height: height - chromeHeight }, { x: 24, y: 48 }, FARM_FIT_MAX_ZOOM)
+        // Margins clear a pin (18dp radius) plus its selection ring, so the outer
+        // trees aren't cut at the edge (QA C-list: edge pins cropped).
+        const frame = frameCoordinates(points, { width, height: height - chromeHeight }, FIT_MARGIN, FARM_FIT_MAX_ZOOM)
         if (!frame.centre) return
         const centre = frame.centre
         // The map may still be mounting (it waits for the farm): try again

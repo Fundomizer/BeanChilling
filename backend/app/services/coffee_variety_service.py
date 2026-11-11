@@ -68,8 +68,49 @@ def _load():
     _model, _checkpoint, _transform = model, checkpoint, transform
 
 
+VARIETIES = ("arabica", "robusta")
+
+
+def interpret(logits: list[float], class_names: list[str], temperature: float = 1.0) -> dict:
+    """Turns the model's raw outputs into the answer the app shows.
+
+    Adviser feedback #1 (AI detection) asked for a "not a coffee leaf" class,
+    calibrated confidence and the top scores. This makes the server ready for
+    a retrained checkpoint without another code change:
+    - `temperature` (checkpoint key "temperature", from temperature scaling on
+      a validation set) calibrates the confidence; 1.0 leaves it as it is.
+    - Any class that isn't a variety (e.g. "not_coffee_leaf") counts as "not a
+      coffee leaf": when it wins, `not_coffee_leaf` is true and the variety
+      shown is the more likely of the two varieties.
+    - `scores` gives every class's probability, highest first, so both
+      varieties' scores are always there.
+    """
+    import math
+
+    t = temperature if temperature and temperature > 0 else 1.0
+    scaled = [value / t for value in logits]
+    top = max(scaled)
+    exps = [math.exp(value - top) for value in scaled]
+    total = sum(exps)
+    probs = {name: e / total for name, e in zip(class_names, exps)}
+
+    varieties = [name for name in class_names if name in VARIETIES]
+    variety = max(varieties, key=lambda name: probs[name])
+    winner = max(probs, key=probs.get)
+    return {
+        "variety": variety,
+        "confidence": probs[variety],
+        "not_coffee_leaf": winner not in VARIETIES,
+        "scores": [
+            {"label": name, "score": score}
+            for name, score in sorted(probs.items(), key=lambda item: item[1], reverse=True)
+        ],
+    }
+
+
 def classify_leaf(image_bytes: bytes) -> dict:
-    """Classifies a single leaf photo. Returns variety, confidence, and
+    """Classifies a single leaf photo. Returns variety, confidence, every
+    class's score, whether the model thinks it isn't a coffee leaf at all, and
     whether this checkpoint has been validated for real-world use."""
     _load()
 
@@ -77,12 +118,10 @@ def classify_leaf(image_bytes: bytes) -> dict:
     tensor = _transform(image).unsqueeze(0)
 
     with torch.no_grad():
-        probs = torch.softmax(_model(tensor), dim=1)[0]
-        pred_idx = int(probs.argmax())
+        logits = _model(tensor)[0].tolist()
 
     return {
-        "variety": _checkpoint["class_names"][pred_idx],
-        "confidence": float(probs[pred_idx]),
+        **interpret(logits, _checkpoint["class_names"], _checkpoint.get("temperature", 1.0)),
         "validated": bool(_checkpoint.get("validated", False)),
         "notes": _checkpoint.get("notes", ""),
     }

@@ -22,6 +22,7 @@ import { CoffeeTree } from "../../types/GISTypes";
 import { RootStackParams } from "../../types/navigationTypes";
 import { codeTail } from '../../utils/codeTail';
 import { farmFitPoints, useFitFarmOnce } from "../../hooks/useFitFarmOnce";
+import MapLoadError from "../../components/farm/MapLoadError";
 
 type GuestMapNav = StackNavigationProp<RootStackParams, 'GuestMap'>;
 
@@ -40,7 +41,7 @@ export default function GuestMapScreen() {
 
     const { data: farm } = useGuestFarm(farmId)
     const loadTrees = useCallback((signal?: AbortSignal) => getCoffeeMarkers(farmId, signal), [farmId])
-    const { data: trees } = useResource<CoffeeTree[]>(loadTrees, "Couldn't load this farm's coffee trees")
+    const { data: trees, error: treesError, reload: reloadTrees } = useResource<CoffeeTree[]>(loadTrees, "Couldn't load this farm's coffee trees")
     const loadBoundary = useCallback((signal?: AbortSignal) => getFarmBoundary(farmId, signal), [farmId])
     const { data: boundary } = useResource(loadBoundary, "Couldn't load this farm's boundary")
     const loadSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farmId, signal), [farmId])
@@ -65,6 +66,9 @@ export default function GuestMapScreen() {
     function handleLocateTree(tree: CoffeeTree) {
         cameraRef.current?.flyTo(tree.coordinates)
         setTreeListVisible(false)
+        // Shows the tree's sheet too: the pins can't be reached with TalkBack,
+        // so the list is how a screen reader user opens a tree (QA 2026-11-09, U4).
+        setSelectedTree(tree)
     }
 
     return (
@@ -99,6 +103,9 @@ export default function GuestMapScreen() {
                     <View style={styles.loading}>
                         <ActivityIndicator size="large" color={COLORS.rdPrimary} />
                     </View>
+                )}
+                {treesError && !trees && (
+                    <MapLoadError message="Couldn't load this farm's trees. Check the connection and try again." onRetry={reloadTrees} />
                 )}
 
                 <View style={styles.styleToggle}>

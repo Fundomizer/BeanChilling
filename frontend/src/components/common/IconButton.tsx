@@ -26,7 +26,7 @@ export default function IconButton({
     color = COLORS.brandText,
 }: IconButtonProps) {
     return (
-        <Pressable onPress={onPress} hitSlop={12} accessibilityRole="button" accessibilityLabel={label}>
+        <Pressable onPress={onPress} hitSlop={14} accessibilityRole="button" accessibilityLabel={label}>
             <MaterialDesignIcons name={name as never} size={size} color={color} />
         </Pressable>
     )

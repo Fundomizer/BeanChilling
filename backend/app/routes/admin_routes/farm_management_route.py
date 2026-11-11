@@ -28,7 +28,10 @@ def farm_details(farm_id: int):
 
 @admin_farms_bp.get("/farms/<int:farm_id>/trees")
 def list_farm_trees(farm_id: int):
-    return jsonify({"trees": get_farm_trees(farm_id)})
+    try:
+        return jsonify({"trees": get_farm_trees(farm_id)})
+    except FarmNotFoundError:
+        return jsonify({"error": "farm_not_found"}), 404
 
 
 @admin_farms_bp.get("/farms/<int:farm_id>/harvests")

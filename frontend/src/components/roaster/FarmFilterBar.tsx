@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import AppDropdown from '../wrappers/AppDropdown';
 import { FarmFilters } from '../../utils/farmFilters';
@@ -32,7 +32,9 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
             hitSlop={4}
             style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.chipPressed]}
         >
-            {selected && <MaterialDesignIcons name="check" size={18} color={COLORS.rdOnPrimaryContainer} />}
+            {/* The tick's space is always kept, so picking a chip doesn't widen it
+                and push the month picker off the screen (QA 2026-11-10, U12). */}
+            <MaterialDesignIcons name="check" size={18} color={COLORS.rdOnPrimaryContainer} style={selected ? styles.tickShown : styles.tickHidden} />
             <Text style={styles.chipLabel}>{label}</Text>
         </Pressable>
     )
@@ -80,7 +82,10 @@ export default function FarmFilterBar({ filters, onChange, month, onMonthChange 
                 ) : null}
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            {/* A wrapping row, not a sideways scroll: the month picker takes the
+                width that's left and moves under the chips when there's too little,
+                so its border is never cut at the screen edge (U12/U13) */}
+            <View style={styles.chips}>
                 <Chip
                     label="Arabica"
                     selected={filters.variety === 'arabica'}
@@ -99,10 +104,11 @@ export default function FarmFilterBar({ filters, onChange, month, onMonthChange 
                     valueField="value"
                     value={month ?? 0}
                     placeholder="Harvest month"
+                    touchHeight={38}
                     onChange={(choice) => onMonthChange(choice.value ? Number(choice.value) : null)}
                     style={[styles.month, month ? styles.monthSelected : null]}
                 />
-            </ScrollView>
+            </View>
         </View>
     )
 }

@@ -1,17 +1,17 @@
 appId: com.frontend
-name: Log out from the Profile tab
+name: Sign out from the Profile tab
 ---
 # Right after sign up the dashboard is still loading, and a tap on the
-# Profile tab can be dropped; retry until the Profile screen shows Logout.
+# Profile tab can be dropped; retry until the Profile screen shows Sign out.
 - waitForAnimationToEnd
 - retry:
     maxRetries: 2
     commands:
       - tapOn: "Profile"
       - scrollUntilVisible:
-          element: "Logout"
-- tapOn: "Logout"
+          element: "Sign out"
+- tapOn: "Sign out"
 # Only shown when offline changes are waiting to upload
 - tapOn:
-    text: "Sign out"
+    text: "Sign out anyway"
     optional: true

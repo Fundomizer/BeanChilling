@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import { Snackbar } from 'react-native-paper';
@@ -15,6 +15,7 @@ import { isFarmOwner } from '../../services/auth/session';
 import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { harvestStyles as styles } from '../../styles/harvest/farmOverviewStyle';
+import EmptyState from '../../components/common/EmptyState';
 import { COLORS } from '../../styles/theme';
 
 type HarvestingNav = StackNavigationProp<RootStackParams>;
@@ -60,7 +61,15 @@ export default function HarvestingScreen() {
             <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
                 <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 16 + bottomSpace }]}>
                     {records.length === 0 && (
-                        <Text style={roasterStyles.bodySecondary}>No harvests recorded yet.</Text>
+                        <View style={roasterStyles.card}>
+                            <EmptyState
+                                title="No harvests recorded yet"
+                                detail={canEdit
+                                    ? 'Log each pick with its date and kg of fresh cherry. Two finished seasons give each farm an estimate.'
+                                    : 'Harvests logged on your farms show here.'}
+                                actions={canEdit ? [{ label: 'Log a harvest', onPress: () => navigation.navigate('HarvestForm', { harvestId: '' }) }] : undefined}
+                            />
+                        </View>
                     )}
                     {records.map((record) => (
                         <HarvestRecordRow

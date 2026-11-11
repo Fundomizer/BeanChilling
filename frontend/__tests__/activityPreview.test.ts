@@ -8,7 +8,8 @@ describe('activityPreviewLines', () => {
     test('splits "<what happened> - <subject>" into headline and subject', () => {
         expect(
             activityPreviewLines({ title: 'New plant added - Robusta', description: 'A new robusta tree was documented on QA Repro Farm.' }),
-        ).toEqual({ headline: 'New plant added', detail: 'Robusta' });
+        // Older "plant" titles read as "tree" (QA 2026-11-09, U11)
+        ).toEqual({ headline: 'New tree added', detail: 'Robusta' });
     });
 
     test('splits at the first separator only, so a subject may contain one', () => {

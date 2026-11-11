@@ -1,4 +1,6 @@
-from marshmallow import EXCLUDE, Schema, fields, validate
+from datetime import date, timedelta
+
+from marshmallow import EXCLUDE, Schema, ValidationError, fields, validate, validates
 
 from app.models.coffee_tree import LEAF_ATTRIBUTES, VIGOR_LEVELS
 
@@ -15,6 +17,12 @@ class CoffeeTreeWriteSchema(Schema):
     name = fields.Str(required=False, allow_none=True, validate=validate.Length(max=255))
     type = fields.Str(required=True, validate=validate.OneOf(["arabica", "robusta"]))
     date_planted = fields.Date(required=True)
+    # Paper 2.3: the documentation date is set automatically when the tree is
+    # documented and "can be corrected manually if wrong". The app sends the
+    # phone's date when the tree is recorded (so a tree saved offline keeps the
+    # day it was documented, not the day it uploads) and the owner can change it
+    # on Edit tree. Left out, the server uses today.
+    date_documented = fields.Date(required=False)
     lat = fields.Float(required=True)
     lng = fields.Float(required=True)
     # Reverse-geocoded client-side (services/gis/geocoding.ts), same as Farm's
@@ -38,3 +46,9 @@ class CoffeeTreeWriteSchema(Schema):
     first_fruiting_months = fields.Int(required=False, allow_none=True, validate=validate.Range(min=0, max=600))
     yield_per_tree_kg = fields.Float(required=False, allow_none=True, validate=validate.Range(min=0, max=1000))
     notes = fields.Str(required=False, allow_none=True, validate=validate.Length(max=1000))
+
+    @validates("date_documented")
+    def _not_in_future(self, value, **_):
+        # One day of slack for a phone a time zone ahead of the server
+        if value > date.today() + timedelta(days=1):
+            raise ValidationError("Can't be in the future.")

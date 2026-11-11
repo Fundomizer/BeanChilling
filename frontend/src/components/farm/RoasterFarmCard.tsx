@@ -10,6 +10,7 @@ import { Farm } from '../../types/FarmTypes';
 import { farmComposition } from '../../utils/farmComposition';
 import { formatLongDate } from '../../utils/formatHarvestDate';
 import { getLocality } from '../../utils/getLocality';
+import { estimateProgress, estimateWaitingLine } from '../../utils/estimateProgress';
 import { codeTail } from '../../utils/codeTail';
 
 interface RoasterFarmCardProps {
@@ -75,7 +76,7 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                         {`Next harvest: est. ${estimate.low_kg}–${estimate.high_kg} kg`}
                     </Text>
                 ) : (
-                    <Text style={styles.estimate}>Next harvest: not enough data yet</Text>
+                    <Text style={styles.estimate}>{estimateWaitingLine(estimateProgress(estimate)!)}</Text>
                 ))}
             </View>
         </Pressable>

@@ -26,6 +26,16 @@ export function treeLabel(tree: Pick<CoffeeTree, 'name' | 'displayId' | 'coffeeT
     return tree.name?.trim() || tree.displayId || (tree.coffeeType === 'robusta' ? 'Robusta tree' : 'Arabica tree');
 }
 
+/**
+ * The owner's name for a tree, shown with its ID on the tree page and in the
+ * Trees list; null when it has none (or it is just the ID). Before this the
+ * name was only visible in Edit tree (QA 2026-11-09, B8).
+ */
+export function treeNameLine(tree: Pick<CoffeeTree, 'name' | 'displayId'>): string | null {
+    const name = tree.name?.trim()
+    return name && name !== tree.displayId ? name : null
+}
+
 /** The recorded "More tree details" as fact rows; nothing for a blank field. */
 export function treeTraitFacts(tree: TreeTraits): { label: string; value: string }[] {
     const rows: [string, number | string | null | undefined, string][] = [

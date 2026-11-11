@@ -7,12 +7,15 @@ import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import ActionButton from '../../components/common/ActionButton';
 import ActionBar, { TAB_SCAN_RISE } from '../../components/common/ActionBar';
 import AsyncState from '../../components/common/AsyncState';
+import EmptyState from '../../components/common/EmptyState';
+import { estimateProgress, estimateTallyLabel, estimateWaitingDetail, estimateWaitingShort } from '../../utils/estimateProgress';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useActivityLogs } from '../../hooks/useActivityLogs';
 import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
 import { useTightRow } from '../../hooks/useLargeFont';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { retryPreferredBase } from '../../services/apiClient';
+import { isFarmOwner } from '../../services/auth/session';
 import { formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
 import { greetingForTime } from '../../utils/greetingForTime';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
@@ -74,6 +77,7 @@ export default function DashboardScreen() {
     const trees = all.reduce((sum, entry) => sum + (Number(entry.farm.treeCount.replace(/,/g, '')) || 0), 0)
     const yieldKg = Math.round(all.reduce((sum, entry) => sum + lastSeasonKg(entry.summary), 0))
     const estimate = latest?.summary?.estimate
+    const waiting = estimateProgress(estimate)
     // At a large font size or on a narrow phone the bar's label and value no
     // longer fit beside a useful length of track
     const stackBars = useTightRow()
@@ -116,6 +120,7 @@ export default function DashboardScreen() {
                                     <View style={[styles.heroBar, stackBars && styles.heroBarStacked]}>
                                         <Text style={[styles.heroBarLabel, stackBars && styles.heroBarLabelStacked]}>Estimated next season</Text>
                                         <View style={styles.heroTrack}>
+                                            <View style={[styles.heroSure, { width: `${(estimate.low_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%` }]} />
                                             <View style={[styles.heroRange, {
                                                 left: `${(estimate.low_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%`,
                                                 width: `${Math.max(((estimate.high_kg - estimate.low_kg) / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100, 2)}%`,
@@ -126,17 +131,38 @@ export default function DashboardScreen() {
                                 </View>
                             </>
                         ) : latest ? (
-                            <>
-                                <Text style={styles.heroPeriod}>Not enough data yet</Text>
-                                <Text style={roasterStyles.bodySecondary}>
-                                    An estimate needs harvests from two finished seasons. Keep logging each pick.
-                                </Text>
-                            </>
+                            <EmptyState
+                                padded={false}
+                                titleStyle={styles.heroPeriod}
+                                title={waiting ? estimateWaitingShort(waiting) : 'Estimate on its way'}
+                                progress={waiting ? { done: waiting.finished, total: waiting.needed, label: estimateTallyLabel(waiting) } : undefined}
+                                detail={waiting ? estimateWaitingDetail(waiting, 'owner') : undefined}
+                                actions={[{
+                                    label: 'Add a past harvest',
+                                    onPress: () => navigation.navigate('HarvestForm', { harvestId: '', farmId: latest.farm.id, pastSeason: true }),
+                                }]}
+                            />
+                        ) : all.length > 0 ? (
+                            <EmptyState
+                                padded={false}
+                                titleStyle={styles.heroPeriod}
+                                title="No harvests yet"
+                                detail="Log each pick with Log harvest below. With 2 finished seasons logged, the next harvest is estimated here."
+                                actions={[{
+                                    label: 'Add a past harvest',
+                                    onPress: () => navigation.navigate('HarvestForm', { harvestId: '', pastSeason: true }),
+                                }]}
+                            />
                         ) : (
-                            <>
-                                <Text style={styles.heroPeriod}>No harvests yet</Text>
-                                <Text style={roasterStyles.bodySecondary}>Log the first one after picking, and the estimate builds from there.</Text>
-                            </>
+                            <EmptyState
+                                padded={false}
+                                titleStyle={styles.heroPeriod}
+                                title={isFarmOwner() ? 'Add your farm first' : 'No farm yet'}
+                                detail={isFarmOwner()
+                                    ? 'Harvests are logged against a farm. Add one, then log each pick to build the estimate.'
+                                    : 'Once the farm owner adds a farm, its harvests and estimate show here.'}
+                                actions={isFarmOwner() ? [{ label: 'Add a farm', onPress: () => navigation.navigate('FarmForm', { farmId: '' }) }] : undefined}
+                            />
                         )}
                         {latest && (
                             <Pressable

@@ -154,12 +154,32 @@ export const scannerScreenStyles = StyleSheet.create({
         ...TEXT_STYLES.labelLarge,
         color: COLORS.rdPrimary,
     },
-    centerLink: {
-        flexDirection: 'row',
-        alignSelf: 'center',
+    // Full-width pill buttons under the card (Figma update, Nov 10): grey
+    // Cancel while the photo is checked, brown "Add tree anyway" on a rejected leaf
+    cancelButton: {
+        height: 48,
+        borderRadius: 24,
         alignItems: 'center',
-        gap: 8,
-        paddingVertical: 12,
+        justifyContent: 'center',
+        backgroundColor: COLORS.rdButtonQuiet,
+    },
+    cancelLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdText,
+    },
+    anywayButton: {
+        height: 48,
+        borderRadius: 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: COLORS.rdEstimate,
+    },
+    anywayLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimary,
+    },
+    buttonPressed: {
+        opacity: 0.85,
     },
     footerRow: {
         flexDirection: 'row',

@@ -13,7 +13,7 @@ tags:
       CASE_LAST: "O'Brien Dela Cruz Jr."
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "p@$$ w0rd #%&*()"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Accepted: punctuation in names, dotted plus-address email, symbol password; logs out and back in"
 - runFlow:
     file: ../../subflows/signup_logout_login.yaml

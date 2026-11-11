@@ -12,7 +12,7 @@ tags:
       CASE_LAST: "${output.lastName}"
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "${output.password}"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Signs up, logs out, logs back in"
 
 # --- Sign up ---
@@ -26,20 +26,20 @@ tags:
       CONFIRM: ${output.password}
 - runFlow: ../../subflows/submit_signup.yaml
 - extendedWaitUntil:
-    notVisible: "Create an Account"
+    notVisible: "Create a farm owner account"
     timeout: 20000
 - takeScreenshot: screenshots/after_signup
 
 # --- Log out ---
 - runFlow: ../../subflows/logout.yaml
 
-# --- Log in (logout lands on the login screen) ---
+# --- Log in (signing out lands on the sign in screen) ---
 - runFlow:
     file: ../../subflows/login.yaml
     env:
       EMAIL: ${output.email}
       PASSWORD: ${output.password}
 - extendedWaitUntil:
-    notVisible: "Don't have an Account?.*"
+    notVisible: "Farm owner sign in"
     timeout: 20000
 - takeScreenshot: screenshots/after_login

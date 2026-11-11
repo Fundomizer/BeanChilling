@@ -7,9 +7,9 @@ const BASE_STYLE = StyleSheet.create({
         minWidth: '100%',
         minHeight: 56,
         paddingHorizontal: 16,
-        // Room above and below a choice that wraps to two lines, such as a
-        // long farm name with its code
-        paddingVertical: 8,
+        // The tappable row inside fills the height (AppDropdown's touchHeight);
+        // a choice that wraps to two lines grows the row
+        paddingVertical: 0,
         backgroundColor: COLORS.rdCard,
         borderColor: COLORS.rdBorder,
         borderWidth: 1,
@@ -39,6 +39,9 @@ const BASE_STYLE = StyleSheet.create({
     placeholder: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,
+    },
+    touchSpacer: {
+        justifyContent: 'center',
     },
     leftIcon: {
         width: 16,

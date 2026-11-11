@@ -11,10 +11,12 @@ class HarvestRecordWriteSchema(Schema):
 
     farm_id = fields.Int(required=True)
     harvest_date = fields.Date(required=True)
-    # A harvest of 0 kg is a mistake, not a record: it would skew the estimate
+    # A harvest of 0 kg is a mistake, not a record: it would skew the estimate.
+    # At least 0.01, the smallest amount the 2-decimal column keeps: 0.0001 was
+    # stored as 0.00 (QA 2026-11-09, B5).
     quantity = fields.Float(
         required=True,
-        validate=validate.Range(min=0, min_inclusive=False, max=100000),
+        validate=validate.Range(min=0.01, max=100000),
     )
     # The Log harvest screen asks only for farm, date and kg, so the rest are
     # optional; a missing unit means kg (create_harvest's default).

@@ -24,6 +24,17 @@ function openPendingChanges() {
  *   them down, or a tree added offline needs its variety confirmed).
  * Whenever changes are waiting, Review opens the list of them.
  */
+/**
+ * The banner while the server can't be reached. The app only knows the server
+ * didn't answer, not whether the phone itself is offline, so it says that: with
+ * the phone online and the server down it said "Offline" (QA 2026-11-09, B12).
+ */
+export function unreachableBannerText(waiting: number): string {
+    return waiting > 0
+        ? `Can't reach the server · ${changes(waiting)} saved on this phone`
+        : "Can't reach the server · showing data saved on this phone"
+}
+
 export default function ConnectionBanner() {
     const connectivity = useConnectivity()
     const outbox = useOutbox()
@@ -65,9 +76,7 @@ export default function ConnectionBanner() {
             <View style={connectionBannerStyles.bar} accessibilityLiveRegion="polite">
                 <View style={connectionBannerStyles.dot} />
                 <Text style={connectionBannerStyles.label} numberOfLines={2}>
-                    {outbox.length > 0
-                        ? `Offline · ${changes(outbox.length)} saved on this phone`
-                        : 'Offline · showing data saved on this phone'}
+                    {unreachableBannerText(outbox.length)}
                 </Text>
                 {review}
                 <Pressable onPress={handleRetry} disabled={checking} hitSlop={12} accessibilityRole="button">

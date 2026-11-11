@@ -22,6 +22,8 @@ import { discardChange, pendingChangeFor } from '../../services/offline/sync';
 import { confirmDestructive } from '../../utils/confirmDestructive';
 import { getConnectivity } from '../../services/offline/connectivity';
 import { deleteHarvestWithUndo } from '../../services/harvest/deleteHarvest';
+import { EARLIEST_PICKER_DATE } from '../../utils/datePickerLimits';
+import { MIN_HARVEST_KG, parseKg } from '../../utils/parseKg';
 
 /** The most one record can hold; a typo like 99999999 would skew the estimate for good. */
 export const MAX_HARVEST_KG = 100000
@@ -72,13 +74,13 @@ export default function HarvestFormScreen() {
     }, [prefillFarm, change])
 
     // What stops a save, said next to the field and again beside the button
-    const quantityKg = Number((data?.quantity ?? '').trim().replace(',', '.'))
-    const tooMuch = Number.isFinite(quantityKg) && quantityKg > MAX_HARVEST_KG
+    const quantityKg = parseKg(data?.quantity)
+    const tooMuch = quantityKg !== null && quantityKg > MAX_HARVEST_KG
     const problems = {
         farmId: data && !data.farmId ? 'Choose the farm this harvest came from.' : undefined,
         harvestDate: data && !data.harvestDate ? 'Pick the day it was picked.' : undefined,
-        quantity: data && (!(data.quantity ?? '').trim() || !Number.isFinite(quantityKg) || quantityKg <= 0)
-            ? 'Enter the kg of fresh cherry picked, more than 0.'
+        quantity: data && (quantityKg === null || quantityKg < MIN_HARVEST_KG)
+            ? `Enter the kg of fresh cherry picked as a number, at least ${MIN_HARVEST_KG}.`
             : tooMuch ? `That is more than one harvest record can hold. Enter ${MAX_HARVEST_KG.toLocaleString()} kg or less.` : undefined,
     }
     const [tried, setTried] = useState(false)
@@ -144,7 +146,8 @@ export default function HarvestFormScreen() {
             error={error}
             onRetry={reload}
             hasData={Boolean(data)}
-            saveError={saveFailure ?? (tried && summary.length > 0 ? (summary.length === 1 ? summary[0] : `${summary.length} things to fill in first.`) : null)}
+            // Points at the red fields rather than repeating their message (QA C-list: "the same error twice")
+            saveError={saveFailure ?? (tried && summary.length > 0 ? (summary.length === 1 ? 'Fix the field marked in red to save.' : `Fix the ${summary.length} fields marked in red to save.`) : null)}
             actions={
                 <ActionButton
                     label={isNew ? 'Save harvest' : 'Save changes'}
@@ -178,6 +181,7 @@ export default function HarvestFormScreen() {
                     valueField="value"
                     value={data?.farmId ?? ''}
                     placeholder="Choose farm"
+                    style={shown.farmId ? farmFormStyles.fieldInvalid : undefined}
                     onChange={(choice) => {
                         const farm = (farms ?? []).find((f) => f.id === choice.value)
                         change('farmId', String(choice.value))
@@ -195,7 +199,7 @@ export default function HarvestFormScreen() {
                 {/* One field, the calendar inside it (Figma "Log harvest"): tapping anywhere picks the date */}
                 <Pressable
                     onPress={() => setShowDatePicker(true)}
-                    style={farmFormStyles.pickerField}
+                    style={[farmFormStyles.pickerField, shown.harvestDate && farmFormStyles.fieldInvalid]}
                     accessibilityRole="button"
                     accessibilityLabel="Pick harvest date"
                 >
@@ -212,6 +216,7 @@ export default function HarvestFormScreen() {
                         value={data?.harvestDate ? fromIsoDate(data.harvestDate) : new Date()}
                         mode="date"
                         display="default"
+                        minimumDate={EARLIEST_PICKER_DATE}
                         maximumDate={new Date()}
                         onValueChange={(_event, selectedDate) => {
                             setShowDatePicker(false)
@@ -233,6 +238,8 @@ export default function HarvestFormScreen() {
                     placeholder="For example 12.5"
                     keyboardType="decimal-pad"
                     mode="flat"
+                    accessibilityLabel="Quantity harvested in kg"
+                    style={shown.quantity ? farmFormStyles.fieldInvalid : undefined}
                 />
             </FormField>
         </FormScreen>

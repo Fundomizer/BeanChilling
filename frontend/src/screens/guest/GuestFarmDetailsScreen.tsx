@@ -22,6 +22,7 @@ import { Alert, Clipboard, Linking, Pressable, ScrollView, Text, ToastAndroid, V
 import ActionButton from '../../components/common/ActionButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { RootStackParams } from '../../types/navigationTypes';
+import EmptyState from '@/components/common/EmptyState';
 import { codeTail } from '../../utils/codeTail';
 
 type FarmDetailsRoute = RouteProp<RootStackParams, 'GuestFarmDetails'>;
@@ -115,9 +116,12 @@ export default function GuestFarmDetailsScreen() {
                                             <Text style={styles.latestKg}>{`${summary.latest_harvest.quantity_kg} kg`}</Text>
                                         </View>
                                     ) : (
-                                        <View style={styles.latestRow}>
-                                            <Text style={roasterStyles.bodySecondary}>No harvests recorded yet</Text>
-                                        </View>
+                                        <EmptyState
+                                            title="No harvests recorded yet"
+                                            detail={canContact
+                                                ? "The owner hasn't logged a harvest in the app yet. To ask about volumes, contact them from this page."
+                                                : "The owner hasn't logged a harvest in the app yet."}
+                                        />
                                     )}
                                 </SectionCard>
                             )}

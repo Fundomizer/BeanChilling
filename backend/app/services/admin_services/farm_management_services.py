@@ -1,7 +1,7 @@
 from app.extensions import db
 from app.models.farm import Farm
 from app.models.user import User
-from app.models.coffee_tree import CoffeeTree
+from app.models.coffee_tree import CoffeeTree, variety_letter
 from app.exceptions.farm_exceptions import FarmNotFoundError
 from app.models.harvest_record import HarvestRecord
 from app.services.dropbox_service import temporary_link
@@ -70,10 +70,29 @@ def get_farms() -> list[dict]:
     ]
 
 
+def _display_id(farm_code, coffee_type, tree_number):
+    # Same code the app shows, e.g. "SCP-01-A001" (CoffeeTree.display_id).
+    if tree_number is None or not farm_code:
+        return None
+    return f"{farm_code}-{variety_letter(coffee_type)}{tree_number:03d}"
+
+
 def get_farm_trees(farm_id: int) -> list[dict]:
+    """Every tree profile on a farm for the admin panel (paper Table 8,
+    Objective 6). Raises FarmNotFoundError for a missing farm."""
+    farm_code = db.session.execute(
+        db.select(Farm.code).where(Farm.farm_id == farm_id)
+    ).first()
+    if farm_code is None:
+        raise FarmNotFoundError(farm_id)
+    farm_code = farm_code[0]
+
     stmt = (
         db.select(
             CoffeeTree.tree_id,
+            CoffeeTree.date_documented,
+            CoffeeTree.address,
+            CoffeeTree.notes,
             CoffeeTree.tree_number,
             CoffeeTree.name,
             CoffeeTree.date_planted,
@@ -94,6 +113,11 @@ def get_farm_trees(farm_id: int) -> list[dict]:
         {
             "tree_id": row["tree_id"],
             "tree_number": row["tree_number"],
+            "display_id": _display_id(farm_code, row["type"], row["tree_number"]),
+            "qr_code": f"TREE-{row['tree_id']}",
+            "date_documented": _iso(row["date_documented"]),
+            "address": row["address"],
+            "notes": row["notes"],
             "name": row["name"],
             "date_planted": _iso(row["date_planted"]),
             "age": row["age"],
@@ -167,7 +191,7 @@ def get_farm_harvests(farm_id: int) -> list[dict]:
             "raw_yield": _to_float(row["raw_yield"]),
             "unit": row["unit"],
             "harvest_date": _iso(row["harvest_date"]),
-            "notes:": row["notes"]
+            "notes": row["notes"]
         }
         for row in rows
     ]

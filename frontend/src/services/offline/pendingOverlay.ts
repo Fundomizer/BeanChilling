@@ -102,6 +102,7 @@ function treeList(farmId: string, list: CoffeeTreeJSON[], entries: OutboxEntry[]
                 notes: update.body.notes,
                 leafAttributes: update.body.leaf_attributes ?? [],
                 datePlanted: update.body.date_planted,
+                ...(update.body.date_documented && { dateDocumented: update.body.date_documented }),
                 treeAge: ageFrom(update.body.date_planted),
                 coordinates: [update.body.lng, update.body.lat],
                 syncState: update.status,
@@ -121,7 +122,7 @@ function treeList(farmId: string, list: CoffeeTreeJSON[], entries: OutboxEntry[]
                 leafAttributes: entry.body.leaf_attributes ?? [],
                 coordinates: [entry.body.lng, entry.body.lat],
                 datePlanted: entry.body.date_planted,
-                dateDocumented: toIsoDate(new Date(entry.createdAt)),
+                dateDocumented: entry.body.date_documented ?? toIsoDate(new Date(entry.createdAt)),
                 treeAge: ageFrom(entry.body.date_planted),
                 // The server assigns the QR code; there's none until it's uploaded
                 qrCode: undefined,

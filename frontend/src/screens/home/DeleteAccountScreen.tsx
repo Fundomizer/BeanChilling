@@ -30,7 +30,8 @@ export default function DeleteAccountScreen() {
     const [formError, setFormError] = useState<string | null>(null);
 
     const owned = (farms ?? []).filter((farm) => farm.access === 'owner').length;
-    const farmsLine = owned === 1 ? 'your farm with its trees' : `your ${owned} farms with their trees`;
+    // "your 0 farms with their trees" for an owner with none (QA 2026-11-09, B11)
+    const farmsLine = owned === 0 ? null : owned === 1 ? 'your farm with its trees' : `your ${owned} farms with their trees`;
 
     async function handleDelete() {
         if (typed.trim() !== CONFIRM_WORD) {
@@ -65,15 +66,17 @@ export default function DeleteAccountScreen() {
             <View style={styles.card}>
                 <Text style={styles.cardTitle}>Delete your account?</Text>
                 <Text style={styles.cardBody}>
-                    {`This permanently removes your account, ${farmsLine} and harvest records, and your contact details. `
+                    {(farmsLine
+                        ? `This permanently removes your account, ${farmsLine} and harvest records, and your contact details. `
+                        : 'This permanently removes your account and your contact details. ')
                         + "Printed QR tags will stop working. You can't undo this."}
                 </Text>
             </View>
             <FormField label={`Type ${CONFIRM_WORD} to continue`}>
-                <AppTextInput value={typed} onChangeText={setTyped} autoCapitalize="characters" mode="flat" />
+                <AppTextInput value={typed} onChangeText={setTyped} autoCapitalize="characters" mode="flat" accessibilityLabel={`Type ${CONFIRM_WORD} to continue`} />
             </FormField>
             <FormField label="Your password">
-                <AppTextInput value={password} onChangeText={setPassword} isSensitive mode="flat" />
+                <AppTextInput value={password} onChangeText={setPassword} isSensitive mode="flat" accessibilityLabel="Your password" />
             </FormField>
         </FormScreen>
     );

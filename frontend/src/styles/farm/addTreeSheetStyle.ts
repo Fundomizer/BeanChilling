@@ -113,6 +113,12 @@ export const addTreeSheetStyles = StyleSheet.create({
         color: COLORS.rdTextSecondary,
         marginBottom: 12,
     },
+    noticeText: {
+        fontFamily: TYPOGRAPHY.fontFamily,
+        fontSize: TYPOGRAPHY.sizes.body,
+        color: COLORS.rdText,
+        textAlign: 'center',
+    },
     errorText: {
         fontFamily: TYPOGRAPHY.fontFamily,
         fontSize: TYPOGRAPHY.sizes.normal,

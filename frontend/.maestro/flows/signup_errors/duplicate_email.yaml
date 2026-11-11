@@ -14,7 +14,7 @@ env:
       CASE_LAST: "${output.lastName}"
       CASE_EMAIL: "${output.email}"
       CASE_PASSWORD: "${output.password}"
-      CASE_ROLE: "Coffee Farmer"
+      CASE_ROLE: "Farm owner"
       CASE_EXPECTED: "Rejected: 'An account with that email already exists.'"
 - runScript:
     file: ../../scripts/create_account.js
@@ -32,4 +32,4 @@ env:
 - extendedWaitUntil:
     visible: "An account with that email already exists."
     timeout: 15000
-- assertVisible: "Create an Account"
+- assertVisible: "Create a farm owner account"

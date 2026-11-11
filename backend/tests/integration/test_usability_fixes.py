@@ -115,7 +115,8 @@ def test_a_tree_needs_no_name_and_keeps_its_traits(client):
     assert (tree["yieldPerTreeKg"], tree["notes"]) == (2.5, "Near the creek")
 
     logs = client.get("/api/activity-logs", headers=_headers(token)).get_json()
-    assert any(log["title"] == f"New plant added - {tree['displayId']}" for log in logs)
+    # Wording changed from "New plant added" (QA 2026-11-09, U11)
+    assert any(log["title"] == f"New tree added - {tree['displayId']}" for log in logs)
 
 
 def test_a_blank_tree_name_is_stored_as_none_and_traits_can_be_cleared(client):

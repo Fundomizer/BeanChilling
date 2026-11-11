@@ -20,7 +20,8 @@ import ImageResizer from '@bam.tech/react-native-image-resizer';
 // in-app camera shots go through shrinkCameraPhoto() instead.
 const MAX_PHOTO_SIDE = 1600;
 const PHOTO_QUALITY = 0.8;
-const PICKER_OPTIONS = { mediaType: 'photo', quality: PHOTO_QUALITY, maxWidth: MAX_PHOTO_SIDE, maxHeight: MAX_PHOTO_SIDE } as const;
+// One photo per pick: without selectionLimit Android opened a multi-select picker with an extra Done tap (QA 2026-11-09, U10)
+const PICKER_OPTIONS = { mediaType: 'photo', quality: PHOTO_QUALITY, maxWidth: MAX_PHOTO_SIDE, maxHeight: MAX_PHOTO_SIDE, selectionLimit: 1 } as const;
 
 const PERMISSION_DENIED = 'Camera access is needed to take a photo.';
 const PERMISSION_BLOCKED =

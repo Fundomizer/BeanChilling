@@ -37,7 +37,12 @@ function toCoffeeTree(dto: CoffeeTreeDto): CoffeeTree {
         treeNumber: dto.tree_number,
         type: dto.type,
         leafImagePath: dto.leaf_photo_path,
-        treeImagePath: dto.tree_photo_path
+        treeImagePath: dto.tree_photo_path,
+        qrCode: dto.qr_code,
+        displayId: dto.display_id,
+        dateDocumented: dto.date_documented,
+        address: dto.address,
+        notes: dto.notes,
     }
 }
 

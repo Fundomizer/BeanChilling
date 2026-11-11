@@ -14,7 +14,8 @@ export function activityPreviewLines(log: { title: string; description: string }
     const separator = ' - '
     const at = log.title.indexOf(separator)
     if (at > 0) {
-        const headline = log.title.slice(0, at).trim()
+        // Older entries say "plant"; the app says "tree" everywhere (QA 2026-11-09, U11)
+        const headline = log.title.slice(0, at).trim().replace(/^New plant added$/, 'New tree added')
         const subject = log.title.slice(at + separator.length).trim()
         // Older harvest titles were written "240kg"; the rest of the app spaces units
         if (headline && subject) return { headline, detail: subject.replace(/^([\d.,]+)(kg|g|lb|lbs)$/, '$1 $2') }

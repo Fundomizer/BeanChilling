@@ -26,6 +26,7 @@ import { formatLongDate } from '../../utils/formatHarvestDate';
 import { farmProfileFacts } from '../../utils/farmProfile';
 import { exportFarm } from '../../services/farms/exportFarm';
 import { RootStackParams } from '../../types/navigationTypes';
+import EmptyState from '../../components/common/EmptyState';
 import { codeTail } from '../../utils/codeTail';
 
 type FarmDetailsRoute = RouteProp<RootStackParams, 'FarmDetails'>;
@@ -135,15 +136,18 @@ export default function FarmDetailsScreen() {
                                         summary={summary}
                                         onHowEstimated={() => navigation.navigate('HowEstimated', { farmId })}
                                         onAddPastHarvest={() => navigation.navigate('HarvestForm', { harvestId: '', farmId, pastSeason: true })}
+                                        owner
                                     />
                                 </SectionCard>
                             )}
 
                             <SectionCard label="Recorded harvests" card>
                                 {recent.length === 0 ? (
-                                    <View style={styles.latestRow}>
-                                        <Text style={roasterStyles.bodySecondary}>No harvests recorded yet</Text>
-                                    </View>
+                                    <EmptyState
+                                        title="No harvests recorded yet"
+                                        detail="Log each pick here and this farm's estimate builds from them."
+                                        actions={[{ label: 'Log a harvest', onPress: () => navigation.navigate('HarvestForm', { harvestId: '', farmId }) }]}
+                                    />
                                 ) : (
                                     recent.slice(0, RECENT_RECORDS).map((record, index) => (
                                         <Pressable

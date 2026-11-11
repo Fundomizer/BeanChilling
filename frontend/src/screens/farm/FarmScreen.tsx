@@ -1,10 +1,11 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import ActionBar, { TAB_SCAN_RISE } from '../../components/common/ActionBar';
 import ActionButton from '../../components/common/ActionButton';
 import AsyncState from '../../components/common/AsyncState';
+import EmptyState from '../../components/common/EmptyState';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import RoasterFarmCard from '../../components/farm/RoasterFarmCard';
 import FarmsMapPreview from '../../components/roaster/FarmsMapPreview';
@@ -43,7 +44,15 @@ export default function FarmScreen() {
                         <FarmsMapPreview farms={data ?? []} onViewMap={() => navigation.navigate('GuestFarmsMap')} />
                     )}
                     {(data ?? []).length === 0 && (
-                        <Text style={roasterStyles.bodySecondary}>No farms yet. Add your first farm to start mapping its trees.</Text>
+                        <View style={roasterStyles.card}>
+                            <EmptyState
+                                title="No farms yet"
+                                detail={canEdit
+                                    ? 'Add your first farm, then map its trees and log its harvests.'
+                                    : 'Farms the owner adds show here.'}
+                                actions={canEdit ? [{ label: 'Add a farm', onPress: () => navigation.navigate('FarmForm', { farmId: '' }) }] : undefined}
+                            />
+                        </View>
                     )}
                     <CardGrid>
                         {(data ?? []).map((farm) => (

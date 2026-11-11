@@ -38,6 +38,10 @@ class Config:
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY)
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
+
+    # Where admin backups are written (admin_services/backup_service.py).
+    # Empty means backend/instance/backups.
+    BACKUP_DIR = os.environ.get("BACKUP_DIR", "")
     JWT_TOKEN_LOCATION = ["headers"]
 
     # Dropbox holds the tree/leaf photographs (thesis 2.4.2). Unset in dev is

@@ -1,16 +1,16 @@
 appId: com.frontend
 name: Open the sign up form and fill it in
-# Env: FIRST, LAST, EMAIL, PASSWORD, CONFIRM (every account signs up as a Coffee Farmer)
+# Env: FIRST, LAST, EMAIL, PASSWORD, CONFIRM (every account is a farm owner)
 ---
 - runFlow: open_signup.yaml
-- tapOn: "First Name"
+- tapOn: "First name"
 - inputText: ${FIRST}
-- tapOn: "Last Name"
+- tapOn: "Last name"
 - inputText: ${LAST}
 - tapOn: "Email"
 - inputText: ${EMAIL}
 - tapOn: "Password"
 - inputText: ${PASSWORD}
-- tapOn: "Confirm Password"
+- tapOn: "Confirm password"
 - inputText: ${CONFIRM}
 - hideKeyboard

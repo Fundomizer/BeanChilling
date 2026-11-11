@@ -8,8 +8,9 @@ import { Image, StyleSheet, View } from 'react-native';
 export default function AuthCornerArt() {
     return (
         <View style={StyleSheet.absoluteFill} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-            <Image source={require('../../assets/authAssets/cornerBranch.png')} style={styles.branch} />
-            <Image source={require('../../assets/authAssets/cornerSprig.png')} style={styles.sprig} />
+            {/* Decoration: TalkBack skips it */}
+            <Image source={require('../../assets/authAssets/cornerBranch.png')} style={styles.branch} accessible={false} importantForAccessibility="no" />
+            <Image source={require('../../assets/authAssets/cornerSprig.png')} style={styles.sprig} accessible={false} importantForAccessibility="no" />
         </View>
     );
 }

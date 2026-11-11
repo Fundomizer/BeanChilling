@@ -16,4 +16,4 @@ tags:
 - runFlow: ../../subflows/open_signup.yaml
 - runFlow: ../../subflows/submit_signup.yaml
 - assertVisible: "Please fill in every field and agree to the terms and policies."
-- assertVisible: "Create an Account"
+- assertVisible: "Create a farm owner account"

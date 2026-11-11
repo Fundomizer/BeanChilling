@@ -35,19 +35,19 @@ export default function ConfirmHost() {
                         <Text style={styles.message}>{request.message}</Text>
                         {request.emphasis === 'cancel' ? (
                             <View style={styles.actions}>
-                                <Pressable onPress={() => finish(false)} style={styles.keep} accessibilityRole="button">
+                                <Pressable onPress={() => finish(false)} style={styles.keep} accessibilityRole="button" accessibilityLabel={request.cancelLabel ?? 'Cancel'}>
                                     <Text style={styles.confirmLabel}>{request.cancelLabel ?? 'Cancel'}</Text>
                                 </Pressable>
-                                <Pressable onPress={() => finish(true)} style={styles.cancel} accessibilityRole="button">
+                                <Pressable onPress={() => finish(true)} style={styles.cancel} accessibilityRole="button" accessibilityLabel={request.confirmLabel}>
                                     <Text style={styles.dangerText}>{request.confirmLabel}</Text>
                                 </Pressable>
                             </View>
                         ) : (
                             <View style={styles.actions}>
-                                <Pressable onPress={() => finish(false)} style={styles.cancel} accessibilityRole="button">
+                                <Pressable onPress={() => finish(false)} style={styles.cancel} accessibilityRole="button" accessibilityLabel={request.cancelLabel ?? 'Cancel'}>
                                     <Text style={styles.cancelLabel}>{request.cancelLabel ?? 'Cancel'}</Text>
                                 </Pressable>
-                                <Pressable onPress={() => finish(true)} style={styles.confirm} accessibilityRole="button">
+                                <Pressable onPress={() => finish(true)} style={styles.confirm} accessibilityRole="button" accessibilityLabel={request.confirmLabel}>
                                     <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.rdOnPrimary} />
                                     <Text style={styles.confirmLabel}>{request.confirmLabel}</Text>
                                 </Pressable>

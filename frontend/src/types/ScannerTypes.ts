@@ -10,4 +10,10 @@ export type LeafClassification = {
      * from servers older than v0.3.0, so treat missing as "no answer". */
     plausible_leaf?: boolean
     vegetation_fraction?: number | null
+    /** Every class's score, highest first (adviser feedback #1). A retrained
+     * model may add a non-variety class such as "not_coffee_leaf". Absent from
+     * older servers. */
+    scores?: { label: string; score: number }[]
+    /** True when the model's own "not a coffee leaf" class won. */
+    not_coffee_leaf?: boolean
 }

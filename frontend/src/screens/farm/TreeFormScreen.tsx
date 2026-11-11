@@ -27,6 +27,7 @@ import { formatDate } from '../../utils/dateFormatter';
 import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { treeIdLabel } from '../../utils/treeDisplayId';
+import { EARLIEST_PICKER_DATE } from '../../utils/datePickerLimits';
 
 const VARIETIES: PillOption<CoffeeTree['coffeeType']>[] = [
     { value: 'arabica', label: 'Arabica' },
@@ -91,6 +92,7 @@ export default function TreeFormScreen() {
     })
 
     const [showDatePicker, setShowDatePicker] = useState(false)
+    const [showDocumentedPicker, setShowDocumentedPicker] = useState(false)
 
     // Back from Pick location ("Move pin"): the tree moves there, and its
     // address follows if one can be found
@@ -311,6 +313,7 @@ export default function TreeFormScreen() {
                     <DateTimePicker
                         value={data.datePlanted}
                         mode="date"
+                        minimumDate={EARLIEST_PICKER_DATE}
                         maximumDate={new Date()}
                         onChange={(_, picked) => {
                             setShowDatePicker(false)
@@ -322,10 +325,31 @@ export default function TreeFormScreen() {
 
             {data && <TreeTraitsFields traits={data} onChange={(key, value) => change(key, value as CoffeeTree[typeof key])} />}
 
+            {/* Paper 2.3: set automatically, "can be corrected manually if wrong" */}
             <FormField label="Date documented">
-                <View style={treeFormStyles.readOnlyField}>
-                    <Text style={treeFormStyles.dateText}>{formatDate(tree.dateDocumented)}</Text>
-                </View>
+                <Pressable
+                    style={treeFormStyles.dateField}
+                    onPress={() => setShowDocumentedPicker(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Change date documented"
+                >
+                    <Text style={treeFormStyles.dateText}>
+                        {formatDate((data ?? tree).dateDocumented)}
+                    </Text>
+                </Pressable>
+
+                {showDocumentedPicker && data && (
+                    <DateTimePicker
+                        value={data.dateDocumented}
+                        mode="date"
+                        minimumDate={data.datePlanted}
+                        maximumDate={new Date()}
+                        onChange={(_, picked) => {
+                            setShowDocumentedPicker(false)
+                            if (picked) change('dateDocumented', picked)
+                        }}
+                    />
+                )}
             </FormField>
         </FormScreen>
     )
@@ -356,7 +380,7 @@ function PhotoRetake({ savedUrl, newUri, icon, onRetake, onUndo, disabled = fals
         <View>
             <View style={treeFormStyles.photoBox}>
                 {source ? (
-                    <Image source={source} style={treeFormStyles.photo} onError={() => !newUri && setSavedFailed(true)} />
+                    <Image source={source} style={treeFormStyles.photo} onError={() => !newUri && setSavedFailed(true)} accessible accessibilityRole="image" accessibilityLabel={newUri ? 'New photo' : 'Saved photo'} />
                 ) : (
                     <>
                         <MaterialDesignIcons name={icon as never} size={24} color={COLORS.rdTextSecondary} />

@@ -221,6 +221,51 @@ def farm_boundary(farm: Farm, with_claim: bool = True) -> dict:
     return result
 
 
+def _cross(o, a, b) -> float:
+    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+
+def _segments_cross(p1, p2, q1, q2) -> bool:
+    """True when the two segments meet anywhere other than at a shared end (touching counts)."""
+    d1, d2 = _cross(q1, q2, p1), _cross(q1, q2, p2)
+    d3, d4 = _cross(p1, p2, q1), _cross(p1, p2, q2)
+    if ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0)) and d1 and d2 and d3 and d4:
+        return True
+
+    def on_segment(a, b, c) -> bool:
+        return min(a[0], b[0]) <= c[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= c[1] <= max(a[1], b[1])
+
+    return any(
+        d == 0 and on_segment(a, b, c)
+        for d, a, b, c in ((d1, q1, q2, p1), (d2, q1, q2, p2), (d3, p1, p2, q1), (d4, p1, p2, q2))
+    )
+
+
+def ring_problem(ring: list[list[float]]) -> str | None:
+    """Why an owner-drawn outline can't be a farm boundary, or None when it can.
+
+    A boundary whose lines cross (a bow-tie) or that has no area makes "is this
+    tree inside the farm?" meaningless, so it is refused (QA 2026-11-09, B2).
+    """
+    points = [tuple(p) for p in ring]
+    if len(points) > 1 and points[0] == points[-1]:
+        points = points[:-1]
+    if len({p for p in points}) < 3:
+        return "Needs at least 3 different corners."
+    n = len(points)
+    edges = [(points[i], points[(i + 1) % n]) for i in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            if j == i + 1 or (i == 0 and j == n - 1):
+                continue  # neighbouring sides share a corner
+            if _segments_cross(*edges[i], *edges[j]):
+                return "The outline's lines cross. Move a corner so the sides don't cross."
+    area2 = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+    if abs(area2) < 1e-12:
+        return "The outline has no area. Spread the corners out."
+    return None
+
+
 def set_boundary(farm: Farm, ring: list[list[float]]) -> dict:
     farm.boundary = _closed([[float(lng), float(lat)] for lng, lat in ring])
     db.session.commit()
