@@ -7,7 +7,7 @@ Do this if you have a fresh copy, straight from the repo, of the backend source 
 1. Create a Python virtual environment by running the following command inside `backend/`:
 
 ```bash
-python -m venv.env
+python -m venv .env
 ```
 
 This will create files for a python virtual environment.
