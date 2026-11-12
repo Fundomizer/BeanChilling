@@ -2,7 +2,7 @@ import AppTextInputField from "@/components/forms/AppTextInputField";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
 
-import Logo from "@/assets/logo.svg?react";
+import Logo from "@/assets/beanchilling_logo.png";
 import { loginAdmin } from "@/services/auth_services";
 import { isApiError } from "@/services/client_services";
 import { saveSession } from "@/services/session_services";
@@ -57,7 +57,7 @@ export default function LoginPage() {
     return (
         <AppCardWrapper className="auth-form-container">
             <div className="auth-brand">
-                <Logo />
+                <img src={Logo} alt="BeanChilling logo" className="image-logo"></img>
                 <p className="auth-brand-name">
                     Bean<span className="auth-brand-accent">Chilling</span>
                 </p>

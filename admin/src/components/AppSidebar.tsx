@@ -1,4 +1,4 @@
-import logo from "@/assets/logo.svg";
+import logo from "@/assets/beanchilling_logo.png";
 import "@/styles/sidebar.css";
 import { useLocation } from "react-router-dom";
 import { SidebarNavigationSectionsSubheadings } from "./untitled-ui/application/app-navigation/base-components/sidebar-section-divider";
