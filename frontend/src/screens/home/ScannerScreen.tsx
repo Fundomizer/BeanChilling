@@ -243,7 +243,7 @@ export default function ScannerScreen() {
 
                 {cameraAccess === 'granted' && isFocused && (
                     <InAppCamera
-                        hint="Point at a coffee leaf or a tree's QR tag"
+                        hint="Take a photo of one coffee leaf, or point at a tree's QR code to open it"
                         notice={photoError}
                         locationLabel={fix ? fixLabel(fix) : null}
                         onReadQr={openTagged}

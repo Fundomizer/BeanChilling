@@ -20,7 +20,8 @@ At least MIN_SEASONS seasons are needed; otherwise there is no estimate.
 """
 from datetime import date
 
-from app.models import HarvestRecord
+from app.extensions import db
+from app.models import Farm, HarvestRecord
 from app.services.harvest_service import KG_PER_UNIT
 
 SEASON_GAP_DAYS = 90
@@ -150,6 +151,50 @@ def estimate_next_harvest(records: list[HarvestRecord], today: date | None = Non
     }
 
 
+class _VarietyRecord:
+    """A harvest record narrowed to one variety's kg, for the estimate."""
+    def __init__(self, record: HarvestRecord, kg: float):
+        self.harvest_date = record.harvest_date
+        self.harvest_rec_id = record.harvest_rec_id
+        self.raw_yield = kg
+        self.unit = "kg"
+
+
+def variety_kg(record: HarvestRecord, variety: str, arabica_share: float) -> float:
+    """This record's kg of one variety: as logged (Nov 12 on), or for older
+    records the total split by the farm's share of that variety's trees."""
+    if record.arabica_kg is not None or record.robusta_kg is not None:
+        value = record.arabica_kg if variety == "arabica" else record.robusta_kg
+        return float(value or 0)
+    share = arabica_share if variety == "arabica" else 1 - arabica_share
+    return _kg(record) * share
+
+
+def variety_summaries(records: list[HarvestRecord], arabica_trees: int, robusta_trees: int, today: date) -> dict:
+    """The estimate and latest harvest of each variety the farm grows (Figma
+    redesign, Nov 12: expected harvest per variety, and the roasters' variety
+    filter shows that variety's own kg)."""
+    trees = arabica_trees + robusta_trees
+    arabica_share = arabica_trees / trees if trees else 0.5
+    result = {}
+    for variety, count in (("arabica", arabica_trees), ("robusta", robusta_trees)):
+        own = [
+            _VarietyRecord(r, kg)
+            for r in records
+            if r.harvest_date is not None and r.raw_yield is not None
+            and (kg := variety_kg(r, variety, arabica_share)) > 0
+        ]
+        if not own and count == 0:
+            continue
+        latest = max(own, key=lambda r: (r.harvest_date, r.harvest_rec_id or 0), default=None)
+        result[variety] = {
+            "trees": count,
+            "latest_harvest": {"harvest_date": latest.harvest_date.isoformat(), "quantity_kg": round(latest.raw_yield, 2)} if latest else None,
+            "estimate": estimate_next_harvest(own, today),
+        }
+    return result
+
+
 def harvest_summary(farm_id: int, today: date | None = None) -> dict:
     """What anyone browsing a farm sees about its harvests (thesis Table 8:
     roasters see coffee volume and harvest date): the latest recorded harvest
@@ -157,6 +202,7 @@ def harvest_summary(farm_id: int, today: date | None = None) -> dict:
     behind each total (only date and kg, as on the estimate itself)."""
     today = today or date.today()
     records = HarvestRecord.query.filter_by(farm_id=farm_id).all()
+    farm = db.session.get(Farm, farm_id)
     latest = max(
         (r for r in records if r.harvest_date is not None),
         key=lambda r: (r.harvest_date, r.harvest_rec_id),
@@ -170,4 +216,10 @@ def harvest_summary(farm_id: int, today: date | None = None) -> dict:
         } if latest else None,
         "estimate": estimate_next_harvest(records, today),
         "seasons": [_with_records(s) for s in _seasons_for_estimate(records, today)],
+        "by_variety": variety_summaries(
+            records,
+            farm.arabica_count if farm else 0,
+            farm.robusta_count if farm else 0,
+            today,
+        ),
     }

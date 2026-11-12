@@ -18,12 +18,14 @@ interface FarmPinMarkerProps {
      * (utils/farmLabelLayout.ts). Tapping it picks the farm like the label does.
      */
     compact?: boolean;
+    /** The farm's tree count after its name ("Oval Farm 120", Home, Figma 580:6). */
+    count?: string | number;
     /** The signed-in owner's own farm: a leaf outline and a home pin, so it stands apart from the others. */
     own?: boolean;
 }
 
 /** A farm on the roaster's farm maps: a white pill reading "Farm name · CODE". */
-export default function FarmPinMarker({ coordinate, name, code, onPress, selected = false, compact = false, own = false }: FarmPinMarkerProps) {
+export default function FarmPinMarker({ coordinate, name, code, onPress, selected = false, compact = false, own = false, count }: FarmPinMarkerProps) {
     return (
         <MarkerView coordinate={coordinate}>
             <Pressable
@@ -43,6 +45,7 @@ export default function FarmPinMarker({ coordinate, name, code, onPress, selecte
                     <Text style={[styles.label, selected && styles.labelSelected]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
                         {name}
                         {code ? <Text style={[styles.code, selected && styles.codeSelected]}>{codeTail(code)}</Text> : null}
+                        {count !== undefined && count !== '' ? <Text style={[styles.code, selected && styles.codeSelected]}>{`  ${count}`}</Text> : null}
                     </Text>
                 )}
             </Pressable>

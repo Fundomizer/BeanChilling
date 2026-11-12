@@ -167,7 +167,7 @@ describe('Scanner result states (Figma Result / Uncertain / Rejected)', () => {
 
         await press(tree, 'Retake photo');
 
-        expect(textOf(tree)).toContain('Point at a coffee leaf or a tree');
+        expect(textOf(tree)).toContain('Take a photo of one coffee leaf, or point at a tree');
     });
 });
 

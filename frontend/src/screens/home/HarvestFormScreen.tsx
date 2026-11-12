@@ -28,7 +28,7 @@ import { confirmDestructive } from '../../utils/confirmDestructive';
 import { getConnectivity } from '../../services/offline/connectivity';
 import { deleteHarvestWithUndo } from '../../services/harvest/deleteHarvest';
 import { MIN_HARVEST_KG, parseKg } from '../../utils/parseKg';
-import { recordKg } from '../../utils/harvestSeasons';
+import { recordKg, varietyKg } from '../../utils/harvestSeasons';
 
 /** The most one record can hold; a typo like 99999999 would skew the estimate for good. */
 export const MAX_HARVEST_KG = 100000
@@ -88,6 +88,7 @@ export default function HarvestFormScreen() {
     const [duplicateOf, setDuplicateOf] = useState<{ id: string; time: string; message: string } | null>(null)
     const [acceptedDuplicate, setAcceptedDuplicate] = useState(false)
     const weightRef = useRef<ComponentRef<typeof TextInput>>(null)
+    const robustaRef = useRef<ComponentRef<typeof TextInput>>(null)
     const goToTab = useGoToTab()
     // A tab tapped with a harvest half entered: ask first (Figma redesign, bottom nav on every screen)
     const [leavingFor, setLeavingFor] = useState<TabName | null>(null)
@@ -125,7 +126,15 @@ export default function HarvestFormScreen() {
     const farm = (farms ?? []).find((entry) => entry.id === data?.farmId)
     const farmLabel = farm ? (farm.code ? `${farm.name} · ${farm.code}` : farm.name) : data?.farmName ?? ''
 
-    const quantityKg = parseKg(data?.quantity)
+    // Per variety (Figma redesign, Nov 12): two kg fields; the total is their sum
+    const arabicaKg = parseKg(data?.arabicaKg)
+    const robustaKg = parseKg(data?.robustaKg)
+    const arabicaText = (data?.arabicaKg ?? '').trim()
+    const robustaText = (data?.robustaKg ?? '').trim()
+    // An older record logged before varieties were asked keeps its total until split
+    const legacyTotal = !isNew && !arabicaText && !robustaText ? parseKg(data?.quantity) : null
+    const quantityKg = legacyTotal ?? (arabicaText || robustaText ? Math.round(((arabicaKg ?? 0) + (robustaKg ?? 0)) * 100) / 100 : null)
+    const badNumber = (arabicaText && arabicaKg === null) || (robustaText && robustaKg === null)
     const inFuture = Boolean(data?.harvestDate) && (
         data!.harvestDate > today
         || (data!.harvestDate === today && Boolean(data!.harvestTime) && data!.harvestTime! > nowClock())
@@ -136,11 +145,10 @@ export default function HarvestFormScreen() {
             ? (byMonth ? 'Pick the month and year it was picked.' : 'Pick when it was picked.')
             : inFuture ? 'Date and time must be now or earlier.' : undefined,
         quantity: !data ? undefined
-            : !(data.quantity ?? '').trim() ? 'Enter the weight in kg.'
-                : quantityKg === null ? 'Enter the weight as a number, like 12.5.'
-                    : quantityKg < MIN_HARVEST_KG ? 'Weight must be more than 0 kg.'
-                        : quantityKg > MAX_HARVEST_KG ? `That is more than one record can hold. Enter ${MAX_HARVEST_KG.toLocaleString()} kg or less.`
-                            : undefined,
+            : badNumber ? 'Enter the kg as a number, like 12.5.'
+                : quantityKg === null || quantityKg < MIN_HARVEST_KG ? 'Enter the kg picked for at least one variety.'
+                    : quantityKg > MAX_HARVEST_KG ? `That is more than one record can hold. Enter ${MAX_HARVEST_KG.toLocaleString()} kg or less in all.`
+                        : undefined,
     }
     const shown: Partial<typeof problems> = tried ? problems : {}
     const blocking = Object.values(problems).filter(Boolean)
@@ -150,36 +158,48 @@ export default function HarvestFormScreen() {
         () => (allRecords ?? []).filter((record) => record.farmId === data?.farmId && record.id !== harvestId),
         [allRecords, data?.farmId, harvestId],
     )
-    const trees = count(farm?.treeCount)
-    const largest = Math.max(0, ...otherRecords.map(recordKg))
-    const unusual = quantityKg !== null && quantityKg >= MIN_HARVEST_KG && (
-        (trees > 0 && quantityKg / trees > UNUSUAL_KG_PER_TREE)
-        || (largest > 0 && quantityKg > largest * UNUSUAL_TIMES_LARGEST)
-    )
-    const unusualMessage = unusual && quantityKg !== null
-        ? [
-            trees > 0 ? `${quantityKg.toLocaleString()} kg is about ${Math.round(quantityKg / trees).toLocaleString()} kg per tree for ${trees.toLocaleString()} ${trees === 1 ? "tree" : "trees"}` : `${quantityKg.toLocaleString()} kg`,
-            largest > 0 ? `, much more than this farm's past harvests (max ${Math.round(largest).toLocaleString()} kg)` : ', much more than a farm this size usually gives',
+    // Unusual: far more than this variety's trees or past harvests usually give
+    const varietyTrees = { arabica: count(farm?.arabicaCount), robusta: count(farm?.robustaCount) }
+    const totalTrees = varietyTrees.arabica + varietyTrees.robusta
+    const arabicaShare = totalTrees ? varietyTrees.arabica / totalTrees : 0.5
+    const unusualVarieties = new Set<'arabica' | 'robusta'>()
+    const unusualCheck = (['arabica', 'robusta'] as const).map((variety) => {
+        const kg = variety === 'arabica' ? arabicaKg : robustaKg
+        if (kg === null || kg < MIN_HARVEST_KG) return null
+        const trees = varietyTrees[variety]
+        const largest = Math.max(0, ...otherRecords.map((record) => varietyKg(record, variety, arabicaShare)))
+        const tooMuch = (trees > 0 && kg / trees > UNUSUAL_KG_PER_TREE) || (largest > 0 && kg > largest * UNUSUAL_TIMES_LARGEST)
+        if (!tooMuch) return null
+        unusualVarieties.add(variety)
+        const name = variety === 'arabica' ? 'Arabica' : 'Robusta'
+        return [
+            trees > 0 ? `${kg.toLocaleString()} kg of ${name} is about ${Math.round(kg / trees).toLocaleString()} kg per tree for ${trees.toLocaleString()} ${trees === 1 ? 'tree' : 'trees'}` : `${kg.toLocaleString()} kg of ${name}`,
+            largest > 0 ? `, much more than past harvests (max ${Math.round(largest).toLocaleString()} kg)` : ', much more than a farm this size usually gives',
             '. Check the number. If it is right, tap "It\'s correct, next".',
         ].join('')
-        : null
-    const warningShown = tried && unusual && acceptedUnusual !== data?.quantity
+    }).filter(Boolean)
+    const unusual = unusualCheck.length > 0
+    const unusualMessage = unusual ? unusualCheck.join(' ') : null
+    const enteredKey = `${data?.arabicaKg ?? ''}|${data?.robustaKg ?? ''}`
+    const warningShown = tried && unusual && acceptedUnusual !== enteredKey
 
     function goToCheck(unusualAccepted = false) {
         setTried(true)
         if (blocking.length > 0) return
-        if (unusual && !unusualAccepted && acceptedUnusual !== data?.quantity) return
+        if (unusual && !unusualAccepted && acceptedUnusual !== enteredKey) return
         // Same farm, same day, same kg: probably logged twice
         if (!acceptedDuplicate && data && quantityKg !== null) {
             const twin = otherRecords.find((record) =>
-                record.harvestDate.slice(0, 10) === data.harvestDate && Math.abs(recordKg(record) - quantityKg) < 0.005)
+                record.harvestDate.slice(0, 10) === data.harvestDate
+                && Math.abs(recordKg(record) - quantityKg) < 0.005
+                && Math.abs(varietyKg(record, 'arabica', arabicaShare) - (arabicaKg ?? 0)) < 0.005)
             if (twin) {
                 const time = formatClock(twin.harvestTime)
                 // Worded now, so the dialog never reads from a form that changed underneath it
                 setDuplicateOf({
                     id: twin.id,
                     time,
-                    message: `${farm?.name ?? data.farmName ?? 'This farm'} already has ${quantityKg.toLocaleString()} kg on ${data.harvestDate === today ? 'today' : formatLongDate(data.harvestDate)}${time ? ` at ${time}` : ''}. Is this a different harvest?`,
+                    message: `${farm?.name ?? data.farmName ?? 'This farm'} already has ${splitLabel(arabicaKg, robustaKg, quantityKg)} on ${data.harvestDate === today ? 'today' : formatLongDate(data.harvestDate)}${time ? ` at ${time}` : ''}. Is this a different harvest?`,
                 })
                 return
             }
@@ -194,7 +214,7 @@ export default function HarvestFormScreen() {
         if (isNew && cameFrom === 'HarvestRecords') {
             navigation.popTo('HarvestRecords', {
                 justSaved: {
-                    kg: String(quantityKg ?? 0),
+                    kg: legacyTotal !== null ? `${quantityKg ?? 0} kg` : splitLabel(arabicaKg, robustaKg, quantityKg).replace(' + ', ', '),
                     offline: getConnectivity() === 'offline',
                 },
             })
@@ -217,6 +237,16 @@ export default function HarvestFormScreen() {
         const entry = await pendingChangeFor('harvest', harvestId)
         if (entry) await discardChange(entry)
         navigation.goBack()
+    }
+
+    function changeVariety(field: 'arabicaKg' | 'robustaKg', text: string) {
+        // Digits and one decimal mark only, at most 2 decimals, as the field says
+        const cleaned = text.replace(/[^0-9.,]/g, '').replace(/([.,].*)[.,]/g, '$1').replace(/([.,]\d{2})\d+$/, '$1')
+        change(field, cleaned)
+        const other = field === 'arabicaKg' ? data?.robustaKg : data?.arabicaKg
+        const total = (parseKg(cleaned) ?? 0) + (parseKg(other) ?? 0)
+        change('quantity', String(Math.round(total * 100) / 100))
+        setAcceptedDuplicate(false)
     }
 
     function handleDelete() {
@@ -255,9 +285,9 @@ export default function HarvestFormScreen() {
         warningShown ? (
             <View style={styles.stack}>
                 <ActionButton label="It's correct, next" icon="arrow-right" tone="brand" shape="pill" height={56}
-                    onPress={() => { setAcceptedUnusual(data?.quantity ?? null); goToCheck(true) }} />
+                    onPress={() => { setAcceptedUnusual(enteredKey); goToCheck(true) }} />
                 <ActionButton label="Fix the number" tone="brandOutline" shape="pill" height={56}
-                    onPress={() => weightRef.current?.focus()} />
+                    onPress={() => (unusualVarieties.has('arabica') ? weightRef : robustaRef).current?.focus()} />
             </View>
         ) : (
             <ActionButton label="Next: check and save" icon="arrow-right" tone="brand" shape="pill" height={56}
@@ -275,7 +305,7 @@ export default function HarvestFormScreen() {
         </View>
     )
 
-    const entered = isNew ? Boolean((data?.quantity ?? '').trim()) : true
+    const entered = isNew ? Boolean(arabicaText || robustaText) : true
     function onTabPress(tab: TabName) {
         if (entered && !pending) setLeavingFor(tab)
         else goToTab(tab)
@@ -359,49 +389,60 @@ export default function HarvestFormScreen() {
                         )}
                     </FormField>
 
-                    <FormField
-                        label="Weight picked (kg of fresh cherry)"
-                        required
-                        error={shown.quantity}
-                        helper={warningShown ? undefined : 'Numbers only. Up to 2 decimal places.'}
-                    >
-                        <View style={[
-                            styles.weightBox,
-                            shown.quantity ? farmFormStyles.fieldInvalid : warningShown ? styles.weightWarning : null,
-                        ]}>
-                            <TextInput
-                                ref={weightRef}
-                                value={data?.quantity ?? ''}
-                                onChangeText={(text) => {
-                                    // Digits and one decimal mark only: nothing else can be typed
-                                    // and at most 2 decimals, as the field says
-                                    const cleaned = text.replace(/[^0-9.,]/g, '').replace(/([.,].*)[.,]/g, '$1').replace(/([.,]\d{2})\d+$/, '$1')
-                                    change('quantity', cleaned)
-                                    setAcceptedDuplicate(false)
-                                }}
-                                placeholder="0"
-                                placeholderTextColor={COLORS.rdTextSecondary}
-                                keyboardType="decimal-pad"
-                                maxLength={9}
-                                style={styles.weightInput}
-                                accessibilityLabel="Weight picked in kilograms"
-                            />
-                            <View style={styles.unitRule} />
-                            <Text style={styles.unit}>kg</Text>
-                        </View>
-                        {warningShown && unusualMessage && (
-                            <View style={styles.warningRow}>
-                                <MaterialDesignIcons name="alert-outline" size={18} color={COLORS.rdWarningInk} />
-                                <Text style={styles.warningText}>{unusualMessage}</Text>
+                    {([
+                        { field: 'arabicaKg' as const, name: 'Arabica', color: COLORS.rdArabica, ref: weightRef },
+                        { field: 'robustaKg' as const, name: 'Robusta', color: COLORS.rdRobusta, ref: robustaRef },
+                    ]).map((entry, index) => (
+                        <View key={entry.field} style={styles.varietyField}>
+                            <View style={styles.varietyLabelRow}>
+                                <View style={[styles.varietyDot, { backgroundColor: entry.color }]} />
+                                <Text style={styles.varietyLabel}>{`${entry.name} picked (kg of fresh cherry)`}</Text>
                             </View>
-                        )}
-                    </FormField>
+                            <View style={[
+                                styles.weightBox,
+                                shown.quantity ? farmFormStyles.fieldInvalid
+                                    : warningShown && unusualVarieties.has(entry.field === 'arabicaKg' ? 'arabica' : 'robusta') ? styles.weightWarning : null,
+                            ]}>
+                                <TextInput
+                                    ref={entry.ref}
+                                    value={data?.[entry.field] ?? ''}
+                                    onChangeText={(text) => changeVariety(entry.field, text)}
+                                    placeholder="0"
+                                    placeholderTextColor={COLORS.rdTextSecondary}
+                                    keyboardType="decimal-pad"
+                                    maxLength={9}
+                                    style={styles.weightInput}
+                                    accessibilityLabel={`${entry.name} picked in kilograms`}
+                                    returnKeyType={index === 0 ? 'next' : 'done'}
+                                    onSubmitEditing={index === 0 ? () => robustaRef.current?.focus() : undefined}
+                                />
+                                <View style={styles.unitRule} />
+                                <Text style={styles.unit}>kg</Text>
+                            </View>
+                        </View>
+                    ))}
+                    {shown.quantity && (
+                        <View style={styles.warningRow}>
+                            <MaterialDesignIcons name="alert-circle-outline" size={18} color={COLORS.dangerInk} />
+                            <Text style={styles.errorText}>{shown.quantity}</Text>
+                        </View>
+                    )}
+                    {warningShown && unusualMessage && (
+                        <View style={styles.warningRow}>
+                            <MaterialDesignIcons name="alert-outline" size={18} color={COLORS.rdWarningInk} />
+                            <Text style={styles.warningText}>{unusualMessage}</Text>
+                        </View>
+                    )}
+                    <Text style={styles.totalLine}>
+                        <Text style={styles.totalStrong}>{`Total ${(quantityKg ?? 0).toLocaleString()} kg`}</Text>
+                        {legacyTotal !== null ? '  ·  Logged before varieties were asked. Fill in both to split it.' : '  ·  Only fill in the varieties you picked.'}
+                    </Text>
                 </>
             ) : (
                 <>
                     <Text style={styles.checkTitle}>Check the harvest before saving</Text>
                     <View style={styles.checkCard}>
-                        <CheckRow icon="scale" label="Weight" value={`${quantityKg?.toLocaleString() ?? ''} kg`} big onChange={() => { setStep(1); setTimeout(() => weightRef.current?.focus(), 200) }} />
+                        <CheckRow icon="scale" label={legacyTotal !== null ? 'Weight' : splitLabel(arabicaKg, robustaKg, null)} value={`${quantityKg?.toLocaleString() ?? ''} kg total`} big onChange={() => { setStep(1); setTimeout(() => weightRef.current?.focus(), 200) }} />
                         <CheckRow icon="tractor-variant" label="Farm" value={farmLabel} onChange={() => setStep(1)} />
                         <CheckRow
                             icon="calendar-blank-outline"
@@ -461,6 +502,15 @@ export default function HarvestFormScreen() {
     )
 }
 
+/** "Arabica 60 kg + Robusta 120 kg", or the total alone */
+function splitLabel(arabica: number | null, robusta: number | null, total: number | null): string {
+    const parts = [
+        arabica ? `Arabica ${arabica.toLocaleString()} kg` : null,
+        robusta ? `Robusta ${robusta.toLocaleString()} kg` : null,
+    ].filter(Boolean)
+    return parts.length ? parts.join(' + ') : `${(total ?? 0).toLocaleString()} kg`
+}
+
 function CheckRow({ icon, label, value, onChange, big = false }: { icon: string; label: string; value: string; onChange: () => void; big?: boolean }) {
     return (
         <View style={styles.checkRow}>
@@ -515,6 +565,13 @@ const styles = StyleSheet.create({
         color: COLORS.rdTextSecondary,
     },
     warningRow: { flexDirection: 'row', gap: 6, paddingTop: 6 },
+    errorText: { ...TEXT_STYLES.body, flex: 1, color: COLORS.dangerInk },
+    varietyField: { gap: 6 },
+    varietyLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    varietyDot: { width: 10, height: 10, borderRadius: 5 },
+    varietyLabel: { ...TEXT_STYLES.labelMedium, color: COLORS.rdText },
+    totalLine: { ...TEXT_STYLES.body, color: COLORS.rdTextSecondary },
+    totalStrong: { ...TEXT_STYLES.labelMedium, color: COLORS.rdText },
     warningText: { ...TEXT_STYLES.body, flex: 1, color: COLORS.rdWarningInk },
     checkTitle: { ...TEXT_STYLES.titleSmall, color: COLORS.rdText },
     checkCard: {

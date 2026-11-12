@@ -323,3 +323,25 @@ def test_blank_farm_names_and_off_map_trees_are_refused(client):
         headers=_headers(token),
     )
     assert tree.status_code == 400
+
+
+def test_harvest_kg_per_variety_and_its_own_estimate(client):
+    token = _token(client)
+    farm = _farm(client, token)
+    _tree(client, token, farm["farm_id"], type="arabica")
+    _tree(client, token, farm["farm_id"], type="robusta", lat=16.4001)
+    created = client.post("/api/harvests", headers=_headers(token), json={
+        "farm_id": farm["farm_id"], "harvest_date": "2025-05-06", "arabica_kg": 60, "robusta_kg": 120,
+    })
+    assert created.status_code == 201
+    body = created.get_json()
+    assert (body["quantity"], body["arabica_kg"], body["robusta_kg"]) == (180.0, 60.0, 120.0)
+    client.post("/api/harvests", headers=_headers(token), json={
+        "farm_id": farm["farm_id"], "harvest_date": "2026-05-06", "arabica_kg": 80, "robusta_kg": 100,
+    })
+
+    summary = client.get(f"/api/farms/{farm['farm_id']}/harvest-summary").get_json()
+    arabica, robusta = summary["by_variety"]["arabica"], summary["by_variety"]["robusta"]
+    assert (arabica["estimate"]["low_kg"], arabica["estimate"]["high_kg"]) == (60, 80)
+    assert (robusta["estimate"]["low_kg"], robusta["estimate"]["high_kg"]) == (100, 120)
+    assert robusta["latest_harvest"]["quantity_kg"] == 100

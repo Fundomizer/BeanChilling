@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from marshmallow import EXCLUDE, Schema, ValidationError, fields, validate, validates
+from marshmallow import EXCLUDE, Schema, ValidationError, fields, pre_load, validate, validates
 
 
 class HarvestRecordWriteSchema(Schema):
@@ -22,6 +22,23 @@ class HarvestRecordWriteSchema(Schema):
         required=True,
         validate=validate.Range(min=0.01, max=100000),
     )
+    # Per variety (Nov 12). When either is sent, quantity is their sum; the
+    # app may leave quantity out then.
+    arabica_kg = fields.Float(required=False, allow_none=True, validate=validate.Range(min=0, max=100000))
+    robusta_kg = fields.Float(required=False, allow_none=True, validate=validate.Range(min=0, max=100000))
+
+    @pre_load
+    def _total_from_varieties(self, data, **_):
+        if not isinstance(data, dict):
+            return data
+        a, r = data.get("arabica_kg"), data.get("robusta_kg")
+        if a is not None or r is not None:
+            try:
+                total = round(float(a or 0) + float(r or 0), 2)
+            except (TypeError, ValueError):
+                return data  # the fields' own validation says what is wrong
+            data = {**data, "quantity": total}
+        return data
     # The Log harvest screen asks only for farm, date and kg, so the rest are
     # optional; a missing unit means kg (create_harvest's default).
     unit = fields.Str(required=False, validate=validate.Length(min=1, max=50))

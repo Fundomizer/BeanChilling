@@ -24,7 +24,13 @@ export function useOwnerFarms() {
         const [farms, records] = await Promise.all([getFarms(signal), getHarvests(signal)])
         const today = toIsoDate(new Date())
         return {
-            farms: farms.map((farm) => ({ farm, summary: harvestSummaryFromRecords(records, farm.id, today) })),
+            farms: farms.map((farm) => ({
+                farm,
+                summary: harvestSummaryFromRecords(records, farm.id, today, {
+                    arabica: Number(String(farm.arabicaCount).replace(/,/g, '')) || 0,
+                    robusta: Number(String(farm.robustaCount).replace(/,/g, '')) || 0,
+                }),
+            })),
             records,
         }
     }, [])

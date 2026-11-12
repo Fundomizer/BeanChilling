@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useCallback } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -15,14 +15,72 @@ import { RootStackParams } from '../../types/navigationTypes';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { farmScreenStyles as styles } from '../../styles/farm/farmScreenStyle';
 import CardGrid from '../../components/common/CardGrid';
+import OwnerFarmCard from '../../components/farm/OwnerFarmCard';
+import { useOwnerFarms } from '../../hooks/useOwnerFarms';
 
 type FarmNav = StackNavigationProp<RootStackParams>;
 
 /**
- * My farms (Figma "Farms · Farm Owner"): the owner's farms on a map card and
- * as cards, each opening its Farm details, and "Add farm".
+ * Your farms (Figma 579:1157, Nov 12): each of the owner's farms as a card
+ * with its map, trees by variety and each variety's harvest against its
+ * estimate, and "Add farm". A worker sees the farms as plain cards.
  */
 export default function FarmScreen() {
+    return isFarmOwner() ? <OwnerFarmsScreen /> : <SharedFarmsScreen />
+}
+
+function OwnerFarmsScreen() {
+    const navigation = useNavigation<FarmNav>()
+    const { data, loading, error, reload } = useOwnerFarms()
+    useFocusEffect(useCallback(() => { reload() }, [reload]))
+    const farms = data?.farms ?? []
+
+    return (
+        <View style={roasterStyles.screen}>
+            <ScrollView contentContainerStyle={styles.body}>
+                <View>
+                    <Text style={styles.title}>Your farms</Text>
+                    {farms.length > 0 && (
+                        <Text style={styles.subtitle}>
+                            {`${farms.length} ${farms.length === 1 ? 'farm' : 'farms'} · tap a farm to see its trees and harvests`}
+                        </Text>
+                    )}
+                </View>
+                <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
+                    {farms.length === 0 && (
+                        <View style={roasterStyles.card}>
+                            <EmptyState
+                                title="No farms yet"
+                                detail="Add your first farm, then map its trees and log its harvests."
+                                actions={[{ label: 'Add a farm', onPress: () => navigation.navigate('FarmSetup', {}) }]}
+                            />
+                        </View>
+                    )}
+                    <CardGrid>
+                        {farms.map((entry) => (
+                            <OwnerFarmCard
+                                key={entry.farm.id}
+                                entry={entry}
+                                records={data?.records ?? []}
+                                onOpenFarm={() => navigation.navigate('FarmDetails', { farmId: entry.farm.id })}
+                                onOpenMap={() => navigation.navigate('ViewMap', { farmId: entry.farm.id })}
+                                onHowEstimated={() => navigation.navigate('HowEstimated', { farmId: entry.farm.id })}
+                                onAddPastHarvest={() => navigation.navigate('HarvestForm', { harvestId: '', farmId: entry.farm.id, pastSeason: true })}
+                            />
+                        ))}
+                    </CardGrid>
+                </AsyncState>
+            </ScrollView>
+
+            {/* Fixed above the tab bar like Home's and Harvest's actions */}
+            <ActionBar bottomSpace={TAB_SCAN_RISE}>
+                <ActionButton label="Add farm" icon="plus" tone="brand" shape="pill" height={56} onPress={() => navigation.navigate('FarmSetup', {})} />
+            </ActionBar>
+        </View>
+    )
+}
+
+function SharedFarmsScreen() {
     const navigation = useNavigation<FarmNav>()
     const { data, loading, error, reload } = useFarms()
     const canEdit = isFarmOwner()

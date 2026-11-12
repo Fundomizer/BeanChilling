@@ -97,6 +97,7 @@ export default function GuestFarmScreen() {
                                 <RoasterFarmCard
                                     key={farm.id}
                                     farm={farm}
+                                    variety={filters.variety}
                                     onPress={() => navigation.navigate('GuestFarmDetails', { farmId: farm.id })}
                                 />
                             ))}
