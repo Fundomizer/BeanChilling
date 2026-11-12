@@ -21,20 +21,12 @@ import { useState, type ReactNode } from "react";
 import { styles } from "@/components/untitled-ui/base/buttons/button"
 import { useDateRangeFilter } from "@/hooks/useDateRangeFilter";
 import EditUserModal from "@/components/modals/EditUserModal";
+import { describeUserError } from "@/components/modals/userFormError";
 
 export default function ManageUsersPage() {
 
-    function handleBanUser(user: User) {
-        banUser(parseInt(user.id))
-        refetch()
-    }
-
-    function handleUnbanUser(user: User) {
-        unbanUser(parseInt(user.id))
-        refetch()
-    }
-
     const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
 
     const userColumns: AppTableColumn<User>[] = [
         { key: "id", label: "User ID", render: (user) => `${user.id}` },
@@ -91,6 +83,25 @@ export default function ManageUsersPage() {
     const { users, isLoading, refetch, error } = useUsers()
     const { role, setRole, filtered: roleFiltered } = useRoleFilter<User>(users, (u) => u.role);
     const { dateRange, setDateRange, filtered } = useDateRangeFilter(roleFiltered, (u) => u.dateCreated);
+
+    async function runUserAction(action: () => Promise<unknown>, failureText: string) {
+        setActionError(null);
+        try {
+            await action();
+            refetch();
+        } catch (err) {
+            setActionError(describeUserError(err, failureText));
+        }
+    }
+
+    function handleBanUser(user: User) {
+        return runUserAction(() => banUser(parseInt(user.id)), "ban the user");
+    }
+
+    function handleUnbanUser(user: User) {
+        return runUserAction(() => unbanUser(parseInt(user.id)), "unban the user");
+    }
+
     return (
         <>
             <EditUserModal user={editingUser} onClose={() => setEditingUser(null)} onUpdated={refetch} />
