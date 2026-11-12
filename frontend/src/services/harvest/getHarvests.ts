@@ -85,6 +85,10 @@ export async function saveHarvest(record: HarvestRecord): Promise<WriteOutcome> 
         // Kept as text in the UI so a half-typed amount survives editing
         // "12,5" is how many phones type a decimal; the form says it works
         quantity: parseKg(record.quantity) ?? 0,
+        // Per variety when the form asked for it (the server sums them)
+        ...(record.arabicaKg !== undefined && record.arabicaKg !== '' || record.robustaKg !== undefined && record.robustaKg !== ''
+            ? { arabica_kg: parseKg(record.arabicaKg) ?? 0, robusta_kg: parseKg(record.robustaKg) ?? 0 }
+            : {}),
         unit: record.unit || 'kg',
         // The server rejects an empty grade or method, so blanks are left out
         ...(record.qualityGrade ? { quality_grade: record.qualityGrade } : {}),
@@ -112,6 +116,8 @@ function toRecord(dto: HarvestRecordDto): HarvestRecord {
         harvestDate: dto.harvest_date,
         harvestTime: dto.harvest_time ?? '',
         quantity: String(dto.quantity),
+        arabicaKg: dto.arabica_kg === null || dto.arabica_kg === undefined ? '' : String(dto.arabica_kg),
+        robustaKg: dto.robusta_kg === null || dto.robusta_kg === undefined ? '' : String(dto.robusta_kg),
         unit: dto.unit,
         qualityGrade: dto.quality_grade ?? '',
         harvestMethod: dto.harvest_method ?? '',

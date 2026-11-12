@@ -83,7 +83,10 @@ export default function FarmDetailsScreen() {
     const recent = [...(records ?? [])].sort((a, b) => b.harvestDate.localeCompare(a.harvestDate) || (b.harvestTime ?? '').localeCompare(a.harvestTime ?? ''))
     // From the same records as Home and the Harvest tab, so the three agree
     // (the server works out the same figures for roasters)
-    const summary = records ? harvestSummaryFromRecords(records, farmId, toIsoDate(new Date())) : null
+    const summary = records ? harvestSummaryFromRecords(records, farmId, toIsoDate(new Date()), farm ? {
+        arabica: Number(String(farm.arabicaCount).replace(/,/g, '')) || 0,
+        robusta: Number(String(farm.robustaCount).replace(/,/g, '')) || 0,
+    } : undefined) : null
 
     return (
         <View style={[roasterStyles.screen, { paddingBottom: bottomSpace }]}>

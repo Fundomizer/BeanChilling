@@ -14,6 +14,12 @@ class HarvestRecord(db.Model):
     # harvest (editable) so two records on the same day can be told apart and
     # a duplicate spotted. Older records have none.
     harvest_time = db.Column(db.Time)
+    # The kg of each variety in this harvest (Figma redesign, Nov 12: Log
+    # harvest asks Arabica and Robusta separately). raw_yield stays the total.
+    # Older records have neither; the estimate then splits them by the farm's
+    # trees (harvest_estimate_service.variety_kg).
+    arabica_kg = db.Column(db.Numeric(10, 2))
+    robusta_kg = db.Column(db.Numeric(10, 2))
     date_created = db.Column(db.Date)
     # Last change, UTC; see CoffeeTree.edited_at
     edited_at = db.Column(db.DateTime)
@@ -36,6 +42,8 @@ class HarvestRecord(db.Model):
             "harvest_date": self.harvest_date.isoformat() if self.harvest_date else None,
             "harvest_time": self.harvest_time.strftime("%H:%M") if self.harvest_time else None,
             "quantity": float(self.raw_yield) if self.raw_yield is not None else None,
+            "arabica_kg": float(self.arabica_kg) if self.arabica_kg is not None else None,
+            "robusta_kg": float(self.robusta_kg) if self.robusta_kg is not None else None,
             "unit": self.unit,
             "quality_grade": self.quality_grade,
             "harvest_method": self.harvest_method,

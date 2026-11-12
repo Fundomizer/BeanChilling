@@ -66,7 +66,8 @@ export type RootStackParams = {
     HarvestForm: { harvestId: string, farmId?: string, pastSeason?: boolean },
     ViewMap: { farmId: string, newTree?: NewTreeDraft, savedTree?: CoffeeTree, savedNotice?: string },
     // Redesign (Nov 11): Add tree in 3 steps (photos, location, details); resume continues the saved draft
-    AddTree: { farmId?: string, resume?: boolean, leaf?: NewTreeDraft },
+    // setup: adding trees during farm setup, before the farm is saved (the trees go back to setup)
+    AddTree: { farmId?: string, resume?: boolean, leaf?: NewTreeDraft, setup?: { name: string, coordinates?: [number, number] } },
     // Redesign (Nov 11): first farm setup in 4 steps (details, trees, past harvests, check)
     FarmSetup: { farmId?: string },
     TreeDetails: { tree: CoffeeTree },

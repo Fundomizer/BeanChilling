@@ -22,6 +22,12 @@ import { isGuest } from "../../services/auth/session";
 import { getConnectivity } from "../../services/offline/connectivity";
 import { createCoffeeTree, deleteCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
 import { treeLabel } from "../../utils/treeDisplayId";
+import FarmPinMarker from "../../components/roaster/FarmPinMarker";
+import { legibleZoom } from "../../utils/farmMapTrees";
+import { metersBetween } from "../../utils/pinHitTest";
+
+/** How near a tap must land to a "+" on the boundary (half its 48dp target). */
+const PLUS_HIT_DP = 24
 import { FarmBoundary, getFarmBoundary, resetFarmBoundary, saveFarmBoundary } from "../../services/farms/getBoundary";
 import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
 import BoundaryEditor from "../../components/farm/BoundaryEditor";
@@ -126,6 +132,14 @@ export default function MapScreen() {
     // farmer always sees where the new pin landed before the sheet covers the map.
     const [geotagPin, setGeotagPin] = useState<[number, number] | null>(null)
     const [mapAreaHeight, setMapAreaHeight] = useState(0)
+    // Zoomed out until the pins would sit on top of each other, the farm is
+    // its name again, as on the farm map (Robe, Nov 12): a blob of overlapping
+    // pins said nothing. Tapping the name zooms back in to the trees.
+    const [shownZoom, setShownZoom] = useState<number | null>(null)
+    const treesZoom = useMemo(
+        () => (coffeeMarkers && coffeeMarkers.length > 1 ? legibleZoom(coffeeMarkers.map((tree) => tree.coordinates)) : null),
+        [coffeeMarkers],
+    )
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
     // Bumped only when a genuinely new tree starts (the FAB press below), so
     // AddTreeSheet resets its fields then and only then -- see its own doc.
@@ -173,6 +187,9 @@ export default function MapScreen() {
     const hasBoundaryChanges = cornerHistory.length > 0
     const hasBoundaryChangesRef = useRef(false)
     hasBoundaryChangesRef.current = hasBoundaryChanges
+
+    // A corner being held and dragged: the outline is drawn through it live
+    const [dragPreview, setDragPreview] = useState<{ index: number, to: Corner } | null>(null)
 
     function applyBoundaryEdit(next: Corner[], nextSelected: number | null) {
         setCornerHistory((history) => [...history, draftCorners])
@@ -246,6 +263,34 @@ export default function MapScreen() {
     function handleBoundaryMapPress(event: any) {
         const { geometry } = event
         const corner: [number, number] = [geometry.coordinates[0], geometry.coordinates[1]]
+        // A tap on a "+" (Android): on a real phone the finger always moves a
+        // little, the map takes the touch, and the "+" button never fired, so
+        // nothing was added (Robe, Nov 12). The map's own tap is matched to
+        // the nearest "+" within a finger's reach instead.
+        const edges = draftCorners.length >= 3 ? draftCorners.length : Math.max(0, draftCorners.length - 1)
+        if (edges > 0 && shownZoom !== null) {
+            const metresPerDp = (40075016.686 * Math.cos((corner[1] * Math.PI) / 180)) / 512 / 2 ** shownZoom
+            // A tap on a point picks it (so "Remove this point" can delete it),
+            // even when the finger moved and the point's own tap was lost
+            let nearestCorner: { index: number, distance: number } | null = null
+            draftCorners.forEach((point, index) => {
+                const distance = metersBetween(corner, point) / metresPerDp
+                if (distance <= PLUS_HIT_DP && (!nearestCorner || distance < nearestCorner.distance)) nearestCorner = { index, distance }
+            })
+            if (nearestCorner) {
+                setSelectedCorner((nearestCorner as { index: number }).index)
+                return
+            }
+            let best: { index: number, distance: number } | null = null
+            for (let index = 0; index < edges; index++) {
+                const distance = metersBetween(corner, edgeMidpoint(draftCorners, index)) / metresPerDp
+                if (distance <= PLUS_HIT_DP && (!best || distance < best.distance)) best = { index, distance }
+            }
+            if (best) {
+                applyBoundaryEdit(insertAfter(draftCorners, best.index, edgeMidpoint(draftCorners, best.index)), best.index + 1)
+                return
+            }
+        }
         applyBoundaryEdit(insertAfter(draftCorners, selectedCorner, corner), selectedCorner === null ? null : selectedCorner + 1)
     }
 
@@ -288,6 +333,16 @@ export default function MapScreen() {
     }
 
     const cameraRef = useRef<CameraRef>(null)
+    const zoomedOut = !geotagMode && !boundaryEditMode && treesZoom !== null && shownZoom !== null && shownZoom < treesZoom - 1.25
+    const nameSpot: [number, number] | null = coffeeMarkers?.length
+        ? [coffeeMarkers.reduce((sum, tree) => sum + tree.coordinates[0], 0) / coffeeMarkers.length,
+            coffeeMarkers.reduce((sum, tree) => sum + tree.coordinates[1], 0) / coffeeMarkers.length]
+        : null
+    function zoomToTrees() {
+        if (!nameSpot || treesZoom === null) return
+        cameraRef.current?.setCamera({ centerCoordinate: nameSpot, zoomLevel: treesZoom, animationMode: 'easeTo', animationDuration: 500 })
+        setTimeout(() => cameraRef.current?.setCamera({}), 800)
+    }
     // Open on the whole farm: its outline and its trees spread out
     // Fit the trees when there are any: the outline is drawn 15 m around them,
     // and fitting it left the pins touching (the trees stand 2 to 3 m apart)
@@ -295,7 +350,9 @@ export default function MapScreen() {
         () => (coffeeMarkers && coffeeMarkers.length > 0 ? coffeeMarkers.map((tree) => tree.coordinates) : farmFitPoints(boundary, coffeeMarkers)),
         [boundary, coffeeMarkers],
     )
-    useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM, 210)
+    // Opens close enough for the tree pins to stand apart, not on the farm
+    // name (a big outline fitted on screen was too far out for the pins)
+    useFitFarmOnce(cameraRef, fitPoints, Math.max(FARM_ZOOM, (treesZoom ?? 0) - 1), 210)
     // A farm saved without a location still opens on its outline or trees;
     // with none of those either, the map opens on its default centre
     const centre = farm?.coordinates ?? fitPoints?.[0]
@@ -523,22 +580,30 @@ export default function MapScreen() {
                         zoom={FARM_ZOOM}
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera
-                        coffeeMarkers={coffeeMarkers ?? []}
+                        coffeeMarkers={zoomedOut ? [] : coffeeMarkers ?? []}
                         markerVariant="roaster"
                         selectedTreeId={selectedTree?.id}
+                        onRegionChange={(_centre, newZoom) => setShownZoom(newZoom)}
                         // While placing a new tree, a tap near an existing one places the pin
                         onPinPress={geotagMode || boundaryEditMode ? undefined : handleTreePress}
                         onMapPress={boundaryEditMode ? handleBoundaryMapPress : handleGeotagMapPress}
                     >
                         {boundary?.polygon && !boundaryEditMode && <FarmBoundaryLayer ring={boundary.polygon} claimed={boundary.claimed} />}
-                        {boundaryEditMode && <FarmBoundaryLayer ring={draftCorners} draft />}
+                        {boundaryEditMode && <FarmBoundaryLayer ring={dragPreview ? moveCorner(draftCorners, dragPreview.index, dragPreview.to) : draftCorners} draft />}
                         {geotagMode && geotagPin && <LocationMarker coordinate={geotagPin} />}
+                        {zoomedOut && farm && nameSpot && (
+                            <FarmPinMarker coordinate={nameSpot} name={farm.name} code={farm.code} own onPress={zoomToTrees} />
+                        )}
                         {boundaryEditMode && (
                             <BoundaryEditor
                                 corners={draftCorners}
                                 selected={selectedCorner}
                                 onSelect={setSelectedCorner}
                                 onMove={(index, to) => applyBoundaryEdit(moveCorner(draftCorners, index, to), selectedCorner)}
+                                onDragging={(index, to) => setDragPreview(to ? { index, to } : null)}
+                                tapSlopMetres={shownZoom !== null && draftCorners[0]
+                                    ? (12 * 40075016.686 * Math.cos((draftCorners[0][1] * Math.PI) / 180)) / 512 / 2 ** shownZoom
+                                    : 0}
                                 onInsertAfter={(index) => applyBoundaryEdit(insertAfter(draftCorners, index, edgeMidpoint(draftCorners, index)), index + 1)}
                             />
                         )}

@@ -93,11 +93,7 @@ function toSeasonDto(season: RecordedSeason): HarvestSeasonDto {
     }
 }
 
-/**
- * One farm's harvest summary from the owner's records, in the server's shape
- * (GET /api/farms/<id>/harvest-summary), so the same cards can show it.
- */
-export function harvestSummaryFromRecords(records: HarvestRecord[], farmId: string, today: string): HarvestSummaryDto {
+function estimateOf(records: HarvestRecord[], farmId: string, today: string) {
     const seasons = farmSeasons(records, farmId)
     const used = seasonsForEstimate(seasons, today)
     const latestRecord = seasons.length ? [...seasons[seasons.length - 1].records].pop()! : null
@@ -127,13 +123,68 @@ export function harvestSummaryFromRecords(records: HarvestRecord[], farmId: stri
             cherry_to_green_ratio: CHERRY_TO_GREEN_RATIO,
         }
     }
+    return { estimate, used, latestRecord }
+}
 
-    return {
+export type Variety = 'arabica' | 'robusta'
+
+/**
+ * A record's kg of one variety: as logged (Nov 12 on), or for older records
+ * the total split by the farm's share of that variety's trees. Same rule as
+ * the server's harvest_estimate_service.variety_kg.
+ */
+export function varietyKg(record: HarvestRecord, variety: Variety, arabicaShare: number): number {
+    const logged = (record.arabicaKg ?? '') !== '' || (record.robustaKg ?? '') !== ''
+    if (logged) return parseKg(variety === 'arabica' ? record.arabicaKg : record.robustaKg) ?? 0
+    return recordKg(record) * (variety === 'arabica' ? arabicaShare : 1 - arabicaShare)
+}
+
+/**
+ * One farm's harvest summary from the owner's records, in the server's shape
+ * (GET /api/farms/<id>/harvest-summary), so the same cards can show it. With
+ * the farm's tree counts it also sums up each variety (by_variety).
+ */
+export function harvestSummaryFromRecords(
+    records: HarvestRecord[],
+    farmId: string,
+    today: string,
+    trees?: { arabica: number; robusta: number },
+): HarvestSummaryDto {
+    const { estimate, used, latestRecord } = estimateOf(records, farmId, today)
+    const summary: HarvestSummaryDto = {
         farm_id: Number(farmId),
         latest_harvest: latestRecord ? { harvest_date: latestRecord.harvestDate.slice(0, 10), quantity_kg: round2(recordKg(latestRecord)) } : null,
         estimate,
         seasons: used.map(toSeasonDto),
     }
+    if (trees) {
+        const total = trees.arabica + trees.robusta
+        const arabicaShare = total ? trees.arabica / total : 0.5
+        const own = records.filter((record) => record.farmId === farmId)
+        summary.by_variety = {}
+        for (const variety of ['arabica', 'robusta'] as Variety[]) {
+            const narrowed = own
+                .map((record) => ({ ...record, quantity: String(round2(varietyKg(record, variety, arabicaShare))), unit: 'kg' }))
+                .filter((record) => Number(record.quantity) > 0)
+            if (narrowed.length === 0 && trees[variety] === 0) continue
+            const result = estimateOf(narrowed, farmId, today)
+            summary.by_variety[variety] = {
+                trees: trees[variety],
+                latest_harvest: result.latestRecord
+                    ? { harvest_date: result.latestRecord.harvestDate.slice(0, 10), quantity_kg: round2(recordKg(result.latestRecord)) }
+                    : null,
+                estimate: result.estimate,
+            }
+        }
+    }
+    return summary
+}
+
+/** Kg of one variety picked in the season still running, or null when none is running. */
+export function pickedSoFarOf(records: HarvestRecord[], farmId: string, today: string, variety: Variety, arabicaShare: number): number | null {
+    const latest = latestRecordedSeason(records, farmId)
+    if (!latest || !isRunning(latest, today)) return null
+    return latest.records.reduce((sum, record) => sum + varietyKg(record, variety, arabicaShare), 0)
 }
 
 /**

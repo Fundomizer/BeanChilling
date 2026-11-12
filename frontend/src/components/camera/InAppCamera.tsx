@@ -94,7 +94,7 @@ export default function InAppCamera({ onCapture, onCancel, onPickFromGallery, hi
                 )}
                 {/* textBreakStrategy simple: Android's default measured the bold
                     hint too narrow and cut it off ("Now take a photo of one") */}
-                {hint && <Text style={styles.chip} pointerEvents="none" textBreakStrategy="simple">{hint}</Text>}
+                {hint && <Text style={[styles.chip, onCancel && { marginHorizontal: 56 }]} pointerEvents="none" textBreakStrategy="simple">{hint}</Text>}
             </View>
             {topSlot}
 

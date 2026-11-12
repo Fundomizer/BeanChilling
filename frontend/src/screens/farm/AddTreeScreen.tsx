@@ -22,6 +22,8 @@ import { ApiError, ServerUnreachableError } from '../../services/apiClient';
 import { getConnectivity } from '../../services/offline/connectivity';
 import { clearTreeDraft, getTreeDraft, saveTreeDraft } from '../../services/drafts/treeDraft';
 import { getFarms } from '../../services/farms/getFarms';
+import { addSetupTree } from '../../services/drafts/setupTrees';
+import { emptyFarm } from '../../types/FarmTypes';
 import { FarmBoundary, getFarmBoundary } from '../../services/farms/getBoundary';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from '../../services/gis/getCoffeeMarkers';
@@ -48,6 +50,8 @@ const STEP_LABELS = { 1: 'Photos', 2: 'Location', 3: 'Details' } as const
 const NOT_A_LEAF = 'Not a coffee leaf. Try again.'
 const OUTSIDE_BOUNDARY = 'That spot is outside the farm boundary. Tap a spot inside it.'
 const TREE_ZOOM = 19
+/** The farm being set up has no id yet */
+const SETUP_FARM_ID = 'setup'
 const CAMERA_MOVE_MS = 300
 
 /**
@@ -65,7 +69,7 @@ const CAMERA_MOVE_MS = 300
 export default function AddTreeScreen() {
     const navigation = useNavigation<AddTreeNav>()
     const goToTab = useGoToTab()
-    const { farmId: givenFarmId, resume, leaf } = useRoute<AddTreeRoute>().params ?? {}
+    const { farmId: givenFarmId, resume, leaf, setup } = useRoute<AddTreeRoute>().params ?? {}
     const { mapStyle } = useMapStyle('Satellite Map')
 
     const [farms, setFarms] = useState<Farm[] | null>(null)
@@ -100,6 +104,12 @@ export default function AddTreeScreen() {
 
     // The owner's farms: the one asked for, or the one nearest the phone
     useEffect(() => {
+        // Farm setup: the farm isn't saved yet, so it is the only choice
+        if (setup) {
+            setFarms([{ ...emptyFarm(), id: SETUP_FARM_ID, name: setup.name, coordinates: setup.coordinates }])
+            setFarmId(SETUP_FARM_ID)
+            return
+        }
         getFarms().then((list) => {
             const own = list.filter((entry) => entry.access === 'owner' || entry.access === undefined)
             setFarms(own)
@@ -108,13 +118,13 @@ export default function AddTreeScreen() {
                 setFarmId((near ?? own[0])?.id)
             }
         }).catch(() => setFarms([]))
-    }, [givenFarmId, leaf?.coordinates])
+    }, [givenFarmId, leaf?.coordinates, setup])
 
     // A draft waiting: Continue picks it up; otherwise ask, as the Figma's
     // "Finish the tree you started?"
     useEffect(() => {
         getTreeDraft().then((draft) => {
-            if (!draft) return
+            if (!draft || setup) return
             if (resume) {
                 restore(draft)
             } else if (!leaf) {
@@ -149,12 +159,13 @@ export default function AddTreeScreen() {
 
     // The farm's trees and outline for step 2
     useEffect(() => {
-        if (!farmId) return
+        if (!farmId || farmId === SETUP_FARM_ID) return
         getCoffeeMarkers(farmId).then(setTrees).catch(() => setTrees([]))
         getFarmBoundary(farmId).then(setBoundary).catch(() => setBoundary(null))
     }, [farmId])
 
-    const hasWork = Boolean(treePhotoUri || leafPhotoUri || coordinates || variety || datePlanted)
+    // The variety and date carried over to the next tree on the row are not work to lose
+    const hasWork = Boolean(treePhotoUri || leafPhotoUri || coordinates)
 
     // Phone Back: a step back, or the leave dialog on the first step
     useFocusEffect(useCallback(() => {
@@ -173,7 +184,7 @@ export default function AddTreeScreen() {
     }, [step, hasWork]))
 
     async function keepDraft() {
-        if (!farm) return
+        if (!farm || setup) return
         await saveTreeDraft({
             farmId: farm.id,
             farmName: farm.name,
@@ -307,6 +318,12 @@ export default function AddTreeScreen() {
         setTried(true)
         setSaveError(null)
         if (problemCount > 0 || !farm || !coordinates || !variety) return
+        if (setup) {
+            // Handed back to farm setup, which saves it with the farm
+            addSetupTree({ coffeeType: variety, coordinates, datePlanted, treePhotoUri, leafPhotoUri })
+            await finish(addAnother, null, null)
+            return
+        }
         setSaving(true)
         const address = await getAddressForCoordinates(coordinates).catch(() => undefined)
         const details = { name: '', coffeeType: variety, datePlanted, coordinates, address: address ?? undefined, leafAttributes: [] }
@@ -353,7 +370,11 @@ export default function AddTreeScreen() {
             setSuggestion(null)
             setTried(false)
             setStep(1)
-            setCameraNotice(notice ?? 'Tree saved. Take the next tree\'s photo.')
+            setCameraNotice(notice ?? (setup ? 'Tree added. Take the next tree\'s photo.' : 'Tree saved. Take the next tree\'s photo.'))
+            return
+        }
+        if (setup) {
+            navigation.goBack()
             return
         }
         const params = { farmId: farm!.id, savedTree: saved ?? undefined, savedNotice: notice ?? undefined }
@@ -386,11 +407,12 @@ export default function AddTreeScreen() {
                 title={leaving?.tab ? `Go to ${leaving.tab === 'Scanner' ? 'Scan' : leaving.tab}?` : 'Leave this tree?'}
                 message={leaving?.tab
                     ? `You are adding a tree on ${farm?.name ?? 'your farm'}. Finish it, or leave it for later.`
-                    : 'Your photos and pin can stay on this phone as a draft. You can finish it later from Home.'}
+                    : setup ? "This tree isn't added to the farm yet. If you leave, its photos and pin are lost."
+                        : 'Your photos and pin can stay on this phone as a draft. You can finish it later from Home.'}
                 onDismiss={() => setLeaving(null)}
                 choices={[
                     { label: leaving?.tab ? 'Continue adding tree' : 'Keep editing', onPress: () => setLeaving(null) },
-                    { label: leaving?.tab ? `Keep as draft, go ${leaving.tab === 'Scanner' ? 'to Scan' : leaving.tab}` : 'Save draft and leave', kind: 'secondary', onPress: async () => { const tab = leaving?.tab; setLeaving(null); await keepDraft(); leave(tab) } },
+                    ...(setup ? [] : [{ label: leaving?.tab ? `Keep as draft, go ${leaving.tab === 'Scanner' ? 'to Scan' : leaving.tab}` : 'Save draft and leave', kind: 'secondary', onPress: async () => { const tab = leaving?.tab; setLeaving(null); await keepDraft(); leave(tab) } }]),
                     { label: leaving?.tab ? `Discard tree, go ${leaving.tab === 'Scanner' ? 'to Scan' : leaving.tab}` : 'Discard tree', kind: 'danger', onPress: async () => { const tab = leaving?.tab; setLeaving(null); await clearTreeDraft(); leave(tab) } },
                 ] as DialogChoice[]}
             />
@@ -426,19 +448,25 @@ export default function AddTreeScreen() {
                         busy={checkingLeaf}
                         onCapture={phase === 'tree' ? onTreePhoto : onLeafPhoto}
                         onCancel={() => requestLeave()}
-                        hint={checkingLeaf ? 'Checking the leaf…' : phase === 'tree' ? (leafPhotoUri ? 'Leaf added. Now take a photo of the whole tree' : 'Take a photo of the whole tree') : 'Now take a photo of one leaf'}
+                        hint={checkingLeaf ? 'Checking the leaf…' : phase === 'tree' ? (leafPhotoUri ? 'Leaf added. Now take the tree photo' : 'Take a photo of the whole tree') : 'Now take a photo of one leaf'}
                         notice={cameraNotice}
                         onPickFromGallery={pickFromGallery}
                         topSlot={
+                            // Only the photos still to take: a photo already taken drops
+                            // off, e.g. after a leaf from Scan only "Tree" is left (Robe, Nov 12)
                             <View style={styles.chips} pointerEvents="none">
-                                <View style={[styles.chip, phase === 'tree' && styles.chipActive]}>
-                                    <MaterialDesignIcons name={treePhotoUri ? 'check-circle-outline' : 'pine-tree'} size={14} color={phase === 'tree' ? COLORS.rdText : COLORS.rdTextInverse} />
-                                    <Text style={[styles.chipText, phase === 'tree' && styles.chipTextActive]} textBreakStrategy="simple">1 · Tree</Text>
-                                </View>
-                                <View style={[styles.chip, phase === 'leaf' && styles.chipActive]}>
-                                    <MaterialDesignIcons name="leaf" size={14} color={phase === 'leaf' ? COLORS.rdText : COLORS.rdTextInverse} />
-                                    <Text style={[styles.chipText, phase === 'leaf' && styles.chipTextActive]} textBreakStrategy="simple">2 · Leaf</Text>
-                                </View>
+                                {!treePhotoUri && (
+                                    <View style={[styles.chip, phase === 'tree' && styles.chipActive]}>
+                                        <MaterialDesignIcons name="pine-tree" size={14} color={phase === 'tree' ? COLORS.rdText : COLORS.rdTextInverse} />
+                                        <Text style={[styles.chipText, phase === 'tree' && styles.chipTextActive]} textBreakStrategy="simple">{leafPhotoUri ? 'Tree photo' : '1 · Tree'}</Text>
+                                    </View>
+                                )}
+                                {!leafPhotoUri && (
+                                    <View style={[styles.chip, phase === 'leaf' && styles.chipActive]}>
+                                        <MaterialDesignIcons name="leaf" size={14} color={phase === 'leaf' ? COLORS.rdText : COLORS.rdTextInverse} />
+                                        <Text style={[styles.chipText, phase === 'leaf' && styles.chipTextActive]} textBreakStrategy="simple">{treePhotoUri ? 'Leaf photo' : '2 · Leaf'}</Text>
+                                    </View>
+                                )}
                             </View>
                         }
                         thumbnail={treePhotoUri ? (
@@ -626,7 +654,7 @@ const styles = StyleSheet.create({
     subtitle: { ...TEXT_STYLES.body, color: COLORS.rdTextSecondary },
     subtitleInverse: { color: COLORS.rdTextInverse },
     progress: { paddingHorizontal: RD_SHAPE.gutter },
-    chips: { position: 'absolute', top: 64, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 8 },
+    chips: { position: 'absolute', top: 76, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 8 },
     chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 6, borderRadius: RD_SHAPE.pill, backgroundColor: COLORS.rdHintChip },
     chipActive: { backgroundColor: COLORS.rdCard },
     chipText: { ...TEXT_STYLES.labelMedium, color: COLORS.rdTextInverse },

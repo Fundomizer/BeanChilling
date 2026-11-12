@@ -91,7 +91,7 @@ export default function HarvestingScreen() {
                 action={notice?.offline ? { label: 'View', onPress: () => navigation.navigate('PendingChanges') } : undefined}
             >
                 {notice
-                    ? `Harvest saved · ${notice.kg} kg.${notice.offline ? ' Uploads when online.' : ''}`
+                    ? `Harvest saved · ${notice.kg}.${notice.offline ? ' Uploads when online.' : ''}`
                     : ''}
             </Snackbar>
         </View>

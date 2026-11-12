@@ -71,6 +71,17 @@ describe('Harvest summary from the owner\'s records (same rules as the server)',
     })
 })
 
+describe('Harvest summary per variety', () => {
+    test('uses the kg logged per variety, and splits older records by tree share', () => {
+        const split = (date: string, a: string, r: string) => ({ ...record('1', date, String(Number(a) + Number(r))), arabicaKg: a, robustaKg: r })
+        const summary = harvestSummaryFromRecords([split('2025-05-06', '60', '120'), split('2026-05-06', '80', '100')], '1', '2026-11-01', { arabica: 40, robusta: 80 })
+        expect(summary.by_variety?.arabica?.estimate).toMatchObject({ low_kg: 60, high_kg: 80 })
+        expect(summary.by_variety?.robusta?.estimate).toMatchObject({ low_kg: 100, high_kg: 120 })
+        const old = harvestSummaryFromRecords([record('1', '2026-05-06', '90')], '1', '2026-11-01', { arabica: 1, robusta: 2 })
+        expect(old.by_variety?.robusta?.latest_harvest?.quantity_kg).toBe(60)
+    })
+})
+
 describe('pointInRing', () => {
     const square: [number, number][] = [[120, 14], [120.01, 14], [120.01, 14.01], [120, 14.01]]
 

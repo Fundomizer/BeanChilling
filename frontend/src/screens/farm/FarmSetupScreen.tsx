@@ -16,6 +16,11 @@ import StackTabBar, { TabName, useGoToTab } from '../../components/navigation/St
 import { useFarms } from '../../hooks/useFarms';
 import { useMapStyle } from '../../hooks/useMapStyle';
 import { createFarm } from '../../services/farms/getFarms';
+import { SetupTree, clearSetupTrees, getSetupTrees, removeSetupTree, subscribeSetupTrees } from '../../services/drafts/setupTrees';
+import { createCoffeeTree, queueNewTree } from '../../services/gis/getCoffeeMarkers';
+import { uploadTreePhoto } from '../../services/photos/photoStorage';
+import { getConnectivity } from '../../services/offline/connectivity';
+import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { saveHarvest } from '../../services/harvest/getHarvests';
 import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from '../../styles/theme';
@@ -35,7 +40,8 @@ type SetupNav = StackNavigationProp<RootStackParams, 'FarmSetup'>
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const STEP_LABELS = { 1: 'Farm details', 2: 'Trees', 3: 'Past harvests', 4: 'Check and save' } as const
 
-type PastHarvest = { key: number; month: number | null; year: number | null; kg: string }
+// Each past harvest has its kg per variety (Figma 539:251, Nov 12)
+type PastHarvest = { key: number; month: number | null; year: number | null; arabicaKg: string; robustaKg: string }
 
 function isoFor(row: PastHarvest): string | null {
     if (row.month === null || row.year === null) return null
@@ -68,7 +74,15 @@ export default function FarmSetupScreen() {
     const [address, setAddress] = useState('')
     const [locating, setLocating] = useState(true)
     const [locationNote, setLocationNote] = useState<string | null>(null)
-    const [addTrees, setAddTrees] = useState(false)
+    // Trees added in step 2 (required): kept on the phone until the farm is saved
+    const [setupTrees, setSetupTrees] = useState<SetupTree[]>(getSetupTrees())
+    useEffect(() => {
+        clearSetupTrees()
+        const unsubscribe = subscribeSetupTrees(setSetupTrees)
+        return () => { unsubscribe(); clearSetupTrees() }
+    }, [])
+    const arabicaCount = setupTrees.filter((tree) => tree.coffeeType === 'arabica').length
+    const robustaCount = setupTrees.length - arabicaCount
     const [rows, setRows] = useState<PastHarvest[]>([])
     const [wheelFor, setWheelFor] = useState<number | null>(null)
     const [agreed, setAgreed] = useState(false)
@@ -102,10 +116,13 @@ export default function FarmSetupScreen() {
         location: !coordinates ? 'Add the farm location. Tap Change and tap the map where your farm is.' : undefined,
     }
     const rowProblems = rows.map((row) => {
-        const kg = parseKg(row.kg)
+        const a = parseKg(row.arabicaKg)
+        const r = parseKg(row.robustaKg)
+        const bad = (row.arabicaKg.trim() && a === null) || (row.robustaKg.trim() && r === null)
+        const kg = (a ?? 0) + (r ?? 0)
         return {
             when: row.month === null ? 'Pick the month and year.' : undefined,
-            kg: !row.kg.trim() ? 'Enter the kg.' : kg === null ? 'Numbers only.' : kg < MIN_HARVEST_KG ? 'More than 0 kg.' : kg > MAX_HARVEST_KG ? `${MAX_HARVEST_KG.toLocaleString()} kg at most.` : undefined,
+            kg: bad ? 'Numbers only.' : kg < MIN_HARVEST_KG ? 'Enter the kg of at least one variety.' : kg > MAX_HARVEST_KG ? `${MAX_HARVEST_KG.toLocaleString()} kg at most.` : undefined,
         }
     })
     const rowsInvalid = rowProblems.some((problem) => problem.when || problem.kg)
@@ -113,15 +130,27 @@ export default function FarmSetupScreen() {
     // The seasons these past harvests make, with the app's own rule
     const asRecords: HarvestRecord[] = rows.flatMap((row) => {
         const iso = isoFor(row)
-        return iso && parseKg(row.kg) ? [{ ...emptyHarvestRecord(), id: String(row.key), farmId: 'new', harvestDate: iso, quantity: row.kg }] : []
+        const kg = (parseKg(row.arabicaKg) ?? 0) + (parseKg(row.robustaKg) ?? 0)
+        return iso && kg > 0 ? [{
+            ...emptyHarvestRecord(), id: String(row.key), farmId: 'new', harvestDate: iso,
+            quantity: String(Math.round(kg * 100) / 100), arabicaKg: row.arabicaKg.trim(), robustaKg: row.robustaKg.trim(),
+        }] : []
     })
     const seasons = farmSeasons(asRecords, 'new')
+    // "A 140 · R 280 kg" for a season's records
+    const seasonSplit = (records: HarvestRecord[]) => {
+        const a = Math.round(records.reduce((sum, record) => sum + (parseKg(record.arabicaKg) ?? 0), 0))
+        const r = Math.round(records.reduce((sum, record) => sum + (parseKg(record.robustaKg) ?? 0), 0))
+        return `A ${a.toLocaleString()} · R ${r.toLocaleString()} kg`
+    }
     const totalKg = Math.round(asRecords.reduce((sum, record) => sum + (parseKg(record.quantity) ?? 0), 0))
-    const hasWork = Boolean(trimmed || rows.length)
+    const hasWork = Boolean(trimmed || rows.length || setupTrees.length)
 
     function next() {
         setTried((current) => ({ ...current, [step]: true }))
         if (step === 1 && (step1.name || step1.location)) return
+        // Robe, Nov 12: a farm is set up with its trees, at least one
+        if (step === 2 && setupTrees.length === 0) return
         if (step === 3 && rowsInvalid) return
         setStep((step + 1) as 2 | 3 | 4)
     }
@@ -143,6 +172,7 @@ export default function FarmSetupScreen() {
     async function saveFarm() {
         setTried((current) => ({ ...current, 4: true }))
         if (step1.name || step1.location) { setStep(1); return }
+        if (setupTrees.length === 0) { setStep(2); return }
         if (rowsInvalid) { setStep(3); return }
         if (!agreed) return
         setSaving(true)
@@ -153,8 +183,27 @@ export default function FarmSetupScreen() {
             for (const record of asRecords) {
                 await saveHarvest({ ...record, id: '', farmId: farm.id, farmName: farm.name, harvestTime: '' })
             }
-            if (addTrees) navigation.replace('AddTree', { farmId: farm.id })
-            else navigation.replace('FarmDetails', { farmId: farm.id })
+            // The trees added in step 2, each with its photos when photo storage is set up
+            for (const tree of setupTrees) {
+                const details = { name: '', coffeeType: tree.coffeeType, datePlanted: tree.datePlanted, coordinates: tree.coordinates, leafAttributes: [] }
+                if (getConnectivity() === 'offline') {
+                    await queueNewTree(farm.id, farm.name, details as never, { tree: tree.treePhotoUri, leaf: tree.leafPhotoUri })
+                    continue
+                }
+                let treePhotoPath: string | undefined
+                let leafPhotoPath: string | undefined
+                try {
+                    [treePhotoPath, leafPhotoPath] = await Promise.all([
+                        tree.treePhotoUri ? uploadTreePhoto(farm.id, tree.treePhotoUri, 'tree') : undefined,
+                        tree.leafPhotoUri ? uploadTreePhoto(farm.id, tree.leafPhotoUri, 'leaf') : undefined,
+                    ])
+                } catch {
+                    // No photo storage on this server (or a dropped upload): the tree still saves
+                }
+                await createCoffeeTree(farm.id, { ...details, treePhotoPath, leafPhotoPath })
+            }
+            clearSetupTrees()
+            navigation.replace('FarmDetails', { farmId: farm.id })
         } catch (cause) {
             setSaveError(describeApiError(cause, { name: 'Farm name' }, "Couldn't save the farm. Check your connection and try again."))
         } finally {
@@ -172,13 +221,16 @@ export default function FarmSetupScreen() {
     ) : (
         <View style={styles.row}>
             <View style={styles.back}>
-                <ActionButton label="Skip" tone="brandOutline" shape="pill" height={56} onPress={() => {
-                    if (step === 2) setAddTrees(false)
-                    if (step === 3) setRows([])
-                    setStep((step + 1) as 3 | 4)
-                }} />
+                {step === 2 ? (
+                    <ActionButton label="Back" icon="arrow-left" tone="brandOutline" shape="pill" height={56} onPress={() => setStep(1)} />
+                ) : (
+                    <ActionButton label="Skip" tone="brandOutline" shape="pill" height={56} onPress={() => {
+                        setRows([])
+                        setStep(4)
+                    }} />
+                )}
             </View>
-            <View style={styles.grow}><ActionButton label="Next" icon="arrow-right" tone="brand" shape="pill" height={56} onPress={next} /></View>
+            <View style={styles.grow}><ActionButton label="Next" icon="arrow-right" tone="brand" shape="pill" height={56} onPress={next} disabled={step === 2 && setupTrees.length === 0} /></View>
         </View>
     )
 
@@ -244,25 +296,41 @@ export default function FarmSetupScreen() {
                 {step === 2 && (
                     <>
                         <MaterialDesignIcons name="pine-tree" size={32} color={COLORS.rdPrimary} />
-                        <Text style={styles.heading}>Add trees now?</Text>
-                        <Text style={styles.muted}>You can add them later from the farm map. The farm outline is drawn around your trees.</Text>
+                        <Text style={styles.heading}>Add your trees</Text>
+                        <Text style={styles.muted}>Required: add at least one tree. For each: a photo of the tree, then a leaf, then its spot on the map. The farm outline is drawn around your trees.</Text>
                         <View style={styles.card}>
-                            <View style={styles.locationRow}>
-                                <MaterialDesignIcons name="camera-outline" size={22} color={COLORS.rdText} />
-                                <View style={styles.grow}>
-                                    <Text style={styles.value}>{addTrees ? 'Add tree opens after you save' : '0 trees added'}</Text>
-                                    <Text style={styles.muted}>Photo of tree, then a leaf</Text>
+                            <Text style={styles.value}>
+                                {setupTrees.length === 0
+                                    ? 'No trees added yet'
+                                    : `${setupTrees.length} ${setupTrees.length === 1 ? 'tree' : 'trees'} added · ${arabicaCount} Arabica · ${robustaCount} Robusta`}
+                            </Text>
+                            {setupTrees.map((tree, index) => (
+                                <View key={tree.key} style={styles.treeRow}>
+                                    <View style={[styles.treeDot, { backgroundColor: tree.coffeeType === 'arabica' ? COLORS.rdArabica : COLORS.rdRobusta }]} />
+                                    <View style={styles.grow}>
+                                        <Text style={styles.value}>{`Tree ${index + 1} · ${tree.coffeeType === 'arabica' ? 'Arabica' : 'Robusta'}`}</Text>
+                                        <Text style={styles.muted}>{formatCoordinates(tree.coordinates)}</Text>
+                                    </View>
+                                    <Pressable
+                                        onPress={() => removeSetupTree(tree.key)}
+                                        accessibilityRole="button"
+                                        accessibilityLabel={`Remove tree ${index + 1}`}
+                                        style={styles.removeTree}
+                                    >
+                                        <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.rdTextSecondary} />
+                                    </Pressable>
                                 </View>
-                            </View>
+                            ))}
                             <ActionButton
-                                label={addTrees ? "Don't add trees yet" : 'Add a tree'}
-                                icon={addTrees ? 'close' : 'plus'}
-                                tone="brandOutline"
+                                label={setupTrees.length === 0 ? 'Add a tree' : 'Add another tree'}
+                                icon="plus"
+                                tone={setupTrees.length === 0 ? 'brand' : 'brandOutline'}
                                 shape="pill"
                                 height={48}
-                                onPress={() => setAddTrees((value) => !value)}
+                                onPress={() => navigation.navigate('AddTree', { setup: { name: trimmed, coordinates: coordinates ?? undefined } })}
                             />
                         </View>
+                        {tried[2] && setupTrees.length === 0 && <Text style={styles.error}>Add at least one tree to go on.</Text>}
                     </>
                 )}
 
@@ -271,7 +339,8 @@ export default function FarmSetupScreen() {
                         <Text style={styles.heading}>Past harvests</Text>
                         <Text style={styles.muted}>Optional. Add what you remember so the harvest estimate can start sooner.</Text>
                         {rows.map((row, index) => (
-                            <View key={row.key} style={styles.pastRow}>
+                            <View key={row.key} style={styles.pastCard}>
+                            <View style={styles.pastRow}>
                                 <View style={styles.grow}>
                                     <Text style={styles.fieldLabel}>Month and year</Text>
                                     <Pressable
@@ -287,24 +356,6 @@ export default function FarmSetupScreen() {
                                     </Pressable>
                                     {tried[3] && rowProblems[index].when && <Text style={styles.error}>{rowProblems[index].when}</Text>}
                                 </View>
-                                <View style={styles.kgCol}>
-                                    <Text style={styles.fieldLabel}>Weight</Text>
-                                    <View style={[styles.input, styles.pickRow, tried[3] && rowProblems[index].kg ? styles.invalid : null]}>
-                                        <TextInput
-                                            value={row.kg}
-                                            onChangeText={(text) => setRows((list) => list.map((item) => item.key === row.key
-                                                ? { ...item, kg: text.replace(/[^0-9.,]/g, '').replace(/([.,].*)[.,]/g, '$1') } : item))}
-                                            keyboardType="decimal-pad"
-                                            maxLength={9}
-                                            placeholder="0"
-                                            placeholderTextColor={COLORS.rdTextSecondary}
-                                            style={styles.kgInput}
-                                            accessibilityLabel={`Past harvest ${index + 1} weight in kg`}
-                                        />
-                                        <Text style={styles.muted}>kg</Text>
-                                    </View>
-                                    {tried[3] && rowProblems[index].kg && <Text style={styles.error}>{rowProblems[index].kg}</Text>}
-                                </View>
                                 <Pressable
                                     onPress={() => setRows((list) => list.filter((item) => item.key !== row.key))}
                                     accessibilityRole="button"
@@ -314,6 +365,29 @@ export default function FarmSetupScreen() {
                                     <MaterialDesignIcons name="trash-can-outline" size={22} color={COLORS.rdTextSecondary} />
                                 </Pressable>
                             </View>
+                            <View style={styles.pastKgRow}>
+                                {(['arabicaKg', 'robustaKg'] as const).map((field) => (
+                                    <View key={field} style={styles.grow}>
+                                        <Text style={styles.fieldLabel}>{field === 'arabicaKg' ? 'Arabica' : 'Robusta'}</Text>
+                                        <View style={[styles.input, styles.pickRow, tried[3] && rowProblems[index].kg ? styles.invalid : null]}>
+                                            <TextInput
+                                                value={row[field]}
+                                                onChangeText={(text) => setRows((list) => list.map((item) => item.key === row.key
+                                                    ? { ...item, [field]: text.replace(/[^0-9.,]/g, '').replace(/([.,].*)[.,]/g, '$1') } : item))}
+                                                keyboardType="decimal-pad"
+                                                maxLength={9}
+                                                placeholder="0"
+                                                placeholderTextColor={COLORS.rdTextSecondary}
+                                                style={styles.kgInput}
+                                                accessibilityLabel={`Past harvest ${index + 1} ${field === 'arabicaKg' ? 'Arabica' : 'Robusta'} in kg`}
+                                            />
+                                            <Text style={styles.muted}>kg</Text>
+                                        </View>
+                                    </View>
+                                ))}
+                            </View>
+                            {tried[3] && rowProblems[index].kg && <Text style={styles.error}>{rowProblems[index].kg}</Text>}
+                            </View>
                         ))}
                         <ActionButton
                             label={rows.length ? 'Add another harvest' : 'Add a past harvest'}
@@ -321,15 +395,15 @@ export default function FarmSetupScreen() {
                             tone="brandOutline"
                             shape="pill"
                             height={48}
-                            onPress={() => setRows((list) => [...list, { key: Date.now(), month: null, year: null, kg: '' }])}
+                            onPress={() => setRows((list) => [...list, { key: Date.now(), month: null, year: null, arabicaKg: '', robustaKg: '' }])}
                         />
                         {seasons.length > 0 && (
                             <View style={styles.info}>
                                 <MaterialDesignIcons name="information-outline" size={18} color={COLORS.rdText} />
                                 <Text style={[styles.muted, styles.grow]}>
                                     {`Harvests less than 3 months apart count as one season. You have ${seasons.length} ${seasons.length === 1 ? 'season' : 'seasons'}: `
-                                        + seasons.map((season) => `${MONTHS[Number(season.start.slice(5, 7)) - 1]} ${season.start.slice(0, 4)} (${Math.round(season.kg)} kg)`).join(', ')
-                                        + (seasons.length >= 2 ? '. An estimate will show.' : '. One more season and an estimate will show.')}
+                                        + seasons.map((season) => `${MONTHS[Number(season.start.slice(5, 7)) - 1]} ${season.start.slice(0, 4)} (${seasonSplit(season.records)})`).join(', ')
+                                        + (seasons.length >= 2 ? '. Arabica and Robusta each get an estimate.' : '. With 2 seasons, Arabica and Robusta each get an estimate.')}
                                 </Text>
                             </View>
                         )}
@@ -342,7 +416,7 @@ export default function FarmSetupScreen() {
                         <View style={styles.card}>
                             <Line icon="pencil-outline" label="Farm name" value={trimmed || 'Missing'} onChange={() => setStep(1)} />
                             <Line icon="map-marker-outline" label="Location" value={address || (coordinates ? 'Location set' : 'Missing')} onChange={() => setStep(1)} />
-                            <Line icon="pine-tree" label="Trees" value={addTrees ? 'Add tree opens after saving' : 'None yet (add later)'} onChange={() => setStep(2)} />
+                            <Line icon="pine-tree" label="Trees" value={`${setupTrees.length} ${setupTrees.length === 1 ? 'tree' : 'trees'} · ${arabicaCount} Arabica · ${robustaCount} Robusta`} onChange={() => setStep(2)} />
                             <Line icon="basket-outline" label="Past harvests" value={asRecords.length ? `${asRecords.length} ${asRecords.length === 1 ? 'harvest' : 'harvests'} · ${seasons.length} ${seasons.length === 1 ? 'season' : 'seasons'} · ${totalKg.toLocaleString()} kg` : 'None'} onChange={() => setStep(3)} />
                         </View>
                         <Pressable onPress={() => setAgreed((value) => !value)} style={styles.consent} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }}>
@@ -425,8 +499,12 @@ const styles = StyleSheet.create({
     pastRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
     fieldLabel: { ...TEXT_STYLES.labelMedium, fontSize: 13, color: COLORS.rdTextSecondary, paddingBottom: 4 },
     pickRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    kgCol: { width: 120 },
+    pastCard: { gap: 10, padding: 14, borderRadius: RD_SHAPE.card, borderWidth: 1, borderColor: COLORS.rdBorderSubtle, backgroundColor: COLORS.rdCard },
+    pastKgRow: { flexDirection: 'row', gap: 12, paddingRight: 52 },
     kgInput: { flex: 1, ...TEXT_STYLES.body, fontSize: 16, color: COLORS.rdText, paddingVertical: 0 },
+    treeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
+    treeDot: { width: 10, height: 10, borderRadius: 5 },
+    removeTree: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     remove: { width: 44, height: 44, marginTop: 26, alignItems: 'center', justifyContent: 'center' },
     info: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 12, backgroundColor: COLORS.rdPrimaryContainer },
     line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },

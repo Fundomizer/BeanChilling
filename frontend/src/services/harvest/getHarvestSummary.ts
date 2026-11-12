@@ -43,6 +43,14 @@ export interface HarvestSummaryDto {
     estimate: HarvestEstimateDto
     /** The seasons the estimate used, oldest first. */
     seasons?: HarvestSeasonDto[]
+    /** Each variety the farm grows: its own estimate and latest kg (Nov 12) */
+    by_variety?: Partial<Record<'arabica' | 'robusta', VarietySummaryDto>>
+}
+
+export interface VarietySummaryDto {
+    trees: number
+    latest_harvest: { harvest_date: string; quantity_kg: number } | null
+    estimate: HarvestEstimateDto
 }
 
 export async function getHarvestSummary(farmId: string, signal?: AbortSignal): Promise<HarvestSummaryDto> {
