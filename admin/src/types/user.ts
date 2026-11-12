@@ -1,4 +1,4 @@
-import type { UserRoles } from "./searchFilters"
+import type { UserRoles, UserStatus } from "./searchFilters"
 
 // The shape that is being shown in the table
 export interface User {
@@ -6,7 +6,7 @@ export interface User {
     fname: string,
     lname: string,
     role: UserRoles,
-    status: "Active" | "Suspended",
+    status: UserStatus,
     dateCreated: string,
     email: string,
     contact?: string,
