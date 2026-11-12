@@ -54,11 +54,13 @@ describe('estimate progress', () => {
     test('says what is missing, not "not enough data"', () => {
         const one = estimateProgress(waitingSummary(1).estimate)!
         const none = estimateProgress(waitingSummary(0).estimate)!
-        expect(estimateWaitingTitle(one)).toBe('Estimate after 1 more season')
-        expect(estimateWaitingTitle(none)).toBe('Estimate after 2 finished seasons')
-        expect(estimateTallyLabel(one)).toBe('1 of 2 seasons finished')
-        expect(estimateWaitingShort(none)).toBe('2 seasons to go')
-        expect(estimateWaitingLine(none)).toBe('Next harvest: estimate after 2 more seasons')
+        expect(estimateWaitingTitle(one)).toBe('Add harvests from 1 more season to see how much you can expect next')
+        expect(estimateWaitingTitle(none)).toBe('Add harvests from 2 seasons to see how much you can expect next')
+        expect(estimateTallyLabel(one)).toBe('1 of 2 harvest seasons added')
+        expect(estimateWaitingShort(none)).toBe('0 of 2 harvest seasons added')
+        // Users read "2 seasons to go" as "wait two seasons" (feedback, Nov 11)
+        expect(estimateWaitingShort(none)).not.toContain('to go')
+        expect(estimateWaitingLine(none)).toBe('Next harvest: 0 of 2 harvest seasons added')
         for (const line of [estimateWaitingTitle(one), estimateWaitingLine(one), estimateWaitingDetail(one, 'owner'), estimateWaitingDetail(one, 'roaster')]) {
             expect(line.toLowerCase()).not.toContain('not enough data')
         }
@@ -67,7 +69,7 @@ describe('estimate progress', () => {
     test('a roaster is told what it waits for, with the right count', () => {
         const progress = estimateProgress(waitingSummary(1, 3).estimate)!
         expect(estimateWaitingDetail(progress, 'roaster')).toBe(
-            'The owner has logged 1 of the 3 seasons it needs. The estimate appears once 2 more finish.')
+            'The owner has logged harvests from 1 of the 3 seasons it needs. The estimate appears once 2 more are added.')
     })
 })
 
@@ -97,7 +99,7 @@ describe('HarvestEstimateCard while waiting', () => {
             <HarvestEstimateCard summary={waitingSummary(1)} onHowEstimated={jest.fn()} onAddPastHarvest={jest.fn()} />,
         )
         const shown = texts(tree)
-        expect(shown).toEqual(expect.arrayContaining(['Estimate after 1 more season', 'Add a past harvest', 'How this is estimated']))
+        expect(shown).toEqual(expect.arrayContaining(['Add harvests from 1 more season to see how much you can expect next', 'Add a past harvest', 'How this is estimated']))
         expect(shown.join(' ').toLowerCase()).not.toContain('not enough data')
     })
 

@@ -7,80 +7,190 @@ import { HomeTabParams, RootStackParams } from '../../types/navigationTypes';
 import ActionButton from '../../components/common/ActionButton';
 import ActionBar, { TAB_SCAN_RISE } from '../../components/common/ActionBar';
 import AsyncState from '../../components/common/AsyncState';
-import EmptyState from '../../components/common/EmptyState';
-import { estimateProgress, estimateTallyLabel, estimateWaitingDetail, estimateWaitingShort } from '../../utils/estimateProgress';
+import { ProgressTally } from '../../components/common/EmptyState';
+import FarmsMapPreview from '../../components/roaster/FarmsMapPreview';
+import { estimateProgress, estimateTallyLabel } from '../../utils/estimateProgress';
 import { useDashboard } from '../../hooks/useDashboard';
-import { useActivityLogs } from '../../hooks/useActivityLogs';
-import { lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
-import { useTightRow } from '../../hooks/useLargeFont';
+import { FarmWithSummary, lastSeasonKg, useOwnerFarms } from '../../hooks/useOwnerFarms';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import { useTreeDraft } from '../../hooks/useTreeDraft';
 import { retryPreferredBase } from '../../services/apiClient';
 import { isFarmOwner } from '../../services/auth/session';
-import { formatExpectedPeriod } from '../../services/harvest/getHarvestSummary';
+import { clearTreeDraft, draftProgressLabel } from '../../services/drafts/treeDraft';
 import { greetingForTime } from '../../utils/greetingForTime';
-import { formatRelativeTime } from '../../utils/formatRelativeTime';
-import { activityPreviewLines, farmEvents } from '../../utils/activityPreview';
-import { timeUntil } from '../../utils/formatHarvestDate';
+import { pickedSoFar } from '../../utils/harvestSeasons';
+import { toIsoDate } from '../../utils/isoDate';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
 import { homeStyles as styles } from '../../styles/dashboard/dashboardScreenStyle';
 import { codeTail } from '../../utils/codeTail';
+import { HarvestRecord } from '../../types/HarvestTypes';
 
 type DashboardNavProp = CompositeNavigationProp<
     BottomTabNavigationProp<HomeTabParams, 'Home'>,
     StackNavigationProp<RootStackParams>
 >
 
-/** How many activity rows Home shows before "See all activity". */
-const ACTIVITY_PREVIEW_COUNT = 2
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** Activity glyphs on Home: trees green-brown, harvests gold, the rest neutral. */
-function activityGlyph(category?: string): { name: string; color: string } {
-    if (category === 'tree') return { name: 'pine-tree', color: COLORS.rdPrimary }
-    if (category === 'record' || category === 'harvest') return { name: 'basket-outline', color: COLORS.rdHarvest }
-    if (category === 'farm') return { name: 'tractor-variant', color: COLORS.rdPrimary }
-    return { name: 'history', color: COLORS.rdTextSecondary }
+function count(value: string | number | null | undefined): number {
+    return Number(String(value ?? '').replace(/,/g, '')) || 0
+}
+
+/** "today 9:42" / "Nov 9, 9:42" for the unfinished-tree banner. */
+function savedWhen(iso: string): string {
+    const saved = new Date(iso)
+    const time = saved.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    const today = new Date()
+    if (saved.toDateString() === today.toDateString()) return `today ${time}`
+    return `${MONTHS[saved.getMonth()]} ${saved.getDate()}, ${time}`
+}
+
+/** One summary card: a big figure and what it counts, tapping through. */
+function SummaryCard({ figure, unit, label, onPress, harvest = false }: {
+    figure: string; unit?: string; label: string; onPress: () => void; harvest?: boolean
+}) {
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={`${figure}${unit ? ` ${unit}` : ''} ${label}`}
+            style={({ pressed }) => [styles.summaryCard, pressed && styles.pressed]}
+        >
+            <Text style={[styles.summaryFigure, harvest && styles.summaryFigureHarvest]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                {figure}
+                {unit ? <Text style={styles.summaryUnit}>{` ${unit}`}</Text> : null}
+            </Text>
+            <View style={styles.summaryLabelRow}>
+                <Text style={styles.summaryLabel} numberOfLines={1}>{label}</Text>
+                <MaterialDesignIcons name="chevron-right" size={16} color={COLORS.rdTextSecondary} />
+            </View>
+        </Pressable>
+    )
 }
 
 /**
- * The owner's Home (Figma "Home · Farm Owner / Farmer"): the latest harvest
- * with the next one's estimate, the two everyday actions, two figures, and
- * the latest activity.
+ * One farm on Home (Figma redesign "Home · two farms"): its map, name, trees
+ * by variety and where its harvest estimate stands. The map opens the farm's
+ * tree map, the rest opens Farm details.
+ */
+function FarmCard({ entry, records, navigation }: { entry: FarmWithSummary; records: HarvestRecord[]; navigation: DashboardNavProp }) {
+    const { farm, summary } = entry
+    const estimate = summary?.estimate
+    const waiting = estimateProgress(estimate)
+    const trees = count(farm.treeCount)
+    const picked = pickedSoFar(records, farm.id, toIsoDate(new Date()))
+
+    return (
+        <View style={styles.farmCard}>
+            {farm.coordinates && (
+                <FarmsMapPreview
+                    farms={[farm]}
+                    onViewMap={() => navigation.navigate('ViewMap', { farmId: farm.id })}
+                    viewLabel="Trees on map"
+                    accessibilityLabel={`${farm.name} trees on map`}
+                />
+            )}
+            <Pressable
+                onPress={() => navigation.navigate('FarmDetails', { farmId: farm.id })}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.farmInfo, pressed && styles.pressed]}
+            >
+                <View style={styles.farmNameRow}>
+                    <Text style={styles.farmName} numberOfLines={2}>
+                        {farm.name}
+                        {farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(farm.code)}</Text> : null}
+                    </Text>
+                    <MaterialDesignIcons name="chevron-right" size={22} color={COLORS.rdPrimary} />
+                </View>
+                <View style={styles.treeRow}>
+                    <Text style={styles.treeTotal}>{`${trees.toLocaleString()} ${trees === 1 ? 'tree' : 'trees'}`}</Text>
+                    {trees > 0 && (
+                        <>
+                            <View style={[styles.dot, { backgroundColor: COLORS.rdArabica }]} />
+                            <Text style={styles.treeVariety}>{`Arabica ${count(farm.arabicaCount)}`}</Text>
+                            <View style={[styles.dot, { backgroundColor: COLORS.rdRobusta }]} />
+                            <Text style={styles.treeVariety}>{`Robusta ${count(farm.robustaCount)}`}</Text>
+                        </>
+                    )}
+                </View>
+            </Pressable>
+
+            {estimate?.status === 'estimated' ? (
+                // Progress toward the low end of the estimate: what has been
+                // picked this season against what is expected for sure
+                <Pressable
+                    onPress={() => navigation.navigate('FarmDetails', { farmId: farm.id })}
+                    accessibilityRole="button"
+                    style={styles.estimateBlock}
+                >
+                    <View style={styles.estimateTrack}>
+                        <View style={[styles.estimateFill, { width: `${Math.min(((picked ?? 0) / Math.max(estimate.low_kg, 1)) * 100, 100)}%` }]} />
+                    </View>
+                    <View style={styles.estimateTextRow}>
+                        <Text style={styles.estimateText}>
+                            <Text style={styles.estimatePicked}>{`${Math.round(picked ?? 0).toLocaleString()} kg`}</Text>
+                            {' picked so far'}
+                        </Text>
+                        <Text style={styles.estimateText}>
+                            {`Expect ${estimate.low_kg}–${estimate.high_kg} kg by ${MONTHS[Number(estimate.expected_end.slice(5, 7)) - 1]} ${estimate.expected_end.slice(0, 4)}`}
+                        </Text>
+                    </View>
+                </Pressable>
+            ) : waiting ? (
+                <View style={styles.estimateBlock}>
+                    <Pressable
+                        onPress={() => navigation.navigate('HowEstimated', { farmId: farm.id })}
+                        accessibilityRole="button"
+                        accessibilityHint="Explains the harvest estimate"
+                    >
+                        <ProgressTally done={waiting.finished} total={waiting.needed} label={estimateTallyLabel(waiting)} />
+                    </Pressable>
+                    <Pressable
+                        onPress={() => navigation.navigate('HarvestForm', { harvestId: '', farmId: farm.id, pastSeason: true })}
+                        accessibilityRole="button"
+                        hitSlop={8}
+                        style={styles.pastHarvestLink}
+                    >
+                        <Text style={styles.linkLabel}>Add a past harvest</Text>
+                        <MaterialDesignIcons name="chevron-right" size={18} color={COLORS.rdPrimary} />
+                    </Pressable>
+                </View>
+            ) : null}
+        </View>
+    )
+}
+
+/**
+ * The owner's Home (Figma redesign, Nov 11: "the homepage should be like a
+ * summary"): an unfinished tree first, then farms, trees and last season's
+ * harvest as three cards, then one card per farm with its estimate. Every
+ * figure comes from the same records the Harvest tab and Farm details read.
  */
 export default function DashboardScreen() {
     const navigation = useNavigation<DashboardNavProp>()
     const { dashboard, reloadDashboard } = useDashboard()
-    const activity = useActivityLogs()
     const farms = useOwnerFarms()
+    const draft = useTreeDraft()
 
     // Farms, trees and harvests are added on other screens while this tab
     // stays mounted underneath
     useRefreshOnFocus(reloadDashboard)
-    useRefreshOnFocus(activity.reload)
     useRefreshOnFocus(farms.reload)
-
-    const recentFarmEvents = farmEvents(activity.data ?? [])
 
     function reloadAll() {
         // Pull-to-refresh also re-checks the home server, so a request that
         // fell back to the local backend tries the tunnel again
         retryPreferredBase()
         reloadDashboard()
-        activity.reload()
         farms.reload()
     }
 
-    const all = farms.data ?? []
-    const latest = all
-        .filter((entry) => entry.summary?.latest_harvest)
-        .sort((a, b) => b.summary!.latest_harvest!.harvest_date.localeCompare(a.summary!.latest_harvest!.harvest_date))[0]
-    const trees = all.reduce((sum, entry) => sum + (Number(entry.farm.treeCount.replace(/,/g, '')) || 0), 0)
-    const yieldKg = Math.round(all.reduce((sum, entry) => sum + lastSeasonKg(entry.summary), 0))
-    const estimate = latest?.summary?.estimate
-    const waiting = estimateProgress(estimate)
-    // At a large font size or on a narrow phone the bar's label and value no
-    // longer fit beside a useful length of track
-    const stackBars = useTightRow()
+    const all = farms.data?.farms ?? []
+    const records = farms.data?.records ?? []
+    const trees = all.reduce((sum, entry) => sum + count(entry.farm.treeCount), 0)
+    // Each farm's last season, as its estimate counts it, added up
+    const lastSeason = Math.round(all.reduce((sum, entry) => sum + lastSeasonKg(entry.summary), 0))
 
     return (
         <View style={roasterStyles.screen}>
@@ -97,157 +207,89 @@ export default function DashboardScreen() {
                     <RefreshControl refreshing={farms.loading && farms.data !== null} onRefresh={reloadAll} tintColor={COLORS.rdPrimary} />
                 }
             >
-                <AsyncState loading={farms.loading} error={farms.error} onRetry={farms.reload} hasData={Boolean(farms.data)}>
-                    {/* The one bold moment on Home: the next harvest, as a date and a
-                        kg range in the display serif, with last season beside it */}
-                    <View style={styles.hero}>
-                        <Text style={roasterStyles.bodySecondary}>Next harvest</Text>
-                        {estimate?.status === 'estimated' ? (
-                            <>
-                                <Text style={styles.heroPeriod} maxFontSizeMultiplier={1.4}>{formatExpectedPeriod(estimate.expected_start, estimate.expected_end)}</Text>
-                                <Text style={styles.heroKg} maxFontSizeMultiplier={1.4}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
+                {draft && (
+                    <View style={styles.draftBanner} accessibilityRole="summary">
+                        <View style={styles.draftHead}>
+                            <MaterialDesignIcons name="playlist-edit" size={22} color={COLORS.rdText} />
+                            <View style={styles.draftText}>
+                                <Text style={roasterStyles.titleSmall}>You didn't finish adding a tree</Text>
                                 <Text style={roasterStyles.bodySecondary}>
-                                    {['Fresh cherry, estimated', timeUntil(estimate.expected_start)].filter(Boolean).join(' · ')}
-                                </Text>
-                                <View style={styles.heroBars}>
-                                    <View style={[styles.heroBar, stackBars && styles.heroBarStacked]}>
-                                        <Text style={[styles.heroBarLabel, stackBars && styles.heroBarLabelStacked]}>Recorded last season</Text>
-                                        <View style={styles.heroTrack}>
-                                            <View style={[styles.heroFill, { width: `${(estimate.last_season_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%` }]} />
-                                        </View>
-                                        <Text style={[styles.heroBarValue, stackBars && styles.heroBarValueStacked]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{`${Math.round(estimate.last_season_kg)} kg`}</Text>
-                                    </View>
-                                    <View style={[styles.heroBar, stackBars && styles.heroBarStacked]}>
-                                        <Text style={[styles.heroBarLabel, stackBars && styles.heroBarLabelStacked]}>Estimated next season</Text>
-                                        <View style={styles.heroTrack}>
-                                            <View style={[styles.heroSure, { width: `${(estimate.low_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%` }]} />
-                                            <View style={[styles.heroRange, {
-                                                left: `${(estimate.low_kg / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100}%`,
-                                                width: `${Math.max(((estimate.high_kg - estimate.low_kg) / Math.max(estimate.high_kg, estimate.last_season_kg, 1)) * 100, 2)}%`,
-                                            }]} />
-                                        </View>
-                                        <Text style={[styles.heroBarValue, stackBars && styles.heroBarValueStacked]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{`${estimate.low_kg}–${estimate.high_kg} kg`}</Text>
-                                    </View>
-                                </View>
-                            </>
-                        ) : latest ? (
-                            <EmptyState
-                                padded={false}
-                                titleStyle={styles.heroPeriod}
-                                title={waiting ? estimateWaitingShort(waiting) : 'Estimate on its way'}
-                                progress={waiting ? { done: waiting.finished, total: waiting.needed, label: estimateTallyLabel(waiting) } : undefined}
-                                detail={waiting ? estimateWaitingDetail(waiting, 'owner') : undefined}
-                                actions={[{
-                                    label: 'Add a past harvest',
-                                    onPress: () => navigation.navigate('HarvestForm', { harvestId: '', farmId: latest.farm.id, pastSeason: true }),
-                                }]}
-                            />
-                        ) : all.length > 0 ? (
-                            <EmptyState
-                                padded={false}
-                                titleStyle={styles.heroPeriod}
-                                title="No harvests yet"
-                                detail="Log each pick with Log harvest below. With 2 finished seasons logged, the next harvest is estimated here."
-                                actions={[{
-                                    label: 'Add a past harvest',
-                                    onPress: () => navigation.navigate('HarvestForm', { harvestId: '', pastSeason: true }),
-                                }]}
-                            />
-                        ) : (
-                            <EmptyState
-                                padded={false}
-                                titleStyle={styles.heroPeriod}
-                                title={isFarmOwner() ? 'Add your farm first' : 'No farm yet'}
-                                detail={isFarmOwner()
-                                    ? 'Harvests are logged against a farm. Add one, then log each pick to build the estimate.'
-                                    : 'Once the farm owner adds a farm, its harvests and estimate show here.'}
-                                actions={isFarmOwner() ? [{ label: 'Add a farm', onPress: () => navigation.navigate('FarmForm', { farmId: '' }) }] : undefined}
-                            />
-                        )}
-                        {latest && (
-                            <Pressable
-                                onPress={() => navigation.navigate('FarmDetails', { farmId: latest.farm.id })}
-                                accessibilityRole="button"
-                                style={({ pressed }) => [styles.heroFarm, pressed && styles.pressedText]}
-                            >
-                                <Text style={styles.heroFarmName} numberOfLines={2}>
-                                    {latest.farm.name}
-                                    {latest.farm.code ? <Text style={roasterStyles.codeSuffix}>{codeTail(latest.farm.code)}</Text> : null}
-                                </Text>
-                                <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdPrimary} style={styles.heroChevron} />
-                            </Pressable>
-                        )}
-                    </View>
-                </AsyncState>
-
-                {/* Two lines of the ledger instead of stat tiles */}
-                <View style={roasterStyles.ledger}>
-                    <Pressable onPress={() => navigation.navigate('Farms')} accessibilityRole="button" style={({ pressed }) => [styles.line, pressed && styles.pressed]}>
-                        <Text style={styles.lineLabel}>Farms and trees</Text>
-                        <Text style={styles.lineValue}>
-                            {farms.data ? `${all.length} ${all.length === 1 ? 'farm' : 'farms'}, ${trees.toLocaleString()} ${trees === 1 ? 'tree' : 'trees'}` : '–'}
-                        </Text>
-                        <MaterialDesignIcons name="chevron-right" size={20} color={COLORS.rdTextSecondary} />
-                    </Pressable>
-                    <Pressable onPress={() => navigation.navigate('Harvest')} accessibilityRole="button" style={({ pressed }) => [styles.line, styles.lineRule, pressed && styles.pressed]}>
-                        {/* The hero above is one farm; this total is every farm, so it says so once there are two */}
-                        <Text style={styles.lineLabel}>{all.length > 1 ? 'Harvested last season, all farms' : 'Harvested last season'}</Text>
-                        <Text style={styles.lineValue}>{farms.data ? `${yieldKg.toLocaleString()} kg` : '–'}</Text>
-                        <MaterialDesignIcons name="chevron-right" size={20} color={COLORS.rdTextSecondary} />
-                    </Pressable>
-                </View>
-
-                <View style={styles.section}>
-                    <Text style={roasterStyles.titleSmall}>Recent activity</Text>
-                    <View style={roasterStyles.ledger}>
-                        {recentFarmEvents.slice(0, ACTIVITY_PREVIEW_COUNT).map((log) => {
-                            const { headline, detail } = activityPreviewLines(log)
-                            const glyph = activityGlyph(log.category)
-                            return (
-                                <View key={log.id} style={styles.activityRow}>
-                                    <View style={[styles.activityDot, { backgroundColor: glyph.color }]} />
-                                    <View style={styles.activityText}>
-                                        <Text style={roasterStyles.titleSmall} numberOfLines={2}>{headline}</Text>
-                                        <Text style={roasterStyles.bodySecondary} numberOfLines={2}>
-                                            {[detail, formatRelativeTime(log.createdAt, Date.now(), 'short')].filter(Boolean).join(' · ')}
-                                        </Text>
-                                    </View>
-                                </View>
-                            )
-                        })}
-                        {activity.data && recentFarmEvents.length === 0 && (
-                            <View style={styles.activityRow}>
-                                <Text style={roasterStyles.bodySecondary}>
-                                    Nothing yet. Trees you add and harvests you log show up here.
+                                    {`${draft.farmName} · ${draftProgressLabel(draft)} · step ${draft.step} of 3 · ${savedWhen(draft.savedAt)}`}
                                 </Text>
                             </View>
-                        )}
-                        <Pressable
-                            onPress={() => navigation.navigate('ActivityLogs')}
-                            accessibilityRole="button"
-                            style={({ pressed }) => [styles.seeAll, pressed && styles.pressed]}
-                        >
-                            <Text style={[roasterStyles.titleSmall, styles.seeAllLabel]}>See all activity</Text>
-                            <MaterialDesignIcons name="chevron-right" size={24} color={COLORS.rdTextSecondary} />
-                        </Pressable>
+                        </View>
+                        <View style={styles.draftActions}>
+                            <ActionButton label="Continue" tone="brand" shape="pill" height={48} onPress={() => navigation.navigate('AddTree', { farmId: draft.farmId, resume: true })} />
+                            <ActionButton label="Discard" tone="dangerOutline" shape="pill" height={48} onPress={() => clearTreeDraft()} />
+                        </View>
                     </View>
-                </View>
+                )}
+
+                <AsyncState loading={farms.loading} error={farms.error} onRetry={farms.reload} hasData={Boolean(farms.data)}>
+                    {all.length === 0 ? (
+                        <View style={styles.setupCard}>
+                            <MaterialDesignIcons name="tractor-variant" size={32} color={COLORS.rdPrimary} />
+                            <Text style={styles.setupTitle}>{isFarmOwner() ? 'Set up your first farm' : 'No farm yet'}</Text>
+                            <Text style={roasterStyles.bodySecondary}>
+                                Your farms, trees and harvests will show here. Add harvests from 2 seasons to get a harvest estimate.
+                            </Text>
+                            {isFarmOwner() && (
+                                <>
+                                    {[
+                                        ['Add your farm', 'Name and location'],
+                                        ['Add coffee trees', 'Tree photo, leaf photo and pin'],
+                                        ['Log each harvest', 'Weight in kg after picking'],
+                                    ].map(([title, detail], index) => (
+                                        <View key={title} style={styles.setupStep}>
+                                            <View style={[styles.setupNumber, index === 0 && styles.setupNumberFirst]}>
+                                                <Text style={[styles.setupNumberText, index === 0 && styles.setupNumberTextFirst]}>{index + 1}</Text>
+                                            </View>
+                                            <View>
+                                                <Text style={roasterStyles.titleSmall}>{title}</Text>
+                                                <Text style={roasterStyles.bodySecondary}>{detail}</Text>
+                                            </View>
+                                        </View>
+                                    ))}
+                                    <ActionButton
+                                        label="Add your first farm"
+                                        icon="plus"
+                                        tone="brand"
+                                        shape="pill"
+                                        height={56}
+                                        onPress={() => navigation.navigate('FarmSetup', {})}
+                                    />
+                                </>
+                            )}
+                        </View>
+                    ) : (
+                        <>
+                            <View style={styles.summaryRow}>
+                                <SummaryCard figure={String(all.length)} label={all.length === 1 ? 'Farm' : 'Farms'} onPress={() => navigation.navigate('Farms')} />
+                                <SummaryCard figure={trees.toLocaleString()} label={trees === 1 ? 'Coffee tree' : 'Coffee trees'} onPress={() => navigation.navigate('Farms')} />
+                                <SummaryCard figure={lastSeason.toLocaleString()} unit="kg" label="Last season" onPress={() => navigation.navigate('Harvest')} harvest />
+                            </View>
+                            {all.map((entry) => (
+                                <FarmCard key={entry.farm.id} entry={entry} records={records} navigation={navigation} />
+                            ))}
+                        </>
+                    )}
+                </AsyncState>
             </ScrollView>
 
-            {/* Log harvest stays above the tab bar, never scrolled away. Scanning
-                and adding a tree is the raised Scan button in the tab bar, so Home
-                doesn't repeat it */}
-            {/* Clear of the Scan button, which rises out of the tab bar below */}
-            <ActionBar bottomSpace={TAB_SCAN_RISE}>
-                <ActionButton
-                    label="Log harvest"
-                    icon="basket-outline"
-                    tone="brand"
-                    shape="pill"
-                    height={48}
-                    onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
-                />
-            </ActionBar>
+            {/* Log harvest stays above the tab bar, never scrolled away. Clear
+                of the Scan button, which rises out of the tab bar below */}
+            {all.length > 0 && (
+                <ActionBar bottomSpace={TAB_SCAN_RISE}>
+                    <ActionButton
+                        label="Log harvest"
+                        icon="basket-outline"
+                        tone="brand"
+                        shape="pill"
+                        height={56}
+                        onPress={() => navigation.navigate('HarvestForm', { harvestId: '' })}
+                    />
+                </ActionBar>
+            )}
         </View>
     )
 }

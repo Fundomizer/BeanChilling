@@ -143,6 +143,9 @@ export const COLORS = {
     rdEstimate: '#8C5A12',
     rdEstimateSure: '#D2C1A8',
     rdEstimateRange: '#EAE1D1',
+    rdWarningInk: '#7A5410',         // Soft warnings ("unusual amount"): 6:1 on the page ground
+    rdWarningBorder: '#C8961E',
+    rdWarningContainer: '#FDF1D6',   // Unfinished-tree banner, soft warning ground
     rdButtonQuiet: '#E3E3E3',        // Grey pill button (scanner Cancel)
     rdArabica: '#205C3B',
     rdArabicaContainer: '#DDEBE2',

@@ -1,4 +1,4 @@
-from marshmallow import EXCLUDE, Schema, fields, validate
+from marshmallow import EXCLUDE, Schema, ValidationError, fields, pre_load, validate, validates
 
 from app.models.farm import PROCESSING_METHODS
 
@@ -25,6 +25,18 @@ class FarmWriteSchema(Schema):
     processing_methods = fields.List(
         fields.Str(validate=validate.OneOf(PROCESSING_METHODS)), required=False, allow_none=True,
     )
+
+    @pre_load
+    def _trim_name(self, data, **_):
+        # "   " was saved as a farm name (QA Nov 12): spaces alone are no name
+        if isinstance(data, dict) and isinstance(data.get("name"), str):
+            data = {**data, "name": data["name"].strip()}
+        return data
+
+    @validates("coordinates")
+    def _on_earth(self, value, **_):
+        if value and not (-180 <= value[0] <= 180 and -90 <= value[1] <= 90):
+            raise ValidationError("Not a place on the map.")
 
 
 class BoundarySchema(Schema):

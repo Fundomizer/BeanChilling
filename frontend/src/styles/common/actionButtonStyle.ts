@@ -123,4 +123,14 @@ export const actionButtonStyles = StyleSheet.create({
         ...TEXT_STYLES.labelLarge,
         color: COLORS.rdPrimary,
     },
+    dangerOutline: {
+        backgroundColor: COLORS.rdCard,
+        borderWidth: 1,
+        borderColor: COLORS.rdHarvest,
+        paddingHorizontal: 16,
+    },
+    dangerOutlineLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdHarvest,
+    },
 })

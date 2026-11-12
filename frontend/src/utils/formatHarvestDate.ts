@@ -49,3 +49,17 @@ export function timeUntil(iso: string, today: Date = new Date()): string {
     if (months === 0) return 'this month'
     return months === 1 ? 'in about a month' : `in about ${months} months`
 }
+
+/** "22:42" -> "10:42 PM"; '' stays ''. */
+export function formatClock(time: string | undefined | null): string {
+    const match = /^(\d{1,2}):(\d{2})/.exec(time ?? '')
+    if (!match) return ''
+    const hours = Number(match[1])
+    return `${hours % 12 === 0 ? 12 : hours % 12}:${match[2]} ${hours < 12 ? 'AM' : 'PM'}`
+}
+
+/** "Nov 11, 2026 · 10:42 PM", or the date alone for a record with no time. */
+export function formatDateTime(iso: string, time?: string | null): string {
+    const clock = formatClock(time)
+    return clock ? `${formatLongDate(iso)} · ${clock}` : formatLongDate(iso)
+}

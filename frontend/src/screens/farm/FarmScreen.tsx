@@ -50,7 +50,7 @@ export default function FarmScreen() {
                                 detail={canEdit
                                     ? 'Add your first farm, then map its trees and log its harvests.'
                                     : 'Farms the owner adds show here.'}
-                                actions={canEdit ? [{ label: 'Add a farm', onPress: () => navigation.navigate('FarmForm', { farmId: '' }) }] : undefined}
+                                actions={canEdit ? [{ label: 'Add a farm', onPress: () => navigation.navigate('FarmSetup', {}) }] : undefined}
                             />
                         </View>
                     )}
@@ -76,7 +76,7 @@ export default function FarmScreen() {
                         tone="brand"
                         shape="pill"
                         height={48}
-                        onPress={() => navigation.navigate('FarmForm', { farmId: '' })}
+                        onPress={() => navigation.navigate('FarmSetup', {})}
                     />
                 </ActionBar>
             )}

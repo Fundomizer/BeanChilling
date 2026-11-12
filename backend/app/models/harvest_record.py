@@ -10,6 +10,10 @@ class HarvestRecord(db.Model):
     farm_id = db.Column(db.Integer, db.ForeignKey("farm.farm_id", ondelete="CASCADE"))
     raw_yield = db.Column(db.Numeric(10, 2))
     harvest_date = db.Column(db.Date)
+    # Time of day it was picked, on the phone's clock. Filled in by Log
+    # harvest (editable) so two records on the same day can be told apart and
+    # a duplicate spotted. Older records have none.
+    harvest_time = db.Column(db.Time)
     date_created = db.Column(db.Date)
     # Last change, UTC; see CoffeeTree.edited_at
     edited_at = db.Column(db.DateTime)
@@ -30,6 +34,7 @@ class HarvestRecord(db.Model):
             "farm_id": self.farm_id,
             "farm_name": self.farm.name if self.farm else None,
             "harvest_date": self.harvest_date.isoformat() if self.harvest_date else None,
+            "harvest_time": self.harvest_time.strftime("%H:%M") if self.harvest_time else None,
             "quantity": float(self.raw_yield) if self.raw_yield is not None else None,
             "unit": self.unit,
             "quality_grade": self.quality_grade,

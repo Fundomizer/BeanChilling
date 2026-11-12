@@ -71,3 +71,28 @@ def test_the_expected_period_is_never_in_the_past_when_a_season_was_skipped():
     estimate = estimate_next_harvest(records, TODAY)
 
     assert (estimate["expected_start"], estimate["expected_end"]) == ("2027-05-01", "2027-05-01")
+
+
+def test_a_harvest_just_logged_counts_as_a_season_added():
+    # User feedback (Nov 11): "still 0/2 even if there is already a harvest".
+    # A season still running counts toward the tally.
+    estimate = estimate_next_harvest([_record("2026-10-20", 120)], TODAY)
+
+    assert estimate["status"] == "not_enough_data"
+    assert estimate["seasons_added"] == 1
+
+
+def test_two_harvests_in_one_season_are_one_season_added():
+    estimate = estimate_next_harvest([_record("2026-09-01", 100), _record("2026-10-20", 120)], TODAY)
+
+    assert estimate["seasons_added"] == 1
+
+
+def test_one_finished_season_and_one_running_give_an_estimate():
+    # "2 of 2 added" always comes with an estimate
+    records = [_record("2025-05-06", 420), _record("2026-10-20", 180)]
+
+    estimate = estimate_next_harvest(records, TODAY)
+
+    assert estimate["status"] == "estimated"
+    assert (estimate["low_kg"], estimate["high_kg"]) == (180, 420)

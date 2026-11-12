@@ -46,8 +46,8 @@ export interface AddTreeSheetProps {
      * is tapped, which is what re-triggers the effect that adopts it below.
      */
     manualPin: [number, number] | null;
-    /** The farmer wants to place (or adjust) the pin on the map by hand. */
-    onRequestManualPin: () => void;
+    /** The farmer wants to place (or adjust) the pin on the map by hand; gets the current pin, if any. */
+    onRequestManualPin: (current: [number, number] | null) => void;
     /** `addNext`: keep the sheet open for the next tree once this one is saved. */
     onSave: (details: OtherTreeDetails, addNext: boolean) => void | Promise<void>;
     onCancel: () => void;
@@ -472,11 +472,13 @@ export default function AddTreeSheet({
                             )}
                             {!locatingGps && coordinates && (
                                 <View style={addTreeSheetStyles.coordRow}>
-                                    <View>
+                                    {/* Max: the figures and place name take the room left over and
+                                        wrap, so a long address never pushes Adjust past the edge */}
+                                    <View style={addTreeSheetStyles.coordGrow}>
                                         <Text style={addTreeSheetStyles.coordText}>{formatCoordinates(coordinates)}</Text>
                                         {address && <Text style={addTreeSheetStyles.coordAddressText}>{address}</Text>}
                                     </View>
-                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Adjust the tree's location on the map" hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
+                                    <Pressable onPress={() => onRequestManualPin(coordinates)} accessibilityRole="button" accessibilityLabel="Adjust the tree's location on the map" style={addTreeSheetStyles.coordLink} hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
                                         <Text style={addTreeSheetStyles.linkText}>Adjust</Text>
                                     </Pressable>
                                 </View>
@@ -486,7 +488,7 @@ export default function AddTreeSheet({
                                     <Text style={[addTreeSheetStyles.coordAddressText, addTreeSheetStyles.coordGrow]}>
                                         {locationError ?? 'Take the tree photo to record its location.'}
                                     </Text>
-                                    <Pressable onPress={onRequestManualPin} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand" hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
+                                    <Pressable onPress={() => onRequestManualPin(coordinates)} accessibilityRole="button" accessibilityLabel="Place the tree's pin on the map by hand" style={addTreeSheetStyles.coordLink} hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
                                         <Text style={addTreeSheetStyles.linkText}>Place pin on map</Text>
                                     </Pressable>
                                 </View>

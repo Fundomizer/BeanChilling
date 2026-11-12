@@ -207,6 +207,11 @@ export const addTreeSheetStyles = StyleSheet.create({
     // The note wraps, so the link beside it ("Place pin on map") stays whole
     coordGrow: {
         flex: 1,
+        minWidth: 0,
+    },
+    // The link keeps its full width and never gets squeezed off the row
+    coordLink: {
+        flexShrink: 0,
     },
     linkText: {
         fontFamily: TYPOGRAPHY.fontFamily,

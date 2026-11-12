@@ -6,7 +6,7 @@ from marshmallow import ValidationError
 from app.middleware.auth_middleware import roles_required
 from app.models import UserType
 from app.schemas.farm_schema import BoundarySchema, FarmWriteSchema
-from app.services.export_service import export_file_name, farm_workbook
+from app.services.export_service import export_file_name, farm_workbook, owner_workbook
 from app.services.boundary_service import farm_boundary, reset_boundary, ring_problem, set_boundary
 from app.services.harvest_estimate_service import harvest_summary
 from app.services.farm_service import (
@@ -28,6 +28,14 @@ _farm_write_schema = FarmWriteSchema()
 _boundary_schema = BoundarySchema()
 
 
+def _owner_has_farm_named(owner_id: int, name: str | None, except_id: int | None = None) -> bool:
+    wanted = (name or "").strip().lower()
+    return bool(wanted) and any(
+        (farm.name or "").strip().lower() == wanted and farm.farm_id != except_id
+        for farm in list_farms_for_user(owner_id)
+    )
+
+
 @farm_bp.route("", methods=["POST"])
 @roles_required(UserType.FARM_OWNER)
 def create():
@@ -37,6 +45,10 @@ def create():
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
     owner_id = int(get_jwt_identity())
+    # Two farms of one owner with the same name can't be told apart on any
+    # list (Figma redesign "Add farm · duplicate name")
+    if _owner_has_farm_named(owner_id, data.get("name")):
+        return jsonify({"error": "validation_error", "details": {"name": ["You already have a farm with this name."]}}), 400
     farm = create_farm(owner_id=owner_id, **data)
     return jsonify(farm.to_dict(viewer_id=owner_id)), 201
 
@@ -149,6 +161,8 @@ def update(farm_id):
     except ValidationError as err:
         return jsonify({"error": "validation_error", "details": err.messages}), 400
 
+    if "name" in data and _owner_has_farm_named(user_id, data["name"], except_id=farm.farm_id):
+        return jsonify({"error": "validation_error", "details": {"name": ["You already have a farm with this name."]}}), 400
     farm = update_farm(farm, **data)
     return jsonify(farm.to_dict(viewer_id=user_id))
 
@@ -162,6 +176,18 @@ def remove(farm_id):
 
     delete_farm(farm)
     return "", 204
+
+
+@farm_bp.route("/export", methods=["GET"])
+@roles_required(UserType.FARM_OWNER)
+def export_all():
+    """Settings › Export to Excel: all of the owner's farms, trees and harvests."""
+    return send_file(
+        BytesIO(owner_workbook(list_farms_for_user(int(get_jwt_identity())))),
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name="my-farms-beanchilling.xlsx",
+    )
 
 
 @farm_bp.route("/<int:farm_id>/export", methods=["GET"])

@@ -6,13 +6,17 @@ and the records are the only yield data the app collects.
 How it works:
 1. Records are grouped into seasons: a record less than SEASON_GAP_DAYS after
    the previous one belongs to the same season.
-2. A season is closed once its last record is SEASON_GAP_DAYS old; an open
-   (still running) season is not used, since its total is not final yet.
+2. A season is closed once its last record is SEASON_GAP_DAYS old. With at
+   least MIN_SEASONS closed seasons, the still-running season is left out,
+   since its total is not final yet. With fewer, every season recorded counts
+   (the running one too), so "2 of 2 harvest seasons added" always comes with
+   an estimate: users read the old closed-only count ("still 0/2 after I
+   logged a harvest") as a bug.
 3. The estimate is the range between the lowest and highest season total of
-   the last MAX_SEASONS closed seasons, rounded outwards to ROUND_TO_KG.
+   the last MAX_SEASONS seasons used, rounded outwards to ROUND_TO_KG.
 4. The expected period repeats the last closed season's months a year later
    (or more years, if seasons were skipped, so it is never in the past).
-At least MIN_SEASONS closed seasons are needed; otherwise there is no estimate.
+At least MIN_SEASONS seasons are needed; otherwise there is no estimate.
 """
 from datetime import date
 
@@ -89,20 +93,35 @@ def _with_records(season: dict) -> dict:
     }
 
 
+def _all_seasons(records: list[HarvestRecord]) -> list[dict]:
+    return _seasons([r for r in records if r.harvest_date is not None and r.raw_yield is not None])
+
+
 def _closed_seasons(records: list[HarvestRecord], today: date) -> list[dict]:
-    dated = [r for r in records if r.harvest_date is not None and r.raw_yield is not None]
-    return [s for s in _seasons(dated) if (today - s["end"]).days >= SEASON_GAP_DAYS]
+    return [s for s in _all_seasons(records) if (today - s["end"]).days >= SEASON_GAP_DAYS]
+
+
+def _seasons_for_estimate(records: list[HarvestRecord], today: date) -> list[dict]:
+    """The seasons the estimate is worked out from (see step 2 above)."""
+    closed = _closed_seasons(records, today)
+    if len(closed) >= MIN_SEASONS:
+        return closed[-MAX_SEASONS:]
+    return _all_seasons(records)[-MAX_SEASONS:]
 
 
 def estimate_next_harvest(records: list[HarvestRecord], today: date | None = None) -> dict:
     today = today or date.today()
-    closed = _closed_seasons(records, today)
-    used = closed[-MAX_SEASONS:]
+    used = _seasons_for_estimate(records, today)
 
     if len(used) < MIN_SEASONS:
+        added = len(_all_seasons(records))
         return {
             "status": "not_enough_data",
-            "closed_seasons": len(closed),
+            # Every season recorded, the running one included: what the
+            # owner has added toward the estimate ("1 of 2 seasons added").
+            # closed_seasons keeps its name for older app versions.
+            "seasons_added": added,
+            "closed_seasons": added,
             "seasons_needed": MIN_SEASONS,
             "seasons_used": [_iso(s) for s in used],
         }
@@ -150,5 +169,5 @@ def harvest_summary(farm_id: int, today: date | None = None) -> dict:
             "quantity_kg": round(_kg(latest), 2),
         } if latest else None,
         "estimate": estimate_next_harvest(records, today),
-        "seasons": [_with_records(s) for s in _closed_seasons(records, today)[-MAX_SEASONS:]],
+        "seasons": [_with_records(s) for s in _seasons_for_estimate(records, today)],
     }

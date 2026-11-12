@@ -218,9 +218,11 @@ export default function ScannerScreen() {
                 setAddError('Add a farm first, then add its trees.');
                 return;
             }
-            rootNavigation.navigate('ViewMap', {
+            // Into the 3-step Add tree with this leaf already taken: the tree
+            // photo comes next on the same camera
+            rootNavigation.navigate('AddTree', {
                 farmId: farm.id,
-                newTree: {
+                leaf: {
                     leafPhotoUri: photoUri,
                     coordinates: photoFix?.coordinates,
                     variety: selectedVariety ?? undefined,

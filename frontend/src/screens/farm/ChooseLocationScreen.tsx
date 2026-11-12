@@ -199,6 +199,10 @@ export default function ChooseLocationScreen() {
 
         // popTo returns to the form already on the stack, and merge leaves the
         // fields the user filled in untouched
+        if (returnTo === 'FarmSetup') {
+            navigation.popTo('FarmSetup', { pickedCoordinates: picked } as never, { merge: true })
+            return
+        }
         if (returnTo === 'TreeForm') {
             // Moving a tree's pin from Edit tree: the form keeps the tree it has
             // merge keeps the tree the form already holds; only the point is new

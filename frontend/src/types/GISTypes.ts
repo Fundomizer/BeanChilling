@@ -32,7 +32,8 @@ export type CoffeeTree = TreeTraits & {
     coffeeType: "arabica" | "robusta",
     farm: string,
     farmId: string | number, // TODO change this to its proper variable type later on
-    datePlanted: Date,
+    /** null when nobody knows it: a planting date is never guessed */
+    datePlanted: Date | null,
     dateDocumented: Date,
     treeAge: string,
     /** Set while it's saved on the phone but not on the server yet. */
@@ -63,7 +64,7 @@ export type CoffeeTreeJSON = TreeTraits & {
     coffeeType: string;
     farm: string;
     farmId: number;
-    datePlanted: string;
+    datePlanted: string | null;
     dateDocumented: string;
     treeAge: string;
     qrCode?: string;

@@ -39,6 +39,7 @@ def create_harvest(
     farm_id: int,
     harvest_date: date,
     quantity: float,
+    harvest_time=None,
     unit: str = "kg",
     quality_grade: str | None = None,
     harvest_method: str | None = None,
@@ -47,6 +48,7 @@ def create_harvest(
     harvest = HarvestRecord(
         farm_id=farm_id,
         harvest_date=harvest_date,
+        harvest_time=harvest_time,
         raw_yield=quantity,
         unit=unit,
         quality_grade=quality_grade,

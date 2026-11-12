@@ -174,6 +174,23 @@ export default function GuestFarmsMapScreen() {
                 <View style={styles.styleToggle}>
                     <ActionButton label={toggleLabel} icon="layers-outline" tone="tonal" shape="pill" height={48} onPress={toggle} />
                 </View>
+                {/* Zoomed in on one farm: one tap back out to every farm (Figma redesign row 4) */}
+                {selectedId && centre && (
+                    <View style={styles.showAll}>
+                        <ActionButton
+                            label="Show all farms"
+                            icon="arrow-expand-all"
+                            tone="tonal"
+                            shape="pill"
+                            height={48}
+                            onPress={() => {
+                                setSelectedId(null)
+                                fitted.current = null
+                                moveCamera(centre, zoom)
+                            }}
+                        />
+                    </View>
+                )}
             </View>
 
             {selected && (

@@ -98,6 +98,25 @@ export const mapScreenStyles = StyleSheet.create({
         ...TEXT_STYLES.labelLarge,
         color: COLORS.rdOnPrimaryContainer,
     },
+    // Cancel and "Use this spot" side by side, wrapping on a narrow phone
+    geotagActions: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        gap: 12,
+        paddingHorizontal: RD_SHAPE.gutter,
+    },
+    geotagConfirm: {
+        backgroundColor: COLORS.rdPrimary,
+        paddingVertical: 10,
+        paddingHorizontal: 24,
+        borderRadius: RD_SHAPE.pill,
+        elevation: 3,
+    },
+    geotagConfirmLabel: {
+        ...TEXT_STYLES.labelLarge,
+        color: COLORS.rdOnPrimary,
+    },
     // Edit farm boundary (Figma "Map · Edit boundary"): a note card on the map,
     // and Reset / Undo / Save in place of the footer
     boundaryCard: {

@@ -64,12 +64,16 @@ export type RootStackParams = {
     // farmId fills in the farm when logging from that farm's page;
     // pastSeason opens the calendar at once, for a harvest from an earlier year
     HarvestForm: { harvestId: string, farmId?: string, pastSeason?: boolean },
-    ViewMap: { farmId: string, newTree?: NewTreeDraft },
+    ViewMap: { farmId: string, newTree?: NewTreeDraft, savedTree?: CoffeeTree, savedNotice?: string },
+    // Redesign (Nov 11): Add tree in 3 steps (photos, location, details); resume continues the saved draft
+    AddTree: { farmId?: string, resume?: boolean, leaf?: NewTreeDraft },
+    // Redesign (Nov 11): first farm setup in 4 steps (details, trees, past harvests, check)
+    FarmSetup: { farmId?: string },
     TreeDetails: { tree: CoffeeTree },
     // pickedCoordinates comes back from Pick location ("Move pin")
     TreeForm: { tree: CoffeeTree, pickedCoordinates?: [number, number] },
     // returnTo: which form gets the picked point -- the farm's, or Edit tree's
-    ChooseLocation: { farmId: string, coordinates?: [number, number], returnTo?: 'FarmForm' | 'TreeForm' },
+    ChooseLocation: { farmId: string, coordinates?: [number, number], returnTo?: 'FarmForm' | 'TreeForm' | 'FarmSetup' },
     // Not scoped to a farm: the QR code only encodes the tree's id, and the
     // backend looks it up directly (owner or a roaster the farm is shared with).
     ScanQr: undefined,

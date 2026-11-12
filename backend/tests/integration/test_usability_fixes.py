@@ -223,7 +223,8 @@ def test_owner_exports_the_farm_as_excel(client):
     assert "glossy surface" in trees[1]
 
     harvests = list(workbook["Harvests"].values)
-    assert harvests[1][1] == 320.0
+    assert harvests[0][1] == "Time picked"
+    assert harvests[1][2] == 320.0
     profile = dict(list(workbook["Farm"].values)[1:])
     assert "Coffee for sale" not in profile
     assert profile["Varieties"] == "Typica"
@@ -250,3 +251,75 @@ def test_there_is_no_in_app_messaging(client):
 
     assert sent.status_code in (404, 405)
     assert client.get("/api/inquiries", headers=_headers(owner)).status_code == 404
+
+
+def test_harvest_keeps_the_time_picked_and_rejects_future_dates(client):
+    from datetime import date, timedelta
+
+    token = _token(client)
+    headers, farm = _headers(token), _farm(client, token)
+    created = client.post("/api/harvests", headers=headers, json={
+        "farm_id": farm["farm_id"], "harvest_date": date.today().isoformat(), "harvest_time": "09:15", "quantity": 180,
+    })
+    assert created.status_code == 201
+    assert created.get_json()["harvest_time"] == "09:15"
+
+    future = (date.today() + timedelta(days=5)).isoformat()
+    rejected = client.post("/api/harvests", headers=headers, json={
+        "farm_id": farm["farm_id"], "harvest_date": future, "quantity": 5,
+    })
+    assert rejected.status_code == 400
+    assert "harvest_date" in rejected.get_json()["details"]
+
+
+def test_tree_can_be_saved_without_a_planting_date(client):
+    token = _token(client)
+    farm = _farm(client, token)
+    response = client.post(
+        f"/api/farms/{farm['farm_id']}/coffee-trees",
+        json={"type": "robusta", "lat": 16.40, "lng": 120.59},
+        headers=_headers(token),
+    )
+    assert response.status_code == 201, response.get_json()
+
+
+def test_an_owner_cannot_add_two_farms_with_the_same_name(client):
+    token = _token(client)
+    _farm(client, token, name="Oval Farm")
+    again = client.post("/api/farms", json={"name": " oval farm ", "address": "Baguio"}, headers=_headers(token))
+    assert again.status_code == 400
+    assert "name" in again.get_json()["details"]
+    # Another owner may use the name
+    other = _token(client, _OTHER_OWNER)
+    assert client.post("/api/farms", json={"name": "Oval Farm", "address": "Baguio"}, headers=_headers(other)).status_code == 201
+
+
+def test_owner_exports_every_farm_in_one_workbook(client):
+    from io import BytesIO
+    from openpyxl import load_workbook
+
+    token = _token(client)
+    first = _farm(client, token, name="Oval Farm")
+    second = _farm(client, token, name="Canteen Farm")
+    _harvest(client, token, first["farm_id"], "2026-05-18", 320)
+    _harvest(client, token, second["farm_id"], "2026-05-02", 210)
+
+    response = client.get("/api/farms/export", headers=_headers(token))
+    assert response.status_code == 200
+    workbook = load_workbook(BytesIO(response.data))
+    assert [row[0] for row in list(workbook["Farms"].values)[1:]] == ["Oval Farm", "Canteen Farm"]
+    harvests = list(workbook["Harvests"].values)
+    assert harvests[0][0] == "Farm"
+    assert {(row[0], row[3]) for row in harvests[1:]} == {("Oval Farm", 320.0), ("Canteen Farm", 210.0)}
+
+
+def test_blank_farm_names_and_off_map_trees_are_refused(client):
+    token = _token(client)
+    assert client.post("/api/farms", json={"name": "   ", "address": "x"}, headers=_headers(token)).status_code == 400
+    farm = _farm(client, token)
+    tree = client.post(
+        f"/api/farms/{farm['farm_id']}/coffee-trees",
+        json={"type": "arabica", "lat": 999, "lng": 120.5},
+        headers=_headers(token),
+    )
+    assert tree.status_code == 400
