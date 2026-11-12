@@ -48,7 +48,7 @@ e.g. `.vscode/settings.json`:
 1. Create a Python virtual environment by running the following command inside `backend/`:
 
 ```bash
-python -m venv.env
+python -m venv .env
 ```
 
   This will create files for a python virtual environment. The directory `/backend/.env/` will be created once you run this.
@@ -152,7 +152,7 @@ Setting the IP/host makes the server to listen on all available IPs
 Using flask command.
 
 ```
-python -m flask run --host=0.0.0.0 --port=5000 --reload --debug
+flask --app run:server run --host=0.0.0.0 --port=5000 --reload --debug
 ```
 
 Use flask --help to view more about flask command flags

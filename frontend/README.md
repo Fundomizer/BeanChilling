@@ -10,12 +10,15 @@ npm install
 npm audit fix # Run this when necessary
 ```
 
-## Setting up your environemnt
+## Setting up your environment
 
-Create an .env file in `/frontend`. Inside the file, make sure that you have the following:
+Copy `.env.example` to `.env` in `/frontend` (`copy .env.example .env` on Windows, `cp .env.example .env` elsewhere). `.env` is gitignored, so a fresh clone doesn't have one. The settings are:
 
-- MAPTILER_KEY - The API key needed to render maps in MapLibre
-- API_BASE_URL - Base URL used for RESTful API requests, this must match the IP address and port of your server. Make sure it starts with the proper protocol.
+- `MAPTILER_KEY` - The API key needed to render maps in MapLibre.
+- `API_BASE_URL` - Base URL of the backend, tried first. It must match the IP address and port of your server and start with the protocol. The Android emulator reaches your computer at `http://10.0.2.2:5000`.
+- `API_BASE_URL_LOCAL` - Optional second address, used when `API_BASE_URL` can't be reached. Leave blank to disable.
+- `TUNNEL_DISCOVERY_URL` - Optional raw URL of the team Gist where the home server publishes its current tunnel address. Tried last, so the app can find the server after the tunnel address changes. Leave blank to disable.
+- `USE_MOCK_API` - Set to `true` to show the sample data in each service's `__fixtures__` folder instead of calling the backend. Every screen has a real endpoint now, so leave it `false` unless you're working on UI without a backend.
 
 e.g.:
 
@@ -24,10 +27,7 @@ MAPTILER_KEY=S@mp3_@P1_K3Y
 API_BASE_URL=http://192.168.0.2:5000
 ```
 
-Check the `env.example` for a template
-You can also add in `USE_MOCK_API=true` to tell the app to use mock API.
-
-- **WARNING**: Not all parts of the app use MOCK DATA
+The values are built into the app when Metro bundles it, so restart Metro with `npm run start-rc` after changing `.env`.
 
 ### Installing Android SDK
 
