@@ -48,6 +48,12 @@ type Variety = CoffeeTree['coffeeType']
 
 const STEP_LABELS = { 1: 'Photos', 2: 'Location', 3: 'Details' } as const
 const NOT_A_LEAF = 'Not a coffee leaf. Try again.'
+
+/** The leaf scan's Arabica share, 0-100, from its pick and how sure it was of it. */
+function arabicaPct(suggestion: { variety: Variety; confidence: number }): number {
+    const sure = Math.round(suggestion.confidence * 100)
+    return suggestion.variety === 'arabica' ? sure : 100 - sure
+}
 const OUTSIDE_BOUNDARY = 'That spot is outside the farm boundary. Tap a spot inside it.'
 const TREE_ZOOM = 19
 /** The farm being set up has no id yet */
@@ -85,6 +91,9 @@ export default function AddTreeScreen() {
     const [suggestion, setSuggestion] = useState<{ variety: Variety; confidence: number } | null>(
         leaf?.variety && leaf.confidence !== undefined ? { variety: leaf.variety, confidence: leaf.confidence } : null)
     const [variety, setVariety] = useState<Variety | undefined>(leaf?.variety)
+    // Trees to confirm: false while the variety is only the leaf scan's guess
+    // ("Not sure"), true once the owner taps Arabica or Robusta
+    const [varietyKnown, setVarietyKnown] = useState(false)
     const [coordinates, setCoordinates] = useState<[number, number] | undefined>(leaf?.coordinates)
     const [accuracy, setAccuracy] = useState<number | null>(null)
     const [pinFromPhoto, setPinFromPhoto] = useState(Boolean(leaf?.coordinates))
@@ -142,7 +151,9 @@ export default function AddTreeScreen() {
         setCoordinates(draft.coordinates)
         setAccuracy(draft.accuracy ?? null)
         setVariety(draft.variety)
-        if (draft.variety && draft.confidence !== undefined) setSuggestion({ variety: draft.variety, confidence: draft.confidence })
+        const suggested = draft.suggestedVariety ?? draft.variety
+        if (suggested && draft.confidence !== undefined) setSuggestion({ variety: suggested, confidence: draft.confidence })
+        setVarietyKnown(draft.varietyConfirmed ?? Boolean(draft.variety && draft.confidence === undefined))
         setDatePlanted(draft.datePlanted ? fromIsoDate(draft.datePlanted) : null)
         setStep(draft.step)
     }
@@ -196,6 +207,8 @@ export default function AddTreeScreen() {
             accuracy,
             variety,
             confidence: suggestion?.confidence,
+            suggestedVariety: suggestion?.variety,
+            varietyConfirmed: varietyKnown,
             datePlanted: datePlanted ? toIsoDate(datePlanted) : '',
         })
     }
@@ -305,6 +318,9 @@ export default function AddTreeScreen() {
 
     // ----- Step 3: details and save -----
 
+    // "Not sure" needs a guess to keep; during farm setup every tree is picked
+    const offerNotSure = Boolean(suggestion) && !setup
+
     const problems = {
         variety: !variety ? 'Choose Arabica or Robusta.' : undefined,
         photos: !treePhotoUri || !leafPhotoUri ? 'Take the tree photo and the leaf photo.' : undefined,
@@ -326,7 +342,10 @@ export default function AddTreeScreen() {
         }
         setSaving(true)
         const address = await getAddressForCoordinates(coordinates).catch(() => undefined)
-        const details = { name: '', coffeeType: variety, datePlanted, coordinates, address: address ?? undefined, leafAttributes: [] }
+        const details = {
+            name: '', coffeeType: variety, datePlanted, coordinates, address: address ?? undefined, leafAttributes: [],
+            ...(suggestion && { aiArabicaPct: arabicaPct(suggestion), varietyConfirmed: varietyKnown }),
+        }
         const keepOnPhone = async () => {
             await queueNewTree(farm.id, farm.name, details as never, { tree: treePhotoUri, leaf: leafPhotoUri })
             await finish(addAnother, null, "Saved on this phone. It uploads when you're back online.")
@@ -368,6 +387,8 @@ export default function AddTreeScreen() {
             setLeafPhotoUri(undefined)
             setCoordinates(undefined)
             setSuggestion(null)
+            // A guess belonged to that tree's leaf; a variety the owner knew carries over
+            if (!varietyKnown) setVariety(undefined)
             setTried(false)
             setStep(1)
             setCameraNotice(notice ?? (setup ? 'Tree added. Take the next tree\'s photo.' : 'Tree saved. Take the next tree\'s photo.'))
@@ -571,11 +592,23 @@ export default function AddTreeScreen() {
                         )}
                         <FormField
                             label="Variety"
-                            required
+                            required={!offerNotSure}
                             error={tried ? problems.variety : undefined}
-                            helper={suggestion ? `Suggested from the leaf photo (${Math.round(suggestion.confidence * 100)}% sure). Tap the other one if it is wrong.` : 'Choose the one this tree is.'}
+                            helper={offerNotSure && suggestion
+                                ? `AI guess: Arabica ${arabicaPct(suggestion)}%, Robusta ${100 - arabicaPct(suggestion)}%. Pick a variety only if you know it for sure; that marks it confirmed. Not sure? Keep the AI guess. You can confirm it later from Trees to confirm on the Farms tab.`
+                                : suggestion
+                                    ? `Suggested from the leaf photo (${Math.round(suggestion.confidence * 100)}% sure). Tap the other one if it is wrong.`
+                                    : 'Choose the one this tree is.'}
                         >
-                            <VarietyButtons value={variety} onChange={setVariety} invalid={tried && Boolean(problems.variety)} />
+                            <VarietyButtons
+                                value={offerNotSure && !varietyKnown ? null : variety}
+                                onChange={(picked) => { setVariety(picked); setVarietyKnown(true) }}
+                                invalid={tried && Boolean(problems.variety)}
+                                notSure={offerNotSure && suggestion ? {
+                                    selected: !varietyKnown,
+                                    onPress: () => { setVariety(suggestion.variety); setVarietyKnown(false) },
+                                } : undefined}
+                            />
                         </FormField>
                         <FormField label="Date planted" error={tried ? problems.datePlanted : undefined} helper="Optional. We never guess a planting date.">
                             <Pressable onPress={() => setWheelOpen(true)} style={styles.dateField} accessibilityRole="button" accessibilityLabel="Pick date planted">

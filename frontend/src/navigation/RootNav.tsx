@@ -8,6 +8,7 @@ import FarmFormScreen from "../screens/farm/FarmFormScreen";
 import MapScreen from "../screens/farm/MapScreen";
 import ScanQrScreen from "../screens/farm/ScanQrScreen";
 import TreeDetailsScreen from "../screens/farm/TreeDetailsScreen";
+import TreesToConfirmScreen from "../screens/farm/TreesToConfirmScreen";
 import TreeFormScreen from "../screens/farm/TreeFormScreen";
 import ActivityLogScreen from "../screens/home/ActivityLogScreen";
 import ChangePasswordScreen from "../screens/home/ChangePasswordScreen";
@@ -115,6 +116,7 @@ export default function RootNav() {
             <Stack.Screen name="FarmForm" component={FarmFormScreen}></Stack.Screen>
             <Stack.Screen name="ViewMap" component={MapScreen}></Stack.Screen>
             <Stack.Screen name="TreeDetails" component={TreeDetailsScreen}></Stack.Screen>
+            <Stack.Screen name="TreesToConfirm" component={TreesToConfirmScreen}></Stack.Screen>
             <Stack.Screen name="ScanQr" component={ScanQrScreen}></Stack.Screen>
             <Stack.Screen name="PendingChanges" component={PendingChangesScreen}></Stack.Screen>
             <Stack.Screen name="TreeForm" component={TreeFormScreen}></Stack.Screen>

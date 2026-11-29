@@ -71,6 +71,8 @@ export type RootStackParams = {
     // Redesign (Nov 11): first farm setup in 4 steps (details, trees, past harvests, check)
     FarmSetup: { farmId?: string },
     TreeDetails: { tree: CoffeeTree },
+    // Owner only: trees whose variety is still the AI's guess (Figma 667:1751)
+    TreesToConfirm: undefined,
     // pickedCoordinates comes back from Pick location ("Move pin")
     TreeForm: { tree: CoffeeTree, pickedCoordinates?: [number, number] },
     // returnTo: which form gets the picked point -- the farm's, or Edit tree's

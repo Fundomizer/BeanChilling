@@ -94,6 +94,11 @@ class Farm(db.Model):
         if self.coordinate:
             lat, lng = (float(v) for v in self.coordinate.split(","))
             data["coordinates"] = [lng, lat]
+        if is_owner:
+            # The next free tree numbers, so the owner's Confirm sheet can say
+            # which code a tree moves to before it is saved (Figma 663:1709)
+            data["next_arabica_number"] = self.next_arabica_number or 1
+            data["next_robusta_number"] = self.next_robusta_number or 1
         return data
 
 

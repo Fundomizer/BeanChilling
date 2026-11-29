@@ -39,6 +39,9 @@ export type Farm = {
     trees?: CoffeeTree
     /** "owner" may edit; "guest" is someone browsing without an account. */
     access: FarmAccess
+    /** The next free tree numbers per variety; only sent to the farm's owner (Confirm sheet's code notice). */
+    nextArabicaNumber?: number
+    nextRobustaNumber?: number
 } & FarmProfile
 
 export type FarmAccess = 'owner' | 'guest'
@@ -74,6 +77,9 @@ export type FarmDto = {
     coordinates?: [number, number]
     varieties?: string[]
     processing_methods?: ProcessingMethod[]
+    /** Only sent to the farm's owner */
+    next_arabica_number?: number
+    next_robusta_number?: number
 }
 
 // Viewing shape/format. Used for the guests

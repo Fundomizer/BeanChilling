@@ -86,6 +86,14 @@ class CoffeeTree(db.Model):
     first_fruiting_months = db.Column(db.Integer)  # tree age at its first cherries
     yield_per_tree_kg = db.Column(db.Numeric(8, 2))
     notes = db.Column(db.String(1000))
+    # Trees to confirm (Figma 667:1751): the leaf classifier's Arabica share
+    # (0-100) when the tree was added, and whether the owner has confirmed the
+    # variety. A tree saved with "Not sure" keeps the AI's likelier pick as
+    # its `type` (so estimates count it as that) and stays unconfirmed. Trees
+    # from before this, whose variety the owner picked, count as confirmed.
+    ai_arabica_pct = db.Column(db.SmallInteger)
+    variety_confirmed = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    variety_confirmed_at = db.Column(db.DateTime)
 
     @property
     def label(self) -> str:
@@ -114,6 +122,7 @@ class CoffeeTree(db.Model):
             "farm": self.farm.name if self.farm else "",
             "name": self.name,
             "displayId": self.display_id,
+            "treeNumber": self.tree_number,
             "coffeeType": self.type,
             "coordinates": [lng, lat],
             "address": self.address,
@@ -132,6 +141,9 @@ class CoffeeTree(db.Model):
             "firstFruitingMonths": self.first_fruiting_months,
             "yieldPerTreeKg": float(self.yield_per_tree_kg) if self.yield_per_tree_kg is not None else None,
             "notes": self.notes,
+            "aiArabicaPct": self.ai_arabica_pct,
+            "varietyConfirmed": bool(self.variety_confirmed) if self.variety_confirmed is not None else True,
+            "varietyConfirmedAt": self.variety_confirmed_at.isoformat() + "Z" if self.variety_confirmed_at else None,
         }
 
     def to_guest_dict(self) -> dict:

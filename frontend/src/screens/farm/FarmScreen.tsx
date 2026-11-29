@@ -17,6 +17,8 @@ import { farmScreenStyles as styles } from '../../styles/farm/farmScreenStyle';
 import CardGrid from '../../components/common/CardGrid';
 import OwnerFarmCard from '../../components/farm/OwnerFarmCard';
 import { useOwnerFarms } from '../../hooks/useOwnerFarms';
+import { useTreesToConfirm } from '../../hooks/useTreesToConfirm';
+import TreesToConfirmRow from '../../components/trees/TreesToConfirmRow';
 
 type FarmNav = StackNavigationProp<RootStackParams>;
 
@@ -32,8 +34,12 @@ export default function FarmScreen() {
 function OwnerFarmsScreen() {
     const navigation = useNavigation<FarmNav>()
     const { data, loading, error, reload } = useOwnerFarms()
-    useFocusEffect(useCallback(() => { reload() }, [reload]))
+    // Its own request, so a slow tree list never holds up the farm cards
+    const toConfirm = useTreesToConfirm()
+    const reloadToConfirm = toConfirm.reload
+    useFocusEffect(useCallback(() => { reload(); reloadToConfirm() }, [reload, reloadToConfirm]))
     const farms = data?.farms ?? []
+    const unconfirmed = toConfirm.data?.trees.length ?? 0
 
     return (
         <View style={roasterStyles.screen}>
@@ -46,6 +52,10 @@ function OwnerFarmsScreen() {
                         </Text>
                     )}
                 </View>
+                {/* Only while some trees still have only an AI guess (Figma 667:2432) */}
+                {unconfirmed > 0 && (
+                    <TreesToConfirmRow count={unconfirmed} onPress={() => navigation.navigate('TreesToConfirm')} />
+                )}
                 <AsyncState loading={loading} error={error} onRetry={reload} hasData={Boolean(data)}>
                     {farms.length === 0 && (
                         <View style={roasterStyles.card}>

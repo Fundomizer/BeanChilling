@@ -113,6 +113,8 @@ function toFarm(dto: FarmDto): Farm {
         arabicaCount: numberOrBlank(dto.arabica_count),
         robustaCount: numberOrBlank(dto.robusta_count),
         access: dto.access ?? 'owner',
+        nextArabicaNumber: dto.next_arabica_number,
+        nextRobustaNumber: dto.next_robusta_number,
         ...toFarmProfile(dto),
     }
 }

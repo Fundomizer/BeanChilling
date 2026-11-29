@@ -159,6 +159,7 @@ export const COLORS = {
     rdHintChip: 'rgba(18, 13, 10, 0.6)',
     rdCameraButton: 'rgba(255, 255, 255, 0.16)',
     rdWordmark: '#205C3B',
+    rdSheetHandle: '#C9C3B8',        // The grab bar on a bottom sheet (Figma 663:1710)
 
     // Semantic
     positive: '#11C00B',
