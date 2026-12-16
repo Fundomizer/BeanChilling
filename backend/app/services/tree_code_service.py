@@ -4,7 +4,7 @@ this changes what is printed on a tag."""
 import re
 
 from app.extensions import db
-from app.models import Farm
+from app.models import CoffeeTree, Farm
 
 
 def _initials(name: str) -> str:
@@ -36,3 +36,23 @@ def take_tree_number(farm_id: int, coffee_type: str | None) -> int:
         number = farm.next_arabica_number or 1
         farm.next_arabica_number = number + 1
     return number
+
+
+def can_take_back(farm_id: int, coffee_type: str | None, number: int, tree_id: int) -> bool:
+    """Whether a tree may have `number` back in this variety's count (Undo
+    after confirming the other variety): the number was given out before and
+    no other tree on the farm holds it now."""
+
+    farm = db.session.get(Farm, farm_id)
+    issued_up_to = (farm.next_robusta_number if coffee_type == "robusta" else farm.next_arabica_number) or 1
+    if number >= issued_up_to:
+        return False
+    held = (
+        CoffeeTree.query.filter(
+            CoffeeTree.farm_id == farm_id,
+            CoffeeTree.tree_id != tree_id,
+            CoffeeTree.tree_number == number,
+            (CoffeeTree.type == "robusta") if coffee_type == "robusta" else (CoffeeTree.type != "robusta"),
+        ).first()
+    )
+    return held is None

@@ -43,6 +43,10 @@ export type NewCoffeeTree = {
     /** Paths in Dropbox, from uploadTreePhoto(); omitted when there is no photo. */
     treePhotoPath?: string
     leafPhotoPath?: string
+    /** The leaf scan's Arabica share (0-100); left out without a scan */
+    aiArabicaPct?: number
+    /** False for "Not sure": the tree waits in Trees to confirm. Left out, the server counts it confirmed. */
+    varietyConfirmed?: boolean
 }
 
 /**
@@ -64,8 +68,45 @@ export async function createCoffeeTree(farmId: string, tree: NewCoffeeTree): Pro
         leaf_attributes: tree.leafAttributes ?? [],
         tree_photo_path: tree.treePhotoPath,
         leaf_photo_path: tree.leafPhotoPath,
+        ...varietyGuessBody(tree),
     }
     const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${farmId}/coffee-trees`, 'POST', body)
+    return toCoffeeTree(dto as CoffeeTreeJSON)
+}
+
+/** The AI guess and "Not sure" as the API names them; left out when the tree had no scan. */
+function varietyGuessBody(tree: Pick<NewCoffeeTree, 'aiArabicaPct' | 'varietyConfirmed'>) {
+    return {
+        ...(tree.aiArabicaPct !== undefined && { ai_arabica_pct: tree.aiArabicaPct }),
+        ...(tree.varietyConfirmed !== undefined && { variety_confirmed: tree.varietyConfirmed }),
+    }
+}
+
+/**
+ * Confirms a tree's variety from Trees to confirm (PATCH, Figma 667:1751).
+ * Confirming the AI's pick keeps the code; the other variety gives the tree
+ * the next number of that variety (A001 becomes R013). Online only: the list
+ * itself comes from the server, and Undo needs the answer straight away.
+ */
+export async function confirmTreeVariety(tree: CoffeeTree, variety: CoffeeTree['coffeeType']): Promise<CoffeeTree> {
+    const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${tree.farmId}/coffee-trees/${tree.id}`, 'PATCH', {
+        type: variety,
+        variety_confirmed: true,
+    })
+    return toCoffeeTree(dto as CoffeeTreeJSON)
+}
+
+/**
+ * Undo for confirmTreeVariety: back to the AI guess, unconfirmed, and with
+ * its old code when the variety had changed (the server gives the old number
+ * back unless another tree now holds it).
+ */
+export async function undoTreeVariety(before: CoffeeTree): Promise<CoffeeTree> {
+    const dto = await sendJson<CoffeeTreeJSON>(`/api/farms/${before.farmId}/coffee-trees/${before.id}`, 'PATCH', {
+        type: before.coffeeType,
+        variety_confirmed: false,
+        ...(before.treeNumber ? { tree_number: before.treeNumber } : {}),
+    })
     return toCoffeeTree(dto as CoffeeTreeJSON)
 }
 
@@ -161,7 +202,7 @@ async function keepPhotos(photos: LocalPhotos): Promise<{ treePhoto?: string; le
 export async function queueNewTree(
     farmId: string,
     farmName: string,
-    tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address' | 'leafAttributes'>,
+    tree: Pick<CoffeeTree, 'name' | 'coffeeType' | 'datePlanted' | 'coordinates' | 'address' | 'leafAttributes'> & Pick<NewCoffeeTree, 'aiArabicaPct' | 'varietyConfirmed'>,
     photos: LocalPhotos,
 ): Promise<void> {
     await enqueue({
@@ -169,7 +210,7 @@ export async function queueNewTree(
         farmId,
         farmName,
         // Documented today, even though it uploads later (paper 2.3)
-        body: { ...treeBody(tree), date_documented: toIsoDate(new Date()) },
+        body: { ...treeBody(tree), ...varietyGuessBody(tree), date_documented: toIsoDate(new Date()) },
         ...(await keepPhotos(photos)),
         varietyConfirmed: false,
     })

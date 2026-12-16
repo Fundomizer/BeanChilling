@@ -50,6 +50,15 @@ class CoffeeTreeWriteSchema(Schema):
     yield_per_tree_kg = fields.Float(required=False, allow_none=True, validate=validate.Range(min=0, max=1000))
     notes = fields.Str(required=False, allow_none=True, validate=validate.Length(max=1000))
 
+    # Trees to confirm: the leaf classifier's Arabica share when the tree was
+    # added, and whether the owner has confirmed the variety ("Not sure" on
+    # Add tree saves False). Left out on create, a tree counts as confirmed.
+    ai_arabica_pct = fields.Int(required=False, allow_none=True, validate=validate.Range(min=0, max=100))
+    variety_confirmed = fields.Bool(required=False)
+    # Only for Undo after confirming the other variety: the number the tree
+    # had before, taken back if no other tree holds it (see update_tree)
+    tree_number = fields.Int(required=False, validate=validate.Range(min=1))
+
     @validates("date_planted")
     def _planted_not_in_future(self, value, **_):
         if value is not None and value > date.today() + timedelta(days=1):

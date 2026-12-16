@@ -50,6 +50,12 @@ export type CoffeeTree = TreeTraits & {
     leafPhotoUrl?: string | null,
     /** What was ticked about the leaf; see constants/leafAttributes.ts. */
     leafAttributes?: LeafAttribute[],
+    /** This tree's number in its variety's count (the 001 of SCP-01-A001). */
+    treeNumber?: number | null,
+    /** The leaf classifier's Arabica share (0-100) when the tree was added; null without a scan. */
+    aiArabicaPct?: number | null,
+    /** False while the variety is only the AI's guess ("Not sure" on Add tree); see Trees to confirm. */
+    varietyConfirmed?: boolean,
 }
 
 /**
@@ -72,6 +78,9 @@ export type CoffeeTreeJSON = TreeTraits & {
     treePhotoUrl?: string | null;
     leafPhotoUrl?: string | null;
     leafAttributes?: string[];
+    treeNumber?: number | null;
+    aiArabicaPct?: number | null;
+    varietyConfirmed?: boolean;
     syncState?: OutboxStatus;
     localTreePhoto?: string;
     localLeafPhoto?: string;

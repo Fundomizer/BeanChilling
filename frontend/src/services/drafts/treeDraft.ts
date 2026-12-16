@@ -19,8 +19,12 @@ export type TreeDraft = {
     /** GPS accuracy in metres when the pin came from the phone */
     accuracy?: number | null
     variety?: CoffeeTree['coffeeType']
-    /** The leaf scan's confidence for `variety`, 0-1 */
+    /** The leaf scan's confidence for its pick, 0-1 */
     confidence?: number
+    /** What the leaf scan picked; older drafts left it out, when it was `variety` */
+    suggestedVariety?: CoffeeTree['coffeeType']
+    /** True once the owner tapped Arabica or Robusta; false keeps "Not sure" (the AI guess) */
+    varietyConfirmed?: boolean
     /** ISO date or '' */
     datePlanted?: string
     /** ISO time the draft was last saved */

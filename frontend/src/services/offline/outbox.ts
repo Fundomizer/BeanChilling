@@ -42,6 +42,9 @@ export type TreeWriteBody = {
     first_fruiting_months?: number | null
     yield_per_tree_kg?: number | null
     notes?: string | null
+    /** Trees to confirm: the AI's Arabica share and whether the owner confirmed the variety */
+    ai_arabica_pct?: number | null
+    variety_confirmed?: boolean
 }
 
 export type VarietySuggestion = {
