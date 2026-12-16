@@ -82,8 +82,8 @@ android {
         applicationId "com.frontend"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 14
-        versionName "0.7.0-alpha"
+        versionCode 15
+        versionName "0.8.0-alpha"
         // Optional separate test copy that installs beside the normal app, e.g.
         // -PappIdSuffix=.apktemp -PappLabel="BeanChilling Temp"
         if (project.hasProperty("appIdSuffix")) {
