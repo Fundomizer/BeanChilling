@@ -4,7 +4,7 @@ Trees to confirm (Figma 667:1751). Existing trees, whose variety the owner
 picked, count as confirmed.
 
 Revision ID: e8b1c4d72a95
-Revises: c3d9e7a41b52
+Revises: b8e4d1f20a37
 Create Date: 2026-11-29
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 
 revision = 'e8b1c4d72a95'
-down_revision = 'c3d9e7a41b52'
+down_revision = 'b8e4d1f20a37'
 branch_labels = None
 depends_on = None
 
