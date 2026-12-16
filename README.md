@@ -2,7 +2,7 @@
 
 A coffee tree profiling app for farmers. Farm owners map their farms, register each coffee tree with a photo and its GPS location, tag trees with QR codes, log harvests, and identify a tree's coffee variety (Arabica or Robusta) from a photo of its leaf. Guests can browse farms and scan a tree's QR code to see its profile. Administrators manage users and farms and monitor the system from a separate web panel.
 
-The project has three parts:
+The project has three parts: 
 
 | Part | Folder | Built with |
 | --- | --- | --- |
