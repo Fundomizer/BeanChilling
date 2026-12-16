@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>frontend</string>
+	<string>BeanChilling</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -33,8 +33,33 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera takes tree and leaf photos and reads tree QR tags.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>BeanChilling connects to the farm server on your network.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<string>Your location places new trees and farms on the map.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose tree and leaf photos or QR tag pictures from your photos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save tree QR tags to your photos.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

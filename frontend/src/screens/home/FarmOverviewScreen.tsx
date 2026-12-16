@@ -7,7 +7,6 @@ import AsyncState from '../../components/common/AsyncState';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import SectionCard from '../../components/roaster/SectionCard';
 import HarvestRecordRow from '../../components/harvest/HarvestRecordRow';
-import { useHarvests } from '../../hooks/useHarvests';
 import { useOwnerFarms } from '../../hooks/useOwnerFarms';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { isFarmOwner } from '../../services/auth/session';
@@ -31,23 +30,23 @@ const RECENT = 3
 export default function FarmOverviewScreen() {
     const navigation = useNavigation<FarmOverviewNav>()
     const farms = useOwnerFarms()
-    const harvests = useHarvests()
     const canEdit = isFarmOwner()
 
     // A harvest logged from Home or the records list changes these totals
     useRefreshOnFocus(farms.reload)
-    useRefreshOnFocus(harvests.reload)
 
-    // From the owner's own records rather than the server's finished seasons,
-    // so a farm whose first harvests were just logged doesn't read 0 kg
-    const rows = (farms.data ?? []).map((entry) => {
-        const season = latestRecordedSeason(harvests.data ?? [], entry.farm.id)
+    // The same record list Home and Farm details read, so the figures agree
+    const records = farms.data?.records ?? []
+    const rows = (farms.data?.farms ?? []).map((entry) => {
+        const season = latestRecordedSeason(records, entry.farm.id)
         return { farm: entry.farm, kg: season?.kg ?? 0, year: season?.end.slice(0, 4) }
     })
     const max = Math.max(1, ...rows.map((row) => row.kg))
     const years = [...new Set(rows.map((row) => row.year).filter(Boolean))]
-    const codeOf = (farmId: string) => farms.data?.find((entry) => entry.farm.id === farmId)?.farm.code
-    const recent = [...(harvests.data ?? [])].sort((a, b) => b.harvestDate.localeCompare(a.harvestDate)).slice(0, RECENT)
+    const codeOf = (farmId: string) => farms.data?.farms.find((entry) => entry.farm.id === farmId)?.farm.code
+    const recent = [...records]
+        .sort((a, b) => b.harvestDate.localeCompare(a.harvestDate) || (b.harvestTime ?? '').localeCompare(a.harvestTime ?? ''))
+        .slice(0, RECENT)
 
     return (
         <View style={roasterStyles.screen}>

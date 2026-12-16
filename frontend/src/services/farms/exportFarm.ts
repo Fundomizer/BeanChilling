@@ -26,7 +26,8 @@ async function canWriteDownloads(): Promise<boolean> {
 function download(farmId: string, toFile: string) {
     const token = getAccessToken()
     return downloadFile({
-        fromUrl: `${getEffectiveApiBase()}/api/farms/${farmId}/export`,
+        // A blank id: every farm of the owner (Settings › Export to Excel)
+        fromUrl: `${getEffectiveApiBase()}/api/farms/${farmId ? `${farmId}/` : ''}export`,
         toFile,
         headers: token ? { Authorization: `Bearer ${token}` } : {},
     }).promise
@@ -72,4 +73,9 @@ export async function exportFarm(farmId: string, farmCode: string | undefined): 
         await unlink(path).catch(() => undefined)
         return { status: 'failed', reason: cause instanceof Error ? cause.message : "Couldn't save the file." }
     }
+}
+
+/** Settings › Export to Excel: every farm, tree and harvest in one file. */
+export function exportAllFarms(): Promise<ExportResult> {
+    return exportFarm('', 'my-farms')
 }

@@ -218,9 +218,11 @@ export default function ScannerScreen() {
                 setAddError('Add a farm first, then add its trees.');
                 return;
             }
-            rootNavigation.navigate('ViewMap', {
+            // Into the 3-step Add tree with this leaf already taken: the tree
+            // photo comes next on the same camera
+            rootNavigation.navigate('AddTree', {
                 farmId: farm.id,
-                newTree: {
+                leaf: {
                     leafPhotoUri: photoUri,
                     coordinates: photoFix?.coordinates,
                     variety: selectedVariety ?? undefined,
@@ -241,7 +243,7 @@ export default function ScannerScreen() {
 
                 {cameraAccess === 'granted' && isFocused && (
                     <InAppCamera
-                        hint="Point at a coffee leaf or a tree's QR tag"
+                        hint="Take a photo of one coffee leaf, or point at a tree's QR code to open it"
                         notice={photoError}
                         locationLabel={fix ? fixLabel(fix) : null}
                         onReadQr={openTagged}

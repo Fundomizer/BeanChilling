@@ -1,5 +1,5 @@
 import type { RoleDropDownOptions } from "@/types/monitoring";
-import type { DateRangeOption, SeverityFilter } from "@/types/searchFilters";
+import type { DateRangeOption, SeverityFilter, StatusDropDownOptions } from "@/types/searchFilters";
 
 export const ROLE_OPTIONS: RoleDropDownOptions[] = ["All", "Farmer", "Admin"];
 export const DATE_RANGE_OPTIONS: DateRangeOption[] = [
@@ -10,3 +10,4 @@ export const DATE_RANGE_OPTIONS: DateRangeOption[] = [
     { value: "90d", label: "Last 90 days" },
 ];
 export const SERVERITY_OPTIONS: SeverityFilter[] = ["All", "Critical", "Warning"];
+export const STATUS_OPTIONS: StatusDropDownOptions[] = ["All", "Active", "Suspended"];

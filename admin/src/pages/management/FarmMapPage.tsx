@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import TreeIcon from "@/assets/icons/tree-icon.svg?react"
 import LeafIcon from "@/assets/icons/leaf-icon.svg?react"
+import { QrCode } from "@/components/QrCode";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -33,10 +34,6 @@ export function FarmMapPage() {
 
     function handleBackToFarms() {
         navigate("/admin-panel/farms")
-    }
-
-    function handleViewQrCode() {
-        // TODO: show the selected tree's QR code (modal or new tab).
     }
 
     return (
@@ -160,14 +157,15 @@ export function FarmMapPage() {
                                                     <dd>{selectedTree.notes}</dd>
                                                 </div>
                                             )}
-                                            <div className="tree-detail-row">
+                                            <div className="tree-detail-row flex flex-wrap">
                                                 <dt>QR code</dt>
-                                                {/* TODO implement this properly */}
-                                                <dd>
-                                                    <button type="button" className="tree-qr-link" onClick={handleViewQrCode}>
-                                                        {selectedTree.qrCode ?? "No QR code"}
-                                                    </button>
-                                                </dd>
+                                                <dd>{selectedTree.qrCode ?? "No QR code"}</dd>
+
+                                                {selectedTree.qrCode && (
+                                                    <dd className="flex basis-full justify-center pt-3">
+                                                        <QrCode value={selectedTree.qrCode} />
+                                                    </dd>
+                                                )}
                                             </div>
                                         </dl>
                                     </>

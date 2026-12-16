@@ -182,3 +182,25 @@ def test_a_crossing_or_flat_outline_is_refused(client):
         assert response.status_code == 400
         assert response.get_json()["error"] == "validation_error"
     assert _ring(client, farm_id)["edited"] is False
+
+
+def test_the_pieces_a_farm_keeps_do_not_overlap(client):
+    """Robe, Nov 12: with a neighbour nearby, each of a farm's 120 trees got
+    nearly the whole outline as its piece, drawn on top of each other as
+    glitchy triangles. Each point of the outline now sits in one piece at most."""
+    headers_a = _owner(client)
+    farm_a = _farm(client, headers_a)
+    for i in range(4):
+        _tree(client, headers_a, farm_a, 16.4000 + i * 0.00005, 120.6000)
+    token_b = client.post("/api/auth/register", json=_NEIGHBOUR).get_json()["access_token"]
+    headers_b = {"Authorization": f"Bearer {token_b}"}
+    farm_b = client.post("/api/farms", json={"name": "Next door"}, headers=headers_b).get_json()["farm_id"]
+    _tree(client, headers_b, farm_b, 16.4000, 120.6010)
+    square = [[120.5995, 16.3995], [120.6015, 16.3995], [120.6015, 16.4005], [120.5995, 16.4005], [120.5995, 16.3995]]
+    client.put(f"/api/farms/{farm_a}/boundary", json={"polygon": square}, headers=headers_a)
+
+    pieces = _ring(client, farm_a)["claimed"]
+    for x in range(1, 20):
+        for y in range(1, 10):
+            point = (120.5995 + x * 0.0001, 16.3995 + y * 0.0001)
+            assert sum(_inside(point, piece) for piece in pieces) <= 1

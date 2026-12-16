@@ -18,6 +18,18 @@ interface RoasterFarmCardProps {
     onPress: () => void;
     /** The owner's My farms leaves the tree line to Farm details. */
     showTrees?: boolean;
+    /**
+     * The variety the roaster filtered by (Robe, Nov 12): the card then sums
+     * up that variety only, from the kg logged for it (older records are split
+     * by tree count on the server).
+     */
+    variety?: 'arabica' | 'robusta' | null;
+}
+
+const VARIETY_NAME = { arabica: 'Arabica', robusta: 'Robusta' } as const
+
+function count(value: string | number | null | undefined): number {
+    return Number(String(value ?? '').replace(/,/g, '')) || 0
 }
 
 /**
@@ -26,12 +38,17 @@ interface RoasterFarmCardProps {
  * The harvest lines come from the farm's public harvest summary, the same
  * figures its Farm details shows.
  */
-export default function RoasterFarmCard({ farm, onPress, showTrees = true }: RoasterFarmCardProps) {
+export default function RoasterFarmCard({ farm, onPress, showTrees = true, variety = null }: RoasterFarmCardProps) {
     const fetchSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farm.id, signal), [farm.id])
     const { data: summary } = useResource(fetchSummary, "Couldn't load harvests")
 
     const place = farm.address ? getLocality(farm.address) : 'No address set'
-    const estimate = summary?.estimate
+    const total = count(farm.treeCount)
+    const varietyTrees = variety ? count(variety === 'arabica' ? farm.arabicaCount : farm.robustaCount) : 0
+    // Filtered: that variety's own harvest figures (Robe, Nov 12)
+    const picked = variety ? summary?.by_variety?.[variety] : null
+    const latest = variety ? picked?.latest_harvest ?? null : summary?.latest_harvest ?? null
+    const estimate = variety ? picked?.estimate : summary?.estimate
     // Varieties and processing in one line, e.g. "Typica, Catimor · Washed"
     const profile = [farm.varieties.join(', '), farm.processingMethods.map(processingLabel).join(', ')]
         .filter(Boolean).join(' · ')
@@ -56,7 +73,9 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
                 <Text style={roasterStyles.bodySecondary}>{place}</Text>
                 {showTrees && (
                     <Text style={roasterStyles.bodyText}>
-                        {farmComposition(farm.treeCount, farm.arabicaCount, farm.robustaCount)}
+                        {variety
+                            ? `${varietyTrees.toLocaleString()} ${VARIETY_NAME[variety]} ${varietyTrees === 1 ? 'tree' : 'trees'} of ${total.toLocaleString()}`
+                            : farmComposition(farm.treeCount, farm.arabicaCount, farm.robustaCount)}
                     </Text>
                 )}
                 {profile ? (
@@ -65,15 +84,15 @@ export default function RoasterFarmCard({ farm, onPress, showTrees = true }: Roa
             </View>
 
             <View style={styles.harvestBlock}>
-                <Text style={roasterStyles.sectionLabel}>Latest recorded harvest</Text>
+                <Text style={roasterStyles.sectionLabel}>{variety ? `Latest ${VARIETY_NAME[variety]} harvest` : 'Latest recorded harvest'}</Text>
                 <Text style={roasterStyles.titleSmall}>
-                    {summary?.latest_harvest
-                        ? `${formatLongDate(summary.latest_harvest.harvest_date)} · ${summary.latest_harvest.quantity_kg} kg`
+                    {latest
+                        ? `${formatLongDate(latest.harvest_date)} · ${latest.quantity_kg.toLocaleString()} kg`
                         : summary ? 'No harvests recorded yet' : ' '}
                 </Text>
                 {estimate && (estimate.status === 'estimated' ? (
                     <Text style={[styles.estimate, styles.estimateReady]}>
-                        {`Next harvest: est. ${estimate.low_kg}–${estimate.high_kg} kg`}
+                        {`Next harvest: est. ${estimate.low_kg}–${estimate.high_kg} kg${variety ? ` ${VARIETY_NAME[variety]}` : ''}`}
                     </Text>
                 ) : (
                     <Text style={styles.estimate}>{estimateWaitingLine(estimateProgress(estimate)!)}</Text>

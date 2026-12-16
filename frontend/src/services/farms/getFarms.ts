@@ -75,6 +75,20 @@ export async function saveFarm(farm: Farm): Promise<void> {
     }
 }
 
+/** Adds a farm and returns it as saved, with its id and code (farm setup). */
+export async function createFarm(farm: Farm): Promise<Farm> {
+    const body: FarmWriteDto = {
+        name: farm.name.trim(),
+        owner_name: farm.ownerName,
+        address: farm.address,
+        farming_practices: farm.farmingPractices,
+        coordinates: farm.coordinates,
+        varieties: farm.varieties,
+        processing_methods: farm.processingMethods,
+    }
+    return toFarm(await sendJson<FarmDto>('/api/farms', 'POST', body) as FarmDto)
+}
+
 /**
  * Removes a farm.
  */
@@ -99,6 +113,8 @@ function toFarm(dto: FarmDto): Farm {
         arabicaCount: numberOrBlank(dto.arabica_count),
         robustaCount: numberOrBlank(dto.robusta_count),
         access: dto.access ?? 'owner',
+        nextArabicaNumber: dto.next_arabica_number,
+        nextRobustaNumber: dto.next_robusta_number,
         ...toFarmProfile(dto),
     }
 }

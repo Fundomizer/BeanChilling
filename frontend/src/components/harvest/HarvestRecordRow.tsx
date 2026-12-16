@@ -3,9 +3,18 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { COLORS, RD_SHAPE, TEXT_STYLES } from '../../styles/theme';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { HarvestRecord } from '../../types/HarvestTypes';
-import { formatLongDate } from '../../utils/formatHarvestDate';
+import { formatDateTime } from '../../utils/formatHarvestDate';
 import { syncBadge } from '../../utils/syncBadge';
 import { codeTail } from '../../utils/codeTail';
+import { parseKg } from '../../utils/parseKg';
+
+/** "A 60 · R 120" for a record logged per variety, else null. */
+export function varietySplit(record: HarvestRecord): string | null {
+    const a = parseKg(record.arabicaKg)
+    const r = parseKg(record.robustaKg)
+    if (!a && !r) return null
+    return [a ? `A ${a.toLocaleString()}` : null, r ? `R ${r.toLocaleString()}` : null].filter(Boolean).join(' · ')
+}
 
 interface HarvestRecordRowProps {
     record: HarvestRecord;
@@ -25,20 +34,21 @@ interface HarvestRecordRowProps {
  */
 export default function HarvestRecordRow({ record, farmCode, onPress, card = false, rule = false }: HarvestRecordRowProps) {
     const badge = syncBadge(record.syncState)
+    const split = varietySplit(record)
     const farm = (
         <Text style={card ? styles.farmStrong : roasterStyles.bodySecondary} numberOfLines={2}>
             {record.farmName}
             {farmCode ? <Text style={roasterStyles.codeSuffix}>{codeTail(farmCode)}</Text> : null}
         </Text>
     )
-    const date = <Text style={card ? styles.dateSmall : roasterStyles.titleSmall}>{formatLongDate(record.harvestDate)}</Text>
+    const date = <Text style={card ? styles.dateSmall : roasterStyles.titleSmall}>{formatDateTime(record.harvestDate, record.harvestTime)}</Text>
 
     return (
         <Pressable
             onPress={onPress}
             disabled={!onPress}
             accessibilityRole="button"
-            accessibilityLabel={`${record.farmName}, ${formatLongDate(record.harvestDate)}, ${record.quantity} kg`}
+            accessibilityLabel={`${record.farmName}, ${formatDateTime(record.harvestDate, record.harvestTime)}, ${record.quantity} kg${split ? `, ${split}` : ''}`}
             style={({ pressed }) => [
                 card ? styles.card : styles.row,
                 rule && styles.rule,
@@ -53,6 +63,7 @@ export default function HarvestRecordRow({ record, farmCode, onPress, card = fal
                     </View>
                 )}
                 {card ? <>{farm}{date}</> : <>{date}{farm}</>}
+                {split && <Text style={styles.split}>{split}</Text>}
             </View>
             <Text
                 style={[card ? styles.kgSmall : styles.kg, styles.kgFit]}
@@ -113,6 +124,10 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         maxWidth: '45%',
         textAlign: 'right',
+    },
+    split: {
+        ...TEXT_STYLES.labelMedium,
+        color: COLORS.rdTextSecondary,
     },
     kgSmall: {
         ...TEXT_STYLES.tagLarge,

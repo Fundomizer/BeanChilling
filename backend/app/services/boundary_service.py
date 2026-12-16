@@ -187,7 +187,8 @@ def claimed_area(farm: Farm, polygon: list[list[float]]) -> list[list[list[float
 
     With no neighbouring farm whose outline overlaps, the whole polygon. With
     neighbours, one piece per own tree: the polygon clipped to the ground
-    closer to that tree than to every neighbouring tree. Pieces that clip
+    closer to that tree than to every other tree, neighbouring or its own,
+    so the pieces sit side by side without overlapping. Pieces that clip
     away to nothing are dropped. A farm with no trees keeps its drawn outline
     only where no neighbour's tree is nearer than its centre."""
     ring = [tuple(p) for p in polygon[:-1]] if polygon[0] == polygon[-1] else [tuple(p) for p in polygon]
@@ -202,9 +203,15 @@ def claimed_area(farm: Farm, polygon: list[list[float]]) -> list[list[list[float
         cy = sum(p[1] for p in ring) / len(ring)
         own_pins = [(cx, cy)]
     pieces = []
-    for own in own_pins:
+    for index, own in enumerate(own_pins):
         cell = ring
-        for other in rivals:
+        # Clipped against the farm's own other trees too, so each piece is
+        # that tree's own share and the pieces don't overlap. Clipped against
+        # neighbours only, every piece was nearly the whole outline: 120
+        # overlapping copies, drawn on top of each other as dark, glitchy
+        # triangles inside the boundary (Robe, Nov 12).
+        others = rivals + [p for i, p in enumerate(own_pins) if i != index and p != own]
+        for other in others:
             cell = _clip_closer(cell, own, other, lat_scale)
             if len(cell) < 3:
                 break

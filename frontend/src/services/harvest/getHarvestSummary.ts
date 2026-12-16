@@ -20,7 +20,14 @@ export type HarvestEstimateDto =
         /** kg of fresh cherry per kg of green coffee the server assumed */
         cherry_to_green_ratio?: number
     }
-    | { status: 'not_enough_data'; closed_seasons: number; seasons_needed: number }
+    | {
+        status: 'not_enough_data'
+        /** Seasons recorded so far, the running one included (newer servers) */
+        seasons_added?: number
+        /** Older servers: finished seasons only */
+        closed_seasons: number
+        seasons_needed: number
+    }
 
 /** One season the estimate used, with the records behind its total. */
 export interface HarvestSeasonDto {
@@ -34,8 +41,16 @@ export interface HarvestSummaryDto {
     farm_id: number
     latest_harvest: { harvest_date: string; quantity_kg: number } | null
     estimate: HarvestEstimateDto
-    /** The finished seasons the estimate used, oldest first. */
+    /** The seasons the estimate used, oldest first. */
     seasons?: HarvestSeasonDto[]
+    /** Each variety the farm grows: its own estimate and latest kg (Nov 12) */
+    by_variety?: Partial<Record<'arabica' | 'robusta', VarietySummaryDto>>
+}
+
+export interface VarietySummaryDto {
+    trees: number
+    latest_harvest: { harvest_date: string; quantity_kg: number } | null
+    estimate: HarvestEstimateDto
 }
 
 export async function getHarvestSummary(farmId: string, signal?: AbortSignal): Promise<HarvestSummaryDto> {

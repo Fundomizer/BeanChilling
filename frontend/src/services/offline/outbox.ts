@@ -24,7 +24,7 @@ const PREFIX = 'beanchilling.outbox'
 export type TreeWriteBody = {
     name: string
     type: 'arabica' | 'robusta'
-    date_planted: string
+    date_planted: string | null
     /** The day the tree was documented (paper 2.3): the phone's date when it
      * was recorded, or the owner's correction on Edit tree. */
     date_documented?: string
@@ -42,6 +42,9 @@ export type TreeWriteBody = {
     first_fruiting_months?: number | null
     yield_per_tree_kg?: number | null
     notes?: string | null
+    /** Trees to confirm: the AI's Arabica share and whether the owner confirmed the variety */
+    ai_arabica_pct?: number | null
+    variety_confirmed?: boolean
 }
 
 export type VarietySuggestion = {

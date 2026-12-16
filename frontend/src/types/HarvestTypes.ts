@@ -14,8 +14,13 @@ export type HarvestRecord = {
     farmName: string
     /** ISO date, e.g. "2026-05-18". Formatted for display at the edge. */
     harvestDate: string
+    /** "HH:MM" on the phone's clock when it was picked; '' for older records. */
+    harvestTime?: string
     /** Kept as text so a partially typed amount survives editing. */
     quantity: string
+    /** kg of each variety (Nov 12 on); '' when not given. quantity is their sum. */
+    arabicaKg?: string
+    robustaKg?: string
     /** Matches one of the unit options, e.g. "kg". */
     unit: string
     qualityGrade: string
@@ -32,7 +37,10 @@ export function emptyHarvestRecord(): HarvestRecord {
         farmId: '',
         farmName: '',
         harvestDate: '',
+        harvestTime: '',
         quantity: '',
+        arabicaKg: '',
+        robustaKg: '',
         // The form asks for kg of fresh cherry
         unit: 'kg',
         qualityGrade: '',
@@ -108,7 +116,11 @@ export type HarvestRecordDto = {
     farm_name?: string
     /** "2026-05-18" */
     harvest_date: string
+    /** "09:15", or null for records logged before times were kept */
+    harvest_time?: string | null
     quantity: number
+    arabica_kg?: number | null
+    robusta_kg?: number | null
     unit: string
     /** Optional on the server; null when the owner never set them. */
     quality_grade?: string | null
@@ -123,7 +135,11 @@ export type HarvestRecordWriteDto = {
     harvest_id?: number
     farm_id: number
     harvest_date: string
+    /** Left out when unknown (a past season entered by month) */
+    harvest_time?: string
     quantity: number
+    arabica_kg?: number
+    robusta_kg?: number
     unit: string
     /** Left out when blank: the server takes them as optional. */
     quality_grade?: string

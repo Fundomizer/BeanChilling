@@ -9,6 +9,7 @@ import ActionButton from "../../components/common/ActionButton";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import AddTreeSheet from "../../components/farm/AddTreeSheet";
 import FarmMapFooter from "../../components/farm/FarmMapFooter";
+import LocationMarker from "../../components/farm/LocationMarker";
 import Map from "../../components/farm/Map";
 import TreeListSheet from "../../components/farm/TreeListSheet";
 import { useFarm } from "../../hooks/useFarm";
@@ -19,7 +20,14 @@ import { useResource } from "../../hooks/useResource";
 import { ApiError, ServerUnreachableError } from "../../services/apiClient";
 import { isGuest } from "../../services/auth/session";
 import { getConnectivity } from "../../services/offline/connectivity";
-import { createCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
+import { createCoffeeTree, deleteCoffeeTree, getCoffeeMarkers, queueNewTree } from "../../services/gis/getCoffeeMarkers";
+import { treeLabel } from "../../utils/treeDisplayId";
+import FarmPinMarker from "../../components/roaster/FarmPinMarker";
+import { legibleZoom } from "../../utils/farmMapTrees";
+import { metersBetween } from "../../utils/pinHitTest";
+
+/** How near a tap must land to a "+" on the boundary (half its 48dp target). */
+const PLUS_HIT_DP = 24
 import { FarmBoundary, getFarmBoundary, resetFarmBoundary, saveFarmBoundary } from "../../services/farms/getBoundary";
 import FarmBoundaryLayer from "../../components/farm/FarmBoundaryLayer";
 import BoundaryEditor from "../../components/farm/BoundaryEditor";
@@ -37,6 +45,11 @@ import { codeTail } from '../../utils/codeTail';
 import { farmFitPoints, useFitFarmOnce } from "../../hooks/useFitFarmOnce";
 import MapLoadError from "../../components/farm/MapLoadError";
 
+
+// How much of the map the placing-a-tree prompt and buttons cover (dp), and the
+// footer's reach at the bottom: a pin tapped there is centred so it stays in view
+const GEOTAG_TOP_COVER = 220
+const GEOTAG_BOTTOM_COVER = 120
 
 type MapScreenNavigationProp = StackNavigationProp<RootStackParams, 'ViewMap'>;
 
@@ -69,7 +82,9 @@ export default function MapScreen() {
 
     const navigation = useNavigation<MapScreenNavigationProp>()
     const route = useRoute<RouteProp<RootStackParams, 'ViewMap'>>();
-    const { farmId, newTree } = route.params
+    const { farmId, newTree, savedTree, savedNotice } = route.params
+    // Back from Add tree with a tree saved: "Tree A85 saved to Canteen Farm" with Undo
+    const [justSaved, setJustSaved] = useState<{ text: string; tree?: CoffeeTree } | null>(null)
     
     const { data: farm } = useFarm(farmId)
     // Browsing without an account: the map and its trees, nothing else
@@ -112,6 +127,19 @@ export default function MapScreen() {
     // by hand -- reached via AddTreeSheet's onRequestManualPin.
     const [geotagMode, setGeotagMode] = useState<boolean>(false)
     const [manualPin, setManualPin] = useState<[number, number] | null>(null)
+    // Max: the pin shown on the map while placing or adjusting a tree. A tap
+    // moves it, and it only goes back to the sheet on "Use this spot", so the
+    // farmer always sees where the new pin landed before the sheet covers the map.
+    const [geotagPin, setGeotagPin] = useState<[number, number] | null>(null)
+    const [mapAreaHeight, setMapAreaHeight] = useState(0)
+    // Zoomed out until the pins would sit on top of each other, the farm is
+    // its name again, as on the farm map (Robe, Nov 12): a blob of overlapping
+    // pins said nothing. Tapping the name zooms back in to the trees.
+    const [shownZoom, setShownZoom] = useState<number | null>(null)
+    const treesZoom = useMemo(
+        () => (coffeeMarkers && coffeeMarkers.length > 1 ? legibleZoom(coffeeMarkers.map((tree) => tree.coordinates)) : null),
+        [coffeeMarkers],
+    )
     const [addTreeSheetVisible, setAddTreeSheetVisible] = useState<boolean>(false)
     // Bumped only when a genuinely new tree starts (the FAB press below), so
     // AddTreeSheet resets its fields then and only then -- see its own doc.
@@ -134,6 +162,16 @@ export default function MapScreen() {
         navigation.setParams({ newTree: undefined })
     }, [newTree, navigation])
     const [saveTreeError, setSaveTreeError] = useState<string | null>(null)
+    useEffect(() => {
+        if (!savedTree && !savedNotice) return
+        setJustSaved({
+            text: savedNotice ?? `Tree ${savedTree ? treeLabel(savedTree) : ''} saved${farm ? ` to ${farm.name}` : ''}`,
+            tree: savedTree,
+        })
+        reloadCoffeeMarkers()
+        reloadBoundary()
+        navigation.setParams({ savedTree: undefined, savedNotice: undefined })
+    }, [savedTree, savedNotice, farm, navigation, reloadCoffeeMarkers, reloadBoundary])
     const [treeListVisible, setTreeListVisible] = useState<boolean>(false)
 
     // Edit Boundary: the owner taps the corners in order, then saves.
@@ -149,6 +187,9 @@ export default function MapScreen() {
     const hasBoundaryChanges = cornerHistory.length > 0
     const hasBoundaryChangesRef = useRef(false)
     hasBoundaryChangesRef.current = hasBoundaryChanges
+
+    // A corner being held and dragged: the outline is drawn through it live
+    const [dragPreview, setDragPreview] = useState<{ index: number, to: Corner } | null>(null)
 
     function applyBoundaryEdit(next: Corner[], nextSelected: number | null) {
         setCornerHistory((history) => [...history, draftCorners])
@@ -211,12 +252,45 @@ export default function MapScreen() {
                 [200, 48, 140, 48],
                 500,
             )
+            // MapLibre keeps the last camera move and plays it again whenever
+            // the camera re-renders, which happened on every corner moved: the
+            // map zoomed back in after each adjustment (user feedback, Nov 11).
+            // Replace the move with an empty one once it has played.
+            setTimeout(() => cameraRef.current?.setCamera({}), 650)
         }
     }
 
     function handleBoundaryMapPress(event: any) {
         const { geometry } = event
         const corner: [number, number] = [geometry.coordinates[0], geometry.coordinates[1]]
+        // A tap on a "+" (Android): on a real phone the finger always moves a
+        // little, the map takes the touch, and the "+" button never fired, so
+        // nothing was added (Robe, Nov 12). The map's own tap is matched to
+        // the nearest "+" within a finger's reach instead.
+        const edges = draftCorners.length >= 3 ? draftCorners.length : Math.max(0, draftCorners.length - 1)
+        if (edges > 0 && shownZoom !== null) {
+            const metresPerDp = (40075016.686 * Math.cos((corner[1] * Math.PI) / 180)) / 512 / 2 ** shownZoom
+            // A tap on a point picks it (so "Remove this point" can delete it),
+            // even when the finger moved and the point's own tap was lost
+            let nearestCorner: { index: number, distance: number } | null = null
+            draftCorners.forEach((point, index) => {
+                const distance = metersBetween(corner, point) / metresPerDp
+                if (distance <= PLUS_HIT_DP && (!nearestCorner || distance < nearestCorner.distance)) nearestCorner = { index, distance }
+            })
+            if (nearestCorner) {
+                setSelectedCorner((nearestCorner as { index: number }).index)
+                return
+            }
+            let best: { index: number, distance: number } | null = null
+            for (let index = 0; index < edges; index++) {
+                const distance = metersBetween(corner, edgeMidpoint(draftCorners, index)) / metresPerDp
+                if (distance <= PLUS_HIT_DP && (!best || distance < best.distance)) best = { index, distance }
+            }
+            if (best) {
+                applyBoundaryEdit(insertAfter(draftCorners, best.index, edgeMidpoint(draftCorners, best.index)), best.index + 1)
+                return
+            }
+        }
         applyBoundaryEdit(insertAfter(draftCorners, selectedCorner, corner), selectedCorner === null ? null : selectedCorner + 1)
     }
 
@@ -259,6 +333,16 @@ export default function MapScreen() {
     }
 
     const cameraRef = useRef<CameraRef>(null)
+    const zoomedOut = !geotagMode && !boundaryEditMode && treesZoom !== null && shownZoom !== null && shownZoom < treesZoom - 1.25
+    const nameSpot: [number, number] | null = coffeeMarkers?.length
+        ? [coffeeMarkers.reduce((sum, tree) => sum + tree.coordinates[0], 0) / coffeeMarkers.length,
+            coffeeMarkers.reduce((sum, tree) => sum + tree.coordinates[1], 0) / coffeeMarkers.length]
+        : null
+    function zoomToTrees() {
+        if (!nameSpot || treesZoom === null) return
+        cameraRef.current?.setCamera({ centerCoordinate: nameSpot, zoomLevel: treesZoom, animationMode: 'easeTo', animationDuration: 500 })
+        setTimeout(() => cameraRef.current?.setCamera({}), 800)
+    }
     // Open on the whole farm: its outline and its trees spread out
     // Fit the trees when there are any: the outline is drawn 15 m around them,
     // and fitting it left the pins touching (the trees stand 2 to 3 m apart)
@@ -266,7 +350,9 @@ export default function MapScreen() {
         () => (coffeeMarkers && coffeeMarkers.length > 0 ? coffeeMarkers.map((tree) => tree.coordinates) : farmFitPoints(boundary, coffeeMarkers)),
         [boundary, coffeeMarkers],
     )
-    useFitFarmOnce(cameraRef, fitPoints, FARM_ZOOM, 210)
+    // Opens close enough for the tree pins to stand apart, not on the farm
+    // name (a big outline fitted on screen was too far out for the pins)
+    useFitFarmOnce(cameraRef, fitPoints, Math.max(FARM_ZOOM, (treesZoom ?? 0) - 1), 210)
     // A farm saved without a location still opens on its outline or trees;
     // with none of those either, the map opens on its default centre
     const centre = farm?.coordinates ?? fitPoints?.[0]
@@ -274,6 +360,11 @@ export default function MapScreen() {
 
     /** Opens the sheet for a brand-new tree -- resets its fields via the session key. */
     function handleAddTreePress() {
+        // The 3-step Add tree (Figma redesign row 2) replaced the sheet
+        if (farm) {
+            navigation.navigate('AddTree', { farmId: farm.id })
+            return
+        }
         setSaveTreeError(null)
         setTreeDraft(null)
         setTreeCarryOver(null)
@@ -283,13 +374,26 @@ export default function MapScreen() {
     }
 
     /** The sheet couldn't get a GPS fix (or the farmer wants to nudge the pin) -- fall back to tapping the map. */
-    function handleRequestManualPin() {
+    function handleRequestManualPin(current: [number, number] | null = null) {
         setAddTreeSheetVisible(false)
+        setGeotagPin(current)
         setGeotagMode(true)
+        // Adjusting: bring the tree's current pin into view, it may be off screen
+        if (current) cameraRef.current?.flyTo(current)
+    }
+
+    function handleConfirmGeotagPress() {
+        if (!geotagPin) return
+        // A new array, so the sheet adopts it even when the spot is unchanged
+        setManualPin([geotagPin[0], geotagPin[1]])
+        setGeotagPin(null)
+        setGeotagMode(false)
+        setAddTreeSheetVisible(true)
     }
 
     function handleCancelManualGeotagPress() {
         setGeotagMode(false)
+        setGeotagPin(null)
         // Resume the sheet exactly as the farmer left it -- no new pin, no reset
         setAddTreeSheetVisible(true)
     }
@@ -314,9 +418,14 @@ export default function MapScreen() {
             setSaveTreeError(OUTSIDE_BOUNDARY)
             return
         }
-        setManualPin([geometry.coordinates[0], geometry.coordinates[1]])
-        setGeotagMode(false)
-        setAddTreeSheetVisible(true)
+        const spot: [number, number] = [geometry.coordinates[0], geometry.coordinates[1]]
+        setGeotagPin(spot)
+        // A tap under the prompt at the top, or near the bottom edge, would leave
+        // the pin hidden behind the buttons: centre the map on it instead
+        const y = event?.properties?.screenPointY
+        if (typeof y === 'number' && mapAreaHeight > 0 && (y < GEOTAG_TOP_COVER || y > mapAreaHeight - GEOTAG_BOTTOM_COVER)) {
+            cameraRef.current?.flyTo(spot)
+        }
     }
 
     function handleCancelAddTree() {
@@ -462,7 +571,7 @@ export default function MapScreen() {
                 />
             )}
 
-            <View style={mapScreenStyles.mapArea}>
+            <View style={mapScreenStyles.mapArea} onLayout={(event) => setMapAreaHeight(event.nativeEvent.layout.height)}>
                 {mapReady ? (
                     <Map
                         ref={cameraRef}
@@ -471,21 +580,30 @@ export default function MapScreen() {
                         zoom={FARM_ZOOM}
                         minZoom={FARM_MIN_ZOOM}
                         uncontrolledCamera
-                        coffeeMarkers={coffeeMarkers ?? []}
+                        coffeeMarkers={zoomedOut ? [] : coffeeMarkers ?? []}
                         markerVariant="roaster"
                         selectedTreeId={selectedTree?.id}
+                        onRegionChange={(_centre, newZoom) => setShownZoom(newZoom)}
                         // While placing a new tree, a tap near an existing one places the pin
                         onPinPress={geotagMode || boundaryEditMode ? undefined : handleTreePress}
                         onMapPress={boundaryEditMode ? handleBoundaryMapPress : handleGeotagMapPress}
                     >
                         {boundary?.polygon && !boundaryEditMode && <FarmBoundaryLayer ring={boundary.polygon} claimed={boundary.claimed} />}
-                        {boundaryEditMode && <FarmBoundaryLayer ring={draftCorners} draft />}
+                        {boundaryEditMode && <FarmBoundaryLayer ring={dragPreview ? moveCorner(draftCorners, dragPreview.index, dragPreview.to) : draftCorners} draft />}
+                        {geotagMode && geotagPin && <LocationMarker coordinate={geotagPin} />}
+                        {zoomedOut && farm && nameSpot && (
+                            <FarmPinMarker coordinate={nameSpot} name={farm.name} code={farm.code} own onPress={zoomToTrees} />
+                        )}
                         {boundaryEditMode && (
                             <BoundaryEditor
                                 corners={draftCorners}
                                 selected={selectedCorner}
                                 onSelect={setSelectedCorner}
                                 onMove={(index, to) => applyBoundaryEdit(moveCorner(draftCorners, index, to), selectedCorner)}
+                                onDragging={(index, to) => setDragPreview(to ? { index, to } : null)}
+                                tapSlopMetres={shownZoom !== null && draftCorners[0]
+                                    ? (12 * 40075016.686 * Math.cos((draftCorners[0][1] * Math.PI) / 180)) / 512 / 2 ** shownZoom
+                                    : 0}
                                 onInsertAfter={(index) => applyBoundaryEdit(insertAfter(draftCorners, index, edgeMidpoint(draftCorners, index)), index + 1)}
                             />
                         )}
@@ -601,16 +719,29 @@ export default function MapScreen() {
             {geotagMode && (
                 <View style={mapScreenStyles.geotagBanner} pointerEvents="box-none">
                     <View style={mapScreenStyles.geotagPrompt}>
-                        <Text style={mapScreenStyles.geotagPromptLabel}>Tap map to place tree</Text>
+                        <Text style={mapScreenStyles.geotagPromptLabel}>
+                            {geotagPin ? 'Tap again to move the pin' : 'Tap map to place tree'}
+                        </Text>
                     </View>
 
-
-                    <Pressable
-                        style={mapScreenStyles.geotagCancel}
-                        onPress={handleCancelManualGeotagPress}
-                    >
-                        <Text style={mapScreenStyles.geotagCancelLabel}>Cancel</Text>
-                    </Pressable>
+                    <View style={mapScreenStyles.geotagActions}>
+                        <Pressable
+                            style={mapScreenStyles.geotagCancel}
+                            onPress={handleCancelManualGeotagPress}
+                            accessibilityRole="button"
+                        >
+                            <Text style={mapScreenStyles.geotagCancelLabel}>Cancel</Text>
+                        </Pressable>
+                        {geotagPin && (
+                            <Pressable
+                                style={mapScreenStyles.geotagConfirm}
+                                onPress={handleConfirmGeotagPress}
+                                accessibilityRole="button"
+                            >
+                                <Text style={mapScreenStyles.geotagConfirmLabel}>Use this spot</Text>
+                            </Pressable>
+                        )}
+                    </View>
                 </View>
             )}
 
@@ -645,6 +776,25 @@ export default function MapScreen() {
                     navigation.navigate('TreeDetails', { tree })
                 }}
             />
+
+            {/* Just saved from Add tree: say so, with Undo and a way to the tree (Figma "Tree saved") */}
+            <Snackbar
+                visible={justSaved !== null}
+                onDismiss={() => setJustSaved(null)}
+                duration={Snackbar.DURATION_LONG}
+                action={justSaved?.tree ? {
+                    label: 'Undo',
+                    onPress: async () => {
+                        const tree = justSaved.tree!
+                        setJustSaved(null)
+                        setCoffeeMarkers((markers) => (markers ?? []).filter((marker) => marker.id !== tree.id))
+                        try { await deleteCoffeeTree(tree) } catch { setSaveTreeError("Couldn't undo. Delete the tree from its page.") }
+                        reloadBoundary()
+                    },
+                } : undefined}
+            >
+                {justSaved?.text ?? ''}
+            </Snackbar>
 
             <Snackbar
                 // With the Add tree sheet open the sheet shows the message itself

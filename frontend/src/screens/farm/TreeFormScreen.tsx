@@ -7,7 +7,8 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import ActionButton from '../../components/common/ActionButton';
 import FormField from '../../components/common/FormField';
 import FormScreen from '../../components/common/FormScreen';
-import OptionPills, { PillOption } from '../../components/common/OptionPills';
+import VarietyButtons from '../../components/farm/VarietyButtons';
+import DateWheelPicker from '../../components/common/DateWheelPicker';
 import AppTextInput from '../../components/wrappers/AppTextInput';
 import LeafAttributeChecklist from '../../components/farm/LeafAttributeChecklist';
 import TreeTraitsFields from '../../components/farm/TreeTraitsFields';
@@ -28,11 +29,6 @@ import { formatCoordinates } from '../../utils/coordinatesFormatter';
 import { getAddressForCoordinates } from '../../services/gis/geocoding';
 import { treeIdLabel } from '../../utils/treeDisplayId';
 import { EARLIEST_PICKER_DATE } from '../../utils/datePickerLimits';
-
-const VARIETIES: PillOption<CoffeeTree['coffeeType']>[] = [
-    { value: 'arabica', label: 'Arabica' },
-    { value: 'robusta', label: 'Robusta' },
-]
 
 const VARIETY_NAMES: Record<CoffeeTree['coffeeType'], string> = { arabica: 'Arabica', robusta: 'Robusta' }
 
@@ -211,6 +207,12 @@ export default function TreeFormScreen() {
                 </View>
             </FormField>
 
+            {/* First, not below the photos: users pressing Edit couldn't find it
+                (user feedback, Nov 11) */}
+            <FormField label="Variety" required>
+                <VarietyButtons value={data?.coffeeType} onChange={(value) => change('coffeeType', value)} />
+            </FormField>
+
             <FormField label="Tree name">
                 <AppTextInput
                     value={data?.name ?? ''}
@@ -271,14 +273,6 @@ export default function TreeFormScreen() {
                 />
             </FormField>
 
-            <FormField label="Variety">
-                <OptionPills
-                    options={VARIETIES}
-                    selected={data?.coffeeType ?? 'arabica'}
-                    onSelect={(value) => change('coffeeType', value)}
-                />
-            </FormField>
-
             <FormField
                 label="Location"
                 helper={data?.address ?? undefined}
@@ -299,28 +293,35 @@ export default function TreeFormScreen() {
                 </View>
             </FormField>
 
-            <FormField label="Date planted">
+            <FormField label="Date planted" helper="Optional. Leave blank if nobody knows it.">
                 <Pressable
                     style={treeFormStyles.dateField}
                     onPress={() => setShowDatePicker(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Change date planted"
                 >
                     <Text style={treeFormStyles.dateText}>
-                        {data ? formatDate(data.datePlanted) : ''}
+                        {data?.datePlanted ? formatDate(data.datePlanted) : 'Not known'}
                     </Text>
                 </Pressable>
-
-                {showDatePicker && data && (
-                    <DateTimePicker
-                        value={data.datePlanted}
-                        mode="date"
-                        minimumDate={EARLIEST_PICKER_DATE}
-                        maximumDate={new Date()}
-                        onChange={(_, picked) => {
-                            setShowDatePicker(false)
-                            if (picked) change('datePlanted', picked)
-                        }}
-                    />
+                {data?.datePlanted && (
+                    <Pressable onPress={() => change('datePlanted', null)} accessibilityRole="button" hitSlop={8}>
+                        <Text style={treeFormStyles.moveLink}>Clear date</Text>
+                    </Pressable>
                 )}
+                <DateWheelPicker
+                    visible={showDatePicker}
+                    title="When was it planted?"
+                    mode="day"
+                    value={data?.datePlanted
+                        ? { year: data.datePlanted.getFullYear(), month: data.datePlanted.getMonth(), day: data.datePlanted.getDate() }
+                        : null}
+                    onCancel={() => setShowDatePicker(false)}
+                    onConfirm={(picked) => {
+                        setShowDatePicker(false)
+                        change('datePlanted', new Date(picked.year, picked.month, picked.day))
+                    }}
+                />
             </FormField>
 
             {data && <TreeTraitsFields traits={data} onChange={(key, value) => change(key, value as CoffeeTree[typeof key])} />}
@@ -342,7 +343,7 @@ export default function TreeFormScreen() {
                     <DateTimePicker
                         value={data.dateDocumented}
                         mode="date"
-                        minimumDate={data.datePlanted}
+                        minimumDate={data.datePlanted ?? EARLIEST_PICKER_DATE}
                         maximumDate={new Date()}
                         onChange={(_, picked) => {
                             setShowDocumentedPicker(false)

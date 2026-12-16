@@ -8,7 +8,7 @@ import type { BadgeColors } from "@/components/untitled-ui/base/badges/badge-typ
 import { Badge } from "@/components/untitled-ui/base/badges/badges";
 import { Button } from "@/components/untitled-ui/base/buttons/button";
 import AppCardWrapper from "@/components/wrappers/AppCardWrapper";
-import { DATE_RANGE_OPTIONS, ROLE_OPTIONS } from "@/constants/searchFilterVars";
+import { DATE_RANGE_OPTIONS, ROLE_OPTIONS, STATUS_OPTIONS } from "@/constants/searchFilterVars";
 import { useRoleFilter } from "@/hooks/filters/useRoleFilter";
 import { useUsers } from "@/hooks/useUsers";
 import type { User } from "@/types/user";
@@ -21,20 +21,13 @@ import { useState, type ReactNode } from "react";
 import { styles } from "@/components/untitled-ui/base/buttons/button"
 import { useDateRangeFilter } from "@/hooks/useDateRangeFilter";
 import EditUserModal from "@/components/modals/EditUserModal";
+import { describeUserError } from "@/components/modals/userFormError";
+import { useStatusUserFilter } from "@/hooks/filters/useStatusUserFilter";
 
 export default function ManageUsersPage() {
 
-    function handleBanUser(user: User) {
-        banUser(parseInt(user.id))
-        refetch()
-    }
-
-    function handleUnbanUser(user: User) {
-        unbanUser(parseInt(user.id))
-        refetch()
-    }
-
     const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
 
     const userColumns: AppTableColumn<User>[] = [
         { key: "id", label: "User ID", render: (user) => `${user.id}` },
@@ -90,7 +83,26 @@ export default function ManageUsersPage() {
 
     const { users, isLoading, refetch, error } = useUsers()
     const { role, setRole, filtered: roleFiltered } = useRoleFilter<User>(users, (u) => u.role);
-    const { dateRange, setDateRange, filtered } = useDateRangeFilter(roleFiltered, (u) => u.dateCreated);
+    const { status, setStatus, filtered: statusFiltered } = useStatusUserFilter<User>(roleFiltered, (u) => u.status);
+    const { dateRange, setDateRange, filtered } = useDateRangeFilter(statusFiltered, (u) => u.dateCreated);
+    async function runUserAction(action: () => Promise<unknown>, failureText: string) {
+        setActionError(null);
+        try {
+            await action();
+            refetch();
+        } catch (err) {
+            setActionError(describeUserError(err, failureText));
+        }
+    }
+
+    function handleBanUser(user: User) {
+        return runUserAction(() => banUser(parseInt(user.id)), "ban the user");
+    }
+
+    function handleUnbanUser(user: User) {
+        return runUserAction(() => unbanUser(parseInt(user.id)), "unban the user");
+    }
+
     return (
         <>
             <EditUserModal user={editingUser} onClose={() => setEditingUser(null)} onUpdated={refetch} />
@@ -142,6 +154,13 @@ export default function ManageUsersPage() {
                                         getItemKey={(o) => o.value}
                                         selected={dateRange}
                                         onChange={setDateRange}
+                                    />
+                                    <AppDropDownFilters
+                                        label="All statuses"
+                                        items={STATUS_OPTIONS}
+                                        getItemLabel={(s) => (s === "All" ? "All statuses" : s)}
+                                        selected={status}
+                                        onChange={setStatus}
                                     />
                                 </>
                             }

@@ -1,5 +1,5 @@
 import { Camera, MapView, type CameraRef, type MapViewRef } from "@maplibre/maplibre-react-native";
-import { ReactNode, forwardRef, useRef } from "react";
+import { ReactNode, forwardRef, useCallback, useRef } from "react";
 import { CoffeeTree, MapStyle } from "../../types/GISTypes";
 import { mapViewStyles } from "../../styles/farm/mapViewStyle";
 import TreeMarker from "./TreeMarker";
@@ -125,6 +125,11 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
         }
     }
 
+    // Stable for the memoised pins, always calling the latest onPinPress
+    const pinPressRef = useRef(onPinPress)
+    pinPressRef.current = onPinPress
+    const pressPin = useCallback((tree: CoffeeTree) => pinPressRef.current?.(tree), [])
+
     async function handlePress(feature: GeoJSON.Feature) {
         const tree = onPinPress ? await treeAt(feature) : null
         if (tree) onPinPress?.(tree)
@@ -181,6 +186,7 @@ const Map = forwardRef<CameraRef, MapComponentProps>(function Map({
                         coffeeTree={tree}
                         variant={markerVariant}
                         selected={tree.id === selectedTreeId}
+                        onPress={onPinPress ? pressPin : undefined}
                     ></TreeMarker>
                 )
             })}

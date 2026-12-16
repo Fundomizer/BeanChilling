@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 
 from app.extensions import db
 from app.models import CoffeeTree, Farm
@@ -6,7 +6,7 @@ from app.models.coffee_tree import LEAF_ATTRIBUTES
 from app.services import activity_log_service, dropbox_service
 from app.services.farm_service import visible_to
 from app.services.latest_edit import as_utc_naive, is_older_than_record
-from app.services.tree_code_service import take_tree_number
+from app.services.tree_code_service import can_take_back, take_tree_number
 
 
 def create_tree(
@@ -104,20 +104,38 @@ def update_tree(
         fields["name"] = fields["name"] or None
     if "leaf_attributes" in fields:
         fields["leaf_attributes"] = _ordered_attributes(fields["leaf_attributes"])
+    wanted_number = fields.pop("tree_number", None)
     if "type" in fields and fields["type"] != tree.type and tree.tree_number is not None:
         # The number belongs to the variety's count, so a tree whose variety is
         # corrected joins the end of the other count (A2 becomes R4, say). The
-        # QR tag carries the internal id, so printed tags still work.
-        tree.tree_number = take_tree_number(tree.farm_id, fields["type"])
+        # QR tag carries the internal id, so printed tags still work. Undo
+        # after a confirm asks for the old number back, which it gets when no
+        # other tree has it.
+        if wanted_number and can_take_back(tree.farm_id, fields["type"], wanted_number, tree.tree_id):
+            tree.tree_number = wanted_number
+        else:
+            tree.tree_number = take_tree_number(tree.farm_id, fields["type"])
+    just_confirmed = fields.get("variety_confirmed") is True and not tree.variety_confirmed
+    if "variety_confirmed" in fields:
+        tree.variety_confirmed_at = (
+            datetime.now(timezone.utc).replace(tzinfo=None) if fields["variety_confirmed"] else None
+        )
     for key, value in fields.items():
         setattr(tree, key, value)
     db.session.commit()
 
+    if just_confirmed:
+        title, description = (
+            f"Variety confirmed - {tree.label}",
+            f"{tree.label} was confirmed as {tree.type}.",
+        )
+    else:
+        title, description = f"Plant updated - {tree.label}", f"{tree.label}'s profile was edited."
     activity_log_service.record(
         user_id=tree.farm.farm_owner_id,
         farm_id=tree.farm_id,
-        title=f"Plant updated - {tree.label}",
-        description=f"{tree.label}'s profile was edited.",
+        title=title,
+        description=description,
         category="tree",
     )
     return tree

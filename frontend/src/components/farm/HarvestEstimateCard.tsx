@@ -6,6 +6,11 @@ import { COLORS, RD_SHAPE, TEXT_STYLES, TYPOGRAPHY } from '../../styles/theme';
 import EmptyState from '../common/EmptyState';
 import { estimateProgress, estimateTallyLabel, estimateWaitingDetail, estimateWaitingTitle } from '../../utils/estimateProgress';
 
+const VARIETIES = [
+    { key: 'arabica', name: 'Arabica', color: COLORS.rdArabica },
+    { key: 'robusta', name: 'Robusta', color: COLORS.rdRobusta },
+] as const
+
 interface HarvestEstimateCardProps {
     summary: HarvestSummaryDto;
     onHowEstimated: () => void;
@@ -72,6 +77,26 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
                     )}
                 </View>
 
+                {/* Each variety's own estimate (Figma redesign, Nov 12) */}
+                {VARIETIES.some(({ key }) => summary.by_variety?.[key]) && (
+                    <View style={styles.varieties}>
+                        {VARIETIES.map(({ key, name, color }) => {
+                            const own = summary.by_variety?.[key]
+                            if (!own) return null
+                            const est = own.estimate
+                            return (
+                                <View key={key} style={styles.varietyRow}>
+                                    <View style={[styles.dot, { backgroundColor: color }]} />
+                                    <Text style={[roasterStyles.bodyText, styles.varietyName]}>{name}</Text>
+                                    <Text style={est.status === 'estimated' ? styles.varietyRange : roasterStyles.bodySecondary}>
+                                        {est.status === 'estimated' ? `${est.low_kg}–${est.high_kg} kg` : 'Not enough seasons yet'}
+                                    </Text>
+                                </View>
+                            )
+                        })}
+                    </View>
+                )}
+
                 <View style={styles.bars}>
                     <View style={styles.barBlock}>
                         <View style={styles.barLabels}>
@@ -118,6 +143,11 @@ export default function HarvestEstimateCard({ summary, onHowEstimated, onAddPast
 }
 
 const styles = StyleSheet.create({
+    varieties: { gap: 6 },
+    varietyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    varietyName: { flex: 1 },
+    varietyRange: { ...TEXT_STYLES.labelLarge, color: COLORS.rdEstimate },
+    dot: { width: 10, height: 10, borderRadius: 5 },
     body: {
         padding: 16,
         gap: 16,

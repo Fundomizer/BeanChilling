@@ -28,8 +28,9 @@ interface TreeListSheetProps {
 
 /** "Planted Apr 2, 2019", or that the date isn't known. */
 function plantedLine(tree: CoffeeTree): string {
+    if (!tree.datePlanted) return 'Planting date not known';
     const date = new Date(tree.datePlanted);
-    if (Number.isNaN(date.getTime())) return 'Planting date not set';
+    if (Number.isNaN(date.getTime())) return 'Planting date not known';
     return `Planted ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 }
 

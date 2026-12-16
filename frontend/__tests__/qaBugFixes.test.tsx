@@ -127,15 +127,15 @@ describe('Scanner result states (Figma Result / Uncertain / Rejected)', () => {
         expect(() => control(tree, 'Add tree anyway')).not.toThrow();
     });
 
-    test("Add as new tree opens the nearest farm's map with this leaf, its variety and attributes", async () => {
+    test("Add as new tree opens Add tree for the nearest farm with this leaf, its variety and attributes", async () => {
         const tree = await scanned({ variety: 'arabica', confidence: 0.87, validated: false, notes: '', plausible_leaf: true });
 
         await press(tree, 'Glossy surface');
         await press(tree, 'Add as new tree (Arabica)');
 
-        expect(mockNavigate).toHaveBeenCalledWith('ViewMap', {
+        expect(mockNavigate).toHaveBeenCalledWith('AddTree', {
             farmId: '2',
-            newTree: {
+            leaf: {
                 leafPhotoUri: 'file:///leaf.jpg',
                 coordinates: undefined,
                 variety: 'arabica',
@@ -167,7 +167,7 @@ describe('Scanner result states (Figma Result / Uncertain / Rejected)', () => {
 
         await press(tree, 'Retake photo');
 
-        expect(textOf(tree)).toContain('Point at a coffee leaf or a tree');
+        expect(textOf(tree)).toContain('Take a photo of one coffee leaf, or point at a tree');
     });
 });
 

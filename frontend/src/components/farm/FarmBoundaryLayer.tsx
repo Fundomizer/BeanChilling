@@ -1,7 +1,9 @@
 import { FillLayer, LineLayer, ShapeSource } from '@maplibre/maplibre-react-native';
 import { COLORS } from '../../styles/theme';
 
-const FILL = { fillColor: COLORS.arabicaGreen, fillOpacity: 0.15 }
+// No antialiasing: the kept ground can be many pieces side by side, and their
+// antialiased edges showed as faint lines (a mesh of triangles) inside the farm
+const FILL = { fillColor: COLORS.arabicaGreen, fillOpacity: 0.15, fillAntialias: false }
 const DRAFT_FILL = { fillColor: COLORS.rdPrimary, fillOpacity: 0.2 }
 const LINE = { lineColor: COLORS.arabicaGreenDeep, lineWidth: 2 }
 const DRAFT_LINE = { lineColor: COLORS.rdOnPrimaryContainer, lineWidth: 2 }

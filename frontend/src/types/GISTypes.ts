@@ -32,7 +32,8 @@ export type CoffeeTree = TreeTraits & {
     coffeeType: "arabica" | "robusta",
     farm: string,
     farmId: string | number, // TODO change this to its proper variable type later on
-    datePlanted: Date,
+    /** null when nobody knows it: a planting date is never guessed */
+    datePlanted: Date | null,
     dateDocumented: Date,
     treeAge: string,
     /** Set while it's saved on the phone but not on the server yet. */
@@ -49,6 +50,12 @@ export type CoffeeTree = TreeTraits & {
     leafPhotoUrl?: string | null,
     /** What was ticked about the leaf; see constants/leafAttributes.ts. */
     leafAttributes?: LeafAttribute[],
+    /** This tree's number in its variety's count (the 001 of SCP-01-A001). */
+    treeNumber?: number | null,
+    /** The leaf classifier's Arabica share (0-100) when the tree was added; null without a scan. */
+    aiArabicaPct?: number | null,
+    /** False while the variety is only the AI's guess ("Not sure" on Add tree); see Trees to confirm. */
+    varietyConfirmed?: boolean,
 }
 
 /**
@@ -63,7 +70,7 @@ export type CoffeeTreeJSON = TreeTraits & {
     coffeeType: string;
     farm: string;
     farmId: number;
-    datePlanted: string;
+    datePlanted: string | null;
     dateDocumented: string;
     treeAge: string;
     qrCode?: string;
@@ -71,6 +78,9 @@ export type CoffeeTreeJSON = TreeTraits & {
     treePhotoUrl?: string | null;
     leafPhotoUrl?: string | null;
     leafAttributes?: string[];
+    treeNumber?: number | null;
+    aiArabicaPct?: number | null;
+    varietyConfirmed?: boolean;
     syncState?: OutboxStatus;
     localTreePhoto?: string;
     localLeafPhoto?: string;

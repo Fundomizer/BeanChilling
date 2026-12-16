@@ -16,7 +16,8 @@ import { useBottomSafeSpace } from '../../hooks/useBottomSafeSpace';
 import { useResource } from '../../hooks/useResource';
 import { getFarm } from '../../services/farms/getFarms';
 import { getHarvests } from '../../services/harvest/getHarvests';
-import { getHarvestSummary } from '../../services/harvest/getHarvestSummary';
+import { harvestSummaryFromRecords } from '../../utils/harvestSeasons';
+import { toIsoDate } from '../../utils/isoDate';
 import { guestFarmDetailsStyle as styles } from '../../styles/guest/guestStyles';
 import { roasterStyles } from '../../styles/roaster/roasterStyles';
 import { COLORS } from '../../styles/theme';
@@ -46,13 +47,11 @@ export default function FarmDetailsScreen() {
     const bottomSpace = useBottomSafeSpace()
 
     const fetchFarm = useCallback((signal?: AbortSignal) => getFarm(farmId, signal), [farmId])
-    const fetchSummary = useCallback((signal?: AbortSignal) => getHarvestSummary(farmId, signal), [farmId])
     const fetchRecords = useCallback(
         async (signal?: AbortSignal) => (await getHarvests(signal)).filter((record) => record.farmId === farmId),
         [farmId],
     )
     const { data: farm, loading, error, reload: reloadFarm } = useResource(fetchFarm, "Couldn't load this farm")
-    const { data: summary, reload: reloadSummary } = useResource(fetchSummary, "Couldn't load harvests")
     const { data: records, reload: reloadRecords } = useResource(fetchRecords, "Couldn't load harvests")
 
     // Logging a harvest or editing the farm opens on top of this screen, so
@@ -60,9 +59,8 @@ export default function FarmDetailsScreen() {
     useFocusEffect(
         useCallback(() => {
             reloadFarm()
-            reloadSummary()
             reloadRecords()
-        }, [reloadFarm, reloadSummary, reloadRecords]),
+        }, [reloadFarm, reloadRecords]),
     )
 
     const [exporting, setExporting] = useState(false)
@@ -82,7 +80,13 @@ export default function FarmDetailsScreen() {
         )
     }
 
-    const recent = [...(records ?? [])].sort((a, b) => b.harvestDate.localeCompare(a.harvestDate))
+    const recent = [...(records ?? [])].sort((a, b) => b.harvestDate.localeCompare(a.harvestDate) || (b.harvestTime ?? '').localeCompare(a.harvestTime ?? ''))
+    // From the same records as Home and the Harvest tab, so the three agree
+    // (the server works out the same figures for roasters)
+    const summary = records ? harvestSummaryFromRecords(records, farmId, toIsoDate(new Date()), farm ? {
+        arabica: Number(String(farm.arabicaCount).replace(/,/g, '')) || 0,
+        robusta: Number(String(farm.robustaCount).replace(/,/g, '')) || 0,
+    } : undefined) : null
 
     return (
         <View style={[roasterStyles.screen, { paddingBottom: bottomSpace }]}>
